@@ -1402,7 +1402,7 @@ test('opening a player puts him in the URL and draws his bio', async () => {
   assert.match(dom.window.location.hash, /player=1966/);
   assert.equal(dom.window.document.getElementById('player').hidden, false);
   assert.equal(dom.window.document.getElementById('people').hidden, true);
-  const facts = [...host.querySelectorAll('.facts li')]
+  const facts = [...host.querySelectorAll('.pp-meta li')]
     .map(node => node.textContent);
   assert.deepEqual(facts, ['Position Small Forward', 'Jersey #23',
     'Size 6\' 9", 250 lb', 'Born 1984-12-30', 'From Akron, OH, USA',
@@ -2400,3 +2400,234 @@ test('a page showing a settled slate arms no repeating timer', async () => {
   assert.deepEqual(armed, [], 'a settled slate must leave no timer running');
   dom.window.close();
 });
+
+
+// --- the player page's header, tiles, curve and derived numbers -----------
+
+/* `ratedPeople` with a newest season of THREE graded games rather than one.
+ * Two points make a line, so a one-game season is the case that draws no
+ * curve and has its own test; this is the case that draws one. */
+function curvedPeople() {
+  const people = ratedPeople();
+  people.detail[1966].rg = [
+    [2025, [['g0', '2024-10-22', 6.07, 78, null, 5.02, null]]],
+    [2026, [['g2', '2025-12-16', 14.17, 58, 8.31, 8.43, 0.12],
+      ['g3', '2025-12-18', -2.4, 61, 8.43, 7.95, -0.48],
+      ['g4', '2025-12-20', 9.1, 64, 7.95, 9.3, 1.35]]]
+  ];
+  return people;
+}
+
+function tilesOf(host) {
+  return [...host.querySelectorAll('.pp-tile')].map(tile => [
+    tile.querySelector('.pp-k').textContent,
+    tile.querySelector('.pp-v').textContent]);
+}
+
+function rowsOf(table) {
+  return [...table.querySelectorAll('tr')]
+    .map(row => [...row.querySelectorAll('td, th')]
+      .map(cell => cell.textContent));
+}
+
+function sectionTable(host, heading) {
+  const head = [...host.querySelectorAll('h3.section')]
+    .find(node => node.textContent === heading);
+  assert.ok(head, 'no "' + heading + '" section among '
+    + [...host.querySelectorAll('h3.section')]
+      .map(node => node.textContent).join(', '));
+  return head.nextElementSibling.querySelector('table');
+}
+
+test('a player page leads with his club, his name and one line of who he is',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+    const host = await openPlayerPage(dom, 'LeBron James');
+    const head = host.querySelector('.pp-head');
+    assert.ok(head, 'the page has no header at all');
+    // The club's own mark, at the size the header asks for and not the
+    // 22px a table cell gets.
+    const mark = head.querySelector('img.mark');
+    assert.match(mark.getAttribute('src'), /SAS/);
+    assert.equal(mark.getAttribute('width'), '56');
+    assert.equal(head.querySelector('.pp-name').textContent, 'LeBron James');
+    // ONCE. A club named beside the mark and again under the name is the
+    // same navigation twice on one line.
+    assert.equal(head.textContent.split('San Antonio Spurs').length - 1, 1);
+    // And it is the link out: pressing it opens the club.
+    head.querySelector('.pp-club button')
+      .dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+    assert.match(dom.window.location.hash, /team=nba%3Aespn%3Ateam%3A24/);
+    dom.window.close();
+  });
+
+test('the tiles are the newest season he played, averaged over its games',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+    const host = await openPlayerPage(dom, 'LeBron James');
+    assert.equal(host.querySelector('.pp-season').textContent, '2025-26');
+    // 70 games, 2400 minutes, 1650 points, 540 rebounds, 520 assists, and
+    // the rating that season was replayed into. Every figure a LITERAL:
+    // an assertion written as the expression under test passes whatever
+    // the expression does.
+    assert.deepEqual(tilesOf(host), [
+      ['G', '70'], ['MIN/G', '34.3'], ['PTS/G', '23.6'], ['REB/G', '7.7'],
+      ['AST/G', '7.4'], ['Elo', '1733'], ['Impact', '+9.30']]);
+    // The sign is drawn, because the sign is the measurement.
+    assert.equal(host.querySelectorAll('.pp-v.pos').length, 1);
+    dom.window.close();
+  });
+
+test('a man who took the floor in no game gets no tiles and no zeroes',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+    const host = await openPlayerPage(dom, 'Nobody Atall');
+    assert.deepEqual(tilesOf(host), []);
+    assert.ok(!host.querySelector('.pp-season'),
+      'a man with no games was given a season heading');
+    dom.window.close();
+  });
+
+test('the rating curve is drawn and the graded games go behind a disclosure',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, curvedPeople(), undefined, true, undefined,
+      true);
+    const host = await openPlayerPage(dom, 'LeBron James');
+    const curve = host.querySelector('svg.pp-chart');
+    assert.ok(curve, 'no curve was drawn for a three-game season');
+    // One vertex a graded game, newest season only: 8.43, 7.95, 9.30.
+    const line = curve.querySelector('.pp-line').getAttribute('d');
+    assert.equal(line.split(/[ML]/).length - 1, 3);
+    // The scale is said in words, because nothing can be lettered inside a
+    // box drawn with preserveAspectRatio="none".
+    assert.match(host.querySelector('.pp-cap').textContent,
+      /12-16 to 12-20, running between \+7\.95 and \+9\.30/);
+    // The long table is still there, and still closed.
+    const every = [...host.querySelectorAll('details.pp-more')]
+      .find(node => /Every graded game/.test(
+        node.querySelector('summary').textContent));
+    assert.ok(every, 'the graded games are not behind a disclosure');
+    assert.equal(every.open, false);
+    assert.ok(every.querySelector('table'), 'the disclosure holds no table');
+    dom.window.close();
+  });
+
+test('a season of one graded game draws no curve', async () => {
+  // A line needs two points. One draws a dot, which says nothing the Elo
+  // tile has not already said.
+  const dom = await open(undefined, undefined, undefined, undefined,
+    undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+  const host = await openPlayerPage(dom, 'LeBron James');
+  assert.equal(host.querySelector('svg.pp-chart'), null);
+  // And the table it would have summarised is still reachable.
+  assert.ok([...host.querySelectorAll('details.pp-more summary')]
+    .some(node => /Every graded game/.test(node.textContent)));
+  dom.window.close();
+});
+
+test('per game divides the counts and never the games themselves',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+    const host = await openPlayerPage(dom, 'LeBron James');
+    const totals = rowsOf(sectionTable(host, 'Regular season'))[1];
+    assert.deepEqual(totals, ['2025-26', 'SA', '70', '68', '2400',
+      '611-1179', '130-390', '340-460', '1650', '540', '520', '70', '40',
+      '230']);
+    const perGame = [...host.querySelectorAll('.filters button')]
+      .find(node => node.textContent === 'Per game');
+    perGame.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+    const after = rowsOf(sectionTable(host, 'Regular season'))[1];
+    // G and GS are NOT divided: "1.0 games a game" is not a number. The
+    // rest is the count over the 70 games it was taken in.
+    assert.deepEqual(after, ['2025-26', 'SA', '70', '68', '34.3',
+      '8.7-16.8', '1.9-5.6', '4.9-6.6', '23.6', '7.7', '7.4', '1.0', '0.6',
+      '3.3']);
+    assert.equal([...host.querySelectorAll('.filters button')]
+      .find(node => node.textContent === 'Per game')
+      .getAttribute('aria-pressed'), 'true');
+    dom.window.close();
+  });
+
+test('the shooting table is taken from the counts beside it', async () => {
+  const dom = await open(undefined, undefined, undefined, undefined,
+    undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+  const host = await openPlayerPage(dom, 'LeBron James');
+  const rows = rowsOf(sectionTable(host, 'Shooting'));
+  // 611-1179 from the floor, 130-390 from three, 340-460 from the line:
+  // 51.8% / 33.3% / 73.9%, eFG (611 + 65) / 1179, TS 1650 over twice
+  // 1179 + 0.44 x 460, and 390 of 1179 shots from three.
+  assert.deepEqual(rows[1], ['2025-26', '51.8%', '33.3%', '73.9%', '57.3%',
+    '59.7%', '33.1%']);
+  assert.deepEqual(rows[2], ['2024-25', '51.8%', '33.3%', '73.9%', '57.0%',
+    '60.2%', '31.2%']);
+  // The career line is the counts added, never the two rates averaged.
+  assert.deepEqual(rows[3], ['2 seasons', '51.8%', '33.3%', '73.9%',
+    '57.2%', '60.0%', '32.1%']);
+  dom.window.close();
+});
+
+test('career highs are single games, and each one opens its game',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, ratedPeople(), undefined, true, undefined, true);
+    const host = await openPlayerPage(dom, 'LeBron James');
+    const rows = rowsOf(sectionTable(host, 'Career highs'));
+    assert.deepEqual(rows.slice(1), [
+      ['PTS', '33', '2025-26 Playoffs', '04-20', 'vs OKC'],
+      ['REB', '10', '2025-26 Playoffs', '04-20', 'vs OKC'],
+      ['AST', '11', '2025-26', '12-16', '@ NY'],
+      ['MIN', '40', '2025-26 Playoffs', '04-20', 'vs OKC']]);
+    // The date is the way into the game itself.
+    sectionTable(host, 'Career highs').querySelector('tbody button')
+      .dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+    assert.match(dom.window.location.hash, /game=g9/);
+    dom.window.close();
+  });
+
+test('the derived shooting rates refuse a denominator of zero', () => {
+  // `Number.isFinite(Number(null))` is true, and a man with no attempt
+  // shooting 0.0% would be a claim about shooting he never did.
+  assert.equal(app.effectiveFgPct({ field_goals_attempted: 0,
+    field_goals_made: 0, threes_made: 0 }), null);
+  assert.equal(app.effectiveFgPct({ field_goals_attempted: null }), null);
+  assert.equal(app.effectiveFgPct(null), null);
+  // 4 of 10 with 2 threes: (4 + 1) / 10.
+  assert.equal(app.effectiveFgPct({ field_goals_made: 4,
+    field_goals_attempted: 10, threes_made: 2 }), 0.5);
+  assert.equal(app.trueShootingPct({ points: 25, field_goals_attempted: 0,
+    free_throws_attempted: 0 }), null);
+  assert.equal(app.trueShootingPct({ points: null,
+    field_goals_attempted: 10, free_throws_attempted: 0 }), null);
+  // 25 points on 10 shots and 10 free throws: 25 / (2 x (10 + 4.4)).
+  assert.equal(app.trueShootingPct({ points: 25, field_goals_attempted: 10,
+    free_throws_attempted: 10 }).toFixed(5), (25 / 28.8).toFixed(5));
+  assert.equal(app.pctText(null), '—');
+  assert.equal(app.pctText(0.5178), '51.8%');
+});
+
+test('a career high ties to the earlier game, whatever order the log is in',
+  () => {
+    // The log is grouped by season and THEN by season type, so an April
+    // playoff game is read before a December regular-season game of the
+    // same season. The earlier game is the earlier DATE.
+    const highs = app.careerHighs([
+      { season: 2026, type: 1,
+        games: [{ game: 'late', date: '2026-04-20', points: 40,
+          rebounds: 1, assists: 1, minutes: 30 }] },
+      { season: 2026, type: 0,
+        games: [{ game: 'early', date: '2025-12-16', points: 40,
+          rebounds: 2, assists: null, minutes: 30 }] }
+    ]);
+    const points = highs.find(high => high.stat === 'points');
+    assert.equal(points.value, 40);
+    assert.equal(points.game, 'early');
+    // A game the archive has no number for never wins, and never reads 0.
+    const assists = highs.find(high => high.stat === 'assists');
+    assert.equal(assists.value, 1);
+    assert.equal(assists.game, 'late');
+  });
