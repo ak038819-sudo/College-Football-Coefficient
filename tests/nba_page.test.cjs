@@ -1406,8 +1406,9 @@ test('opening a player puts him in the URL and draws his bio', async () => {
     .map(node => node.textContent);
   assert.deepEqual(facts, ['Position Small Forward', 'Jersey #23',
     'Size 6\' 9", 250 lb', 'Born 1984-12-30', 'From Akron, OH, USA',
-    'Drafted 1st round, 1st pick, 2003',
-    'In this archive 2024-25 to 2025-26']);
+    // The archive's span is NOT a fact in this line any more: the season
+    // tables below show the seasons rather than asserting a range.
+    'Drafted 1st round, 1st pick, 2003']);
   dom.window.close();
 });
 
@@ -2745,6 +2746,11 @@ test('the panel says where the honours came from', async () => {
     const found = await honoursOf(dom);
     const source = found.host.querySelector('.pp-source');
     assert.ok(source, 'the panel cites nothing');
+    // AT THE FOOT OF THE PAGE, not under the badges and not folded into
+    // a disclosure: it broke the page's flow where the badges were meant
+    // to improve it, and a citation belongs where a citation goes.
+    assert.equal(source, found.host.lastElementChild);
+    assert.equal(source.closest('details'), null);
     assert.match(source.textContent, /HoopsHype/);
     assert.match(source.textContent, /whole career/);
     const link = source.querySelector('a');

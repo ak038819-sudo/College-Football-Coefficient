@@ -461,8 +461,11 @@
   .pp-badge.gold { border-color: var(--amber); color: var(--amber); }
   .pp-badge .pp-n { font-family: var(--font-mono);
                     font-variant-numeric: tabular-nums; }
+  /* The citation, at the foot of the page: quiet, and below everything
+     it is a citation for. */
   .pp-source { font-size: 11.5px; color: var(--ink-dim);
-               margin: 6px 0 0; max-width: 62ch; }
+               margin: 22px 0 0; max-width: 72ch;
+               padding-top: 10px; border-top: 1px solid var(--line); }
   .pp-rest { margin: 0; padding: 0; list-style: none; font-size: 12.5px;
              color: var(--ink-dim); }
   .pp-rest li { margin: 2px 0 0; }
@@ -2633,14 +2636,6 @@
     render();
   }
 
-  function spanText(bio) {
-    var span = app.archiveSpan(bio);
-    if (!span) return null;
-    var first = loader.seasonLabel(span.first);
-    if (span.first === span.last) return first;
-    return first + ' to ' + loader.seasonLabel(span.last);
-  }
-
   function personRow(entry) {
     var row = document.createElement('tr');
     var who = node('td', '');
@@ -2861,7 +2856,10 @@
     add('Born', bio.b ? String(bio.b).slice(0, 10) : null);
     add('From', app.birthplaceText(bio.c));
     add('Drafted', app.draftText(bio.d));
-    add('In this archive', spanText(bio));
+    // THE ARCHIVE'S SPAN IS NOT IN THIS LINE. It was there to stop the
+    // page implying a man debuted when this archive first has him, and
+    // the season tables below say it row by row and better: they show
+    // the seasons rather than asserting a range over them.
     return list;
   }
 
@@ -3462,18 +3460,11 @@
       });
       box.appendChild(list);
     }
-    // THE CITATION GOES IN THE DISCLOSURE, NOT UNDER THE BADGES. It has
-    // to be on the page -- these honours come from a different source
-    // from everything else here, and the page may not let a badge read
-    // like one of our own measurements -- but as a paragraph between the
-    // badges and the season it broke the page's flow, which is what the
-    // badges were added to improve.
-    var more = node('details', 'pp-more');
-    more.appendChild(node('summary', '', found.other.length
-      ? (found.other.length === 1 ? 'One more honour'
-          : found.other.length + ' more honours')
-      : 'Where these honours come from'));
     if (found.other.length) {
+      var more = node('details', 'pp-more');
+      more.appendChild(node('summary', '', found.other.length === 1
+        ? 'One more honour'
+        : found.other.length + ' more honours'));
       var rest = node('ul', 'pp-rest');
       found.other.forEach(function (one) {
         var line = node('li', '');
@@ -3483,7 +3474,22 @@
         rest.appendChild(line);
       });
       more.appendChild(rest);
+      box.appendChild(more);
     }
+    return box;
+  }
+
+  /* Where the honours came from, drawn at the FOOT of the player page.
+   *
+   * It has to be on the page: these honours come from a different source
+   * from everything else here, and a badge may not read like one of our
+   * own measurements. It does not have to be in the way, and between the
+   * badges and the season it broke the page exactly where the badges were
+   * meant to improve it. A citation belongs where a citation goes.
+   */
+  function honoursSource(payload) {
+    var found = app.careerHonours(payload);
+    if (!found.badges.length && !found.other.length) return null;
     var source = node('p', 'pp-source');
     source.appendChild(document.createTextNode('Honours as '));
     var cite = document.createElement('a');
@@ -3495,10 +3501,8 @@
     source.appendChild(document.createTextNode(' records them, matched to '
       + 'this man by name. They cover his whole career, including seasons '
       + 'before this archive begins; nothing here is measured from the '
-      + 'games below.'));
-    more.appendChild(source);
-    box.appendChild(more);
-    return box;
+      + 'games above.'));
+    return source;
   }
 
   /* The two honours a career is LISTED under rather than dated by. Held
@@ -3686,6 +3690,9 @@
         + '"did not play" flag is unreliable before 2013, so minutes are '
         + 'what say he played.'));
     }
+    // LAST ON THE PAGE, where a citation goes.
+    var credit = honoursSource(payload);
+    if (credit) host.appendChild(credit);
   }
 
   // ---------------------------------------------------------------- bracket
