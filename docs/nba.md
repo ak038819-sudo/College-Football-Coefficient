@@ -1059,15 +1059,24 @@ happened.
 Taking the rating after a man's fifth graded game of a season and comparing
 it with what he actually did over his next 500 possessions of exposure:
 
-| season | carried across | reset each season |
-| --- | --- | --- |
-| 2024-25 | 2.26 | 4.28 |
-| 2025-26 | 2.69 | 4.22 |
+| season | from 2018-19 | from 2023-24 | reset each season |
+| --- | --- | --- | --- |
+| 2023-24 | 3.02 | 4.92 | 4.92 |
+| 2024-25 | 3.04 | 3.20 | 5.04 |
+| 2025-26 | 3.32 | 3.32 | 4.56 |
 
 Root-mean-square error in net points per 100. A rating that starts every
-season from nothing is about twice as wrong about what comes next, which is
-why `offseason_retention` is not a thing here: the half-life does it, in
-possessions rather than in months.
+season from nothing is about half again as wrong about what comes next,
+which is why `offseason_retention` is not a thing here: the half-life does
+it, in possessions rather than in months.
+
+The middle column is what a short history costs, and why the replay now
+starts at **2018-19** rather than 2023-24: the replay's own first season
+has no memory to carry, so 2023-24 scored no better than a reset until the
+five earlier seasons were put behind it. A season that already had three
+seasons behind it does not move, which is the same point from the other
+side — the gain is in the early seasons and in every career that began
+before 2023.
 
 ## The crosswalk, which is the part that can silently lie
 
@@ -1080,14 +1089,37 @@ dropped:
   30-row NBA-to-ESPN franchise map. A game the NBA lists at a neutral site
   has no home team, so ESPN's own `home` flag on the grades says which side
   is which. Regular season only.
+- **A date a day out** is reached around, because our own date comes from
+  ESPN's tip-off and four games of 2019-20 carry a tip-off hours wrong:
+  Portland–Detroit of 2020-02-23 is stamped 12:00 UTC on 2020-02-24, four
+  in the morning in Portland. A miss on the stated day is retried one day
+  either side and taken only where the candidate is the only one in the
+  window, is not already claimed, and **the score agrees** — the grade
+  rows' points add to a team's score, which is the corroboration a date
+  alone cannot give. Two clubs do meet on consecutive nights, so without
+  all three conditions a day's grace would place games by guesswork.
+  2019-20 resolves 1,059 of 1,059 games with it and 1,055 without.
 - **A player** resolves on a name unique in that season, *checked against
   the games he played*. The name alone would be a guess. A name matching
   two people, or none, falls to the appearance fingerprint — the set of
   games played, which is nearly unique. Two men in this archive needed it:
   "Nathan Mensah"/"Nate Mensah" and "Cui Cui"/"Yongxi Cui".
+- **The fingerprint counts the regular season only, because the grades
+  do.** Counting our own postseason into it put games on our side that the
+  archive's side cannot hold, so the overlap fell by exactly as far as a
+  man went in the playoffs. The normaliser folds suffixes, so
+  "Jaren Jackson Jr." is his father's name and the appearances are the only
+  thing that can tell them apart — and Gary Payton II of 2021-22 scored
+  71 / 83 = 0.855 against a floor of 0.90 and was quarantined for winning
+  a title. Ten player-seasons were lost that way: Payton twice more,
+  Jaren Jackson Jr. twice, Tim Hardaway Jr., Jabari Smith Jr., Mike James
+  and Greg Monroe.
 
-One player is quarantined: Jaron Pierre Jr. (NBA `1643555`) has no ESPN
-person here at all.
+Two are quarantined over nine seasons, both honestly: Daryl Macon of
+2019-20, who has **two** ESPN people here holding parts of one career, so
+neither set of appearances can claim his grades; and Cameron McGriff of
+2021-22, who has no ESPN person of that name and ties with another man on
+the one game either of them played.
 
 ## A zero is a grade; a missing possession count is not
 
@@ -1110,11 +1142,16 @@ time**, saying so: six minutes of net points can read as +22.
 
 ## What reconciles, and what does not
 
-The grades reconcile to ESPN's own season totals exactly on team
-possessions and games played, and within 0.0053 of a net point on the
-season, which is the rounding in the stored per-game values. Above 500
-offensive possessions the per-100 rate agrees to 0.001 in 2023-24 and
-2024-25.
+The grades cover **nine seasons, 2018-19 through 2026-27**, which is the
+archive's own floor: ESPN publishes net points from 2018-19 and
+`player_box/season=2018` does not exist. Every regular-season game of
+every finished season is graded.
+
+They reconcile to ESPN's own season totals exactly on team possessions and
+games played, and within 0.0055 of a net point on the season, which is the
+rounding in the stored per-game values. Above 500 offensive possessions
+the per-100 rate agrees to 0.001 in every season from 2018-19 to 2024-25
+(worst 0.00099).
 
 **2025-26 is the exception.** Its days were saved as they happened and ESPN
 has since revised some of them, so 387 of 452 players agree and the worst
