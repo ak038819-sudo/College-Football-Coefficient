@@ -371,10 +371,86 @@
                             font-family: var(--font-display); font-size: 14px;
                             letter-spacing: 0.6px; text-transform: uppercase;
                             color: var(--ink-dim); }
-  #player-body .facts { display: flex; flex-wrap: wrap; gap: 4px 18px;
-                        margin: 6px 0 0; padding: 0; list-style: none; }
-  #player-body .facts li { font-size: 13px; color: var(--ink-dim); }
-  #player-body .facts b { color: var(--ink); font-weight: 600; }
+
+  /* ------------------------------------------------- the player's header
+   *
+   * EVERY CLASS HERE CARRIES A `pp-` PREFIX, for the reason the bracket's
+   * carry `bk`: `.card`, `.side`, `.note` and `.who` are all taken by an
+   * UNSCOPED rule elsewhere in this file, and scoping a new rule to
+   * `#player-body` would not stop the other one applying here too.
+   *
+   * The header is one row: the club's mark, then the name over a single
+   * line of what a reader wants before any number — position, jersey,
+   * size, where he is from. The club's name is on the mark's right and
+   * nowhere else, because a name printed twice is navigation repeated.
+   */
+  .pp-head { display: flex; align-items: center; gap: 14px;
+             margin: 2px 0 0; }
+  .pp-head img.mark { flex: none; }
+  .pp-id { min-width: 0; }
+  .pp-name { font-family: var(--font-display); font-size: 25px;
+             font-weight: 700; line-height: 1.15; margin: 0;
+             color: var(--ink); }
+  /* The club under the name, as a control rather than a heading: it is the
+     one link the header owes a reader. */
+  .pp-club { font-size: 13px; margin: 2px 0 0; }
+  .pp-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 10px 0 0;
+             padding: 0; list-style: none;
+             font-size: 13px; color: var(--ink-dim); }
+  .pp-meta li { white-space: nowrap; }
+  .pp-meta b { color: var(--ink); font-weight: 600; }
+
+  /* The season's line, as tiles rather than a row of a table: six numbers
+     a reader came for, each big enough to read at arm's length. A tile is
+     only ever drawn for a figure that was MEASURED — a man with no games
+     gets no tile rather than a tile reading 0.0. */
+  .pp-season { margin: 16px 0 6px; font-family: var(--font-display);
+               font-size: 14px; letter-spacing: 0.6px; font-weight: 600;
+               text-transform: uppercase; color: var(--ink-dim); }
+  .pp-tiles { display: grid; gap: 8px; margin: 0;
+              grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+  .pp-tile { border: 1px solid var(--line); border-radius: 8px;
+             padding: 8px 10px; background: var(--panel-2); }
+  .pp-tile .pp-k { display: block; font-size: 10px; letter-spacing: 0.08em;
+                   text-transform: uppercase; color: var(--ink-dim);
+                   font-weight: 600; }
+  .pp-tile .pp-v { display: block; font-family: var(--font-mono);
+                   font-size: 19px; color: var(--ink); margin-top: 2px;
+                   font-variant-numeric: tabular-nums; }
+  .pp-tile .pp-v.pos { color: var(--green-hl); }
+  .pp-tile .pp-v.neg { color: var(--red-ink); }
+  .pp-tile.wide { grid-column: span 2; }
+
+  /* The rating's own curve. The chart is the season's shape and the table
+     under it is the season's arithmetic; the chart goes first because the
+     shape is what twenty-two rows of before-and-after were being read for.
+  */
+  .pp-chart { width: 100%; height: 132px; display: block;
+              margin: 4px 0 0; }
+  #player-body .pp-cap { margin: 6px 0 14px; }
+  .pp-chart .pp-zero { stroke: var(--ink-dim); stroke-width: 1;
+                       stroke-dasharray: 4 4; opacity: 0.7; }
+  .pp-chart .pp-line { fill: none; stroke: var(--amber); stroke-width: 2;
+                       stroke-linejoin: round; stroke-linecap: round; }
+  .pp-chart .pp-area { fill: var(--amber); opacity: 0.08; }
+  .pp-chart .pp-dot { fill: var(--amber); }
+  .pp-chart .pp-axis { fill: var(--ink-dim); font-size: 10px;
+                       font-family: var(--font-mono); }
+  /* A disclosure, for the long table and the long explanation both. Closed
+     by default: the page should open on the measurement, not on its
+     footnotes. */
+  .pp-more { margin: 8px 0 0; }
+  .pp-more > summary { font-size: 12px; color: var(--amber);
+                       cursor: pointer; list-style: none; }
+  .pp-more > summary::-webkit-details-marker { display: none; }
+  .pp-more > summary::before { content: '\25B8\00A0'; }
+  .pp-more[open] > summary::before { content: '\25BE\00A0'; }
+  .pp-more > summary:hover, .pp-more > summary:focus { color: var(--green-hl); }
+  @media (max-width: 560px) {
+    .pp-name { font-size: 21px; }
+    .pp-head { gap: 10px; }
+    .pp-tile .pp-v { font-size: 17px; }
+  }
   #people-body .who { display: flex; flex-direction: column; gap: 1px; }
   #people-body .who .sub { font-size: 12px; color: var(--ink-dim); }
   /* The SECTION headings only. An unscoped `#game-body h3` also caught the
@@ -643,7 +719,7 @@
 
 <script src="nba_loader.js?v=77aae2564765"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
-<script src="nba_app.js?v=ff3381975e1a"></script>
+<script src="nba_app.js?v=44e0f4f195e2"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script>
 (function () {
@@ -2744,7 +2820,7 @@
   // ----------------------------------------------------------------- player
 
   function factList(bio) {
-    var list = node('ul', 'facts');
+    var list = node('ul', 'pp-meta');
     function add(label, value) {
       if (value === null || value === undefined || value === '') return;
       var item = document.createElement('li');
@@ -2767,7 +2843,26 @@
   /* One table of seasons for one season type, with a career line under it.
    * The career line sums THIS man's rows and nothing else: a split record
    * is linked, never added. */
-  function seasonTable(rows, type) {
+  /* `rate` draws the same table a game rather than a season: the counts
+   * divided by the games they were taken over, to one decimal.
+   *
+   * G and GS are NEVER divided -- "0.0 games a game" is not a number -- and
+   * a count the archive is missing stays a dash rather than becoming 0.0,
+   * which is the trap `perGame` exists to refuse. */
+  function rateText(total, games) {
+    return app.isFiniteNumber(total) ? app.perGameText(total, games) : '\u2014';
+  }
+
+  /* A made-attempted pair a game, to one decimal, keeping the shape the
+   * totals column has. */
+  function rateLine(made, attempted, games) {
+    if (!app.isFiniteNumber(made) && !app.isFiniteNumber(attempted)) {
+      return '\u2014';
+    }
+    return rateText(made || 0, games) + '-' + rateText(attempted || 0, games);
+  }
+
+  function seasonTable(rows, type, rate) {
     var kept = rows.filter(function (row) { return row.type === type; });
     if (!kept.length) return null;
     var wrap = node('div', 'scroll');
@@ -2803,18 +2898,22 @@
       }
       line.appendChild(games);
       line.appendChild(node('td', 'num', row.starts));
-      line.appendChild(node('td', 'num',
-        row.minutes === null ? '—' : Math.round(row.minutes)));
-      line.appendChild(node('td', 'num',
-        app.shotLine(row.field_goals_made, row.field_goals_attempted)));
-      line.appendChild(node('td', 'num',
-        app.shotLine(row.threes_made, row.threes_attempted)));
-      line.appendChild(node('td', 'num',
-        app.shotLine(row.free_throws_made, row.free_throws_attempted)));
+      line.appendChild(node('td', 'num', rate
+        ? rateText(row.minutes, row.games)
+        : (row.minutes === null ? '—' : Math.round(row.minutes))));
+      [['field_goals_made', 'field_goals_attempted'],
+        ['threes_made', 'threes_attempted'],
+        ['free_throws_made', 'free_throws_attempted']].forEach(function (p) {
+          line.appendChild(node('td', 'num', rate
+            ? rateLine(row[p[0]], row[p[1]], row.games)
+            : app.shotLine(row[p[0]], row[p[1]])));
+        });
       ['points', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers']
         .forEach(function (name) {
-          line.appendChild(node('td', 'num',
-            row[name] === null || row[name] === undefined ? '—' : row[name]));
+          line.appendChild(node('td', 'num', rate
+            ? rateText(row[name], row.games)
+            : (row[name] === null || row[name] === undefined
+                ? '—' : row[name])));
         });
       body.appendChild(line);
     });
@@ -2827,16 +2926,20 @@
     footRow.appendChild(node('th', '', ''));
     footRow.appendChild(node('th', 'num', totals.games));
     footRow.appendChild(node('th', 'num', totals.starts));
-    footRow.appendChild(node('th', 'num', Math.round(totals.minutes)));
-    footRow.appendChild(node('th', 'num',
-      app.shotLine(totals.field_goals_made, totals.field_goals_attempted)));
-    footRow.appendChild(node('th', 'num',
-      app.shotLine(totals.threes_made, totals.threes_attempted)));
-    footRow.appendChild(node('th', 'num',
-      app.shotLine(totals.free_throws_made, totals.free_throws_attempted)));
+    footRow.appendChild(node('th', 'num', rate
+      ? rateText(totals.minutes, totals.games)
+      : Math.round(totals.minutes)));
+    [['field_goals_made', 'field_goals_attempted'],
+      ['threes_made', 'threes_attempted'],
+      ['free_throws_made', 'free_throws_attempted']].forEach(function (p) {
+        footRow.appendChild(node('th', 'num', rate
+          ? rateLine(totals[p[0]], totals[p[1]], totals.games)
+          : app.shotLine(totals[p[0]], totals[p[1]])));
+      });
     ['points', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers']
       .forEach(function (name) {
-        footRow.appendChild(node('th', 'num', totals[name]));
+        footRow.appendChild(node('th', 'num', rate
+          ? rateText(totals[name], totals.games) : totals[name]));
       });
     foot.appendChild(footRow);
     table.appendChild(foot);
@@ -3013,21 +3116,377 @@
     });
   }
 
+  /* The curve a season's grades drew, as one line over the games that
+   * drew it.
+   *
+   * `preserveAspectRatio="none"` and a stroke that does not scale with it:
+   * a viewBox left to scale uniformly draws a 1000-unit chart 1000px wide
+   * and centred, which on a 700px panel is a chart with its ends cut off.
+   * Nothing is lettered INSIDE the box for the same reason \u2014 stretched
+   * horizontally, type is unreadable \u2014 so the extremes are said in the
+   * caption under it instead.
+   */
+  var CURVE_WIDTH = 1000;
+  var CURVE_HEIGHT = 132;
+  var CURVE_PAD = 10;
+
+  function ratingCurve(games) {
+    var points = games.filter(function (game) {
+      return app.isFiniteNumber(game.after);
+    });
+    // Two points make a line. One makes a dot, which says nothing a tile
+    // has not already said.
+    if (points.length < 2) return null;
+    var values = points.map(function (game) { return Number(game.after); });
+    var low = Math.min.apply(null, values.concat([0]));
+    var high = Math.max.apply(null, values.concat([0]));
+    // A flat career would divide by zero. Give it a unit of room either
+    // side and it draws as the straight line it is.
+    if (high - low < 0.01) { high += 0.5; low -= 0.5; }
+    var span = high - low;
+    var usable = CURVE_HEIGHT - (CURVE_PAD * 2);
+    function x(index) {
+      return (index / (points.length - 1)) * CURVE_WIDTH;
+    }
+    function y(value) {
+      return CURVE_PAD + ((high - value) / span) * usable;
+    }
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'pp-chart');
+    svg.setAttribute('viewBox', '0 0 ' + CURVE_WIDTH + ' ' + CURVE_HEIGHT);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'His running rating after each graded '
+      + 'game, from '
+      + app.impactText(values[0]) + ' to '
+      + app.impactText(values[values.length - 1])
+      + ' over ' + points.length + ' games.');
+    function make(tag, attrs) {
+      var made = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.keys(attrs).forEach(function (name) {
+        made.setAttribute(name, attrs[name]);
+      });
+      return made;
+    }
+    var line = values.map(function (value, index) {
+      return (index ? 'L' : 'M') + x(index).toFixed(1) + ' '
+        + y(value).toFixed(1);
+    }).join(' ');
+    svg.appendChild(make('path', { class: 'pp-area',
+      d: line + ' L' + CURVE_WIDTH + ' ' + y(0).toFixed(1)
+        + ' L0 ' + y(0).toFixed(1) + ' Z' }));
+    svg.appendChild(make('line', { class: 'pp-zero', x1: 0, x2: CURVE_WIDTH,
+      y1: y(0).toFixed(1), y2: y(0).toFixed(1),
+      'vector-effect': 'non-scaling-stroke' }));
+    svg.appendChild(make('path', { class: 'pp-line', d: line,
+      'vector-effect': 'non-scaling-stroke' }));
+    return svg;
+  }
+
+  /* The one sentence a chart owes: what the line is, and where it ran
+   * between. The dates are the games' own, trimmed of their year the way
+   * every date on this page is. */
+  function curveCaption(games) {
+    var first = String(games[0].date || '').slice(5);
+    var last = String(games[games.length - 1].date || '').slice(5);
+    var values = games.filter(function (game) {
+      return app.isFiniteNumber(game.after);
+    }).map(function (game) { return Number(game.after); });
+    // THE LINE IS THE RUNNING RATING, NOT THE NIGHT. `after` carries
+    // earlier games forward at a falling weight, so its sign disagrees
+    // with that game's own grade in 32,843 of the archive's 85,314 graded
+    // games. A caption reading a point above the rule as a good game
+    // would therefore be wrong on two games in five.
+    return 'His running rating after each graded game, ' + first + ' to '
+      + last + ', between ' + app.impactText(Math.min.apply(null, values))
+      + ' and ' + app.impactText(Math.max.apply(null, values))
+      + '. The dashed rule is league average, so a point above it is a '
+      + 'man rated better than average by that date rather than a good '
+      + 'night: one game\u2019s own impact is the Impact column below.';
+  }
+
   function ratingBlock(host, payload) {
     var rows = app.playerRatings(payload);
     if (!rows.length) return;
+    var log = app.ratingLog(payload);
     host.appendChild(node('h3', 'section', 'Player Elo'));
+    // The newest season's curve FIRST: the shape is what a reader was
+    // reading twenty-two rows of before-and-after for.
+    if (log.length) {
+      var curve = ratingCurve(log[0].games);
+      if (curve) {
+        host.appendChild(curve);
+        host.appendChild(node('p', 'note pp-cap',
+          curveCaption(log[0].games)));
+      }
+    }
     host.appendChild(ratingSeasonTable(rows));
     host.appendChild(node('p', 'note', 'What his club was worth with him on '
       + 'the floor against what it was worth without, per 100 possessions, '
-      + 'from ESPN\u2019s own net points: Impact is the offence and the '
+      + 'from ESPN\u2019s own net points.'));
+    // The rest of the explanation is true and long, and a reader who has
+    // not asked for it should not have to scroll past it to reach a
+    // number. It is one press away and never more.
+    var why = node('details', 'pp-more');
+    why.appendChild(node('summary', '', 'How the rating is measured'));
+    why.appendChild(node('p', 'note', 'Impact is the offence and the '
       + 'defence added, and the Elo is that impact either side of 1500 on '
       + 'the scale the club ratings use. A season reads only the games it '
       + 'has grades for, and what he was in earlier seasons carries '
       + 'forward at a falling weight, so a figure in October is mostly '
       + 'last April\u2019s. Provisional means he is under the minutes a '
       + 'board needs; the number is still the measurement.'));
-    ratingLogTables(host, app.ratingLog(payload));
+    host.appendChild(why);
+    if (!log.length) return;
+    var every = node('details', 'pp-more');
+    every.appendChild(node('summary', '',
+      log.length === 1 && log[0].games.length
+        ? 'Every graded game (' + log[0].games.length + ')'
+        : 'Every graded game'));
+    ratingLogTables(every, log);
+    host.appendChild(every);
+  }
+
+  /* The archive's season types, with the name this page gives each.
+   * ONE list, read by the career tables and by the highs alike: the Cup
+   * final being its own type is the fact both of them turn on, and two
+   * copies of this list would be two chances to disagree about it. */
+  var SEASON_TYPES = [[0, 'Regular season'], [1, 'Playoffs'],
+    [2, 'Play-in'], [3, 'NBA Cup final']];
+
+  function seasonTypeLabel(type) {
+    var found = SEASON_TYPES.filter(function (pair) {
+      return pair[0] === type;
+    })[0];
+    return found ? found[1] : null;
+  }
+
+  /* -------------------------------------------------- derived numbers
+   *
+   * Shooting, as rates the archive does not carry: every one is taken
+   * from the counts in the season rows, which is why the regular season
+   * table and this one can never disagree.
+   */
+  function shootingTable(rows) {
+    var kept = rows.filter(function (row) { return row.type === 0; });
+    if (!kept.length) return null;
+    // One line a season, summed over the clubs he played for in it: a man
+    // traded in February has two rows and one shooting season.
+    var order = [];
+    var bySeason = {};
+    kept.forEach(function (row) {
+      if (!bySeason[row.season]) {
+        bySeason[row.season] = [];
+        order.push(row.season);
+      }
+      bySeason[row.season].push(row);
+    });
+    var wrap = node('div', 'scroll');
+    var table = document.createElement('table');
+    var head = document.createElement('thead');
+    var headRow = document.createElement('tr');
+    [['Season', ''], ['FG%', 'num'], ['3P%', 'num'], ['FT%', 'num'],
+      ['eFG%', 'num'], ['TS%', 'num'], ['3PA share', 'num']]
+      .forEach(function (pair) {
+        headRow.appendChild(node('th', pair[1], pair[0]));
+      });
+    head.appendChild(headRow);
+    table.appendChild(head);
+    function cells(line, totals, tag) {
+      line.appendChild(node(tag, 'num', app.shotPctText(
+        totals.field_goals_made, totals.field_goals_attempted)));
+      line.appendChild(node(tag, 'num', app.shotPctText(
+        totals.threes_made, totals.threes_attempted)));
+      line.appendChild(node(tag, 'num', app.shotPctText(
+        totals.free_throws_made, totals.free_throws_attempted)));
+      line.appendChild(node(tag, 'num',
+        app.pctText(app.effectiveFgPct(totals))));
+      line.appendChild(node(tag, 'num',
+        app.pctText(app.trueShootingPct(totals))));
+      // How much of his shooting was from three, which is the one line
+      // that says how a shot chart changed under him.
+      line.appendChild(node(tag, 'num', app.shotPctText(
+        totals.threes_attempted, totals.field_goals_attempted)));
+    }
+    var body = document.createElement('tbody');
+    order.forEach(function (season) {
+      var line = document.createElement('tr');
+      line.appendChild(node('td', '', loader.seasonLabel(season)));
+      cells(line, app.careerTotals(bySeason[season], 0), 'td');
+      body.appendChild(line);
+    });
+    table.appendChild(body);
+    var career = app.careerTotals(kept, 0);
+    var foot = document.createElement('tfoot');
+    var footRow = document.createElement('tr');
+    footRow.appendChild(node('th', '', career.seasons
+      + (career.seasons === 1 ? ' season' : ' seasons')));
+    cells(footRow, career, 'th');
+    foot.appendChild(footRow);
+    table.appendChild(foot);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  /* The best single game of a career for each of four counts, with the
+   * game itself one press away. Nothing is averaged here and nothing is
+   * rounded: a high is a thing that happened in a game. */
+  function highsTable(payload) {
+    var highs = app.careerHighs(app.playerLog(payload));
+    if (!highs.length) return null;
+    var wrap = node('div', 'scroll');
+    var table = document.createElement('table');
+    var head = document.createElement('thead');
+    var headRow = document.createElement('tr');
+    [['', ''], ['Most', 'num'], ['Season', ''], ['Date', ''],
+      ['Opponent', '']].forEach(function (pair) {
+        headRow.appendChild(node('th', pair[1], pair[0]));
+      });
+    head.appendChild(headRow);
+    table.appendChild(head);
+    var body = document.createElement('tbody');
+    highs.forEach(function (high) {
+      var line = document.createElement('tr');
+      line.appendChild(node('td', '', high.label));
+      line.appendChild(node('td', 'num', high.stat === 'minutes'
+        ? Math.round(high.value) : high.value));
+      line.appendChild(node('td', '', loader.seasonLabel(high.season)
+        + (high.type === SEASON_TYPES[0][0]
+            ? '' : ' ' + (seasonTypeLabel(high.type) || ''))));
+      var when = node('td', '');
+      when.appendChild(linkTo(String(high.date || '').slice(5),
+        function () { openGameById(high.game, high.season); }));
+      line.appendChild(when);
+      var key = teamKeyOf(high.opponent);
+      line.appendChild(node('td', '', (high.home ? 'vs ' : '@ ')
+        + (abbrFor(key) || nameFor(key))));
+      body.appendChild(line);
+    });
+    table.appendChild(body);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  /* --------------------------------------------------- the player's header
+   *
+   * The club he last took the floor for, read off the LAST GAME of the
+   * newest season rather than off a season row: a man traded in February
+   * has two rows for one season and the archive does not order them, so a
+   * row cannot say which club is the current one and a game always can.
+   */
+  function currentClub(payload) {
+    var log = app.playerLog(payload);
+    for (var index = 0; index < log.length; index += 1) {
+      var games = log[index].games;
+      for (var back = games.length - 1; back >= 0; back -= 1) {
+        if (games[back].team) return games[back].team;
+      }
+    }
+    return null;
+  }
+
+  /* The name, the club's mark, and one line of who he is. The club's name
+   * is printed ONCE, under his own, and is the link; repeating it beside
+   * the mark would be the same navigation twice on one line. */
+  function playerHeader(payload, bio) {
+    var head = node('div', 'pp-head');
+    var club = currentClub(payload);
+    var key = club === null ? null : teamKeyOf(club);
+    var mark = key ? teamMark(key, 56) : null;
+    if (mark) head.appendChild(mark);
+    var id = node('div', 'pp-id');
+    id.appendChild(node('h3', 'pp-name', bio.n || 'Unnamed player'));
+    if (key) {
+      var line = node('p', 'pp-club');
+      line.appendChild(linkTo(nameFor(key), function () { openTeam(key); }));
+      id.appendChild(line);
+    }
+    head.appendChild(id);
+    return head;
+  }
+
+  /* His details as a run of label-and-value pairs. Unchanged in substance
+   * from the list this page has always drawn \u2014 only moved under the name,
+   * where it reads as a caption rather than as the page's first content. */
+  function playerMeta(bio) {
+    return factList(bio);
+  }
+
+  function tile(host, label, value, sign) {
+    if (value === null || value === undefined || value === '\u2014') return;
+    var box = node('div', 'pp-tile');
+    box.appendChild(node('span', 'pp-k', label));
+    box.appendChild(node('span',
+      'pp-v' + (sign === undefined || sign === null || !app.isFiniteNumber(sign)
+        ? '' : (Number(sign) > 0 ? ' pos' : (Number(sign) < 0 ? ' neg' : ''))),
+      value));
+    host.appendChild(box);
+  }
+
+  /* The newest season a man actually played, as six tiles.
+   *
+   * A tile is drawn only for a figure the archive MEASURED: zero games
+   * draws no tile at all rather than a tile reading 0.0 a game, which is
+   * the trap `perGame` exists to refuse. The rating's tiles come from the
+   * rating rows and are absent for a man the replay has never reached.
+   */
+  function playerTiles(payload) {
+    var seasons = app.playerSeasons(payload);
+    var regular = seasons.filter(function (row) { return row.type === 0; });
+    if (!regular.length) return null;
+    var latest = regular[0].season;
+    var rows = regular.filter(function (row) { return row.season === latest; });
+    var totals = app.careerTotals(rows, 0);
+    if (!totals.games) return null;
+    var box = document.createDocumentFragment();
+    // An h4 of its own class, never the `h3.section` the tables carry: a
+    // tile row is a caption on the season above the tables, and putting it
+    // in with their headings would make "2026-27" read as another table.
+    box.appendChild(node('h4', 'pp-season', loader.seasonLabel(latest)));
+    var host = node('div', 'pp-tiles');
+    // `/G` on the label, not a word of caption: four of these six are an
+    // average a game and two are not, and a reader must not have to guess
+    // which.
+    tile(host, 'G', String(totals.games));
+    tile(host, 'MIN/G', app.perGameText(totals.minutes, totals.games));
+    tile(host, 'PTS/G', app.perGameText(totals.points, totals.games));
+    tile(host, 'REB/G', app.perGameText(totals.rebounds, totals.games));
+    tile(host, 'AST/G', app.perGameText(totals.assists, totals.games));
+    var ratings = app.playerRatings(payload).filter(function (row) {
+      return row.season === latest;
+    });
+    if (ratings.length) {
+      tile(host, 'Elo', app.playerEloText(ratings[0].elo));
+      tile(host, 'Impact', app.impactText(ratings[0].impact),
+        ratings[0].impact);
+    }
+    box.appendChild(host);
+    return box;
+  }
+
+  /* Totals or per game, over every career table at once.
+   *
+   * The choice is NOT in the URL: it is a way of reading the page a reader
+   * is already on, not a page of its own, and a link to a man should open
+   * on the same table for everybody. It survives moving between players
+   * within a visit and nothing longer.
+   */
+  function rateToggle() {
+    var bar = node('div', 'filters');
+    [['Totals', false], ['Per game', true]].forEach(function (pair) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = pair[0];
+      button.setAttribute('aria-pressed',
+        Boolean(state.playerRates) === pair[1] ? 'true' : 'false');
+      button.addEventListener('click', function () {
+        if (Boolean(state.playerRates) === pair[1]) return;
+        state.playerRates = pair[1];
+        render();
+      });
+      bar.appendChild(button);
+    });
+    return bar;
   }
 
   function playerPanel() {
@@ -3050,8 +3509,10 @@
     }
     var payload = playerPayload(state.player);
     var bio = payload.b || {};
-    host.appendChild(node('h3', '', bio.n || 'Unnamed player'));
-    host.appendChild(factList(bio));
+    host.appendChild(playerHeader(payload, bio));
+    host.appendChild(playerMeta(bio));
+    var tiles = playerTiles(payload);
+    if (tiles) host.appendChild(tiles);
     if (Array.isArray(payload.al) && payload.al.length) {
       // SIX MEN HOLD TWO IDS. The two records are linked and never summed:
       // the archive cannot say which of them holds a given game without
@@ -3074,10 +3535,9 @@
     // The Cup final is its OWN table, never a row of the regular season:
     // the archive keeps it out of won-lost records, so a career line that
     // folded it in would disagree with the standings on the same screen.
-    [[0, 'Regular season'], [1, 'Playoffs'], [2, 'Play-in'],
-      [3, 'NBA Cup final']]
-      .forEach(function (pair) {
-        var built = seasonTable(seasons, pair[0]);
+    if (seasons.length) host.appendChild(rateToggle());
+    SEASON_TYPES.forEach(function (pair) {
+        var built = seasonTable(seasons, pair[0], state.playerRates);
         if (!built) return;
         host.appendChild(node('h3', 'section', pair[1]));
         host.appendChild(built.node);
@@ -3099,6 +3559,26 @@
         + 'before 2015. Nothing here reconciles them: the count shown is '
         + 'the games the archive can show you, and the tooltip says what '
         + 'each side claims.'));
+    }
+    var shooting = shootingTable(seasons);
+    if (shooting) {
+      host.appendChild(node('h3', 'section', 'Shooting'));
+      host.appendChild(shooting);
+      host.appendChild(node('p', 'note', 'Regular seasons only, and every '
+        + 'rate taken here from the counts in the table above rather than '
+        + 'stored: eFG% counts a three as the one and a half field goals '
+        + 'it is worth, TS% is his points against the shots it took to '
+        + 'score them with free throws weighted '
+        + app.FREE_THROW_WEIGHT.toFixed(2) + ', and the last column is how '
+        + 'much of his shooting came from three.'));
+    }
+    var highs = highsTable(payload);
+    if (highs) {
+      host.appendChild(node('h3', 'section', 'Career highs'));
+      host.appendChild(highs);
+      host.appendChild(node('p', 'note', 'The best single game the archive '
+        + 'carries a line for, playoffs and play-in included. A tie goes '
+        + 'to the earlier game.'));
     }
     var log = app.playerLog(payload);
     if (log.length) {

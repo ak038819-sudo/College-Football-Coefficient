@@ -902,6 +902,88 @@
     return value === null ? '—' : (value * 100).toFixed(1) + '%';
   }
 
+  /* ------------------------------------------------- derived shooting
+   *
+   * Every one of these is taken from the COUNTS and never from a stored
+   * rate, for the reason `shotPct` is: the export carries no percentage,
+   * so there is exactly one place in this project each quotient is taken.
+   *
+   * A denominator of zero is MISSING and never zero: a man with no
+   * attempt has no shooting percentage, and 0.0% would be a claim about
+   * shooting he never did.
+   */
+
+  /* Effective field goal percentage: a three counted as the one-and-a-half
+   * field goals it is worth. */
+  function effectiveFgPct(totals) {
+    var attempted = totals && totals.field_goals_attempted;
+    if (!isFiniteNumber(attempted) || attempted <= 0) return null;
+    var made = isFiniteNumber(totals.field_goals_made)
+      ? totals.field_goals_made : 0;
+    var threes = isFiniteNumber(totals.threes_made) ? totals.threes_made : 0;
+    return (made + (0.5 * threes)) / attempted;
+  }
+
+  /* True shooting percentage: points against the shots, free throws
+   * included, that it took to score them. 0.44 is the league's own free
+   * throw weight, the same constant src/nba/export.py prices possessions
+   * with — a figure here must not disagree with one there. */
+  var FREE_THROW_WEIGHT = 0.44;
+
+  function trueShootingPct(totals) {
+    if (!totals) return null;
+    var attempted = isFiniteNumber(totals.field_goals_attempted)
+      ? totals.field_goals_attempted : 0;
+    var throws = isFiniteNumber(totals.free_throws_attempted)
+      ? totals.free_throws_attempted : 0;
+    var shots = 2 * (attempted + (FREE_THROW_WEIGHT * throws));
+    if (shots <= 0 || !isFiniteNumber(totals.points)) return null;
+    return totals.points / shots;
+  }
+
+  function pctText(value) {
+    return value === null || value === undefined
+      ? NO_VALUE : (value * 100).toFixed(1) + '%';
+  }
+
+  /* ------------------------------------------------------- career highs
+   *
+   * The best single game a career holds for each of a few counts, read off
+   * the game log the page already has.
+   *
+   * TIES GO TO THE EARLIER GAME BY DATE and not to the one the log
+   * happens to reach first: the log is grouped by season and then by
+   * season type, so a December regular-season game is read after an April
+   * playoff game of the same season. A high is the first time he did it.
+   * A game the archive has no number for is not a zero and never wins.
+   */
+  var HIGH_STATS = [['points', 'PTS'], ['rebounds', 'REB'],
+    ['assists', 'AST'], ['minutes', 'MIN']];
+
+  function careerHighs(groups) {
+    var best = {};
+    (groups || []).forEach(function (group) {
+      (group.games || []).forEach(function (game) {
+        HIGH_STATS.forEach(function (pair) {
+          var name = pair[0];
+          var value = game[name];
+          if (!isFiniteNumber(value)) return;
+          var held = best[name];
+          if (held && held.value > value) return;
+          if (held && held.value === value
+              && String(held.date || '') <= String(game.date || '')) {
+            return;
+          }
+          best[name] = { stat: name, label: pair[1], value: value,
+            game: game.game, date: game.date, opponent: game.opponent,
+            home: game.home, season: group.season, type: group.type };
+        });
+      });
+    });
+    return HIGH_STATS.map(function (pair) { return best[pair[0]]; })
+      .filter(Boolean);
+  }
+
   /* `6' 9"` from inches. */
   function heightText(inches) {
     if (!isFiniteNumber(inches) || inches <= 0) return null;
@@ -1258,6 +1340,12 @@
     shotLine: shotLine,
     shotPct: shotPct,
     shotPctText: shotPctText,
+    FREE_THROW_WEIGHT: FREE_THROW_WEIGHT,
+    effectiveFgPct: effectiveFgPct,
+    trueShootingPct: trueShootingPct,
+    pctText: pctText,
+    HIGH_STATS: HIGH_STATS,
+    careerHighs: careerHighs,
     heightText: heightText,
     birthplaceText: birthplaceText,
     draftText: draftText,
