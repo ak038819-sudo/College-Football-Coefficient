@@ -232,3 +232,9 @@ data/nba/raw/
 # ESPN's net points, the same way: a season of per-player, per-game grades
 # is a 2 MB parquet refetched by the refresh, not committed.
 data/nba/net_points/
+
+
+# Historical NBA research sources and disposable audit/staging outputs.
+/data/raw/nba/kaggle/
+/data/staging/nba_historical.db*
+/reports/nba_historical/

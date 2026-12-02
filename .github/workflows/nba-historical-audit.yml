@@ -1,0 +1,60 @@
+name: NBA historical audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nba-historical-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install audit dependencies
+        run: python -m pip install --upgrade kaggle -r requirements-dev.txt
+      - name: Run NBA regression and audit tests
+        run: python -m pytest -q tests/test_nba*.py
+      - name: Acquire pinned Kaggle dataset
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE }}
+        run: python -m src.nba.historical_source
+      - name: Audit source files read-only
+        run: python -m src.nba.historical_audit
+      - name: Record run provenance
+        if: always()
+        env:
+          AUDIT_SHA: ${{ github.sha }}
+          AUDIT_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p reports/nba_historical
+          python - <<'PY'
+          import json, os, platform
+          from pathlib import Path
+          from importlib.metadata import distributions
+          Path('reports/nba_historical/run_environment.json').write_text(json.dumps({
+              'commit': os.environ['AUDIT_SHA'], 'run_url': os.environ['AUDIT_RUN'],
+              'python': platform.python_version(),
+              'packages': sorted((d.metadata['Name'], d.version) for d in distributions()),
+              'production_writes': False,
+          }, indent=2))
+          PY
+      - name: Upload reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nba-historical-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/nba_historical/
+          retention-days: 30
+          if-no-files-found: error
