@@ -628,9 +628,14 @@ class TestTheGate:
              'cutoff_minutes': 500.0}))
         assert reasons
 
-    def test_schema_five_is_supported_and_is_the_current_one(self):
-        assert store.SCHEMA_VERSION == 5
-        assert publish_gate.SCHEMA_VERSION == 5
+    def test_schema_six_is_supported_and_is_the_current_one(self):
+        # Pinned to literals, not to the constants, so that bumping a
+        # constant cannot make this pass on its own. 6 is the career
+        # honours (src/nba/awards.py); 5, which the ratings in this file
+        # arrived with, must stay readable.
+        assert store.SCHEMA_VERSION == 6
+        assert publish_gate.SCHEMA_VERSION == 6
+        assert 6 in publish_gate.SUPPORTED_SCHEMA_VERSIONS
         assert 5 in publish_gate.SUPPORTED_SCHEMA_VERSIONS
 
 

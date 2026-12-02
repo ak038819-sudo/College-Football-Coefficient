@@ -116,6 +116,7 @@ jobs:
             tests/test_nba_export.py tests/test_nba_plays.py \
             tests/test_nba_game_export.py \
             tests/test_nba_people.py \
+            tests/test_nba_awards.py \
             tests/test_nba_team_stats.py \
             tests/test_nba_series.py \
             tests/test_nba_win_probability.py -q
@@ -173,6 +174,23 @@ jobs:
           python -m src.nba.people \
             ${{ inputs.people_seasons && format('--seasons {0}', inputs.people_seasons) || '' }} \
             | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Resolve the career honours
+        run: |
+          # The one layer here that does NOT come from the archive's own
+          # feed, which publishes no awards at all: these are HoopsHype's
+          # public list, resolved to a person of ours by name and
+          # quarantined when they cannot be. It is one 1.1 MB file and
+          # needs no key.
+          #
+          # AFTER the people, because every honour is resolved to a person
+          # of ours before it is stored and one that resolves to nobody is
+          # quarantined rather than invented. It writes no file the manifest
+          # names, so an export taken before it has run is still complete --
+          # the summary says the honours are absent rather than passing it
+          # off as a league where nobody won anything.
+          set -o pipefail
+          python -m src.nba.awards | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Load the team box scores
         run: |

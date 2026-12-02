@@ -446,6 +446,26 @@
   .pp-more > summary::before { content: '\25B8\00A0'; }
   .pp-more[open] > summary::before { content: '\25BE\00A0'; }
   .pp-more > summary:hover, .pp-more > summary:focus { color: var(--green-hl); }
+  /* The career honours, as a run of pills under the name. They come from
+     a DIFFERENT source from everything else on this page, so the panel
+     names it rather than letting a badge read like something this archive
+     measured. The Hall of Fame and the anniversary teams take the accent:
+     they are the two honours a career is listed under rather than dated
+     by, and highlighting everything would highlight nothing. */
+  .pp-honours { display: flex; flex-wrap: wrap; gap: 6px;
+                margin: 12px 0 0; padding: 0; list-style: none; }
+  .pp-badge { font-size: 11.5px; line-height: 1; font-weight: 600;
+              letter-spacing: 0.02em; padding: 5px 9px; border-radius: 999px;
+              border: 1px solid var(--line); background: var(--panel-2);
+              color: var(--ink); white-space: nowrap; cursor: help; }
+  .pp-badge.gold { border-color: var(--amber); color: var(--amber); }
+  .pp-badge .pp-n { font-family: var(--font-mono);
+                    font-variant-numeric: tabular-nums; }
+  .pp-source { font-size: 11.5px; color: var(--ink-dim); margin: 6px 0 0; }
+  .pp-rest { margin: 0; padding: 0; list-style: none; font-size: 12.5px;
+             color: var(--ink-dim); }
+  .pp-rest li { margin: 2px 0 0; }
+  .pp-rest b { color: var(--ink); font-weight: 600; }
   @media (max-width: 560px) {
     .pp-name { font-size: 21px; }
     .pp-head { gap: 10px; }
@@ -719,7 +739,7 @@
 
 <script src="nba_loader.js?v=77aae2564765"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
-<script src="nba_app.js?v=44e0f4f195e2"></script>
+<script src="nba_app.js?v=632c6b97b104"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script>
 (function () {
@@ -3412,6 +3432,74 @@
     return factList(bio);
   }
 
+  /* The career honours, as a run of pills.
+   *
+   * WHERE THEY COME FROM IS PART OF THE PANEL. Every other number on this
+   * page is measured from the archive's own feed, which publishes no awards
+   * at all; these are HoopsHype's list, matched to this man by name. The
+   * line under the badges says so, because a badge that looked like one of
+   * our measurements would be the one thing on the page claiming more than
+   * it can show.
+   *
+   * THE WHOLE CAREER, NOT THE ARCHIVE'S SPAN. The archive has nobody
+   * before 2002, and an honour won in 1998 is still his: the badges are a
+   * career, which is why the caption says the span and the tables do not.
+   */
+  function honoursPanel(payload) {
+    var found = app.careerHonours(payload);
+    if (!found.badges.length && !found.other.length) return null;
+    var box = document.createDocumentFragment();
+    if (found.badges.length) {
+      var list = node('ul', 'pp-honours');
+      found.badges.forEach(function (badge) {
+        var pill = node('li', 'pp-badge'
+          + (GOLD_BADGES.indexOf(badge.label) === -1 ? '' : ' gold'));
+        pill.appendChild(document.createTextNode(badge.text));
+        // The tiers and the years, which the pill itself has no room for:
+        // "5x All-NBA" is the count, and a reader who wants to know which
+        // five seasons they were has to be able to find out.
+        pill.setAttribute('title', badge.title);
+        list.appendChild(pill);
+      });
+      box.appendChild(list);
+    }
+    var source = node('p', 'pp-source');
+    source.appendChild(document.createTextNode('Honours as '));
+    var cite = document.createElement('a');
+    cite.href = 'https://github.com/jsierrahoopshype/nba-player-data';
+    cite.rel = 'noopener';
+    cite.target = '_blank';
+    cite.textContent = 'HoopsHype';
+    source.appendChild(cite);
+    source.appendChild(document.createTextNode(' records them, matched to '
+      + 'this man by name. They cover his whole career, including seasons '
+      + 'before this archive begins; nothing here is measured from the '
+      + 'games below.'));
+    box.appendChild(source);
+    if (found.other.length) {
+      var more = node('details', 'pp-more');
+      more.appendChild(node('summary', '', found.other.length === 1
+        ? 'One more honour' : found.other.length + ' more honours'));
+      var rest = node('ul', 'pp-rest');
+      found.other.forEach(function (one) {
+        var line = node('li', '');
+        line.appendChild(node('b', '', one.count > 1
+          ? one.count + 'x ' + one.award : one.award));
+        line.appendChild(document.createTextNode(' \u2014 ' + one.text));
+        rest.appendChild(line);
+      });
+      more.appendChild(rest);
+      box.appendChild(more);
+    }
+    return box;
+  }
+
+  /* The two honours a career is LISTED under rather than dated by. Held
+     here and not in nba_app.js because which badge takes the accent is a
+     question about this page's ink, not about the honours. */
+  var GOLD_BADGES = ['Hall of Fame', 'NBA 75th Anniversary Team',
+    'NBA Top 50'];
+
   function tile(host, label, value, sign) {
     if (value === null || value === undefined || value === '\u2014') return;
     var box = node('div', 'pp-tile');
@@ -3511,6 +3599,8 @@
     var bio = payload.b || {};
     host.appendChild(playerHeader(payload, bio));
     host.appendChild(playerMeta(bio));
+    var honours = honoursPanel(payload);
+    if (honours) host.appendChild(honours);
     var tiles = playerTiles(payload);
     if (tiles) host.appendChild(tiles);
     if (Array.isArray(payload.al) && payload.al.length) {

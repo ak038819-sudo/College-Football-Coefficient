@@ -2640,3 +2640,144 @@ test('a career high ties to the earlier game, whatever order the log is in',
     assert.equal(assists.value, 1);
     assert.equal(assists.game, 'late');
   });
+
+// --- the career honours ---------------------------------------------------
+
+/* `ratedPeople` with honours on 1966 and none on 4066.
+ *
+ * The rows are the shape the export writes, `[award, year]`, and they are
+ * deliberately NOT in order: the panel sorts them, and a fixture already in
+ * order would pass whatever the panel did. */
+function honouredPeople() {
+  const people = ratedPeople();
+  people.detail[1966].aw = [
+    ['All-NBA First Team', 2026],
+    ['All-Star', 2025],
+    ['All-NBA Second Team', 2025],
+    ['Most Valuable Player', 2026],
+    ['Hall of Fame', 2031],
+    ['All-Star', 2026],
+    ['Olympic Gold', 2024],
+    ['Player of the Week', 2026],
+    ['Player of the Week', 2026],
+    ['Citizenship Award', 2025]
+  ];
+  return people;
+}
+
+async function honoursOf(dom, name) {
+  const host = await openPlayerPage(dom, name || 'LeBron James');
+  return {
+    host: host,
+    badges: [...host.querySelectorAll('.pp-badge')].map(node => [
+      node.textContent, node.getAttribute('title'),
+      node.className.indexOf('gold') === -1 ? 'plain' : 'gold'])
+  };
+}
+
+function honouredDom() {
+  return open(undefined, undefined, undefined, undefined, undefined,
+    undefined, honouredPeople(), undefined, true, undefined, true);
+}
+
+test('the honours are badges, counted where there is more than one and '
+  + 'dated where there is one', async () => {
+    const dom = await honouredDom();
+    const found = await honoursOf(dom);
+    assert.deepEqual(found.badges.map(badge => badge[0]), [
+      // The order is the panel's own, not the payload's: the honours a
+      // career is remembered for first.
+      'Hall of Fame',
+      '2025-26 MVP',
+      '2x All-NBA',
+      '2x All-Star',
+      '2024 Olympic Gold']);
+    dom.window.close();
+  });
+
+test('a Hall of Fame year is never drawn as a season', async () => {
+    // The source dates the row by the INDUCTION. "2030-31 Hall of Fame"
+    // would be wrong about the one fact the badge exists to state, so the
+    // year appears in the tooltip and nowhere else.
+    const dom = await honouredDom();
+    const found = await honoursOf(dom);
+    const hall = found.badges.find(badge => badge[0] === 'Hall of Fame');
+    assert.equal(hall[1], 'Hall of Fame (2031)');
+    assert.equal(hall[2], 'gold');
+    // And an Olympic medal is dated by its summer, not by a season either.
+    const olympic = found.badges
+      .find(badge => badge[0].indexOf('Olympic') !== -1);
+    assert.equal(olympic[1], '2024 Olympic Gold');
+    dom.window.close();
+  });
+
+test('a counted badge names its tiers and seasons in the tooltip',
+  async () => {
+    const dom = await honouredDom();
+    const found = await honoursOf(dom);
+    const allNba = found.badges.find(badge => badge[0] === '2x All-NBA');
+    // Oldest first, each with the tier it was: the count is on the pill and
+    // the seasons it stands for have to be findable.
+    assert.equal(allNba[1], '2024-25 All-NBA Second Team, '
+      + '2025-26 All-NBA First Team');
+    dom.window.close();
+  });
+
+test('the panel says where the honours came from', async () => {
+    // Everything else on the page is measured from the archive's own feed,
+    // which publishes no awards at all. A badge that read like one of our
+    // measurements would be the only thing here claiming more than it can
+    // show.
+    const dom = await honouredDom();
+    const found = await honoursOf(dom);
+    const source = found.host.querySelector('.pp-source');
+    assert.ok(source, 'the panel cites nothing');
+    assert.match(source.textContent, /HoopsHype/);
+    assert.match(source.textContent, /whole career/);
+    const link = source.querySelector('a');
+    assert.equal(link.href,
+      'https://github.com/jsierrahoopshype/nba-player-data');
+    dom.window.close();
+  });
+
+test('the honours a career is not remembered by are kept, not badged',
+  async () => {
+    const dom = await honouredDom();
+    const found = await honoursOf(dom);
+    // Forty Players of the Week would bury the MVP, so they go under a
+    // disclosure -- and are still there, because the source carries them.
+    assert.ok(!found.badges.some(badge => /Player of the Week/.test(badge[0])),
+      'a weekly award was badged');
+    const rest = [...found.host.querySelectorAll('.pp-rest li')]
+      .map(node => node.textContent);
+    assert.deepEqual(rest, ['Citizenship Award — 2024-25',
+      // A repeat within one season is counted, never printed twice.
+      '2x Player of the Week — 2025-26 (2)']);
+    dom.window.close();
+  });
+
+test('a player with no honours gets no panel at all', async () => {
+    // Absent must not read as "he won nothing": a payload written before
+    // the honours were loaded has no key, and 4066 has none either way.
+    const dom = await honouredDom();
+    const host = await openPlayerPage(dom, 'Victor Wembanyama');
+    assert.equal(host.querySelectorAll('.pp-badge').length, 0);
+    assert.equal(host.querySelectorAll('.pp-source').length, 0);
+    dom.window.close();
+  });
+
+test('the badges sit under his name and above the season tiles', async () => {
+    const dom = await honouredDom();
+    const found = await honoursOf(dom);
+    const order = [...found.host.children]
+      .map(node => node.className)
+      .filter(name => /pp-head|pp-meta|pp-honours|pp-tiles/.test(name));
+    assert.deepEqual(order,
+      ['pp-head', 'pp-meta', 'pp-honours', 'pp-tiles']);
+    const honours = found.host.querySelector('.pp-honours');
+    const tiles = found.host.querySelector('.pp-tiles');
+    assert.ok(tiles, 'the season tiles are gone');
+    assert.ok(honours.compareDocumentPosition(tiles)
+      & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+    dom.window.close();
+  });
