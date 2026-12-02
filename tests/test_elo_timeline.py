@@ -603,3 +603,90 @@ def test_a_poll_row_carries_first_place_votes_and_a_blank_is_not_a_zero(poll_db)
     rows = [dict(zip(elo_timeline.POLL_ROW_FIELDS, r)) for r in track["rows"][0]]
     assert rows[0]["votes"] == 61
     assert rows[1]["votes"] is None, "not reported is not zero"
+
+
+# --------------------------------------------------------------------------
+# Poll-only seasons: the ballots of a season the ratings do not reach
+# --------------------------------------------------------------------------
+
+def _poll_db(tmp_path, rows):
+    """A database with poll_rankings and a teams table and nothing else."""
+    conn = sqlite3.connect(str(tmp_path / "polls.db"))
+    conn.executescript("""
+        CREATE TABLE teams (team_id INTEGER PRIMARY KEY, team_name TEXT);
+        CREATE TABLE poll_rankings (season_year INTEGER, season_type TEXT,
+            week INTEGER, poll TEXT, rank INTEGER, team_id INTEGER,
+            school TEXT, first_place_votes INTEGER, points REAL);
+        INSERT INTO teams VALUES (87, 'Notre Dame');
+    """)
+    conn.executemany(
+        "INSERT INTO poll_rankings VALUES (?,?,?,?,?,?,?,?,?)", rows)
+    conn.commit()
+    return conn
+
+
+def test_a_season_the_ratings_do_not_reach_still_gets_its_ballots(tmp_path):
+    """AP runs from 1936 and the ratings from 1980, so 44 seasons of ballots
+    had no timeline file to ride in and no season in the menu to be asked
+    for. This payload is that, in the timeline's own shape."""
+    conn = _poll_db(tmp_path, [
+        (1950, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None),
+        (1950, "regular", 2, "ap", 2, None, "Slippery Rock", None, None),
+        (1950, "postseason", 1, "ap", 1, 87, "Notre Dame", 42, None),
+    ])
+    payload = elo_timeline.poll_archive(conn, 1950)
+    assert payload["season"] == 1950
+    assert payload["teams"] == [[87, "Notre Dame", None]], \
+        "a 1950 team is claimed for no conference, because none is known"
+    track = payload["polls"]["ap"]
+    assert len(track["releases"]) == 2 and len(track["rows"]) == 2
+    fields = payload["poll_row_fields"]
+    first = dict(zip(fields, track["rows"][0][0]))
+    assert first["rank"] == 1 and first["votes"] == 30
+    assert payload["teams"][first["team"]][0] == 87, \
+        "a row indexes into this payload's own teams table"
+    unmatched = dict(zip(fields, track["rows"][0][1]))
+    assert unmatched["team"] is None and unmatched["school"] == "Slippery Rock", \
+        "a school that resolves to no team is carried by name, not dropped"
+    conn.close()
+
+
+def test_a_season_with_no_ballots_gets_no_payload_rather_than_an_empty_one(tmp_path):
+    """An empty payload would put the season in the menu with nothing behind
+    it, since the menu is built from the files that exist."""
+    conn = _poll_db(tmp_path, [
+        (1950, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None)])
+    assert elo_timeline.poll_archive(conn, 1949) is None
+    conn.close()
+
+
+def test_only_the_seasons_no_rating_covers_are_offered(tmp_path):
+    conn = _poll_db(tmp_path, [
+        (1950, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None),
+        (1998, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None),
+        (2026, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None),
+    ])
+    assert elo_timeline.poll_only_seasons(conn, {1998, 2026}) == [1950]
+    assert elo_timeline.poll_only_seasons(conn, set()) == [1950, 1998, 2026]
+    conn.close()
+
+
+def test_each_polls_first_season_is_measured_from_the_rows(tmp_path):
+    """The page tells a poll that did not exist yet from a hole in the
+    archive, and the dividing line is read from the data, never written in
+    as a date."""
+    conn = _poll_db(tmp_path, [
+        (1936, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None),
+        (1998, "regular", 2, "ap", 1, 87, "Notre Dame", 30, None),
+        (2014, "regular", 2, "cfp", 1, 87, "Notre Dame", None, None),
+    ])
+    assert elo_timeline.poll_first_seasons(conn) == {"ap": 1936, "cfp": 2014}
+    conn.close()
+
+
+def test_a_database_with_no_poll_table_offers_no_seasons(tmp_path):
+    conn = sqlite3.connect(str(tmp_path / "bare.db"))
+    assert elo_timeline.poll_archive(conn, 1950) is None
+    assert elo_timeline.poll_only_seasons(conn, set()) == []
+    assert elo_timeline.poll_first_seasons(conn) == {}
+    conn.close()

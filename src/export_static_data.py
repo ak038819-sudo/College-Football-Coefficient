@@ -48,7 +48,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from accuracy import build_accuracy  # noqa: E402
 from measure_vs_market import build_report as build_market_report  # noqa: E402
 from coverage import build_coverage  # noqa: E402
-from elo_timeline import build_timeline  # noqa: E402
+from elo_timeline import (build_timeline, poll_archive, poll_first_seasons,  # noqa: E402
+                          poll_only_seasons)
 from build_schedule_strength import build_season as build_schedule_season  # noqa: E402
 from build_adjusted_stats import build_season as build_adjusted_season  # noqa: E402
 from build_awards_payload import build_payload as build_awards_payload  # noqa: E402
@@ -1066,6 +1067,26 @@ def export(conn: sqlite3.Connection, out_dir: Path = OUT_DIR) -> dict:
                       f"(window.__CFB_ELO_TIMELINE__=window.__CFB_ELO_TIMELINE__||{{}})[{season}]", p)
         elo_timeline[str(season)] = f"data/elo_timeline/{season}.js?v={v}"
 
+    # The ballots of a season the ratings do not reach. AP runs from 1936 and
+    # `games` from 1980, so 44 seasons of polls had no file to ride in and no
+    # season in the menu to be asked for. A season is offered to the reader
+    # exactly when its payload is written here -- one source of truth, so a
+    # menu can never name a season with nothing behind it.
+    poll_dir = out_dir / "polls"
+    if poll_dir.exists():
+        shutil.rmtree(poll_dir)                                      # no orphan seasons
+    poll_archive_files = {}
+    rated = {int(season) for season in elo_timeline}
+    for season in poll_only_seasons(conn, rated):
+        payload = poll_archive(conn, season)
+        if not payload:
+            continue
+        poll_dir.mkdir(parents=True, exist_ok=True)
+        v = _write_js(poll_dir / f"{season}.js",
+                      f"(window.__CFB_POLL_ARCHIVE__=window.__CFB_POLL_ARCHIVE__||{{}})[{season}]",
+                      payload)
+        poll_archive_files[str(season)] = f"data/polls/{season}.js?v={v}"
+
     # Schedule strength, one file per season like the Elo timeline above: the
     # whole history is 1.5 MB and the manifest is fetched on every page view,
     # so only the list of seasons goes in it.
@@ -1189,6 +1210,9 @@ def export(conn: sqlite3.Connection, out_dir: Path = OUT_DIR) -> dict:
                 # P1-05/06: which seasons have a week-by-week Elo table, so the view
                 # knows whether it exists before fetching anything.
                 "elo_timeline": elo_timeline,
+                "poll_archive": poll_archive_files,
+                "poll_first": {poll: season for poll, season
+                               in sorted(poll_first_seasons(conn).items())},
                 # Which seasons have a schedule-strength table (played and
                 # remaining), so the view knows before fetching anything.
                 "schedule_strength": schedule_strength,
@@ -1262,6 +1286,7 @@ def main() -> None:
           f"schedule strength {len(m['schedule_strength'])} seasons; "
           f"adjusted stats {len(m['adjusted_stats'])} seasons; "
 
+          f"Poll archive {len(m['poll_archive'])} unrated seasons · "
           f"Elo timeline {len(m['elo_timeline'])} seasons "
           f"({sum((OUT_DIR / 'elo_timeline' / f'{s}.js').stat().st_size for s in m['elo_timeline']):,} bytes)")
 

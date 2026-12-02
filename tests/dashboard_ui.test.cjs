@@ -214,7 +214,49 @@ test('dashboard navigation, discovery, leaders, tools and stadium interactions',
      assert.match(note,new RegExp(titles[key]),'the note names the poll that is missing');
    for (const key of held)
      assert.ok(!new RegExp(titles[key]).test(note),'a poll the archive holds is not called missing');
-   assert.match(note,/1998/);
+   // The note must ACCOUNT for each absent poll, naming either the season
+   // the reader asked for or the season that poll began in. The CFP began in
+   // 2014, so "CFP Rankings for 1998 is not in this export" was the wrong
+   // reason: it implies a hole where there is none.
+   const began=JSON.parse(fs.readFileSync(path.join(root,'ui/data/static_manifest.json'),'utf8')).poll_first||{};
+   for (const key of absent) {
+     if (began[key]!=null && began[key]>1998) {
+       // The CFP began in 2014. Saying its 1998 ranking is "not in this
+       // export" implies a hole in the archive where there is none.
+       assert.match(note,new RegExp(titles[key]+' began in '+began[key]),
+         'a poll that did not exist yet is explained by the season it began');
+       assert.ok(!/not in this export/.test(note),
+         'and is not reported as a gap in the archive');
+     } else {
+       assert.match(note,/1998/,'a release the archive lacks names the season asked for');
+     }
+   }
+  });
+
+  await t.test('a season older than the ratings draws the ballots with no Elo column',async()=>{
+   // The ratings begin in 1980 because `games` does; the AP archive runs from
+   // 1936. Those seasons are offered on this view alone, and an empty Elo
+   // column claiming no opinion would be worse than no column.
+   const archive=JSON.parse(fs.readFileSync(path.join(root,'ui/data/static_manifest.json'),'utf8')).poll_archive||{};
+   const seasons=Object.keys(archive).map(Number).sort((a,b)=>a-b);
+   if (!seasons.length) return;                   // payload not exported in this build
+   const season=seasons[seasons.length-1];
+   await route('#section=rankings&view=top25&season='+season,()=>d.querySelector('.rank-boards')||/ballots/.test(d.querySelector('#content').textContent));
+   await until(w,()=>!new RegExp('Looking for the '+season+' ballots').test(d.querySelector('#content').textContent));
+   const boards=[...d.querySelectorAll('.rank-boards .board-col')];
+   assert.ok(boards.length,'the ballots this archive holds are drawn');
+   for (const b of boards)
+     assert.ok(!/Elo Top 25/.test(b.textContent),'no Elo column for a season with no ratings');
+   assert.equal(d.querySelector('.rank-boards').dataset.boards,String(boards.length));
+   assert.ok(boards.every(b=>b.querySelector('.mini-board li')),'no board is drawn empty');
+   const text=d.querySelector('#content').textContent;
+   assert.match(text,/ratings begin in 1980/,'the page says why the column is absent');
+   // And the menu offers that season HERE and not on a view that needs a rating.
+   const options=()=>[...d.querySelectorAll('#season-select option')].map(o=>Number(o.value));
+   assert.ok(options().includes(season),'the Top 25 menu offers the poll-only season');
+   await route('#section=rankings&view=elo&season='+season,()=>d.querySelector('.elo-table tbody tr'));
+   assert.ok(!options().includes(season),'the Elo menu does not offer a season it cannot rate');
+   assert.ok(Number(d.querySelector('#season-select').value)>season,'and it lands on a rated season');
   });
   await t.test('the Elo page explains each rating, and the detail joins the right team-season',async()=>{
    // The previous subtest may already be on this view, and route() waits for the

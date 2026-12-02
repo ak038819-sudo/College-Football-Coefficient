@@ -1175,3 +1175,60 @@ test('a season-specific rankings view still keeps its season in the route', () =
   assert.equal(route.year, 1980);
   assert.equal(hashFor(route), '#section=rankings&view=conference-elo&season=1980');
 });
+
+// The Top 25 is the one view that reads a season the ratings do not cover: AP
+// ballots run from 1936 and this model's ratings from 1980. Those seasons are
+// offered there and clamped away everywhere else, so no other view can be
+// asked for a season it has nothing to draw.
+const pollConfig = { ...config, pollSeasons: [1936, 1950, 1979] };
+
+test('the Top 25 menu offers a poll-only season and no other view does', () => {
+  const top25 = CfbNav.seasonsFor('rankings', pollConfig, 'top25');
+  assert.deepEqual(top25, [1936, 1950, 1979, 1980, 2024, 2025, 2026]);
+  assert.ok(top25.every((y, i) => i === 0 || y > top25[i - 1]), 'sorted, no duplicate');
+  for (const view of ['elo', 'conference-elo', 'schedule', 'elo-weekly'])
+    assert.deepEqual(CfbNav.seasonsFor('rankings', pollConfig, view), config.yearsAll,
+      view + ' needs a rating, so it is offered only rated seasons');
+  assert.deepEqual(CfbNav.seasonsFor('stats', pollConfig, 'overview'), config.yearsAll);
+  assert.deepEqual(CfbNav.seasonsFor('playoff', pollConfig, 'field'), config.playoffYears);
+});
+
+test('a poll-only season survives in a Top 25 route and is clamped out of the others', () => {
+  const kept = readRoute('#section=rankings&view=top25&season=1950', pollConfig);
+  assert.equal(kept.year, 1950);
+  assert.equal(hashFor(kept), '#section=rankings&view=top25&season=1950');
+  // Switching to a view that needs a rating lands on the latest rated season
+  // rather than on an empty table.
+  const clamped = readRoute('#section=rankings&view=elo&season=1950', pollConfig);
+  assert.equal(clamped.year, 2026);
+  // And with no poll seasons configured at all, nothing changes.
+  assert.equal(readRoute('#section=rankings&view=top25&season=1950', config).year, 2026);
+});
+
+test('the shell hands the subview to seasonsFor, or the menu cannot differ by view', () => {
+  const shell = fs.readFileSync(path.join(__dirname, '../ui/dashboard_shell.html'), 'utf8');
+  assert.match(shell, /CfbNavigation\.seasonsFor\(state\.section, ROUTE_CONFIG, state\.subview\)/);
+  // The season list comes from the payloads that exist, never a year written here.
+  assert.match(shell, /pollSeasons: Object\.keys\(STATIC_MANIFEST\.poll_archive \|\| \{\}\)/);
+});
+
+test('a poll-only season drops a stage, because it has none to rewind to', () => {
+  // Switching the season from a rewound 2026 Top 25 to 1950 used to carry
+  // `stage=w8` across. The staged branch then asked for an Elo timeline that
+  // does not exist for 1950, and since the stage control is not drawn for
+  // such a season the reader could not clear it: a dead end.
+  const stale = readRoute('#section=rankings&view=top25&season=1950&stage=w8', pollConfig);
+  assert.equal(stale.year, 1950);
+  assert.equal(stale.stage, null, 'no stage survives into a season with no timeline');
+  assert.equal(hashFor(stale), '#section=rankings&view=top25&season=1950');
+  // A rated season still rewinds.
+  const kept = readRoute('#section=rankings&view=top25&season=2026&stage=w8', pollConfig);
+  assert.equal(kept.stage, 'w8');
+  assert.equal(hashFor(kept), '#section=rankings&view=top25&season=2026&stage=w8');
+  // The other staged views never reach a poll-only season in the first place:
+  // the season is not in their list, so it is clamped to a rated one and the
+  // stage it asked for still applies. Only the Top 25 could get there.
+  const weekly = readRoute('#section=rankings&view=elo-weekly&season=1950&stage=post', pollConfig);
+  assert.equal(weekly.year, 2026);
+  assert.equal(weekly.stage, 'post');
+});
