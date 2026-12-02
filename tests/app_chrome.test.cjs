@@ -22,12 +22,20 @@ class LocalAssets extends ResourceLoader {
     return Promise.resolve(fs.readFileSync(filename));
   }
 }
-// 500 ticks, not 300: this file boots the whole dashboard once per test, and
-// adding the shared-tabs test was enough to push the section-marking test
-// past a 3s budget on one run while the page was perfectly correct. Waiting
-// longer weakens nothing -- a page that never marks the section still fails.
+// A DEADLINE IN SECONDS, NOT A COUNT OF TICKS. This file boots the whole
+// dashboard once per test, and `node --test` runs every file in parallel, so
+// how much of a 10ms tick is this page's work depends on what the other
+// files are doing on the same two cores. A tick count was therefore a budget
+// that shrank as the suite grew: 300 ticks died once when a test was added
+// here, 500 died on CI when tests were added to ANOTHER file entirely, both
+// times with the page perfectly correct. A wall-clock ceiling cannot be
+// eroded that way, and weakens nothing -- a page that never boots still
+// fails, 30 seconds later.
+const BOOT_CEILING_MS=30000;
 async function until(w,predicate){
-  for(let i=0;i<500;i++){if(predicate()) return;await new Promise(r=>setTimeout(r,10));}
+  const deadline=Date.now()+BOOT_CEILING_MS;
+  while(Date.now()<deadline){if(predicate()) return;await new Promise(r=>setTimeout(r,10));}
+  if(predicate()) return;
   throw new Error('never reached');
 }
 /** The bar is static markup, so it is in the DOM before a single script has
