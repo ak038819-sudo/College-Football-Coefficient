@@ -509,6 +509,12 @@ CREATE TABLE IF NOT EXISTS player_net_points (
     defense_team_possessions REAL,
     -- How this person was resolved: by name, by the games played, or both.
     resolved_by  TEXT    NOT NULL,
+    -- WHERE THE GRADE CAME FROM, and the one column that keeps an estimate
+    -- from passing for a measurement. 'espn-net-points' is ESPN's own,
+    -- published from 2018-19; the two 'estimated-' values are
+    -- src/nba/player_impact.py filling the earlier seasons from the box
+    -- score. The export publishes it per season and the page says it.
+    evidence     TEXT    NOT NULL DEFAULT 'espn-net-points',
     snapshot_id  INTEGER REFERENCES snapshot(snapshot_id),
     PRIMARY KEY (person_key, game_key)
 );

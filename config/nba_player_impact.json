@@ -1,0 +1,306 @@
+{
+  "first_measured_season": 2019,
+  "first_plus_minus_season": 2009,
+  "fit_seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+  ],
+  "fitted_on": "2026-12-02T11:39:30.124338+00:00",
+  "models": {
+    "box_only": {
+      "appearances": 208588,
+      "defense": {
+        "coefficients": [
+          -0.0021422365458892236,
+          0.11743514155345666,
+          -0.13335551104345258,
+          0.24574556009223847,
+          -0.01875271498385366,
+          1.0324507234777274,
+          0.4671520654309167,
+          0.00304801449307916,
+          -0.3576579521817364,
+          -0.0006878129878458327,
+          -0.024278796750380263,
+          0.01758041255305806,
+          0.027594493528709567,
+          -0.02505603983670671,
+          0.02651336173258015,
+          0.02841314200020899,
+          -0.5733703535270676
+        ],
+        "intercept": -2.4888575388655756
+      },
+      "features": [
+        "points_per_36",
+        "rebounds_per_36",
+        "offensive_rebounds_per_36",
+        "defensive_rebounds_per_36",
+        "assists_per_36",
+        "steals_per_36",
+        "blocks_per_36",
+        "turnovers_per_36",
+        "fouls_per_36",
+        "field_goals_made_per_36",
+        "field_goals_attempted_per_36",
+        "threes_made_per_36",
+        "threes_attempted_per_36",
+        "free_throws_made_per_36",
+        "free_throws_attempted_per_36",
+        "minutes",
+        "started"
+      ],
+      "lambda": 50.0,
+      "offense": {
+        "coefficients": [
+          0.43301271011775766,
+          0.05860945880389201,
+          0.40117910953455493,
+          -0.0721917533797179,
+          0.4790253853614432,
+          0.08374756476797161,
+          -0.08431621295119562,
+          -1.035713843447902,
+          -0.03625569101441101,
+          0.9794386606376543,
+          -0.8638051151394135,
+          0.8054143867838184,
+          -0.04365253443195398,
+          0.9149399082503914,
+          -0.6387122482060222,
+          0.02213537845829507,
+          -0.3677192476402639
+        ],
+        "intercept": -4.1421621210179325
+      }
+    },
+    "with_plus_minus": {
+      "appearances": 208588,
+      "defense": {
+        "coefficients": [
+          -0.05207790443549459,
+          0.07475723322034691,
+          -0.12427445481840318,
+          0.17284260749414357,
+          -0.1673893744590617,
+          0.8741119439455148,
+          0.39836730838634077,
+          0.18173863251637762,
+          -0.2893516791467917,
+          -0.13352098757476832,
+          0.09509567461798481,
+          -0.07399663548259623,
+          0.008508502105247645,
+          -0.07738788019051358,
+          0.07322301474432542,
+          -0.009299076209570893,
+          -0.08079841337278762,
+          0.1326147660914304
+        ],
+        "intercept": -0.5515066292823454
+      },
+      "features": [
+        "points_per_36",
+        "rebounds_per_36",
+        "offensive_rebounds_per_36",
+        "defensive_rebounds_per_36",
+        "assists_per_36",
+        "steals_per_36",
+        "blocks_per_36",
+        "turnovers_per_36",
+        "fouls_per_36",
+        "field_goals_made_per_36",
+        "field_goals_attempted_per_36",
+        "threes_made_per_36",
+        "threes_attempted_per_36",
+        "free_throws_made_per_36",
+        "free_throws_attempted_per_36",
+        "minutes",
+        "started",
+        "plus_minus_per_36"
+      ],
+      "lambda": 50.0,
+      "offense": {
+        "coefficients": [
+          0.4225315833290487,
+          0.049651681983822,
+          0.40308515596774885,
+          -0.08749354309726219,
+          0.44782765157216303,
+          0.05051342784773613,
+          -0.09875362392782566,
+          -0.9982080063857968,
+          -0.021918710287004865,
+          0.9515579612612061,
+          -0.8387492978724257,
+          0.7861930427633615,
+          -0.047658542651164294,
+          0.9039558426112313,
+          -0.6289082380432862,
+          0.014219863211478077,
+          -0.2643320461567321,
+          0.027834857051117858
+        ],
+        "intercept": -3.7355265161342097
+      }
+    }
+  },
+  "source": "espn-analytics-net-points",
+  "validation": {
+    "box_only": [
+      {
+        "appearances": 25971,
+        "measured_rating_spread": 4.841397473650303,
+        "people": 530,
+        "rating_correlation": 0.6998211185361324,
+        "rating_rmse_impact": 3.551724030137201,
+        "season": 2019
+      },
+      {
+        "appearances": 22303,
+        "measured_rating_spread": 3.6904186209834147,
+        "people": 528,
+        "rating_correlation": 0.7470031800376722,
+        "rating_rmse_impact": 2.5685828972587355,
+        "season": 2020
+      },
+      {
+        "appearances": 22959,
+        "measured_rating_spread": 4.594729084139084,
+        "people": 540,
+        "rating_correlation": 0.907893143290568,
+        "rating_rmse_impact": 1.9324747508506614,
+        "season": 2021
+      },
+      {
+        "appearances": 25941,
+        "measured_rating_spread": 5.238957712021372,
+        "people": 604,
+        "rating_correlation": 0.8167892062169577,
+        "rating_rmse_impact": 3.0235412539165014,
+        "season": 2022
+      },
+      {
+        "appearances": 25807,
+        "measured_rating_spread": 3.9092437068244457,
+        "people": 539,
+        "rating_correlation": 0.799297087160584,
+        "rating_rmse_impact": 2.4110052875611956,
+        "season": 2023
+      },
+      {
+        "appearances": 26251,
+        "measured_rating_spread": 4.829087984505316,
+        "people": 571,
+        "rating_correlation": 0.8041370051186987,
+        "rating_rmse_impact": 2.8984132991044,
+        "season": 2024
+      },
+      {
+        "appearances": 26185,
+        "measured_rating_spread": 4.247107644810275,
+        "people": 569,
+        "rating_correlation": 0.8292443364015731,
+        "rating_rmse_impact": 2.3854578210139596,
+        "season": 2025
+      },
+      {
+        "appearances": 26496,
+        "measured_rating_spread": 3.749919574246322,
+        "people": 582,
+        "rating_correlation": 0.8352563974380013,
+        "rating_rmse_impact": 2.149340774623987,
+        "season": 2026
+      },
+      {
+        "appearances": 6675,
+        "measured_rating_spread": 5.917347431233923,
+        "people": 484,
+        "rating_correlation": 0.815939988173167,
+        "rating_rmse_impact": 3.4370950581044983,
+        "season": 2027
+      }
+    ],
+    "with_plus_minus": [
+      {
+        "appearances": 25971,
+        "measured_rating_spread": 4.841397473650303,
+        "people": 530,
+        "rating_correlation": 0.7544578579417663,
+        "rating_rmse_impact": 3.2148825576578273,
+        "season": 2019
+      },
+      {
+        "appearances": 22303,
+        "measured_rating_spread": 3.6904186209834147,
+        "people": 528,
+        "rating_correlation": 0.8703947932291556,
+        "rating_rmse_impact": 1.8755772388135368,
+        "season": 2020
+      },
+      {
+        "appearances": 22959,
+        "measured_rating_spread": 4.594729084139084,
+        "people": 540,
+        "rating_correlation": 0.945694986856067,
+        "rating_rmse_impact": 1.5118633367967225,
+        "season": 2021
+      },
+      {
+        "appearances": 25941,
+        "measured_rating_spread": 5.238957712021372,
+        "people": 604,
+        "rating_correlation": 0.8883620679322567,
+        "rating_rmse_impact": 2.4345836481301193,
+        "season": 2022
+      },
+      {
+        "appearances": 25807,
+        "measured_rating_spread": 3.9092437068244457,
+        "people": 539,
+        "rating_correlation": 0.9038801323074287,
+        "rating_rmse_impact": 1.6984485542082097,
+        "season": 2023
+      },
+      {
+        "appearances": 26251,
+        "measured_rating_spread": 4.829087984505316,
+        "people": 571,
+        "rating_correlation": 0.8978128120546214,
+        "rating_rmse_impact": 2.1576761172423224,
+        "season": 2024
+      },
+      {
+        "appearances": 26185,
+        "measured_rating_spread": 4.247107644810275,
+        "people": 569,
+        "rating_correlation": 0.9161299810407428,
+        "rating_rmse_impact": 1.7329872000934405,
+        "season": 2025
+      },
+      {
+        "appearances": 26496,
+        "measured_rating_spread": 3.749919574246322,
+        "people": 582,
+        "rating_correlation": 0.928771204179293,
+        "rating_rmse_impact": 1.475028368492899,
+        "season": 2026
+      },
+      {
+        "appearances": 6675,
+        "measured_rating_spread": 5.917347431233923,
+        "people": 484,
+        "rating_correlation": 0.9037470845786515,
+        "rating_rmse_impact": 2.541699181744401,
+        "season": 2027
+      }
+    ]
+  }
+}

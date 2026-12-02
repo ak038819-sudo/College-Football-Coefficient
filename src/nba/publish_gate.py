@@ -40,8 +40,8 @@ from pathlib import Path
 # no manifest key: a player with an honour gains an `aw` entry in his own
 # payload and a player without one gains nothing, so an export written
 # before `awards.py` ran is still a complete export of what it claims.
-SCHEMA_VERSION = 6
-SUPPORTED_SCHEMA_VERSIONS = (1, 2, 3, 4, 5, 6)
+SCHEMA_VERSION = 7
+SUPPORTED_SCHEMA_VERSIONS = (1, 2, 3, 4, 5, 6, 7)
 
 # The Charlotte expansion team arrived in 2004-05, taking the league from 29
 # franchises to 30. Measured from the archive, not recalled: every schedule

@@ -431,10 +431,18 @@ def player_ratings(connection, season):
     if not ranked:
         return None
     config = json.loads(model['config']) if model else {}
+    evidence = player_elo.season_evidence(connection).get(int(season))
+    accuracy = (config.get('estimate_accuracy') or {}).get(evidence)
     return dict(
         season=season,
         as_of=rows[0]['as_of'],
         model=player_elo.MODEL_NAME,
+        # WHERE THE SEASON'S GRADES CAME FROM, and what an estimate has
+        # been measured to be worth. A page that drew an estimate and a
+        # measurement the same way would be the one thing this layer must
+        # not do, so the payload makes the difference impossible to miss.
+        evidence=evidence,
+        estimate_accuracy=accuracy,
         # What a reader needs to know the number means: the cutoff the
         # board was drawn at, and the scale 1500 sits on.
         cutoff_minutes=config.get('eligible_minutes'),
@@ -496,7 +504,8 @@ def coverage_row(connection, season, games, rows, *, complete=True,
             ranked=player_elo_board['ranked'],
             provisional=player_elo_board['provisional'],
             graded=player_elo_graded(connection, season),
-            cutoff_minutes=player_elo_board['cutoff_minutes'])),
+            cutoff_minutes=player_elo_board['cutoff_minutes'],
+            evidence=player_elo_board.get('evidence'))),
         season=season,
         season_label=season_label(season),
         teams=season_teams(connection, season),

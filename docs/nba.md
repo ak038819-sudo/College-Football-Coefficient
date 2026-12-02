@@ -1018,11 +1018,19 @@ instead. It stands as its own measurement — the only check here on the
 stint archive the handoff quotes, which is keyed by NBA.com game ids, a
 provider unreachable from here and from Actions.
 
+It also settled, by measurement, whether a lineup rebuild could reach the
+seasons ESPN never graded. It cannot: the feed's substitution record is
+only complete from 2017-18, one season earlier than the measured grades
+themselves. The numbers are under "The seasons before 2018-19" below.
+
 # The player rating
 
-`src/nba/net_points.py` imports ESPN's per-player, per-game net points;
-`src/nba/player_elo.py` walks them into one rating a player;
-`#section=people&view=elo` and the player pages draw it. Schema 5.
+`src/nba/net_points.py` imports ESPN's per-player, per-game net points for
+the seasons ESPN publishes them, 2018-19 onward; `src/nba/player_impact.py`
+ESTIMATES the same two grades from the box score for 2001-02 to 2017-18;
+`src/nba/player_elo.py` walks both into one rating a player;
+`#section=people&view=elo` and the player pages draw it. Schema 7 — the
+`evidence` column on `player_net_points` is what keeps the two apart.
 
 ## It is a weighted average, not an Elo update
 
@@ -1070,13 +1078,18 @@ season from nothing is about half again as wrong about what comes next,
 which is why `offseason_retention` is not a thing here: the half-life does
 it, in possessions rather than in months.
 
-The middle column is what a short history costs, and why the replay now
-starts at **2018-19** rather than 2023-24: the replay's own first season
-has no memory to carry, so 2023-24 scored no better than a reset until the
-five earlier seasons were put behind it. A season that already had three
-seasons behind it does not move, which is the same point from the other
-side — the gain is in the early seasons and in every career that began
-before 2023.
+The middle column is what a short history costs, and why the replay moved
+back to **2018-19** rather than 2023-24: the replay's own first season has
+no memory to carry, so 2023-24 scored no better than a reset until the five
+earlier seasons were put behind it. A season that already had three seasons
+behind it does not move, which is the same point from the other side — the
+gain is in the early seasons and in every career that began before 2023.
+
+**The replay now starts at 2001-02**, because the estimated grades below
+reach that far. The same point applies: a career that began in 2003-04 is
+one curve rather than a man arriving fully formed in 2018. It buys history
+on the pages, not a better rating for a current player — `next_window_error`
+has already saturated by three seasons of history.
 
 ## The crosswalk, which is the part that can silently lie
 
@@ -1142,8 +1155,8 @@ time**, saying so: six minutes of net points can read as +22.
 
 ## What reconciles, and what does not
 
-The grades cover **nine seasons, 2018-19 through 2026-27**, which is the
-archive's own floor: ESPN publishes net points from 2018-19 and
+The MEASURED grades cover **nine seasons, 2018-19 through 2026-27**, which
+is ESPN's own floor: it publishes net points from 2018-19 and
 `player_box/season=2018` does not exist. Every regular-season game of
 every finished season is graded.
 
@@ -1157,6 +1170,127 @@ the per-100 rate agrees to 0.001 in every season from 2018-19 to 2024-25
 has since revised some of them, so 387 of 452 players agree and the worst
 is 0.87 per 100. A replay over it is reproducible from this archive but is
 not ESPN's current published season number.
+
+## The seasons before 2018-19, which are estimated and say so
+
+ESPN measured nobody's net points before 2018-19 and no second provider
+can be reached from here, so the seventeen earlier seasons of the archive
+carry grades ESTIMATED from the box-score line by `player_impact.py`,
+against coefficients `fit_player_impact.py` fitted on the nine measured
+seasons and committed to `config/nba_player_impact.json`. Nothing is
+fitted at refresh time; the workflow only evaluates.
+
+**Three tiers, and the page names which one a season is on:**
+
+| seasons | evidence | what it is |
+| --- | --- | --- |
+| 2018-19 → now | `espn-net-points` | ESPN's own measurement |
+| 2008-09 → 2017-18 | `estimated-box-and-plus-minus` | our model, box line + plus/minus |
+| 2001-02 → 2007-08 | `estimated-box` | our model, box line alone |
+
+The split at 2008-09 is the feed's, not a preference: `person_game.plus_minus`
+is populated for every appearance from 2008-09 and for **exactly zero rows**
+before it.
+
+### What it is worth, measured by holding a season out
+
+Each of the nine measured seasons is held out in turn, the model is fitted
+on the other eight, that season's grades are estimated game by game, the
+REPLAY is run on them, and the rating each man ends the season on is
+compared with the rating ESPN's own grades give him. A rating, not a
+regression residual:
+
+| model | rating r, median (range) | error, median (range) |
+| --- | --- | --- |
+| box line + plus/minus | 0.90 (0.75 – 0.95) | 1.88 (1.48 – 3.21) |
+| box line alone | 0.82 (0.70 – 0.91) | 2.57 (1.93 – 3.55) |
+
+484 to 604 men a season, error in impact points. At 25 Elo a point of
+impact, the better model typically lands within about 47 Elo of the
+measured rating and the plainer one within about 64. The page quotes the
+MEDIANS: a model that advertised its best held-out season would be quoting
+a number it cannot stand behind.
+
+**Offence is nearly solved and defence is not.** At season level the box
+line predicts the offensive half at r = 0.95 and the defensive half at
+0.56; plus/minus lifts defence to 0.83. So the defensive column of
+2001-08 is the weakest number published anywhere in this archive, and the
+player page says so in those words.
+
+**An estimate does not reach the extremes.** Estimated seasons' ratings
+have nearly the spread of measured ones (sd 1.63–1.90 against 1.95–2.13 in
+impact) but much lower MAXIMA: 3.0–4.4 box-only against 8–9.5 measured. A
+conditional mean cannot produce an outlier it was fitted to average over,
+so the best man in 2003-04 reads lower than the best man in 2018-19 for a
+reason that is about the model and not about the player. The two are not
+one ruler and the board says so above the numbers.
+
+### Why not rebuild the lineups instead
+
+Because it reaches exactly one season further back than the measured
+grades already do. `analysis/nba_lineups/collect.py` run over 40-game
+samples a season:
+
+| season | stints verified | games whose minutes agree |
+| --- | --- | --- |
+| 2003-04 | 0.0% | 0 / 36 |
+| 2007-08 | 0.0% | 0 / 37 |
+| 2010-11 | 0.2% | 0 / 40 |
+| 2014-15 – 2016-17 | 0.0% | 0 / 40 |
+| 2017-18 | 85.0% | 31 / 38 |
+| 2018-19 | 94.0% | 34 / 38 |
+| 2022-23 | 96.8% | 38 / 40 |
+
+Not a strict-threshold artefact: in 2016-17 a median of ELEVEN players a
+game end up adrift of the box score, the worst by a median of 21 minutes,
+and not one of 40 games came within 10 of agreeing; in 2018-19 the median
+is zero. The substitution ROW FORMAT is fine back to 2001-02 — both
+athletes are named on 99.5–100% of rows in every season probed — which is
+the thing that first looked like coverage and is not. **Completeness of the
+substitution record, not the shape of a row, is the binding constraint**,
+and it only becomes complete in 2017-18.
+
+### Three decisions inside the estimate
+
+- **It is fitted per GAME, not per season.** A per-season model would have
+  produced a number with no game to attach it to, and the replay, the
+  career curve, the game log and the board all read per-game grades. 208,588
+  measured appearances to fit on.
+- **The rate is predicted directly; possessions are only exposure.** A
+  grade is net points per 100 possessions and the model predicts that rate,
+  so the estimated possession count never divides the number itself. It is
+  what the replay's half-life weighs a game by. Minutes over 48 times the
+  team's box-score possessions reproduces ESPN's own on-floor count at
+  r = 0.992 over 60,000 appearances, 4% high. A 4% error in a decay weight
+  is immaterial; a 4% error in a rate would not be.
+- **THE TURNOVER COLUMN IS `possession_turnovers`, NOT `total_turnovers`.**
+  2001-02 to 2011-12 set `team_turnovers` to a copy of `turnovers`, so
+  their `total_turnovers` counts the team's turnovers twice — 28.9 a game
+  against a true 14.5. Reading the raw total would have inflated every
+  possession count of those ten seasons by about 15%, which is precisely
+  the span this layer exists to fill. The archive already derives the right
+  column per season; this reads it.
+
+Two feature sets were measured and **rejected**: form (a man's recent
+grades) scored worse than the box line alone, r 0.80 against 0.93; and
+each side's pre-game club rating plus the home flag moved the held-out
+rating correlation by 0.001–0.009, which is nothing.
+
+### The line an estimate may not cross
+
+Every estimated row carries `evidence`, the export publishes it per season
+in the manifest's coverage, and the page reads it from there — the manifest
+and not the payload, because a career table spans twenty-six seasons and
+cannot fetch twenty-six payloads to mark its rows. `replace_season` deletes
+`WHERE evidence != 'espn-net-points'`, so a refresh can never estimate over
+a measurement. The column's DEFAULT is `'espn-net-points'`, which is what
+made the migration of the nine existing seasons safe.
+
+On the page: an estimated season's board carries a warning **above** the
+table and not below it (a 320-row board puts anything underneath it past
+the fold), an estimated row of a career table is marked `estimated`
+alongside `provisional`, and a man whose whole career predates 2018-19
+gets a line saying every season of it is estimated.
 
 ## Two things the gates will not let through
 

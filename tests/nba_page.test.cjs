@@ -353,14 +353,17 @@ function playerRatings(options) {
     // the board may not rank.
     player(9001, 2053.1, 22.13, 25.59, -3.46, 18, 'provisional')
   ];
-  return {
+  return Object.assign({
     season: 2026, as_of: '2026-11-13T00:00:00+00:00',
     model: 'player-net-points', cutoff_minutes: 500,
-    display_scale: 25, half_life_possessions: 2000, first_season: 2024,
+    display_scale: 25, half_life_possessions: 2000, first_season: 2002,
+    // WHICH KIND OF GRADE the season's board was built from, which the
+    // export has published per season since the estimated seasons landed.
+    evidence: 'espn-net-points', estimate_accuracy: null,
     ranked: players.filter(one => one.status === 'rated').length,
     provisional: players.filter(one => one.status === 'provisional').length,
     players: players
-  };
+  }, opts.board || {});
 }
 
 function site(overrides, schedule, standings, past, detail, folk, bracket,
@@ -405,7 +408,11 @@ function site(overrides, schedule, standings, past, detail, folk, bracket,
     payload.coverage[0].player_elo = {
       ranked: board.ranked, provisional: board.provisional,
       graded: board.players.length,
-      cutoff_minutes: board.cutoff_minutes };
+      cutoff_minutes: board.cutoff_minutes,
+      // The page reads the EVIDENCE from here and not from the payload,
+      // because a career table spans every season of the archive and must
+      // mark its rows without fetching twenty-six payloads to do it.
+      evidence: board.evidence || null };
   }
   payload.seasons = { 2026: 'seasons/2026.js?v=' + stamp(seasonText) };
   // A second season, so the picker has something to pick between and a deep
@@ -420,8 +427,16 @@ function site(overrides, schedule, standings, past, detail, folk, bracket,
         : null);
     fs.writeFileSync(path.join(data, '2025.js'), pastText);
     payload.seasons[2025] = 'seasons/2025.js?v=' + stamp(pastText);
-    payload.coverage = payload.coverage.concat([Object.assign(
-      {}, payload.coverage[0], { season: 2025, season_label: '2024-25' })]);
+    const earlier = Object.assign(
+      {}, payload.coverage[0], { season: 2025, season_label: '2024-25' });
+    // The earlier season may stand on other evidence than the later one,
+    // which is the whole point of a career spanning 2018-19.
+    if (earlier.player_elo && rating && rating !== true
+        && rating.past_evidence !== undefined) {
+      earlier.player_elo = Object.assign({}, earlier.player_elo,
+        { evidence: rating.past_evidence });
+    }
+    payload.coverage = payload.coverage.concat([earlier]);
   }
   payload.files = { teams: 'teams.js?v=' + stamp(teamsText),
     history: 'history.js?v=' + stamp(historyText) };
@@ -2388,6 +2403,162 @@ test('the first graded game of a career shows no rating before it',
     assert.deepEqual(cells.slice(3), ['—', '+5.02', '—']);
     dom.window.close();
   });
+
+/* --- an estimate must never read as a measurement ----------------------
+ *
+ * ESPN publishes the net points this rating is measured from only from
+ * 2018-19. The seasons before it are estimated from the box score by a
+ * model of ours, and the ONE property these tests defend is that a reader
+ * is never shown an estimate that looks measured. The fixture's season
+ * stays 2025-26 throughout -- what is under test is the copy the evidence
+ * drives, not the label.
+ */
+
+test('an estimated season says so on the board, with its measured error',
+  async () => {
+    const rating = playerRatings({ board: {
+      evidence: 'estimated-box',
+      estimate_accuracy: { held_out_seasons: 9, rating_correlation: 0.816,
+        rating_rmse_impact: 2.57 } } });
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true, undefined, undefined, undefined, rating);
+    const host = await openBoard(dom);
+    assert.match(host.textContent, /THIS SEASON IS ESTIMATED, NOT MEASURED/);
+    assert.match(host.textContent, /estimated from the box score/);
+    // Its own held-out measurement, in the units the page shows: r to two
+    // places, and 2.57 impact x 25 Elo a point = 64 Elo.
+    assert.match(host.textContent, /correlation of 0\.82/);
+    assert.match(host.textContent, /typical error of 64 Elo/);
+    // And the sentence that would be a lie: these are not ESPN's numbers.
+    assert.ok(!/from ESPN\u2019s own net points/.test(host.textContent),
+      'an estimated board credited ESPN with the measurement');
+    // A conditional mean does not reach the extremes a measurement does,
+    // which is why the two boards are not one ruler.
+    assert.match(host.textContent, /not the same\s+ruler/);
+    dom.window.close();
+  });
+
+test('the estimate warning comes before the numbers, never after',
+  async () => {
+    // A board can run to three hundred rows. A caveat underneath it is one
+    // a reader reaches only by scrolling the whole season, which is not a
+    // caveat at all -- this was the page as first built, and the fix is
+    // the order these nodes go in.
+    const rating = playerRatings({ board: { evidence: 'estimated-box' } });
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true, undefined, undefined, undefined, rating);
+    const host = await openBoard(dom);
+    const nodes = [...host.querySelectorAll('p, table')];
+    const warning = nodes.findIndex(
+      one => /THIS SEASON IS ESTIMATED/.test(one.textContent));
+    const table = nodes.findIndex(one => one.tagName === 'TABLE');
+    assert.ok(warning >= 0 && table >= 0, 'the board drew no warning');
+    assert.ok(warning < table,
+      'the warning came after the table a reader must scroll past');
+    dom.window.close();
+  });
+
+test('a player page warns above his seasons too', async () => {
+  const rating = playerRatings({ board: { evidence: 'estimated-box' } });
+  rating.past_evidence = 'estimated-box';
+  const dom = await open(undefined, undefined, undefined, undefined,
+    true, undefined, ratedPeople(), undefined, undefined, undefined,
+    rating);
+  const host = await openPlayerPage(dom, 'LeBron James');
+  const table = [...host.querySelectorAll('table')].find(
+    node => /ELO|Elo/.test(node.querySelector('thead').textContent));
+  const warning = [...host.querySelectorAll('p')].find(
+    node => /Every season here is ESTIMATED/.test(node.textContent));
+  assert.ok(warning, 'no warning on a career of estimates');
+  // Node.DOCUMENT_POSITION_FOLLOWING: the table comes after the warning.
+  assert.equal(warning.compareDocumentPosition(table) & 4, 4);
+  dom.window.close();
+});
+
+test('a measured season claims nothing about estimates', async () => {
+  const dom = await open(undefined, undefined, undefined, undefined,
+    undefined, undefined, true, undefined, undefined, undefined, true);
+  const host = await openBoard(dom);
+  assert.match(host.textContent, /from ESPN\u2019s own net points/);
+  assert.ok(!/ESTIMATED/.test(host.textContent),
+    'a measured board was marked estimated');
+  dom.window.close();
+});
+
+test('a season with no estimate measured carries no accuracy claim',
+  async () => {
+    // The model is committed with its validation, but an export written
+    // without it must still draw: a missing number is a sentence left out,
+    // never a NaN on the page.
+    const rating = playerRatings({ board: { evidence: 'estimated-box',
+      estimate_accuracy: null } });
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true, undefined, undefined, undefined, rating);
+    const host = await openBoard(dom);
+    assert.match(host.textContent, /THIS SEASON IS ESTIMATED/);
+    assert.ok(!/correlation of/.test(host.textContent));
+    assert.ok(!/NaN/.test(host.textContent));
+    dom.window.close();
+  });
+
+test('a career spanning both marks only the estimated seasons', async () => {
+  // LeBron's fixture holds 2025-26 and 2024-25. The manifest is told the
+  // later season was measured and the earlier one estimated, which is what
+  // a career crossing 2018-19 looks like.
+  const rating = playerRatings({ board: { evidence: 'espn-net-points' } });
+  rating.past_evidence = 'estimated-box';
+  const dom = await open(undefined, undefined, undefined, undefined,
+    true, undefined, ratedPeople(), undefined, undefined, undefined,
+    rating);
+  const host = await openPlayerPage(dom, 'LeBron James');
+  const table = [...host.querySelectorAll('table')].find(
+    node => /ELO|Elo/.test(node.querySelector('thead').textContent));
+  const marks = [...table.querySelectorAll('tbody tr')].map(row => {
+    const cells = [...row.querySelectorAll('td')];
+    return [cells[0].textContent, cells[cells.length - 1].textContent];
+  });
+  assert.deepEqual(marks, [['2025-26', ''], ['2024-25', 'estimated']]);
+  assert.match(host.textContent, /1 of these seasons are ESTIMATED/);
+  // The weakest number on the page, named: there is no plus/minus in this
+  // archive before 2008-09 either.
+  assert.match(host.textContent, /2008-09/);
+  dom.window.close();
+});
+
+test('a career entirely before 2018-19 says every season is estimated',
+  async () => {
+    const rating = playerRatings({ board: { evidence: 'estimated-box' } });
+    rating.past_evidence = 'estimated-box-and-plus-minus';
+    const dom = await open(undefined, undefined, undefined, undefined,
+      true, undefined, ratedPeople(), undefined, undefined, undefined,
+      rating);
+    const host = await openPlayerPage(dom, 'LeBron James');
+    assert.match(host.textContent, /Every season here is ESTIMATED/);
+    const table = [...host.querySelectorAll('table')].find(
+      node => /ELO|Elo/.test(node.querySelector('thead').textContent));
+    assert.deepEqual([...table.querySelectorAll('tbody tr')].map(row => {
+      const cells = [...row.querySelectorAll('td')];
+      return cells[cells.length - 1].textContent;
+    }), ['estimated', 'estimated']);
+    dom.window.close();
+  });
+
+test('a provisional row in an estimated season says both', async () => {
+  // Two different things a reader has to know about one number, and a row
+  // that dropped either would read as the other.
+  const people = ratedPeople();
+  people.detail[1966].r = [
+    [2026, 1733.4, 9.3, 8.14, 1.16, 2262, 68, 4724, 'provisional']];
+  const rating = playerRatings({ board: { evidence: 'estimated-box' } });
+  const dom = await open(undefined, undefined, undefined, undefined,
+    undefined, undefined, people, undefined, undefined, undefined, rating);
+  const host = await openPlayerPage(dom, 'LeBron James');
+  const table = [...host.querySelectorAll('table')].find(
+    node => /ELO|Elo/.test(node.querySelector('thead').textContent));
+  const cells = [...table.querySelectorAll('tbody tr td')];
+  assert.equal(cells[cells.length - 1].textContent, 'provisional, estimated');
+  dom.window.close();
+});
 
 test('a player the replay never reached gets no rating block', async () => {
   const dom = await open(undefined, undefined, undefined, undefined,

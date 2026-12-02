@@ -593,6 +593,15 @@
     border-radius: 8px;
   }
   .note { font-size: 12px; color: var(--ink-dim); margin: 8px 0 0; }
+  /* A note a reader must not skim past: the one above an estimated
+     season's board. Full ink and a rule down its edge, because the rest of
+     the notes on this page are deliberately quiet and a quiet warning
+     beside three hundred confident numbers is not a warning. Both themes
+     take their colours from the tokens, so it is legible in each. */
+  .note.warn {
+    color: var(--ink); border-left: 3px solid var(--amber);
+    padding: 6px 0 6px 10px; margin: 10px 0 12px; max-width: 70ch;
+  }
 
   /* The game context line: three or four short facts under a card, which is
      where weather, rest and the posted line belong. Dim, because the score is
@@ -767,7 +776,7 @@
   </section>
 </div>
 
-<script src="nba_loader.js?v=75715760e5db"></script>
+<script src="nba_loader.js?v=ed48df556ab1"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="nba_app.js?v=632c6b97b104"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
@@ -982,6 +991,63 @@
       }
     }
     return false;
+  }
+
+  /* WHICH EVIDENCE a season's rating stands on, from the MANIFEST, so a
+   * season table spanning the archive can mark each row without waiting on
+   * twenty-six payloads. 'espn-net-points' is ESPN's own measurement, from
+   * 2018-19; the two 'estimated-' values are this project's model filling
+   * the earlier seasons from the box score. Null where the season was
+   * never replayed. */
+  var MEASURED_EVIDENCE = 'espn-net-points';
+
+  function evidenceOf(season) {
+    var rows = (state.manifest && state.manifest.coverage) || [];
+    for (var i = 0; i < rows.length; i += 1) {
+      if (rows[i] && rows[i].season === season) {
+        return (rows[i].player_elo && rows[i].player_elo.evidence) || null;
+      }
+    }
+    return null;
+  }
+
+  /* What to call it in a sentence. Short, because it goes in a table cell
+   * as well as a note. */
+  function evidenceLabel(evidence) {
+    if (evidence === 'estimated-box-and-plus-minus') {
+      return 'estimated from the box score and plus/minus';
+    }
+    if (evidence === 'estimated-box') return 'estimated from the box score';
+    return 'measured';
+  }
+
+  /* AN ESTIMATE SAYS SO, WITH ITS OWN ERROR, ABOVE THE NUMBERS. ESPN
+   * publishes net points from 2018-19 only; the earlier seasons are a
+   * model of ours fitted against those nine measured ones. A reader is
+   * owed both facts BEFORE the table and not after it: a 320-row board
+   * puts anything underneath it past the fold, and a caveat a reader
+   * reaches only by scrolling the whole season is not a caveat. */
+  function estimateNote(board) {
+    if (!board.evidence || board.evidence === MEASURED_EVIDENCE) return null;
+    return node('p', 'note warn', 'THIS SEASON IS ESTIMATED, NOT '
+      + 'MEASURED. ESPN publishes net points from '
+      + loader.seasonLabel(2019) + ' onward, so nobody measured who was '
+      + 'on the floor for what in ' + loader.seasonLabel(board.season)
+      + '. These numbers are ' + evidenceLabel(board.evidence)
+      + ', by a model fitted against the nine seasons ESPN did measure.'
+      + (board.estimate_accuracy
+          ? ' Holding each of those seasons out of the fit in turn, it '
+            + 'reproduced the measured rating with a correlation of '
+            + board.estimate_accuracy.rating_correlation.toFixed(2)
+            + ' and a typical error of '
+            + Math.round(board.estimate_accuracy.rating_rmse_impact
+                         * (board.display_scale || 25))
+            + ' Elo.'
+          : '')
+      + ' An estimate also does not reach the extremes a measurement '
+      + 'does: the best man in an estimated season tops out lower than '
+      + 'the best man in a measured one, so the two are not the same '
+      + 'ruler.');
   }
 
   /* The season on screen's Player Elo board, or null. Read from the payload
@@ -2869,6 +2935,8 @@
       ? 'the cutoff' : Math.round(cutoff) + ' minutes';
     host.appendChild(node('h3', 'section',
       loader.seasonLabel(board.season) + ' Player Elo'));
+    var estimated = estimateNote(board);
+    if (estimated) host.appendChild(estimated);
     if (rated.length) {
       host.appendChild(playerBoardTable(rated, index, true));
     } else {
@@ -2886,7 +2954,10 @@
     }
     host.appendChild(node('p', 'note', 'What a man\u2019s club was worth '
       + 'with him on the floor and what it was worth without, per 100 '
-      + 'possessions, from ESPN\u2019s own net points. Impact is the two '
+      + 'possessions'
+      + (board.evidence === MEASURED_EVIDENCE
+          ? ', from ESPN\u2019s own net points' : '')
+      + '. Impact is the two '
       + 'halves added: Off is the offence he was on the floor for and Def '
       + 'the defence, and a positive Def is a defence that gave up fewer '
       + 'points than the league\u2019s. The Elo is that impact on the '
@@ -3157,9 +3228,17 @@
         row.possessions === null || row.possessions === undefined
           ? '\u2014' : Math.round(row.possessions)));
       // The word, not a flag: "provisional" is the one thing a reader has
-      // to know about a number drawn from eighty minutes.
-      line.appendChild(node('td', 'sub',
-        row.status === app.RATING_STATUS.rated ? '' : row.status));
+      // to know about a number drawn from eighty minutes -- and
+      // "estimated" is the other, because a career here spans the seasons
+      // ESPN measured and the earlier ones a model of ours fills. A row
+      // that said neither would read as measured.
+      var marks = [];
+      if (row.status !== app.RATING_STATUS.rated) marks.push(row.status);
+      if (evidenceOf(row.season)
+          && evidenceOf(row.season) !== MEASURED_EVIDENCE) {
+        marks.push('estimated');
+      }
+      line.appendChild(node('td', 'sub', marks.join(', ')));
       body.appendChild(line);
     });
     table.appendChild(body);
@@ -3311,10 +3390,31 @@
           curveCaption(log[0].games)));
       }
     }
+    // WHICH OF HIS SEASONS WERE MEASURED, ABOVE THE TABLE. A career can
+    // span both, and the table's own rows are marked, but a man whose
+    // whole career predates 2018-19 would otherwise have a table of
+    // estimates with nothing above it saying so.
+    var estimated = rows.filter(function (row) {
+      var evidence = evidenceOf(row.season);
+      return evidence && evidence !== MEASURED_EVIDENCE;
+    });
+    if (estimated.length) {
+      host.appendChild(node('p', 'note warn', (estimated.length === rows.length
+          ? 'Every season here is ESTIMATED, not measured.'
+          : estimated.length + ' of these seasons are ESTIMATED, not '
+            + 'measured, and are marked.')
+        + ' ESPN publishes the net points this rating is measured from '
+        + 'only from ' + loader.seasonLabel(2019) + ' onward; earlier '
+        + 'seasons are a model of ours, fitted against those nine measured '
+        + 'seasons and reading the box score alone. It estimates what a '
+        + 'man did on offence far better than what he did on defence, and '
+        + 'before ' + loader.seasonLabel(2009) + ', where this archive '
+        + 'carries no plus/minus either, the defensive half is the weakest '
+        + 'number on this page.'));
+    }
     host.appendChild(ratingSeasonTable(rows));
     host.appendChild(node('p', 'note', 'What his club was worth with him on '
-      + 'the floor against what it was worth without, per 100 possessions, '
-      + 'from ESPN\u2019s own net points.'));
+      + 'the floor against what it was worth without, per 100 possessions.'));
     // The rest of the explanation is true and long, and a reader who has
     // not asked for it should not have to scroll past it to reach a
     // number. It is one press away and never more.

@@ -80,6 +80,12 @@ on:
           with no player ratings and may not publish."
         type: string
         default: ""
+      impact_seasons:
+        description: "Only estimate the earlier seasons' grades for these
+          seasons. For rehearsing the estimate; a partial one leaves the
+          other seasons with no rating at all and may not publish."
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -232,6 +238,26 @@ jobs:
                 inputs.net_points_seasons) || '' }} \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Estimate the grades ESPN publishes none for
+        run: |
+          # 2001-02 to 2017-18, from the box-score line and the committed
+          # coefficients in config/nba_player_impact.json. NOTHING IS
+          # FITTED HERE: a pipeline that refitted on a schedule would
+          # change what every historical rating means on a night nobody is
+          # watching, which is the rule the club model follows too.
+          #
+          # AFTER the people and the team box scores, which are what an
+          # estimate is computed from, and BEFORE the replay, which walks
+          # the measured and the estimated grades as one stream. Every row
+          # it writes says `evidence`, and the export publishes that per
+          # season so the page can never draw an estimate as a
+          # measurement.
+          set -o pipefail
+          python -m src.nba.player_impact \
+            ${{ inputs.impact_seasons && format('--seasons {0}',
+                inputs.impact_seasons) || '' }} \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Replay the player rating
         run: |
           # The whole archive of grades walked in order into one rating a
@@ -271,13 +297,18 @@ jobs:
           # PxP+ gone. `net_points_seasons` is that hazard once more: the
           # replay walks the grades that are in the table, so importing one
           # season would publish a board drawn on one season of evidence.
+          # `impact_seasons` is the same again one layer along: estimating
+          # one of the seventeen earlier seasons would publish an archive
+          # whose other sixteen have no rating at all.
           ALLOWED: ${{ (inputs.publish == null && 'true' || inputs.publish)
             && (inputs.seasons == null || inputs.seasons == '')
             && (inputs.pbp_seasons == null || inputs.pbp_seasons == '')
             && (inputs.team_box_seasons == null
                 || inputs.team_box_seasons == '')
             && (inputs.net_points_seasons == null
-                || inputs.net_points_seasons == '') }}
+                || inputs.net_points_seasons == '')
+            && (inputs.impact_seasons == null
+                || inputs.impact_seasons == '') }}
         run: |
           set -o pipefail
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
