@@ -171,6 +171,64 @@ def poll_timeline(conn: sqlite3.Connection, season: int, index_of: dict[int, int
     return tracks
 
 
+def poll_first_seasons(conn: sqlite3.Connection) -> dict[str, int]:
+    """{poll: its earliest season in this archive}.
+
+    The page needs it to tell two different absences apart: the CFP has no
+    1950 ranking because it did not exist, while a missing 1998 AP release
+    would be a hole in the archive. Measured from the rows, never a date
+    written into the page.
+    """
+    if not _table_exists(conn, "poll_rankings"):
+        return {}
+    return {poll: season for poll, season in conn.execute(
+        "SELECT poll, MIN(season_year) FROM poll_rankings GROUP BY poll")
+        if season is not None}
+
+
+def poll_archive(conn: sqlite3.Connection, season: int) -> dict | None:
+    """One season's poll tracks WITHOUT an Elo timeline to carry them, or None.
+
+    The ratings begin in 1980 because `games` does, so a season before that
+    has no timeline file and the ballots the archive holds for it -- AP runs
+    from 1936 -- had nowhere to be published. This is that payload, in the
+    SAME shape the timeline's `polls` block has, so one renderer draws both:
+    `teams` is the id/name table the rows index into, and a school that
+    resolves to no team is carried by name with a null index, exactly as it is
+    inside a timeline.
+    """
+    if not _table_exists(conn, "poll_rankings"):
+        return None
+    team_ids = [tid for (tid,) in conn.execute(
+        """SELECT DISTINCT team_id FROM poll_rankings
+           WHERE season_year = ? AND team_id IS NOT NULL ORDER BY team_id""",
+        (season,))]
+    index_of = {tid: i for i, tid in enumerate(team_ids)}
+    tracks = poll_timeline(conn, season, index_of)
+    if not tracks:
+        return None
+    names = {tid: name for tid, name in conn.execute(
+        "SELECT team_id, team_name FROM teams")}
+    return {
+        "season": season,
+        # Third element None throughout: this payload claims no conference for
+        # a 1950 team, and inventing today's would be a false claim about it.
+        "teams": [[tid, names.get(tid, str(tid)), None] for tid in team_ids],
+        "poll_release_fields": POLL_RELEASE_FIELDS,
+        "poll_row_fields": POLL_ROW_FIELDS,
+        "polls": tracks,
+    }
+
+
+def poll_only_seasons(conn: sqlite3.Connection, rated: set[int]) -> list[int]:
+    """The seasons a poll released in that no rating covers, oldest first."""
+    if not _table_exists(conn, "poll_rankings"):
+        return []
+    return [season for (season,) in conn.execute(
+        "SELECT DISTINCT season_year FROM poll_rankings ORDER BY season_year")
+        if season not in rated]
+
+
 def ranks_for(values: list[float]) -> list[int]:
     """
     Competition ranks for values already sorted strongest first: ties share the

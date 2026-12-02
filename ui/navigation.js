@@ -44,9 +44,18 @@
   const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const latest = years => years.length ? Math.max(...years) : null;
 
-  function seasonsFor(section, config) {
+  // The Top 25 is the one view that reads a season the ratings do not cover:
+  // AP ballots run from 1936 and this model's ratings from 1980, so those 44
+  // seasons are offered THERE and nowhere else. Every other view needs a
+  // rating, and a season outside its own list is clamped to the latest by
+  // readRoute below -- so switching from a 1950 Top 25 to the Elo table lands
+  // on a season that has one, rather than on an empty table.
+  function seasonsFor(section, config, subview) {
     const years = section === 'games' ? (config.gameSeasons || []).map(s => s.season)
-      : section === 'playoff' ? config.playoffYears : config.yearsAll;
+      : section === 'playoff' ? config.playoffYears
+      : (section === 'rankings' && subview === 'top25')
+        ? [...(config.yearsAll || []), ...(config.pollSeasons || [])]
+        : config.yearsAll;
     return [...new Set((years || []).map(Number).filter(Number.isInteger))].sort((a, b) => a - b);
   }
 
@@ -92,7 +101,7 @@
     if (!p.has('section') && !isPage && has(legacy, p.get('tab'))) [section, subview] = legacy[p.get('tab')];
     if (!has(views, section)) section = 'home';
     if (!views[section].includes(subview)) subview = views[section][0] || '';
-    const years = seasonsFor(section, config);
+    const years = seasonsFor(section, config, subview);
     let year = Number(p.get('season'));
     if (!p.has('season') || !years.includes(year)) year = latest(years);
     if (seasonless(section, subview)) year = latest(config.yearsAll || []);

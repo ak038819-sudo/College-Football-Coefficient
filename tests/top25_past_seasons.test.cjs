@@ -29,13 +29,28 @@ const context = {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;'),
   pollTitle: key => (key === 'cfp' ? 'CFP Rankings' : 'AP Top 25'),
   state: { year: 1994 },
+  // Each poll's first season is measured from the rows and read off the
+  // manifest; these are what the real export writes.
+  STATIC_MANIFEST: { poll_first: { ap: 1936, cfp: 2014 } },
+  ROUTE_CONFIG: { yearsAll: [1980, 1994, 2026] },
+  // 1994 is rated; 1950 is not, which is the whole point of the archive.
+  DATA: { team_elo_by_year: { 1980: [{ team: 'Alabama' }], 1994: [{ team: 'Alabama' }],
+                              2026: [{ team: 'Alabama' }] } },
   top25EloBoard: () => '<div class="panel board-col"><h2>Elo Top 25</h2></div>',
   top25PollBoard: (key, release) => release && release.rows && release.rows.length
     ? '<div class="panel board-col"><h2>' + context.pollTitle(key) + '</h2></div>' : ''
 };
-vm.runInNewContext(lift('pollReleaseFromTimeline') + '\n' + lift('top25BoardsHtml') +
+// seasonIsRated is LIFTED, not stubbed: it is the switch that decides whether
+// the Elo column is drawn at all, and a stub here could not go stale with it.
+vm.runInNewContext(lift('pollReleaseFromTimeline') + '\n' + lift('seasonIsRated') +
+  '\n' + lift('top25BoardsHtml') +
   '\nthis.fromTimeline = pollReleaseFromTimeline; this.boards = top25BoardsHtml;', context);
 const { fromTimeline, boards } = context;
+const inSeason = (year, body) => {
+  const was = context.state.year;
+  context.state.year = year;
+  try { return body(); } finally { context.state.year = was; }
+};
 
 // A timeline track as loadEloTimeline hands it over: the payload's flat arrays
 // have already been unpacked against poll_row_fields, so a row is an object
@@ -103,18 +118,33 @@ test('a poll the season never had is null, not an empty board', () => {
 
 /* ---- the note under the boards ----------------------------------------- */
 
-test('a poll missing from a past season was never archived, not "not yet released"', () => {
-  // The distinction the old wording could not make, because every past season
-  // was missing: 1994 has no CFP poll because the CFP did not exist.
+test('a poll that did not exist yet is explained by the season it began', () => {
+  // 1994 has no CFP poll because the CFP began in 2014. "Not in this export"
+  // was the nearest thing the page could say before the first seasons were
+  // exported, and it implies a hole in the archive where there is none.
   const tl = timeline();
   const html = boards(key => fromTimeline(tl, key), false);
-  assert.match(text(html), /CFP Rankings for 1994 is not in this export/);
+  assert.match(text(html), /CFP Rankings began in 2014/);
+  assert.doesNotMatch(text(html), /not in this export/);
   assert.doesNotMatch(text(html), /has not been released/);
 });
 
+test('a release the archive really lacks is still reported as a gap', () => {
+  // The AP ran in 1994, so an absent AP ballot is a hole and says so --
+  // the two absences must not collapse into one message.
+  const html = boards(key => (key === 'ap' ? null
+    : { rows: [[1, 10, 'Alabama', 40]], season_type: 'regular', week: 1 }), false);
+  assert.match(text(html), /AP Top 25 for 1994 is not in this export/);
+  assert.doesNotMatch(text(html), /AP Top 25 began/);
+});
+
 test('a poll missing from the current season has simply not been released', () => {
-  const html = boards(() => null, true);
-  assert.match(text(html), /AP Top 25 and CFP Rankings have not been released for 1994/);
+  // In a season where both polls exist, both absences are the same thing: a
+  // ballot still to come. (1994 would say the CFP began in 2014, which is a
+  // different statement and has its own test.)
+  const html = inSeason(2026, () => boards(() => null, true));
+  assert.match(text(html), /AP Top 25 and CFP Rankings have not been released for 2026/);
+  assert.doesNotMatch(text(html), /began in/);
 });
 
 test('a season with every poll gets no note at all', () => {
@@ -127,6 +157,20 @@ test('the column count counts the boards that drew, so the widths are right', ()
   assert.match(boards(key => fromTimeline(timeline(), key), false), /data-boards="2"/);
   const both = () => ({ rows: [[1, 10, 'A', 1]], season_type: 'regular', week: 1 });
   assert.match(boards(both, false), /data-boards="3"/);
+});
+
+test('a season the ratings do not reach gets no Elo column and is told why', () => {
+  // The ratings begin in 1980 because `games` does; the AP archive runs from
+  // 1936. An empty column claiming this model has no opinion would be worse
+  // than no column, and the count has to match or the widths are wrong.
+  const html = inSeason(1950, () => boards(key => (key === 'ap'
+    ? { rows: [[1, 10, 'Alabama', 40]], season_type: 'postseason', week: 1 }
+    : null), false));
+  assert.match(html, /data-boards="1"/, 'the one ballot, with no Elo column beside it');
+  assert.doesNotMatch(html, /Elo Top 25/);
+  assert.match(text(html), /ratings begin in 1980, so 1950 shows the ballots alone/);
+  // And the rated season beside it is unchanged.
+  assert.match(boards(key => fromTimeline(timeline(), key), false), /Elo Top 25/);
 });
 
 /* ---- what the page does while it waits --------------------------------- */

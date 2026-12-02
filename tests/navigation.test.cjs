@@ -1175,3 +1175,39 @@ test('a season-specific rankings view still keeps its season in the route', () =
   assert.equal(route.year, 1980);
   assert.equal(hashFor(route), '#section=rankings&view=conference-elo&season=1980');
 });
+
+// The Top 25 is the one view that reads a season the ratings do not cover: AP
+// ballots run from 1936 and this model's ratings from 1980. Those seasons are
+// offered there and clamped away everywhere else, so no other view can be
+// asked for a season it has nothing to draw.
+const pollConfig = { ...config, pollSeasons: [1936, 1950, 1979] };
+
+test('the Top 25 menu offers a poll-only season and no other view does', () => {
+  const top25 = CfbNav.seasonsFor('rankings', pollConfig, 'top25');
+  assert.deepEqual(top25, [1936, 1950, 1979, 1980, 2024, 2025, 2026]);
+  assert.ok(top25.every((y, i) => i === 0 || y > top25[i - 1]), 'sorted, no duplicate');
+  for (const view of ['elo', 'conference-elo', 'schedule', 'elo-weekly'])
+    assert.deepEqual(CfbNav.seasonsFor('rankings', pollConfig, view), config.yearsAll,
+      view + ' needs a rating, so it is offered only rated seasons');
+  assert.deepEqual(CfbNav.seasonsFor('stats', pollConfig, 'overview'), config.yearsAll);
+  assert.deepEqual(CfbNav.seasonsFor('playoff', pollConfig, 'field'), config.playoffYears);
+});
+
+test('a poll-only season survives in a Top 25 route and is clamped out of the others', () => {
+  const kept = readRoute('#section=rankings&view=top25&season=1950', pollConfig);
+  assert.equal(kept.year, 1950);
+  assert.equal(hashFor(kept), '#section=rankings&view=top25&season=1950');
+  // Switching to a view that needs a rating lands on the latest rated season
+  // rather than on an empty table.
+  const clamped = readRoute('#section=rankings&view=elo&season=1950', pollConfig);
+  assert.equal(clamped.year, 2026);
+  // And with no poll seasons configured at all, nothing changes.
+  assert.equal(readRoute('#section=rankings&view=top25&season=1950', config).year, 2026);
+});
+
+test('the shell hands the subview to seasonsFor, or the menu cannot differ by view', () => {
+  const shell = fs.readFileSync(path.join(__dirname, '../ui/dashboard_shell.html'), 'utf8');
+  assert.match(shell, /CfbNavigation\.seasonsFor\(state\.section, ROUTE_CONFIG, state\.subview\)/);
+  // The season list comes from the payloads that exist, never a year written here.
+  assert.match(shell, /pollSeasons: Object\.keys\(STATIC_MANIFEST\.poll_archive \|\| \{\}\)/);
+});
