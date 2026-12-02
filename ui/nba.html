@@ -512,6 +512,25 @@
   td.num, th.num { text-align: right; font-family: var(--font-mono); }
   td.rk { text-align: center; width: 44px; color: var(--ink-dim); }
 
+  /* A column header that reorders the board. `font: inherit` is the whole
+     trick: a <button> is the only way a header can be pressed with a
+     keyboard, and the UA gives it 13px Arial and a border, which would make
+     one header read as a form control in a row of small caps. The padding
+     is vertical only -- the <th> already supplies the horizontal, and
+     doubling it would push a nine-column board sideways on a phone. The
+     alignment comes from the <th>, so a number column's header stays over
+     its numbers. */
+  th .sort-button {
+    appearance: none; background: none; border: 0; color: inherit;
+    font: inherit; letter-spacing: inherit; text-transform: inherit;
+    text-align: inherit; padding: 2px 0; cursor: pointer;
+    white-space: nowrap;
+  }
+  th .sort-button:hover { color: var(--ink); }
+  th .sort-button:focus-visible {
+    outline: 2px solid var(--amber); outline-offset: 1px;
+  }
+
   /* 4. The tabs keep their names and change their contents.
      They are a row under the wordmark on a screen with room for one, and a
      fixed bar at the foot of a phone, which is where a thumb is. The page
@@ -741,6 +760,10 @@
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="nba_app.js?v=632c6b97b104"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
+<!-- The football site's table comparator, for the boards on this page. It is
+     loaded for `CfbStats.enhanceTable` and the per-cell sort keys behind it;
+     nothing here uses its football aggregates. -->
+<script src="stats.js?v=0ff45953ade3"></script>
 <script>
 (function () {
   'use strict';
@@ -1034,6 +1057,40 @@
     button.textContent = label;
     button.addEventListener('click', onClick);
     return button;
+  }
+
+  /* A board the reader can reorder, through the comparator ui/stats.js has
+   * carried since the football tables got one: a header becomes a button,
+   * and a click re-reads the column and reorders the rows under it.
+   *
+   * NOT A SECOND SORTER. The keys are the hard part of this and they are
+   * already written and already tested -- '#12' is twelve, '+8.14' is a
+   * signed number rather than a word beginning with a plus, and an em dash
+   * is NO VALUE and sorts last in both directions instead of reading as
+   * zero. Writing a comparator here would be writing those rules again,
+   * worse.
+   *
+   * A cell whose text is not its value says so in `data-sort`, which the
+   * comparator prefers: a rating drawn as a whole number is sorted on the
+   * measurement behind it, so two men a tenth apart do not come out tied.
+   *
+   * Guarded rather than assumed: the module is a separate request, and a
+   * board that cannot be reordered is far better than a board that does
+   * not draw. */
+  function sortable(table) {
+    if (window.CfbStats && typeof window.CfbStats.enhanceTable === 'function') {
+      window.CfbStats.enhanceTable(table);
+    }
+    return table;
+  }
+
+  /* A number cell drawn to fewer digits than it was measured to. */
+  function numCell(text, value) {
+    var cell = node('td', 'num', text);
+    if (value !== null && value !== undefined && isFinite(Number(value))) {
+      cell.setAttribute('data-sort', String(value));
+    }
+    return cell;
   }
 
   function formatTime(value) {
@@ -2758,23 +2815,26 @@
       who.appendChild(linkTo(entry ? entry.name : String(row.player_id),
         function () { openPlayer(row.player_id); }));
       line.appendChild(who);
-      line.appendChild(node('td', 'num', app.playerEloText(row.elo)));
-      line.appendChild(node('td', 'num', app.impactText(row.impact_per_100)));
-      line.appendChild(node('td', 'num',
-        app.impactText(row.offense_per_100)));
-      line.appendChild(node('td', 'num',
-        app.impactText(row.defense_per_100)));
-      line.appendChild(node('td', 'num',
+      line.appendChild(numCell(app.playerEloText(row.elo), row.elo));
+      line.appendChild(numCell(app.impactText(row.impact_per_100),
+                               row.impact_per_100));
+      line.appendChild(numCell(app.impactText(row.offense_per_100),
+                               row.offense_per_100));
+      line.appendChild(numCell(app.impactText(row.defense_per_100),
+                               row.defense_per_100));
+      line.appendChild(numCell(
         row.season_minutes === null || row.season_minutes === undefined
-          ? '\u2014' : Math.round(row.season_minutes)));
-      line.appendChild(node('td', 'num', row.graded_games));
-      line.appendChild(node('td', 'num',
+          ? '\u2014' : Math.round(row.season_minutes), row.season_minutes));
+      line.appendChild(numCell(row.graded_games, row.graded_games));
+      line.appendChild(numCell(
         row.graded_possessions === null
           || row.graded_possessions === undefined
-          ? '\u2014' : Math.round(row.graded_possessions)));
+          ? '\u2014' : Math.round(row.graded_possessions),
+        row.graded_possessions));
       body.appendChild(line);
     });
     table.appendChild(body);
+    sortable(table);
     wrap.appendChild(table);
     return wrap;
   }
