@@ -9,14 +9,21 @@ ids**: `0022500001` for a game, `1629006` for a player, `1610612745` for a
 franchise. So nothing can be stored until all three are resolved, and a
 resolution that cannot be verified is quarantined rather than guessed.
 
-What is measured, 2023-24 through 2026-27 (seasons 2024-2027):
+**2018-19 IS THE FLOOR, AND IT IS THE ARCHIVE'S, NOT A CHOICE.** ESPN
+publishes net points from that season and no earlier: every season from
+`player_box/season=2019` on exists and `season=2018` does not -- the
+bucket answers 403, there being no such object -- so the nine seasons
+2018-19 through 2026-27 are the whole of what can be replayed.
+
+What is measured, 2018-19 through 2026-27 (seasons 2019-2027):
 
 | | |
 | --- | --- |
 | franchises | 30 of 30, every nickname agreeing with ours |
-| regular-season games | every one, the ten neutral-site games included |
+| regular-season games | every one, the eleven neutral-site games included |
+| players, 2018-19 | 530 of 530, 529 of them resolved |
 | players, 2025-26 | 582 of 582, each by a name unique in its season |
-| players, 2026-27 | 463 of 464 so far |
+| players, 2026-27 | 485 so far |
 
 **THE TEAM MAP IS WRITTEN DOWN, NOT DERIVED.** Both sides are stable
 franchise ids, so the thirty rows below are the whole mapping, taken from
@@ -28,8 +35,17 @@ and NBA abbreviations are not even unique within a season.
 **A GAME IS MATCHED ON ITS DATE AND ITS TWO FRANCHISES**, which is unique:
 no two NBA games the same day share both. The archive leaves `home_team_id`
 NULL for a neutral-site game, so those are matched on the unordered pair
-and the side ESPN itself states in the grade rows' `home` flag; over four
+and the side ESPN itself states in the grade rows' `home` flag; over nine
 seasons that is 11 games and ESPN's own home/away agrees in all of them.
+
+**OUR OWN DATE IS A DAY OUT ON FOUR GAMES OF 2019-20**, because it is
+derived from ESPN's tip-off and those four carry a tip-off hours wrong:
+Portland-Detroit of 2020-02-23 is stamped 12:00 UTC on 2020-02-24. So a
+miss on the stated day is retried one day either side, and taken only
+where the candidate is the only one in the window, has not been claimed by
+another source game, and its score equals what the grade rows' points add
+to on both sides. With that retry the 2019-20 games resolve 1,059 of
+1,059; without it four games, and 85 grades, went quietly missing.
 
 **A PLAYER IS MATCHED ON A NAME UNIQUE WITHIN THE SEASON, THEN CHECKED
 AGAINST THE GAMES HE PLAYED.** The name alone would be a guess; the
@@ -39,10 +55,10 @@ played, which is nearly unique -- and anything the fingerprint cannot
 settle is quarantined with its reason.
 
 **THE GRADES RECONCILE TO ESPN'S OWN SEASON TOTALS**, exactly on team
-possessions and games played, and within 0.0053 of a net point on the
+possessions and games played, and within 0.0055 of a net point on the
 season -- which is the rounding in the stored per-game values. Above 500
-offensive possessions the per-100 rate agrees to 0.001 in 2023-24 and
-2024-25. **2025-26 IS THE EXCEPTION AND THE COVERAGE ROW SAYS SO**: its
+offensive possessions the per-100 rate agrees to 0.001 in every season
+from 2018-19 to 2024-25 (worst 0.00099, over 400-odd players a season). **2025-26 IS THE EXCEPTION AND THE COVERAGE ROW SAYS SO**: its
 days were saved as they happened and ESPN has since revised some of them,
 so 387 of 452 agree and the worst is 0.87 per 100. A replay over it is
 reproducible from this archive but is not ESPN's current published season
@@ -53,7 +69,7 @@ import argparse
 import sys
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from re import sub
 
@@ -116,9 +132,12 @@ ESPN_TEAM_OF_NBA = {
 # it counts for neither side of the regular season.
 REGULAR_SEASON = 'regular_season'
 
-# The first season ESPN publishes these grades for. The refresh names no
-# seasons, so this and the archive's own last season are what it imports.
-FIRST_SEASON = 2024
+# The first season ESPN publishes these grades for, which is the archive's
+# own floor: `nba/espn/player_box/season=2018` does not exist (the bucket
+# answers 403, there being no such object), while every season from 2019 on
+# does. The refresh names no seasons, so this and the archive's own last
+# season are what it imports.
+FIRST_SEASON = 2019
 
 # A fingerprint has to cover almost all of a player's games to stand in for
 # a name. Measured over four seasons, a real match scores above 0.95 and
@@ -215,13 +234,19 @@ def archive_games(connection, season):
     by_side, by_pair = {}, {}
     rows = connection.execute(
         'SELECT game_key, provider_id, game_date, home_team_id, '
-        '       away_team_id, completed, season_type '
+        '       away_team_id, home_points, away_points, completed, '
+        '       season_type '
         'FROM game WHERE season = ?', (int(season),))
-    for key, provider, date, home, away, completed, kind in rows:
+    for (key, provider, date, home, away, home_points, away_points,
+         completed, kind) in rows:
         game = {'game_key': key, 'provider_id': str(provider),
                 'date': str(date)[:10], 'home_team_id': home,
-                'away_team_id': away, 'completed': bool(completed),
-                'season_type': kind}
+                'away_team_id': away,
+                'home_points': None if home_points is None
+                else int(home_points),
+                'away_points': None if away_points is None
+                else int(away_points),
+                'completed': bool(completed), 'season_type': kind}
         by_side[(game['date'], home, away)] = game
         by_pair[(game['date'], frozenset((home, away)))] = game
     return by_side, by_pair
@@ -242,6 +267,65 @@ def sides_of(grades):
     return sides
 
 
+def points_of(grades):
+    """What each franchise's grade rows add up to, per source game.
+
+    The archive's game list carries no score, but its grade rows carry
+    every player's points, and a team's players' points are its score.
+    That is what corroborates a match the dates alone cannot make -- see
+    `by_the_day_either_side`.
+    """
+    scored = defaultdict(lambda: defaultdict(int))
+    for row in grades:
+        game = _text(row.get('game_id'))
+        team = ESPN_TEAM_OF_NBA.get(_text(row.get('team_id')) or '')
+        if game is None or team is None:
+            continue
+        scored[game][team] += int(_number(row.get('pts')) or 0)
+    return scored
+
+
+def neighbouring_days(date):
+    """The day before and the day after, or nothing for an unreadable date."""
+    try:
+        day = datetime.strptime(str(date)[:10], '%Y-%m-%d').date()
+    except (TypeError, ValueError):
+        return []
+    return [(day + timedelta(days=offset)).isoformat() for offset in (-1, 1)]
+
+
+def by_the_day_either_side(source_id, date, home, away, by_side, scored,
+                           claimed):
+    """Our game for a source game whose date is a day out, or None.
+
+    **OUR OWN STORED DATE IS SOMETIMES A DAY LATE**, because it is derived
+    from ESPN's tip-off time and four games of 2019-20 carry a tip-off
+    hours wrong: Portland-Detroit of 2020-02-23 is stamped 12:00 UTC on
+    2020-02-24, which is four in the morning in Portland. The NBA's date is
+    right and ours is the one to reach around, so a miss on the stated day
+    is retried on the two days either side of it.
+
+    **A DAY'S GRACE IS ONLY SAFE WITH CORROBORATION**, since two teams can
+    meet on consecutive days, so a candidate is taken only when it is the
+    ONLY one in the window, when no other source game has claimed it, and
+    when the points its grade rows add to are exactly the score we store
+    for both sides. A game with no score of ours, or a score that
+    disagrees, is left unresolved rather than guessed at.
+    """
+    points = scored.get(source_id) or {}
+    if points.get(home) is None or points.get(away) is None:
+        return None
+    found = []
+    for day in neighbouring_days(date):
+        game = by_side.get((day, home, away))
+        if game is None or game['game_key'] in claimed:
+            continue
+        if (game['home_points'] == points[home]
+                and game['away_points'] == points[away]):
+            found.append(game)
+    return found[0] if len(found) == 1 else None
+
+
 def crosswalk_games(games, grades, by_side, by_pair):
     """source game id -> our game, for the regular season only.
 
@@ -249,7 +333,9 @@ def crosswalk_games(games, grades, by_side, by_pair):
     game of the archive that this did not place, with the reason.
     """
     sides = sides_of(grades)
+    scored = points_of(grades)
     resolved, unresolved = {}, []
+    claimed = set()
     for row in games:
         if _text(row.get('game_type')) != REGULAR_SEASON:
             continue
@@ -261,11 +347,18 @@ def crosswalk_games(games, grades, by_side, by_pair):
         away = ESPN_TEAM_OF_NBA.get(_text(row.get('away_team_id')) or '')
         if home and away:
             game = by_side.get((date, home, away))
+            if game is not None and game['game_key'] in claimed:
+                game = None
+            if game is None:
+                game = by_the_day_either_side(source_id, date, home, away,
+                                              by_side, scored, claimed)
             if game is None:
                 unresolved.append((source_id, 'no game of ours on that date '
+                                              'or the day either side of it '
                                               'between those teams'))
                 continue
             resolved[source_id] = game
+            claimed.add(game['game_key'])
             continue
         # A neutral site: the NBA lists neither team as home.
         stated = sides.get(source_id)
@@ -285,6 +378,7 @@ def crosswalk_games(games, grades, by_side, by_pair):
                                           'between those teams'))
             continue
         resolved[source_id] = game
+        claimed.add(game['game_key'])
     return resolved, unresolved
 
 
@@ -302,11 +396,26 @@ def appearances(grades, resolved):
 
 
 def our_appearances(connection, season):
-    """The games each of our own people played in a season."""
+    """The regular-season games each of our own people played.
+
+    **THE REGULAR SEASON ONLY, BECAUSE THE GRADES ARE.** The fingerprint
+    this feeds compares two sets of appearances, and the archive's side
+    holds regular-season games alone, so counting our postseason here does
+    not add evidence: it adds games the other side cannot have, which
+    drives the overlap DOWN by exactly as far as a man went in the
+    playoffs. That is what it did. Gary Payton II of 2021-22 scored
+    71 / 83 = 0.855 against a floor of 0.90 and was quarantined -- not for
+    being doubtful but for winning a title -- and with him Jaren Jackson
+    Jr., Tim Hardaway Jr., Jabari Smith Jr. and Mike James, every one a
+    man whose name collides with his father's or his namesake's once the
+    suffix is folded and whose own run then sank the only evidence that
+    could have told them apart.
+    """
     played = defaultdict(set)
     rows = connection.execute(
         'SELECT person_key, game_key FROM person_game '
-        'WHERE season = ? AND played = 1', (int(season),))
+        "WHERE season = ? AND played = 1 AND season_type = 'regular'",
+        (int(season),))
     for person, game in rows:
         played[person].add(game)
     return played
@@ -635,7 +744,7 @@ def main(argv=None):
     parser.add_argument('--db', default=None)
     parser.add_argument('--raw-root', default=None)
     parser.add_argument('--seasons', default='',
-                        help='comma-separated, e.g. 2024,2025,2026,2027; '
+                        help='comma-separated, e.g. 2019,2020,2021; '
                              'every season of the schedule from %d by '
                              'default' % FIRST_SEASON)
     parser.add_argument('--reuse-cache', action='store_true')

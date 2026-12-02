@@ -71,9 +71,10 @@ BASE_ELO = 1500.0
 # Minutes in the displayed season before a rating is ranked or shown as
 # settled.
 ELIGIBLE_MINUTES = 500.0
-# The replay's fixed start. Moving it changes every opening rating, so it
-# is config, not an argument's default.
-FIRST_SEASON = 2024
+# The replay's fixed start, which is where the grades themselves start:
+# ESPN publishes net points from 2018-19 and not before. Moving it changes
+# every opening rating, so it is config, not an argument's default.
+FIRST_SEASON = 2019
 RATE_BASE = 100.0
 
 MODEL_NAME = 'player-net-points'
@@ -281,15 +282,21 @@ def next_window_error(rows, records, *, after=5, window=500.0,
     next `window` possessions of exposure. Returned as a
     ROOT-MEAN-SQUARE error, in net points per 100.
 
-    Measured on this archive, replaying from 2023-24:
+    Measured on this archive, replaying from 2018-19 -- which is the
+    reason the start season was moved back there:
 
-    | season | carried across | reset each season |
-    | --- | --- | --- |
-    | 2024-25 | 2.26 | 4.28 |
-    | 2025-26 | 2.69 | 4.22 |
+    | season | from 2018-19 | from 2023-24 | reset each season |
+    | --- | --- | --- | --- |
+    | 2023-24 | 3.02 | 4.92 | 4.92 |
+    | 2024-25 | 3.04 | 3.20 | 5.04 |
+    | 2025-26 | 3.32 | 3.32 | 4.56 |
 
-    A rating that starts every season from nothing is about twice as wrong
-    about the next 500 possessions as one that remembers.
+    A rating that starts every season from nothing is about half again as
+    wrong about the next 500 possessions as one that remembers. The middle
+    column is what a shorter history costs: a season that is the replay's
+    first has no memory at all, so 2023-24 was measured no better than a
+    reset until the five earlier seasons were put behind it, and 2025-26 --
+    which already had three seasons behind it -- does not move.
     """
     grades = {(row['person_key'], row['game_key']): row for row in rows}
     seen = defaultdict(list)

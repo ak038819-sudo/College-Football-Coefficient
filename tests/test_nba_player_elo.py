@@ -194,6 +194,31 @@ class TestResolvingTheArchiveOntoOurs:
         assert unresolved == []
         assert resolved[SOURCE_PLAYER] == (PLAYER, 'the games played')
 
+    def test_a_mans_own_playoff_run_does_not_sink_his_fingerprint(
+            self, tmp_path):
+        """THE REGULAR SEASON ONLY, BECAUSE THE GRADES ARE.
+
+        "Jaren Jackson Jr." folds to his father's name, so the appearance
+        set is the only thing that can tell them apart -- and counting our
+        postseason into it put games on our side that the archive's side
+        cannot hold, dropping the overlap by exactly as far as the man
+        went. Two regular-season games and one playoff game score 2/3 =
+        0.67 against a floor of 0.90: quarantined for winning a round.
+        """
+        connection = database(
+            tmp_path, games=(GAME, SECOND, THIRD),
+            people=((PLAYER, 'Jaren Jackson'), (OTHER, 'Jaren Jackson Jr.')),
+            types={THIRD: 'postseason'},
+            minutes={(OTHER, GAME): 30.0, (OTHER, SECOND): 30.0,
+                     (OTHER, THIRD): 30.0})
+        graded = {identity.game_key(GAME), identity.game_key(SECOND)}
+        resolved, unresolved = net_points.crosswalk_people(
+            [{'player_id': SOURCE_OTHER, 'name': 'Jaren Jackson Jr.'}],
+            {SOURCE_OTHER: graded}, net_points.our_names(connection),
+            net_points.our_appearances(connection, 2026))
+        assert unresolved == []
+        assert resolved[SOURCE_OTHER] == (OTHER, 'name and the games played')
+
     def test_two_of_ours_who_played_the_very_same_games_settle_nothing(
             self, tmp_path):
         # A TIE IS NOT A MATCH. Two men who have played only the season's
@@ -654,6 +679,158 @@ class TestWhatThePublisherWillNotDo:
         assert player_elo.MODEL_NAME  # the layer exists to be lost
         assert publish._rated_seasons(live) == {2026}
         assert publish._rated_seasons(fresh) == set()
+
+
+class TestTheStartSeason:
+    """Where the import and the replay begin, pinned to a literal.
+
+    2019 is the archive's own floor: `season=2018` of ESPN's net points
+    does not exist, while every season from 2018-19 on does. Asserting it
+    against the modules' own constant would restate whatever they hold.
+    """
+
+    def test_both_layers_start_at_the_2018_19_season(self):
+        assert net_points.FIRST_SEASON == 2019
+        assert player_elo.FIRST_SEASON == 2019
+
+    def test_the_stored_model_says_which_season_it_replayed_from(self):
+        # The export publishes this, so a reader can tell how much history
+        # a rating has behind it.
+        assert player_elo.model_config()['first_season'] == 2019
+
+    def test_the_replay_asks_for_no_season_before_it(self, tmp_path):
+        # A grade stored for 2017-18 -- which the archive does not publish
+        # and nothing should have imported -- is not walked.
+        connection = database(tmp_path)
+        for season, provider in ((2018, SECOND), (2019, THIRD)):
+            connection.execute(
+                'INSERT INTO game (game_key, provider_id, season,'
+                ' season_label, season_type, game_date, home_team_key,'
+                ' away_team_key, home_team_id, away_team_id, home_points,'
+                ' away_points, completed, rateable)'
+                " VALUES (?, ?, ?, ?, 'regular', ?, ?, ?, ?, ?, 112, 104,"
+                ' 1, 1)',
+                (identity.game_key(provider), provider, season,
+                 '%d-%02d' % (season - 1, season % 100),
+                 '%d-01-20' % season, HOME, AWAY, HOME_ID, AWAY_ID))
+            net_points.replace_season(connection, season, [dict(
+                stored_grade(season=season,
+                             game_key=identity.game_key(provider),
+                             source_game_id='00%d00001' % season))], [])
+        assert player_elo.seasons_present(connection) == [2019]
+
+
+class TestAGameOurOwnDateIsADayOutOn:
+    """Four games of 2019-20 carry an ESPN tip-off hours wrong.
+
+    Portland-Detroit of 2020-02-23 is stamped 12:00 UTC on 2020-02-24 --
+    four in the morning in Portland -- so our stored date is the day after
+    the NBA's. The retry reaches one day either side, and takes a candidate
+    only when it is the only one and the score corroborates it.
+    """
+
+    def scored(self, home_points, away_points):
+        """Grades whose points add to a score, one row a side."""
+        return [grade_row(team_id=HOME_NBA, pts=home_points),
+                grade_row(player_id=SOURCE_OTHER, team_id=AWAY_NBA,
+                          home=False, pts=away_points)]
+
+    def test_the_day_before_resolves_when_the_score_agrees(self, tmp_path):
+        # Ours is stored on the 20th; the NBA says the 19th. 112-104 is
+        # what `database` stores for the game.
+        connection = database(tmp_path)
+        by_side, by_pair = net_points.archive_games(connection, 2026)
+        resolved, unresolved = net_points.crosswalk_games(
+            [source_game(game_date='2026-01-19')], self.scored(112, 104),
+            by_side, by_pair)
+        assert unresolved == []
+        assert resolved[SOURCE_GAME]['game_key'] == identity.game_key(GAME)
+
+    def test_a_score_that_disagrees_is_left_unresolved(self, tmp_path):
+        # The whole safeguard. Without it a day's grace would place a
+        # game on the strength of a date nobody checked.
+        connection = database(tmp_path)
+        by_side, by_pair = net_points.archive_games(connection, 2026)
+        resolved, unresolved = net_points.crosswalk_games(
+            [source_game(game_date='2026-01-19')], self.scored(111, 104),
+            by_side, by_pair)
+        assert resolved == {}
+        assert [one[0] for one in unresolved] == [SOURCE_GAME]
+
+    def test_two_days_further_off_is_not_reached_for(self, tmp_path):
+        connection = database(tmp_path)
+        by_side, by_pair = net_points.archive_games(connection, 2026)
+        resolved, unresolved = net_points.crosswalk_games(
+            [source_game(game_date='2026-01-18')], self.scored(112, 104),
+            by_side, by_pair)
+        assert resolved == {}
+        assert [one[0] for one in unresolved] == [SOURCE_GAME]
+
+    def test_a_back_to_back_either_side_settles_nothing(self, tmp_path):
+        # Two meetings of the same two clubs on consecutive days, with the
+        # same score: exactly the ambiguity a day's grace invites, and the
+        # reason a lone candidate is required.
+        connection = database(tmp_path, games=(GAME, SECOND),
+                              dates={GAME: '2026-01-19',
+                                     SECOND: '2026-01-21'})
+        by_side, by_pair = net_points.archive_games(connection, 2026)
+        resolved, unresolved = net_points.crosswalk_games(
+            [source_game(game_date='2026-01-20')], self.scored(112, 104),
+            by_side, by_pair)
+        assert resolved == {}
+        assert [one[0] for one in unresolved] == [SOURCE_GAME]
+
+    def test_a_date_that_is_out_does_not_take_the_next_nights_game(
+            self, tmp_path):
+        # Two meetings on consecutive nights where the FIRST one's source
+        # date is a day early. Our game of the 20th goes to it, so the
+        # source game dated the 20th must move on to the 21st rather than
+        # claim a game that is taken -- which would collide on the primary
+        # key, or file a night's grades twice.
+        connection = database(tmp_path)
+        connection.execute(
+            'INSERT INTO game (game_key, provider_id, season,'
+            ' season_label, season_type, game_date, home_team_key,'
+            ' away_team_key, home_team_id, away_team_id, home_points,'
+            ' away_points, completed, rateable)'
+            " VALUES (?, ?, 2026, '2025-26', 'regular', '2026-01-21', ?,"
+            ' ?, ?, ?, 99, 95, 1, 1)',
+            (identity.game_key(SECOND), SECOND, HOME, AWAY, HOME_ID,
+             AWAY_ID))
+        connection.commit()
+        by_side, by_pair = net_points.archive_games(connection, 2026)
+        grades = (self.scored(112, 104)
+                  + [grade_row(game_id=SOURCE_SECOND, pts=99),
+                     grade_row(game_id=SOURCE_SECOND,
+                               player_id=SOURCE_OTHER, team_id=AWAY_NBA,
+                               home=False, pts=95)])
+        resolved, unresolved = net_points.crosswalk_games(
+            [source_game(game_date='2026-01-19'),
+             source_game(game_id=SOURCE_SECOND, game_date='2026-01-20')],
+            grades, by_side, by_pair)
+        assert unresolved == []
+        assert (resolved[SOURCE_GAME]['game_key'],
+                resolved[SOURCE_SECOND]['game_key']) == (
+                    identity.game_key(GAME), identity.game_key(SECOND))
+
+    def test_a_game_already_placed_by_its_own_date_is_not_taken(
+            self, tmp_path):
+        # The source game dated the 20th owns our game of the 20th, so the
+        # one dated the 21st must not reach back for it: it would file one
+        # night's grades under another and collide on the primary key.
+        connection = database(tmp_path)
+        by_side, by_pair = net_points.archive_games(connection, 2026)
+        grades = (self.scored(112, 104)
+                  + [grade_row(game_id=SOURCE_SECOND, pts=112),
+                     grade_row(game_id=SOURCE_SECOND,
+                               player_id=SOURCE_OTHER, team_id=AWAY_NBA,
+                               home=False, pts=104)])
+        resolved, unresolved = net_points.crosswalk_games(
+            [source_game(), source_game(game_id=SOURCE_SECOND,
+                                        game_date='2026-01-21')],
+            grades, by_side, by_pair)
+        assert list(resolved) == [SOURCE_GAME]
+        assert [one[0] for one in unresolved] == [SOURCE_SECOND]
 
 
 class TestWhichSeasonsAreImported:
