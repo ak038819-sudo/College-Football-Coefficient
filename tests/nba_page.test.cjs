@@ -2882,7 +2882,8 @@ test('the panel says where the honours came from', async () => {
     const source = found.host.querySelector('.pp-source');
     assert.ok(source, 'the panel cites nothing');
     assert.match(source.textContent, /HoopsHype/);
-    assert.match(source.textContent, /whole career/);
+    assert.match(source.textContent, /Includes seasons outside this archive/);
+    assert.match(found.host.querySelector('.pp-source-detail').textContent, /whole career/);
     const link = source.querySelector('a');
     assert.equal(link.href,
       'https://github.com/jsierrahoopshype/nba-player-data');
@@ -2943,9 +2944,12 @@ test('career tiles use award colors and expose seasons without hover', async () 
   assert.ok(byText('2024 Olympic Gold').classList.contains('champion'));
   const details = found.host.querySelector('.pp-award-years');
   assert.equal(details.open, false);
-  assert.equal(details.querySelector('summary').textContent, 'View award seasons');
+  assert.equal(details.querySelector('summary').textContent, 'All honors & seasons');
   assert.match(details.textContent, /2024-25 All-NBA Second Team/);
   assert.match(details.textContent, /2025-26 All-NBA First Team/);
-  assert.equal(details.querySelectorAll('li').length, found.badges.length);
+  assert.equal(details.querySelectorAll('.pp-award-history li').length, found.badges.length);
+  assert.equal(found.host.querySelectorAll('details.pp-award-years').length, 1);
+  assert.equal(details.querySelectorAll('.pp-rest li').length, 2);
+  assert.ok(!found.host.textContent.includes('more honours'));
   dom.window.close();
 });
