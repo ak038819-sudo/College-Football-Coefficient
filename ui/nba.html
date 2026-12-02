@@ -456,7 +456,7 @@
               background: #40543e; color: #fff; overflow-wrap: anywhere; }
   .pp-badge.hof { grid-column: span 2; background: #e4b34b; color: #161b17; }
   .pp-badge.champion { background: #cba449; color: #161b17; }
-  .pp-badge.silver { background: #bdc7c3; color: #161b17; }
+  .pp-badge.silver { background: #879a94; color: #101713; }
   .pp-badge.bronze { background: #a76b42; color: #fff; }
   .pp-badge.mvp { background: #88443e; }
   .pp-badge.selection { background: #326966; }
@@ -471,6 +471,7 @@
   @media (max-width: 420px) {
     .pp-honours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  .pp-source-detail { font-size: 11.5px; color: var(--ink-dim); margin: 8px 0; }
   .pp-source { font-size: 11.5px; color: var(--ink-dim); margin: 6px 0 0; }
   .pp-rest { margin: 0; padding: 0; list-style: none; font-size: 12.5px;
              color: var(--ink-dim); }
@@ -3543,32 +3544,27 @@
         list.appendChild(pill);
       });
       box.appendChild(list);
-      var years = node('details', 'pp-more pp-award-years');
-      years.appendChild(node('summary', '', 'View award seasons'));
+    }
+    var years = node('details', 'pp-more pp-award-years');
+    years.appendChild(node('summary', '', 'All honors & seasons'));
+    if (found.badges.length) {
       var history = node('ul', 'pp-award-history');
       found.badges.forEach(function (badge) {
         history.appendChild(node('li', '', badge.title));
       });
       years.appendChild(history);
-      box.appendChild(years);
     }
     var source = node('p', 'pp-source');
-    source.appendChild(document.createTextNode('Honours as '));
+    source.appendChild(document.createTextNode('Career honors via '));
     var cite = document.createElement('a');
     cite.href = 'https://github.com/jsierrahoopshype/nba-player-data';
     cite.rel = 'noopener';
     cite.target = '_blank';
     cite.textContent = 'HoopsHype';
     source.appendChild(cite);
-    source.appendChild(document.createTextNode(' records them, matched to '
-      + 'this man by name. They cover his whole career, including seasons '
-      + 'before this archive begins; nothing here is measured from the '
-      + 'games below.'));
+    source.appendChild(document.createTextNode(' · Includes seasons outside this archive.'));
     box.appendChild(source);
     if (found.other.length) {
-      var more = node('details', 'pp-more');
-      more.appendChild(node('summary', '', found.other.length === 1
-        ? 'One more honour' : found.other.length + ' more honours'));
       var rest = node('ul', 'pp-rest');
       found.other.forEach(function (one) {
         var line = node('li', '');
@@ -3577,9 +3573,13 @@
         line.appendChild(document.createTextNode(' \u2014 ' + one.text));
         rest.appendChild(line);
       });
-      more.appendChild(rest);
-      box.appendChild(more);
+      years.appendChild(rest);
     }
+    years.appendChild(node('p', 'pp-source-detail',
+      'HoopsHype records these honors, matched to this player by name. '
+      + 'They cover the whole career, including seasons before this archive begins; '
+      + 'nothing here is measured from the games below.'));
+    box.appendChild(years);
     return box;
   }
 
