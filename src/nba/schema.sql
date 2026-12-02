@@ -582,3 +582,50 @@ CREATE TABLE IF NOT EXISTS player_rating (
 
 CREATE INDEX IF NOT EXISTS player_rating_by_season
     ON player_rating(season, model_id, elo);
+
+-- Schema 6: career honours, from HoopsHype's public awards list and NOT from
+-- the archive's own feed, which publishes none. `src/nba/awards.py` resolves
+-- a name to a person of ours and stores this.
+--
+-- `season` IS THE SOURCE'S YEAR, named for the year the season ends, which
+-- was checked against known winners rather than assumed. For an award in
+-- `awards.CALENDAR_AWARDS` it is not a season at all but the year of an
+-- induction or an anniversary team, and a page prints it as a plain year.
+--
+-- `occurrence` counts a repeat within one season: a man can be Player of the
+-- Week twice in a season and the source says so twice, so a key of person,
+-- award and season alone would silently keep one of them. `team_name` is the
+-- source's own spelling and is NOT joined to a franchise of ours: the file's
+-- README documents wrong teams, and one was found on first reading (it files
+-- the 2024 Rookie of the Year under Toronto), so it is kept as a citation
+-- and nothing is derived from it.
+CREATE TABLE IF NOT EXISTS person_award (
+    person_key  TEXT    NOT NULL REFERENCES person(person_key),
+    award       TEXT    NOT NULL,
+    season      INTEGER NOT NULL,
+    occurrence  INTEGER NOT NULL DEFAULT 1,
+    team_name   TEXT,
+    -- Which of the four rules placed this row: the name, the name without a
+    -- suffix, the name and a birth year, or the name and the season. Stored
+    -- because a join nobody can audit after the fact is a join nobody
+    -- should trust.
+    resolved_by TEXT    NOT NULL,
+    snapshot_id INTEGER REFERENCES snapshot(snapshot_id),
+    PRIMARY KEY (person_key, award, season, occurrence)
+);
+
+CREATE INDEX IF NOT EXISTS person_award_by_person
+    ON person_award(person_key, season);
+
+-- Whom the source names and this archive does not carry, or cannot tell
+-- apart. Quarantined, counted and reported, never guessed into the table
+-- above. Most of these are people who retired before 2002, coaches and
+-- Olympians, which is a fact about the archive's span and not a fault.
+CREATE TABLE IF NOT EXISTS person_award_unresolved (
+    label       TEXT    NOT NULL,
+    award       TEXT    NOT NULL,
+    season      INTEGER NOT NULL,
+    reason      TEXT    NOT NULL,
+    snapshot_id INTEGER REFERENCES snapshot(snapshot_id),
+    PRIMARY KEY (label, award, season)
+);

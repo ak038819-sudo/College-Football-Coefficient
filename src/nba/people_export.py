@@ -87,6 +87,16 @@ GAME_SQL = """
 """
 ALIAS_SQL = 'SELECT person_key, other_key FROM person_alias'
 
+# The career honours, optional in exactly the way the ratings below are: a
+# database whose awards loader has never run has no rows here and the player
+# files then carry no `aw` key at all. SORTED BY SEASON, NEWEST FIRST,
+# because that is the order a page draws a career in.
+AWARD_SQL = """
+    SELECT person_key, award, season
+      FROM person_award
+     ORDER BY person_key, season DESC, award
+"""
+
 # The Player Elo snapshots and the replay behind them, both optional: a
 # database whose replay has never run simply has no rows here, and the
 # player files then carry no rating keys at all. Older files without them
@@ -266,6 +276,27 @@ def ratings(connection, model_name):
     return snapshots, replay
 
 
+def awards(connection):
+    """`{person key: [[award, year], ...]}`, or an empty map.
+
+    The award's NAME is spelled out in each payload rather than indexed
+    against a vocabulary in the index file, because a player's file is
+    fetched on its own: a page opened straight at a player must be able to
+    draw his badges without first fetching a list of every honour the league
+    has ever given. It costs about 200 bytes in the 830 files that have one.
+    """
+    found = defaultdict(list)
+    try:
+        rows = connection.execute(AWARD_SQL).fetchall()
+    except sqlite3.OperationalError:
+        # A database from before schema 6 has no such table. The layer is
+        # absent, which is a fact to report, not an error to raise.
+        return {}
+    for row in rows:
+        found[row['person_key']].append([row['award'], row['season']])
+    return found
+
+
 def build(connection):
     """The whole people layer as `(index, {athlete id: detail})`, or None.
 
@@ -293,6 +324,7 @@ def build(connection):
         key = (row['season'], _type_index(row['season_type']))
         games[row['person_key']][key].append(game_row(row))
     snapshots, replay = ratings(connection, player_elo.MODEL_NAME)
+    honours = awards(connection)
     index, detail = [], {}
     for key, row in people.items():
         athlete_id = row['athlete_id']
@@ -323,6 +355,11 @@ def build(connection):
         if replay.get(key):
             payload['rg'] = [[season, rows] for season, rows
                              in sorted(replay[key].items())]
+        # The honours, where there are any. A man with none has no key at
+        # all rather than an empty list, so a page can tell "he won nothing"
+        # from "this export was taken before the honours were loaded".
+        if honours.get(key):
+            payload['aw'] = honours[key]
         detail[athlete_id] = payload
     index.sort(key=lambda entry: (entry[1] or '', entry[0]))
     return dict(count=len(index), types=list(SEASON_TYPES),

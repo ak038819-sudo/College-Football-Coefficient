@@ -1258,6 +1258,180 @@
     return isFinite(number) ? String(Math.round(number)) : '—';
   }
 
+  /* ------------------------------------------------------------------
+   * CAREER HONOURS
+   *
+   * These come from HoopsHype's public awards list and NOT from the feed
+   * everything else on this page is measured from, which publishes no
+   * awards at all. They are a citation, which is why the panel says where
+   * they come from and why nothing here is added to anything measured.
+   *
+   * A YEAR IS NOT ALWAYS A SEASON. The source dates a Hall of Fame row by
+   * the induction and an anniversary team by the year it was picked, and an
+   * Olympic medal by a single summer, so those are not written `2024-25`.
+   * Carmelo Anthony's Hall of Fame row says 2025, and drawing that as
+   * "2024-25" would be wrong about the one fact the badge exists to state.
+   * This list mirrors CALENDAR_AWARDS in src/nba/awards.py.
+   * ------------------------------------------------------------------ */
+  var CALENDAR_AWARDS = ['Hall of Fame', 'NBA Top-50', 'NBA Top-75',
+    'HoopsHype Top-78', 'Lifetime Achievement Award', 'Olympic Gold',
+    'Olympic Silver', 'Olympic Bronze', 'Olympic MVP',
+    'FIBA Olympics All-Star Five', 'World Cup Gold', 'World Cup Silver',
+    'World Cup Bronze', 'World Cup MVP'];
+
+  /* Honours whose year is not worth printing at all: an induction year and
+   * an anniversary team's year say nothing a reader wants on the badge. */
+  var UNDATED_AWARDS = ['Hall of Fame', 'NBA Top-50', 'NBA Top-75',
+    'HoopsHype Top-78'];
+
+  /* The badges, in the order they are drawn: the honours a career is
+   * remembered for first. Each is a label and the source's own award names,
+   * because the three All-NBA tiers are one badge reading "5x All-NBA" with
+   * the tiers and years in its tooltip, which is how a reader thinks of
+   * them. Anything the source carries and this list does not is still
+   * drawn, under "other honours", rather than dropped. */
+  var HONOUR_BADGES = [
+    ['Hall of Fame', ['Hall of Fame']],
+    ['NBA 75th Anniversary Team', ['NBA Top-75']],
+    ['NBA Top 50', ['NBA Top-50']],
+    ['MVP', ['Most Valuable Player']],
+    ['Finals MVP', ['Finals MVP']],
+    ['NBA Champion', ['NBA Champion']],
+    ['DPOY', ['Defensive Player of the Year']],
+    ['ROY', ['Rookie of the Year']],
+    ['Sixth Man', ['Sixth Man of the Year']],
+    ['Most Improved', ['Most Improved Player']],
+    ['Clutch Player', ['Clutch Player of the Year']],
+    ['All-NBA', ['All-NBA First Team', 'All-NBA Second Team',
+      'All-NBA Third Team']],
+    ['All-Defensive', ['All-Defensive First Team',
+      'All-Defensive Second Team']],
+    ['All-Rookie', ['All-Rookie First Team', 'All-Rookie Second Team']],
+    ['All-Star', ['All-Star']],
+    ['All-Star MVP', ['All-Star MVP']],
+    ['Scoring Leader', ['Scoring Leader']],
+    ['Rebounding Leader', ['Rebounding Leader']],
+    ['Assists Leader', ['Assists Leader']],
+    ['Steals Leader', ['Steals Leader']],
+    ['Blocks Leader', ['Blocks Leader']],
+    ['NBA Cup Champion', ['NBA Cup Champion']],
+    ['NBA Cup MVP', ['NBA Cup MVP']],
+    ['All-Cup Team', ['All-Tournament Cup Team']],
+    ['Olympic Gold', ['Olympic Gold']],
+    ['Olympic Silver', ['Olympic Silver']],
+    ['Olympic Bronze', ['Olympic Bronze']],
+    ['World Cup Gold', ['World Cup Gold']],
+    ['World Cup Silver', ['World Cup Silver']],
+    ['World Cup Bronze', ['World Cup Bronze']]
+  ];
+
+  function isCalendarAward(award) {
+    return CALENDAR_AWARDS.indexOf(String(award)) !== -1;
+  }
+
+  /* How one honour's year reads: '' where the year says nothing, `2025`
+   * for an induction or a tournament, `2024-25` for a season. */
+  function honourYearText(award, year) {
+    if (UNDATED_AWARDS.indexOf(String(award)) !== -1) return '';
+    if (!isFiniteNumber(Number(year)) || !Number(year)) return '';
+    if (isCalendarAward(award)) return String(Number(year));
+    return seasonLabel(Number(year));
+  }
+
+  /* One honour spelled out in full: `2024-25 All-NBA First Team`, or
+   * `Hall of Fame (2025)` where the year is not a season and is worth
+   * stating but not worth leading with. A tooltip is the one place the
+   * induction year belongs. */
+  function honourText(award, year) {
+    var when = honourYearText(award, year);
+    if (when) return when + ' ' + award;
+    var plain = Number(year);
+    return isFiniteNumber(plain) && plain
+      ? award + ' (' + plain + ')' : String(award);
+  }
+
+  /* A badge's own words. More than one and it counts them, because "5x
+   * All-NBA" is what a reader wants; exactly one and it dates it, because
+   * a single honour is remembered by the season it was won. */
+  function badgeText(label, entries) {
+    if (entries.length > 1) return entries.length + 'x ' + label;
+    var when = honourYearText(entries[0][0], entries[0][1]);
+    return when ? when + ' ' + label : label;
+  }
+
+  /* `['2023-24', '2024-25 (2)']` for a run of honours, repeats counted. */
+  function runsOf(entries) {
+    var runs = [];
+    entries.forEach(function (one) {
+      var when = honourYearText(one[0], one[1]) || String(one[1]);
+      var last = runs.length ? runs[runs.length - 1] : null;
+      if (last && last.when === when) {
+        last.count += 1;
+        return;
+      }
+      runs.push({ when: when, count: 1 });
+    });
+    return runs.map(function (run) {
+      return run.count > 1 ? run.when + ' (' + run.count + ')' : run.when;
+    });
+  }
+
+  /* `{badges, other}` for one player payload.
+   *
+   * `badges` are the honours above, in that order, each with every entry
+   * behind it so the tooltip can name the tiers and years. `other` is
+   * everything else the source carries for him -- Player of the Week and
+   * the rest -- counted and dated but not badged, because a career is not
+   * remembered by them and forty of them would bury the Finals MVP.
+   */
+  function careerHonours(payload) {
+    var rows = (payload && payload.aw) || [];
+    var byAward = {};
+    rows.forEach(function (row) {
+      if (!Array.isArray(row) || !row[0]) return;
+      var name = String(row[0]);
+      if (!byAward[name]) byAward[name] = [];
+      byAward[name].push([name, Number(row[1])]);
+    });
+    var badges = [];
+    var badged = {};
+    HONOUR_BADGES.forEach(function (entry) {
+      var entries = [];
+      entry[1].forEach(function (name) {
+        badged[name] = true;
+        (byAward[name] || []).forEach(function (one) { entries.push(one); });
+      });
+      if (!entries.length) return;
+      entries.sort(function (a, b) { return a[1] - b[1]; });
+      badges.push({
+        label: entry[0],
+        count: entries.length,
+        entries: entries,
+        text: badgeText(entry[0], entries),
+        title: entries.map(function (one) {
+          return honourText(one[0], one[1]);
+        }).join(', ')
+      });
+    });
+    var other = Object.keys(byAward).filter(function (name) {
+      return !badged[name];
+    }).sort().map(function (name) {
+      var entries = byAward[name].slice().sort(function (a, b) {
+        return a[1] - b[1];
+      });
+      return {
+        award: name,
+        count: entries.length,
+        years: entries.map(function (one) { return one[1]; }),
+        // A repeat within one season is counted, not printed twice: a man
+        // who was Player of the Week twice in February reads
+        // "2024-25 (2)", never "2024-25, 2024-25".
+        text: runsOf(entries).join(', ')
+      };
+    });
+    return { badges: badges, other: other };
+  }
+
   var api = {
     // Exported because a page drawing these numbers needs the same guard
     // the module uses: `Number.isFinite(Number(x))` is TRUE for null, and
@@ -1363,7 +1537,16 @@
     playerBoard: playerBoard,
     playerBoardRows: playerBoardRows,
     impactText: impactText,
-    playerEloText: playerEloText
+    playerEloText: playerEloText,
+    CALENDAR_AWARDS: CALENDAR_AWARDS,
+    UNDATED_AWARDS: UNDATED_AWARDS,
+    HONOUR_BADGES: HONOUR_BADGES,
+    isCalendarAward: isCalendarAward,
+    honourYearText: honourYearText,
+    honourText: honourText,
+    badgeText: badgeText,
+    runsOf: runsOf,
+    careerHonours: careerHonours
   };
 
   if (typeof module === 'object' && module.exports) {

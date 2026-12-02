@@ -759,6 +759,11 @@ def write(manifest, payloads, team_index, history=None, out_dir=OUT_DIR, *,
         manifest['files']['people'] = dict(
             index=f'people/index.js?v={stamp(staged["people/index.js"])}',
             count=len(people[1]),
+            # How many of them carry a career honour. Reported so that a
+            # run which loaded none does not look identical to a run that
+            # was never asked to: see the ABSENT lines in `summarise`.
+            honoured=sum(1 for payload in people[1].values()
+                         if payload.get('aw')),
             v=stamp(''.join(staged[f'people/{athlete_id}.js']
                             for athlete_id in sorted(people[1]))))
     reasons = gate(manifest, root=None)
@@ -823,6 +828,16 @@ def summarise(manifest, out_dir):
                       'box scores; run `python -m src.nba.team_box`.']
     if folk:
         lines += ['', f'People layer: {folk["count"]} players.']
+        honoured = folk.get('honoured')
+        if honoured:
+            lines += ['', f'Career honours: {honoured} players carry at '
+                          'least one.']
+        else:
+            # Said out loud, like the absent layers above. The honours come
+            # from a source of their own, so a run that fetched none is a
+            # run with a different failure from one that loaded no players.
+            lines += ['', 'Career honours: ABSENT. This database carries no '
+                          'awards; run `python -m src.nba.awards`.']
     else:
         lines += ['', 'People layer: ABSENT. This database carries no '
                       'player box scores; run `python -m src.nba.people`.']
