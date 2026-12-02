@@ -1424,15 +1424,24 @@ test('a player\'s seasons are one table a season type, each with its own '
       .map(row => [...row.children].map(cell => cell.textContent));
     assert.equal(rows.length, 2);
     // NEWEST FIRST, the way the game log is: a career is read from the
-    // season a reader just watched backwards.
+    // season a reader just watched backwards. The page opens PER GAME, so
+    // 2,400 minutes over 70 games reads 34.3.
     assert.deepEqual(rows[0].slice(0, 5), ['2025-26', 'SA', '70', '68',
-      '2400']);
+      '34.3']);
     assert.deepEqual(rows[1].slice(0, 5), ['2024-25', 'NY', '70*', '70',
-      '2450']);
+      '35.0']);
+    [...host.querySelectorAll('.filters button')]
+      .find(node => node.textContent === 'Totals')
+      .dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+    const summed = [...host.querySelector('table')
+      .querySelectorAll('tbody tr')]
+      .map(row => [...row.children].map(cell => cell.textContent));
+    assert.deepEqual(summed[0].slice(0, 5), ['2025-26', 'SA', '70', '68',
+      '2400']);
     // The career line sums THIS man's rows: two seasons, 140 games, the
     // points of both.
-    const foot = [...regular.querySelectorAll('tfoot th')]
-      .map(node => node.textContent);
+    const foot = [...host.querySelector('table')
+      .querySelectorAll('tfoot th')].map(node => node.textContent);
     assert.deepEqual(foot.slice(0, 5), ['2 seasons', '', '140', '138',
       '4850']);
     assert.equal(foot[8], '3400');
@@ -2538,27 +2547,31 @@ test('a season of one graded game draws no curve', async () => {
   dom.window.close();
 });
 
-test('per game divides the counts and never the games themselves',
-  async () => {
+test('the page opens per game, and per game divides the counts and never '
+  + 'the games themselves', async () => {
     const dom = await open(undefined, undefined, undefined, undefined,
       undefined, undefined, ratedPeople(), undefined, true, undefined, true);
     const host = await openPlayerPage(dom, 'LeBron James');
-    const totals = rowsOf(sectionTable(host, 'Regular season'))[1];
-    assert.deepEqual(totals, ['2025-26', 'SA', '70', '68', '2400',
-      '611-1179', '130-390', '340-460', '1650', '540', '520', '70', '40',
-      '230']);
-    const perGame = [...host.querySelectorAll('.filters button')]
-      .find(node => node.textContent === 'Per game');
-    perGame.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
-    const after = rowsOf(sectionTable(host, 'Regular season'))[1];
-    // G and GS are NOT divided: "1.0 games a game" is not a number. The
-    // rest is the count over the 70 games it was taken in.
-    assert.deepEqual(after, ['2025-26', 'SA', '70', '68', '34.3',
-      '8.7-16.8', '1.9-5.6', '4.9-6.6', '23.6', '7.7', '7.4', '1.0', '0.6',
+    // PER GAME IS WHAT THE PAGE OPENS ON. G and GS are NOT divided: "1.0
+    // games a game" is not a number. The rest is the count over the 70
+    // games it was taken in, and the three shooting columns are
+    // percentages, which a division by games would destroy.
+    const perGame = rowsOf(sectionTable(host, 'Regular season'))[1];
+    assert.deepEqual(perGame, ['2025-26', 'SA', '70', '68', '34.3',
+      '51.8%', '33.3%', '73.9%', '23.6', '7.7', '7.4', '1.0', '0.6',
       '3.3']);
     assert.equal([...host.querySelectorAll('.filters button')]
       .find(node => node.textContent === 'Per game')
       .getAttribute('aria-pressed'), 'true');
+    [...host.querySelectorAll('.filters button')]
+      .find(node => node.textContent === 'Totals')
+      .dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+    const summed = rowsOf(sectionTable(host, 'Regular season'))[1];
+    // The counted columns become sums; the percentages do not move,
+    // because a percentage is already a rate.
+    assert.deepEqual(summed, ['2025-26', 'SA', '70', '68', '2400',
+      '51.8%', '33.3%', '73.9%', '1650', '540', '520', '70', '40',
+      '230']);
     dom.window.close();
   });
 
@@ -2568,15 +2581,15 @@ test('the shooting table is taken from the counts beside it', async () => {
   const host = await openPlayerPage(dom, 'LeBron James');
   const rows = rowsOf(sectionTable(host, 'Shooting'));
   // 611-1179 from the floor, 130-390 from three, 340-460 from the line:
-  // 51.8% / 33.3% / 73.9%, eFG (611 + 65) / 1179, TS 1650 over twice
-  // 1179 + 0.44 x 460, and 390 of 1179 shots from three.
-  assert.deepEqual(rows[1], ['2025-26', '51.8%', '33.3%', '73.9%', '57.3%',
-    '59.7%', '33.1%']);
-  assert.deepEqual(rows[2], ['2024-25', '51.8%', '33.3%', '73.9%', '57.0%',
-    '60.2%', '31.2%']);
+  // eFG (611 + 65) / 1179, TS 1650 over twice 1179 + 0.44 x 460, and 390
+  // of 1179 shots from three. FG%, 3P% and FT% are NOT repeated here --
+  // the season tables carry them, and a number printed twice on one page
+  // is a number a reader has to check against itself.
+  assert.deepEqual(rows[0], ['Season', 'eFG%', 'TS%', '3PA share']);
+  assert.deepEqual(rows[1], ['2025-26', '57.3%', '59.7%', '33.1%']);
+  assert.deepEqual(rows[2], ['2024-25', '57.0%', '60.2%', '31.2%']);
   // The career line is the counts added, never the two rates averaged.
-  assert.deepEqual(rows[3], ['2 seasons', '51.8%', '33.3%', '73.9%',
-    '57.2%', '60.0%', '32.1%']);
+  assert.deepEqual(rows[3], ['2 seasons', '57.2%', '60.0%', '32.1%']);
   dom.window.close();
 });
 

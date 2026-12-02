@@ -453,7 +453,7 @@
      they are the two honours a career is listed under rather than dated
      by, and highlighting everything would highlight nothing. */
   .pp-honours { display: flex; flex-wrap: wrap; gap: 6px;
-                margin: 12px 0 0; padding: 0; list-style: none; }
+                margin: 12px 0 2px; padding: 0; list-style: none; }
   .pp-badge { font-size: 11.5px; line-height: 1; font-weight: 600;
               letter-spacing: 0.02em; padding: 5px 9px; border-radius: 999px;
               border: 1px solid var(--line); background: var(--panel-2);
@@ -461,7 +461,8 @@
   .pp-badge.gold { border-color: var(--amber); color: var(--amber); }
   .pp-badge .pp-n { font-family: var(--font-mono);
                     font-variant-numeric: tabular-nums; }
-  .pp-source { font-size: 11.5px; color: var(--ink-dim); margin: 6px 0 0; }
+  .pp-source { font-size: 11.5px; color: var(--ink-dim);
+               margin: 6px 0 0; max-width: 62ch; }
   .pp-rest { margin: 0; padding: 0; list-style: none; font-size: 12.5px;
              color: var(--ink-dim); }
   .pp-rest li { margin: 2px 0 0; }
@@ -820,7 +821,11 @@
   var state = { manifest: null, verdict: null, season: null, day: null,
                 tab: 'home', view: null, team: null, game: null, query: '',
                 mine: false, history: null, loadedSeason: null,
-                player: null, personQuery: '' };
+                player: null, personQuery: '',
+                // PER GAME IS THE DEFAULT. A career is read a
+                // game at a time: 30.9 points says what a man
+                // is, where 4,855 says how long he lasted.
+                playerRates: true };
 
   function el(id) { return document.getElementById(id); }
 
@@ -2873,14 +2878,11 @@
     return app.isFiniteNumber(total) ? app.perGameText(total, games) : '\u2014';
   }
 
-  /* A made-attempted pair a game, to one decimal, keeping the shape the
-   * totals column has. */
-  function rateLine(made, attempted, games) {
-    if (!app.isFiniteNumber(made) && !app.isFiniteNumber(attempted)) {
-      return '\u2014';
-    }
-    return rateText(made || 0, games) + '-' + rateText(attempted || 0, games);
-  }
+  /* The three shooting pairs, in the order both the season rows and the
+   * career line carry them. */
+  var SHOT_PAIRS = [['field_goals_made', 'field_goals_attempted'],
+    ['threes_made', 'threes_attempted'],
+    ['free_throws_made', 'free_throws_attempted']];
 
   function seasonTable(rows, type, rate) {
     var kept = rows.filter(function (row) { return row.type === type; });
@@ -2890,7 +2892,7 @@
     var head = document.createElement('thead');
     var headRow = document.createElement('tr');
     [['Season', ''], ['Club', ''], ['G', 'num'], ['GS', 'num'],
-      ['MIN', 'num'], ['FG', 'num'], ['3P', 'num'], ['FT', 'num'],
+      ['MIN', 'num'], ['FG%', 'num'], ['3P%', 'num'], ['FT%', 'num'],
       ['PTS', 'num'], ['REB', 'num'], ['AST', 'num'], ['STL', 'num'],
       ['BLK', 'num'], ['TO', 'num']].forEach(function (pair) {
         headRow.appendChild(node('th', pair[1], pair[0]));
@@ -2921,12 +2923,14 @@
       line.appendChild(node('td', 'num', rate
         ? rateText(row.minutes, row.games)
         : (row.minutes === null ? '—' : Math.round(row.minutes))));
-      [['field_goals_made', 'field_goals_attempted'],
-        ['threes_made', 'threes_attempted'],
-        ['free_throws_made', 'free_throws_attempted']].forEach(function (p) {
-          line.appendChild(node('td', 'num', rate
-            ? rateLine(row[p[0]], row[p[1]], row.games)
-            : app.shotLine(row[p[0]], row[p[1]])));
+      // PERCENTAGES, NOT MADE-ATTEMPTED. A shooting line is read
+      // as a rate, and `138-309` makes a reader do the division in his
+      // head in the one column where the answer is the point. It is the
+      // same number under either toggle, because a percentage is already
+      // a rate -- dividing it by games would say nothing.
+      SHOT_PAIRS.forEach(function (p) {
+          line.appendChild(node('td', 'num',
+            app.shotPctText(row[p[0]], row[p[1]])));
         });
       ['points', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers']
         .forEach(function (name) {
@@ -2949,12 +2953,9 @@
     footRow.appendChild(node('th', 'num', rate
       ? rateText(totals.minutes, totals.games)
       : Math.round(totals.minutes)));
-    [['field_goals_made', 'field_goals_attempted'],
-      ['threes_made', 'threes_attempted'],
-      ['free_throws_made', 'free_throws_attempted']].forEach(function (p) {
-        footRow.appendChild(node('th', 'num', rate
-          ? rateLine(totals[p[0]], totals[p[1]], totals.games)
-          : app.shotLine(totals[p[0]], totals[p[1]])));
+    SHOT_PAIRS.forEach(function (p) {
+        footRow.appendChild(node('th', 'num',
+          app.shotPctText(totals[p[0]], totals[p[1]])));
       });
     ['points', 'rebounds', 'assists', 'steals', 'blocks', 'turnovers']
       .forEach(function (name) {
@@ -3305,20 +3306,18 @@
     var table = document.createElement('table');
     var head = document.createElement('thead');
     var headRow = document.createElement('tr');
-    [['Season', ''], ['FG%', 'num'], ['3P%', 'num'], ['FT%', 'num'],
-      ['eFG%', 'num'], ['TS%', 'num'], ['3PA share', 'num']]
+    [['Season', ''], ['eFG%', 'num'], ['TS%', 'num'],
+      ['3PA share', 'num']]
       .forEach(function (pair) {
         headRow.appendChild(node('th', pair[1], pair[0]));
       });
     head.appendChild(headRow);
     table.appendChild(head);
+    // FG%, 3P% and FT% are NOT repeated here: the season tables above
+    // carry them now, and a number printed twice on one page is a number
+    // a reader has to check against itself. What is left is the three
+    // this table alone can say.
     function cells(line, totals, tag) {
-      line.appendChild(node(tag, 'num', app.shotPctText(
-        totals.field_goals_made, totals.field_goals_attempted)));
-      line.appendChild(node(tag, 'num', app.shotPctText(
-        totals.threes_made, totals.threes_attempted)));
-      line.appendChild(node(tag, 'num', app.shotPctText(
-        totals.free_throws_made, totals.free_throws_attempted)));
       line.appendChild(node(tag, 'num',
         app.pctText(app.effectiveFgPct(totals))));
       line.appendChild(node(tag, 'num',
@@ -3463,6 +3462,28 @@
       });
       box.appendChild(list);
     }
+    // THE CITATION GOES IN THE DISCLOSURE, NOT UNDER THE BADGES. It has
+    // to be on the page -- these honours come from a different source
+    // from everything else here, and the page may not let a badge read
+    // like one of our own measurements -- but as a paragraph between the
+    // badges and the season it broke the page's flow, which is what the
+    // badges were added to improve.
+    var more = node('details', 'pp-more');
+    more.appendChild(node('summary', '', found.other.length
+      ? (found.other.length === 1 ? 'One more honour'
+          : found.other.length + ' more honours')
+      : 'Where these honours come from'));
+    if (found.other.length) {
+      var rest = node('ul', 'pp-rest');
+      found.other.forEach(function (one) {
+        var line = node('li', '');
+        line.appendChild(node('b', '', one.count > 1
+          ? one.count + 'x ' + one.award : one.award));
+        line.appendChild(document.createTextNode(' \u2014 ' + one.text));
+        rest.appendChild(line);
+      });
+      more.appendChild(rest);
+    }
     var source = node('p', 'pp-source');
     source.appendChild(document.createTextNode('Honours as '));
     var cite = document.createElement('a');
@@ -3475,22 +3496,8 @@
       + 'this man by name. They cover his whole career, including seasons '
       + 'before this archive begins; nothing here is measured from the '
       + 'games below.'));
-    box.appendChild(source);
-    if (found.other.length) {
-      var more = node('details', 'pp-more');
-      more.appendChild(node('summary', '', found.other.length === 1
-        ? 'One more honour' : found.other.length + ' more honours'));
-      var rest = node('ul', 'pp-rest');
-      found.other.forEach(function (one) {
-        var line = node('li', '');
-        line.appendChild(node('b', '', one.count > 1
-          ? one.count + 'x ' + one.award : one.award));
-        line.appendChild(document.createTextNode(' \u2014 ' + one.text));
-        rest.appendChild(line);
-      });
-      more.appendChild(rest);
-      box.appendChild(more);
-    }
+    more.appendChild(source);
+    box.appendChild(more);
     return box;
   }
 
