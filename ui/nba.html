@@ -446,23 +446,35 @@
   .pp-more > summary::before { content: '\25B8\00A0'; }
   .pp-more[open] > summary::before { content: '\25BE\00A0'; }
   .pp-more > summary:hover, .pp-more > summary:focus { color: var(--green-hl); }
-  /* The career honours, as a run of pills under the name. They come from
-     a DIFFERENT source from everything else on this page, so the panel
-     names it rather than letting a badge read like something this archive
-     measured. The Hall of Fame and the anniversary teams take the accent:
-     they are the two honours a career is listed under rather than dated
-     by, and highlighting everything would highlight nothing. */
-  .pp-honours { display: flex; flex-wrap: wrap; gap: 6px;
-                margin: 12px 0 2px; padding: 0; list-style: none; }
-  .pp-badge { font-size: 11.5px; line-height: 1; font-weight: 600;
-              letter-spacing: 0.02em; padding: 5px 9px; border-radius: 999px;
-              border: 1px solid var(--line); background: var(--panel-2);
-              color: var(--ink); white-space: nowrap; cursor: help; }
-  .pp-badge.gold { border-color: var(--amber); color: var(--amber); }
-  .pp-badge .pp-n { font-family: var(--font-mono);
-                    font-variant-numeric: tabular-nums; }
-  /* The citation, at the foot of the page: quiet, and below everything
-     it is a citation for. */
+  /* Award colors are consistent across players; labels carry the meaning. */
+  .pp-honours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .pp-badge { display: flex; align-items: center; justify-content: center;
+              min-width: 0; min-height: 32px; box-sizing: border-box;
+              font-size: 12px; line-height: 1.3; font-weight: 500;
+              padding: 6px 8px; border-radius: 4px; text-align: center;
+              background: #40543e; color: #fff; overflow-wrap: anywhere; }
+  .pp-badge.hof { grid-column: span 2; background: #e4b34b; color: #161b17; }
+  .pp-badge.champion { background: #cba449; color: #161b17; }
+  .pp-badge.silver { background: #879a94; color: #101713; }
+  .pp-badge.bronze { background: #a76b42; color: #fff; }
+  .pp-badge.mvp { background: #88443e; }
+  .pp-badge.selection { background: #326966; }
+  .pp-badge.allstar { background: #415f79; }
+  .pp-award-years summary { color: var(--amber); min-height: 44px;
+                            align-content: center; cursor: pointer; }
+  .pp-award-years summary:focus-visible { outline: 2px solid var(--amber);
+                                         outline-offset: 3px; }
+  .pp-award-history { padding-left: 18px; font-size: 12px; color: var(--ink-dim); }
+  .pp-award-years li { margin: 6px 0; }
+  .pp-source a { color: var(--amber); }
+  @media (max-width: 420px) {
+    .pp-honours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .pp-source-detail { font-size: 11.5px; color: var(--ink-dim); margin: 8px 0; }
+  /* The citation, at the FOOT of the page: quiet, below everything it
+     is a citation for, and out of the reading path between the badges
+     and the season. */
   .pp-source { font-size: 11.5px; color: var(--ink-dim);
                margin: 22px 0 0; max-width: 72ch;
                padding-top: 10px; border-top: 1px solid var(--line); }
@@ -515,6 +527,25 @@
        color: var(--ink-dim); }
   td.num, th.num { text-align: right; font-family: var(--font-mono); }
   td.rk { text-align: center; width: 44px; color: var(--ink-dim); }
+
+  /* A column header that reorders the board. `font: inherit` is the whole
+     trick: a <button> is the only way a header can be pressed with a
+     keyboard, and the UA gives it 13px Arial and a border, which would make
+     one header read as a form control in a row of small caps. The padding
+     is vertical only -- the <th> already supplies the horizontal, and
+     doubling it would push a nine-column board sideways on a phone. The
+     alignment comes from the <th>, so a number column's header stays over
+     its numbers. */
+  th .sort-button {
+    appearance: none; background: none; border: 0; color: inherit;
+    font: inherit; letter-spacing: inherit; text-transform: inherit;
+    text-align: inherit; padding: 2px 0; cursor: pointer;
+    white-space: nowrap;
+  }
+  th .sort-button:hover { color: var(--ink); }
+  th .sort-button:focus-visible {
+    outline: 2px solid var(--amber); outline-offset: 1px;
+  }
 
   /* 4. The tabs keep their names and change their contents.
      They are a row under the wordmark on a screen with room for one, and a
@@ -745,6 +776,10 @@
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="nba_app.js?v=632c6b97b104"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
+<!-- The football site's table comparator, for the boards on this page. It is
+     loaded for `CfbStats.enhanceTable` and the per-cell sort keys behind it;
+     nothing here uses its football aggregates. -->
+<script src="stats.js?v=0ff45953ade3"></script>
 <script>
 (function () {
   'use strict';
@@ -1042,6 +1077,40 @@
     button.textContent = label;
     button.addEventListener('click', onClick);
     return button;
+  }
+
+  /* A board the reader can reorder, through the comparator ui/stats.js has
+   * carried since the football tables got one: a header becomes a button,
+   * and a click re-reads the column and reorders the rows under it.
+   *
+   * NOT A SECOND SORTER. The keys are the hard part of this and they are
+   * already written and already tested -- '#12' is twelve, '+8.14' is a
+   * signed number rather than a word beginning with a plus, and an em dash
+   * is NO VALUE and sorts last in both directions instead of reading as
+   * zero. Writing a comparator here would be writing those rules again,
+   * worse.
+   *
+   * A cell whose text is not its value says so in `data-sort`, which the
+   * comparator prefers: a rating drawn as a whole number is sorted on the
+   * measurement behind it, so two men a tenth apart do not come out tied.
+   *
+   * Guarded rather than assumed: the module is a separate request, and a
+   * board that cannot be reordered is far better than a board that does
+   * not draw. */
+  function sortable(table) {
+    if (window.CfbStats && typeof window.CfbStats.enhanceTable === 'function') {
+      window.CfbStats.enhanceTable(table);
+    }
+    return table;
+  }
+
+  /* A number cell drawn to fewer digits than it was measured to. */
+  function numCell(text, value) {
+    var cell = node('td', 'num', text);
+    if (value !== null && value !== undefined && isFinite(Number(value))) {
+      cell.setAttribute('data-sort', String(value));
+    }
+    return cell;
   }
 
   function formatTime(value) {
@@ -2758,23 +2827,26 @@
       who.appendChild(linkTo(entry ? entry.name : String(row.player_id),
         function () { openPlayer(row.player_id); }));
       line.appendChild(who);
-      line.appendChild(node('td', 'num', app.playerEloText(row.elo)));
-      line.appendChild(node('td', 'num', app.impactText(row.impact_per_100)));
-      line.appendChild(node('td', 'num',
-        app.impactText(row.offense_per_100)));
-      line.appendChild(node('td', 'num',
-        app.impactText(row.defense_per_100)));
-      line.appendChild(node('td', 'num',
+      line.appendChild(numCell(app.playerEloText(row.elo), row.elo));
+      line.appendChild(numCell(app.impactText(row.impact_per_100),
+                               row.impact_per_100));
+      line.appendChild(numCell(app.impactText(row.offense_per_100),
+                               row.offense_per_100));
+      line.appendChild(numCell(app.impactText(row.defense_per_100),
+                               row.defense_per_100));
+      line.appendChild(numCell(
         row.season_minutes === null || row.season_minutes === undefined
-          ? '\u2014' : Math.round(row.season_minutes)));
-      line.appendChild(node('td', 'num', row.graded_games));
-      line.appendChild(node('td', 'num',
+          ? '\u2014' : Math.round(row.season_minutes), row.season_minutes));
+      line.appendChild(numCell(row.graded_games, row.graded_games));
+      line.appendChild(numCell(
         row.graded_possessions === null
           || row.graded_possessions === undefined
-          ? '\u2014' : Math.round(row.graded_possessions)));
+          ? '\u2014' : Math.round(row.graded_possessions),
+        row.graded_possessions));
       body.appendChild(line);
     });
     table.appendChild(body);
+    sortable(table);
     wrap.appendChild(table);
     return wrap;
   }
@@ -3442,6 +3514,17 @@
    * before 2002, and an honour won in 1998 is still his: the badges are a
    * career, which is why the caption says the span and the tables do not.
    */
+  function honourColor(label) {
+    if (label === 'Hall of Fame') return 'hof';
+    if (/Anniversary|Top 50|Silver/.test(label)) return 'silver';
+    if (/Bronze/.test(label)) return 'bronze';
+    if (/Champion|Gold/.test(label)) return 'champion';
+    if (/^All-Star/.test(label)) return 'allstar';
+    if (/MVP/.test(label)) return 'mvp';
+    if (/^All-NBA|^All-Defensive|^All-Cup|^DPOY$/.test(label)) return 'selection';
+    return 'standard';
+  }
+
   function honoursPanel(payload) {
     var found = app.careerHonours(payload);
     if (!found.badges.length && !found.other.length) return null;
@@ -3449,7 +3532,7 @@
     if (found.badges.length) {
       var list = node('ul', 'pp-honours');
       found.badges.forEach(function (badge) {
-        var pill = node('li', 'pp-badge'
+        var pill = node('li', 'pp-badge ' + honourColor(badge.label)
           + (GOLD_BADGES.indexOf(badge.label) === -1 ? '' : ' gold'));
         pill.appendChild(document.createTextNode(badge.text));
         // The tiers and the years, which the pill itself has no room for:
@@ -3460,11 +3543,20 @@
       });
       box.appendChild(list);
     }
+    var years = node('details', 'pp-more pp-award-years');
+    years.appendChild(node('summary', '', 'All honors & seasons'));
+    if (found.badges.length) {
+      var history = node('ul', 'pp-award-history');
+      found.badges.forEach(function (badge) {
+        history.appendChild(node('li', '', badge.title));
+      });
+      years.appendChild(history);
+    }
+    // THE CITATION IS NOT DRAWN HERE. It is drawn once, at the foot of
+    // the page, by `honoursSource`: under the badges it sat between them
+    // and the season, which is the reading path the badges were added to
+    // improve.
     if (found.other.length) {
-      var more = node('details', 'pp-more');
-      more.appendChild(node('summary', '', found.other.length === 1
-        ? 'One more honour'
-        : found.other.length + ' more honours'));
       var rest = node('ul', 'pp-rest');
       found.other.forEach(function (one) {
         var line = node('li', '');
@@ -3473,9 +3565,9 @@
         line.appendChild(document.createTextNode(' \u2014 ' + one.text));
         rest.appendChild(line);
       });
-      more.appendChild(rest);
-      box.appendChild(more);
+      years.appendChild(rest);
     }
+    box.appendChild(years);
     return box;
   }
 

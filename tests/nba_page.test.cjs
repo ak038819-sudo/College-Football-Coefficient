@@ -2179,6 +2179,155 @@ test('a season nobody has the minutes for lists without ranking',
     dom.window.close();
   });
 
+// --- the board a reader can reorder -----------------------------------------
+//
+// Austin asked for every column on the Player Elo board to be sortable, and
+// these drive the real page: press the header a reader presses and read the
+// rows under it. The comparator is ui/stats.js's, which has its own tests;
+// what is unproven until it is driven here is the WIRING -- that the module
+// reaches this page at all, that the headers became buttons, and that the
+// columns whose text is rounded carry the measurement behind it.
+
+/* A board of three RATED men whose orders all differ, so no assertion below
+ * can pass by coincidence:
+ *   Elo      1733.4  1733.0  1647.2   (the first two draw as the same 1733)
+ *   Minutes    2262    3011    1868
+ *   Name     LeBron  Nobody  Victor
+ * and one of them has no possession count, which is the blank a column of
+ * numbers has to put last in BOTH directions rather than read as zero. */
+function sortableBoard() {
+  return playerRatings({ players: [
+    { player_id: 1966, elo: 1733.4, impact_per_100: 9.3,
+      offense_per_100: 8.14, defense_per_100: 1.17, season_minutes: 2262,
+      graded_games: 60, graded_possessions: 4524, status: 'rated' },
+    { player_id: 9001, elo: 1733.0, impact_per_100: 4.1,
+      offense_per_100: 2.0, defense_per_100: 2.1, season_minutes: 3011,
+      graded_games: 70, graded_possessions: null, status: 'rated' },
+    { player_id: 4066, elo: 1647.2, impact_per_100: 5.87,
+      offense_per_100: 2.24, defense_per_100: 3.62, season_minutes: 1868,
+      graded_games: 58, graded_possessions: 3712, status: 'rated' }
+  ] });
+}
+
+const BOARD_COLUMN = { '#': 0, Player: 1, Elo: 2, Impact: 3, Off: 4, Def: 5,
+  MIN: 6, G: 7, Poss: 8 };
+
+/* One column of the board as it stands, by the header's own name. */
+function boardColumn(host, label) {
+  return [...host.querySelectorAll('tbody tr')]
+    .map(row => row.cells[BOARD_COLUMN[label]].textContent);
+}
+
+/* Press a column header, the way a reader does. The arrow the header grows
+ * is display, so the name is read with it stripped. */
+function pressColumn(dom, host, label) {
+  const buttons = [...host.querySelectorAll('thead .sort-button')];
+  const button = buttons.find(
+    node => node.textContent.replace(/\s*[▲▼]$/, '') === label);
+  assert.ok(button, 'no sortable header called ' + label + ' among '
+    + buttons.map(node => node.textContent).join(', '));
+  button.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+  return button;
+}
+
+async function openSortableBoard() {
+  const dom = await open(undefined, undefined, undefined, undefined,
+    undefined, undefined, true, undefined, undefined, undefined,
+    sortableBoard());
+  return { dom, host: await openBoard(dom) };
+}
+
+test('every column of the Player Elo board is a header a reader can press',
+  async () => {
+    const { dom, host } = await openSortableBoard();
+    // EVERY column, which is what was asked for: the rank, the name and the
+    // seven numbers. A column with no button is a column a reader cannot
+    // order, so the names are pinned rather than the count.
+    assert.deepEqual([...host.querySelectorAll('thead .sort-button')]
+      .map(node => node.textContent),
+      ['#', 'Player', 'Elo', 'Impact', 'Off', 'Def', 'MIN', 'G', 'Poss']);
+    // Until one is pressed the board is in its own order, most rated first.
+    assert.deepEqual(boardColumn(host, 'Player'),
+      ['LeBron James', 'Nobody Atall', 'Victor Wembanyama']);
+    assert.deepEqual(boardColumn(host, '#'), ['1', '2', '3']);
+    dom.window.close();
+  });
+
+test('a number column orders by its numbers, both ways', async () => {
+  const { dom, host } = await openSortableBoard();
+  pressColumn(dom, host, 'MIN');
+  assert.deepEqual(boardColumn(host, 'MIN'), ['3011', '2262', '1868']);
+  // THE RANK TRAVELS WITH ITS MAN. The '#' is his place in the league, not
+  // the row's position in whatever order the reader has chosen, so a board
+  // sorted by floor time still says where each man is rated.
+  assert.deepEqual(boardColumn(host, '#'), ['2', '1', '3']);
+  pressColumn(dom, host, 'MIN');
+  assert.deepEqual(boardColumn(host, 'MIN'), ['1868', '2262', '3011']);
+  dom.window.close();
+});
+
+test('the name column orders as words and not as the board', async () => {
+  const { dom, host } = await openSortableBoard();
+  pressColumn(dom, host, 'Player');
+  assert.deepEqual(boardColumn(host, 'Player'),
+    ['Victor Wembanyama', 'Nobody Atall', 'LeBron James']);
+  pressColumn(dom, host, 'Player');
+  assert.deepEqual(boardColumn(host, 'Player'),
+    ['LeBron James', 'Nobody Atall', 'Victor Wembanyama']);
+  dom.window.close();
+});
+
+test('a rounded rating sorts on the measurement behind it', async () => {
+  // Elo is DRAWN as a whole number, so two men a tenth of a point apart
+  // both read 1733. Sorting the text would leave them tied and in whatever
+  // order they arrived in, which on an ascending sort is backwards. The
+  // cells carry the unrounded rating in data-sort for exactly this.
+  const { dom, host } = await openSortableBoard();
+  pressColumn(dom, host, 'Elo');
+  pressColumn(dom, host, 'Elo');
+  assert.deepEqual(boardColumn(host, 'Elo'), ['1647', '1733', '1733']);
+  assert.deepEqual(boardColumn(host, 'Player'),
+    ['Victor Wembanyama', 'Nobody Atall', 'LeBron James']);
+  dom.window.close();
+});
+
+test('a man with no possession count sorts last in both directions',
+  async () => {
+    // An em dash is NO VALUE. Reading it as zero would put him at one end of
+    // the column and a reader would take that for a measurement.
+    const { dom, host } = await openSortableBoard();
+    pressColumn(dom, host, 'Poss');
+    assert.deepEqual(boardColumn(host, 'Poss'), ['4524', '3712', '—']);
+    pressColumn(dom, host, 'Poss');
+    assert.deepEqual(boardColumn(host, 'Poss'), ['3712', '4524', '—']);
+    dom.window.close();
+  });
+
+test('the rank column orders by place', async () => {
+  const { dom, host } = await openSortableBoard();
+  pressColumn(dom, host, '#');
+  assert.deepEqual(boardColumn(host, '#'), ['3', '2', '1']);
+  dom.window.close();
+});
+
+test('the header a reader sorted on says so', async () => {
+  // A board that reorders and shows no sign of why is a board that looks
+  // broken. The arrow and aria-sort are how a reader and a screen reader
+  // each learn which column they are looking at.
+  const { dom, host } = await openSortableBoard();
+  const button = pressColumn(dom, host, 'MIN');
+  assert.equal(button.textContent, 'MIN ▼');
+  assert.equal(button.closest('th').getAttribute('aria-sort'), 'descending');
+  const other = [...host.querySelectorAll('thead th')]
+    .filter(cell => cell.textContent.indexOf('MIN') < 0)
+    .map(cell => cell.getAttribute('aria-sort'));
+  assert.deepEqual(other, new Array(other.length).fill('none'));
+  pressColumn(dom, host, 'MIN');
+  assert.equal(button.textContent, 'MIN ▲');
+  assert.equal(button.closest('th').getAttribute('aria-sort'), 'ascending');
+  dom.window.close();
+});
+
 test('the board survives the season changing under it', async () => {
   // THE BUG THIS PINS: the view was gated on the loaded season payload,
   // which arrives after the hash change, so `placeFromHash` dropped
@@ -2752,7 +2901,12 @@ test('the panel says where the honours came from', async () => {
     assert.equal(source, found.host.lastElementChild);
     assert.equal(source.closest('details'), null);
     assert.match(source.textContent, /HoopsHype/);
+    // ONE citation, not two. It used to be said in short under the badges
+    // and again in full inside the disclosure; saying it once, at the
+    // foot, is what moving it there was for.
     assert.match(source.textContent, /whole career/);
+    assert.equal(found.host.querySelectorAll('.pp-source').length, 1);
+    assert.equal(found.host.querySelectorAll('.pp-source-detail').length, 0);
     const link = source.querySelector('a');
     assert.equal(link.href,
       'https://github.com/jsierrahoopshype/nba-player-data');
@@ -2800,3 +2954,25 @@ test('the badges sit under his name and above the season tiles', async () => {
       & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
     dom.window.close();
   });
+
+test('career tiles use award colors and expose seasons without hover', async () => {
+  const dom = await honouredDom();
+  const found = await honoursOf(dom);
+  const byText = text => [...found.host.querySelectorAll('.pp-badge')]
+    .find(n => n.textContent === text);
+  assert.ok(byText('Hall of Fame').classList.contains('hof'));
+  assert.ok(byText('2025-26 MVP').classList.contains('mvp'));
+  assert.ok(byText('2x All-NBA').classList.contains('selection'));
+  assert.ok(byText('2x All-Star').classList.contains('allstar'));
+  assert.ok(byText('2024 Olympic Gold').classList.contains('champion'));
+  const details = found.host.querySelector('.pp-award-years');
+  assert.equal(details.open, false);
+  assert.equal(details.querySelector('summary').textContent, 'All honors & seasons');
+  assert.match(details.textContent, /2024-25 All-NBA Second Team/);
+  assert.match(details.textContent, /2025-26 All-NBA First Team/);
+  assert.equal(details.querySelectorAll('.pp-award-history li').length, found.badges.length);
+  assert.equal(found.host.querySelectorAll('details.pp-award-years').length, 1);
+  assert.equal(details.querySelectorAll('.pp-rest li').length, 2);
+  assert.ok(!found.host.textContent.includes('more honours'));
+  dom.window.close();
+});
