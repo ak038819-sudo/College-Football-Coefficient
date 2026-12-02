@@ -3156,7 +3156,8 @@
     svg.setAttribute('viewBox', '0 0 ' + CURVE_WIDTH + ' ' + CURVE_HEIGHT);
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'His rating after each graded game, from '
+    svg.setAttribute('aria-label', 'His running rating after each graded '
+      + 'game, from '
       + app.impactText(values[0]) + ' to '
       + app.impactText(values[values.length - 1])
       + ' over ' + points.length + ' games.');
@@ -3191,11 +3192,17 @@
     var values = games.filter(function (game) {
       return app.isFiniteNumber(game.after);
     }).map(function (game) { return Number(game.after); });
-    return 'His rating after each graded game, ' + first + ' to ' + last
-      + ', running between ' + app.impactText(Math.min.apply(null, values))
+    // THE LINE IS THE RUNNING RATING, NOT THE NIGHT. `after` carries
+    // earlier games forward at a falling weight, so its sign disagrees
+    // with that game's own grade in 32,843 of the archive's 85,314 graded
+    // games. A caption reading a point above the rule as a good game
+    // would therefore be wrong on two games in five.
+    return 'His running rating after each graded game, ' + first + ' to '
+      + last + ', between ' + app.impactText(Math.min.apply(null, values))
       + ' and ' + app.impactText(Math.max.apply(null, values))
-      + '. The dashed rule is league average, and a game above it is a '
-      + 'game his club was better with him on the floor.';
+      + '. The dashed rule is league average, so a point above it is a '
+      + 'man rated better than average by that date rather than a good '
+      + 'night: one game\u2019s own impact is the Impact column below.';
   }
 
   function ratingBlock(host, payload) {

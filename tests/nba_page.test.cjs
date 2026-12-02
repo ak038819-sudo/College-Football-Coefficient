@@ -2504,8 +2504,17 @@ test('the rating curve is drawn and the graded games go behind a disclosure',
     assert.equal(line.split(/[ML]/).length - 1, 3);
     // The scale is said in words, because nothing can be lettered inside a
     // box drawn with preserveAspectRatio="none".
-    assert.match(host.querySelector('.pp-cap').textContent,
-      /12-16 to 12-20, running between \+7\.95 and \+9\.30/);
+    const caption = host.querySelector('.pp-cap').textContent;
+    assert.match(caption,
+      /running rating after each graded game, 12-16 to 12-20, between /);
+    assert.match(caption, /\+7\.95 and \+9\.30/);
+    // THE CAPTION MUST NOT CALL A POINT ABOVE THE RULE A GOOD GAME. The
+    // line is `after`, which carries earlier games forward, and its sign
+    // disagrees with that game's own grade in 32,843 of the archive's
+    // 85,314 graded games -- the third of the fixture's own points is one:
+    // a grade of -2.40 sitting at +7.95.
+    assert.doesNotMatch(caption, /better with him on the floor/);
+    assert.match(caption, /rather than a good night/);
     // The long table is still there, and still closed.
     const every = [...host.querySelectorAll('details.pp-more')]
       .find(node => /Every graded game/.test(
