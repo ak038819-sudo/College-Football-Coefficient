@@ -1211,3 +1211,24 @@ test('the shell hands the subview to seasonsFor, or the menu cannot differ by vi
   // The season list comes from the payloads that exist, never a year written here.
   assert.match(shell, /pollSeasons: Object\.keys\(STATIC_MANIFEST\.poll_archive \|\| \{\}\)/);
 });
+
+test('a poll-only season drops a stage, because it has none to rewind to', () => {
+  // Switching the season from a rewound 2026 Top 25 to 1950 used to carry
+  // `stage=w8` across. The staged branch then asked for an Elo timeline that
+  // does not exist for 1950, and since the stage control is not drawn for
+  // such a season the reader could not clear it: a dead end.
+  const stale = readRoute('#section=rankings&view=top25&season=1950&stage=w8', pollConfig);
+  assert.equal(stale.year, 1950);
+  assert.equal(stale.stage, null, 'no stage survives into a season with no timeline');
+  assert.equal(hashFor(stale), '#section=rankings&view=top25&season=1950');
+  // A rated season still rewinds.
+  const kept = readRoute('#section=rankings&view=top25&season=2026&stage=w8', pollConfig);
+  assert.equal(kept.stage, 'w8');
+  assert.equal(hashFor(kept), '#section=rankings&view=top25&season=2026&stage=w8');
+  // The other staged views never reach a poll-only season in the first place:
+  // the season is not in their list, so it is clamped to a rated one and the
+  // stage it asked for still applies. Only the Top 25 could get there.
+  const weekly = readRoute('#section=rankings&view=elo-weekly&season=1950&stage=post', pollConfig);
+  assert.equal(weekly.year, 2026);
+  assert.equal(weekly.stage, 'post');
+});

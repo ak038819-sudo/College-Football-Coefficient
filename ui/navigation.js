@@ -141,7 +141,15 @@
     // shape is checked here; the page checks it against the season's real stages
     // and says so when one doesn't apply, exactly as the week filter does.
     const st = p.get('stage') || '';
-    const stage = (isWeekly || isElo) && (st === 'pre' || st === 'post' || /^w\d{1,2}$/.test(st)) ? st : null;
+    // A season with only a poll archive has no stages to rewind to: the stages
+    // come from an Elo timeline and it has none. Dropping the stage HERE, not
+    // in the page, is what keeps the URL and the render agreeing -- otherwise
+    // changing the season from a rewound 2026 to 1950 carried `stage=w8` into
+    // a season whose stage control is not drawn, so the reader was left on
+    // "could not load that week" with no way back.
+    const pollOnly = (config.pollSeasons || []).map(Number).includes(year);
+    const stage = (isWeekly || isElo) && !pollOnly &&
+      (st === 'pre' || st === 'post' || /^w\d{1,2}$/.test(st)) ? st : null;
     // The Week by Week view shows every week at once by default (one row per
     // team, one column per week). `span=week` is the single-week snapshot it
     // used to be, and naming a stage asks for that snapshot too, so every
