@@ -2930,3 +2930,22 @@ test('the badges sit under his name and above the season tiles', async () => {
       & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
     dom.window.close();
   });
+
+test('career tiles use award colors and expose seasons without hover', async () => {
+  const dom = await honouredDom();
+  const found = await honoursOf(dom);
+  const byText = text => [...found.host.querySelectorAll('.pp-badge')]
+    .find(n => n.textContent === text);
+  assert.ok(byText('Hall of Fame').classList.contains('hof'));
+  assert.ok(byText('2025-26 MVP').classList.contains('mvp'));
+  assert.ok(byText('2x All-NBA').classList.contains('selection'));
+  assert.ok(byText('2x All-Star').classList.contains('allstar'));
+  assert.ok(byText('2024 Olympic Gold').classList.contains('champion'));
+  const details = found.host.querySelector('.pp-award-years');
+  assert.equal(details.open, false);
+  assert.equal(details.querySelector('summary').textContent, 'View award seasons');
+  assert.match(details.textContent, /2024-25 All-NBA Second Team/);
+  assert.match(details.textContent, /2025-26 All-NBA First Team/);
+  assert.equal(details.querySelectorAll('li').length, found.badges.length);
+  dom.window.close();
+});
