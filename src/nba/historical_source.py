@@ -65,9 +65,16 @@ def acquire(raw, reports, secret, *, runner=subprocess.run, metadata_fetch=publi
     reports.mkdir(parents=True, exist_ok=True)
     if raw.exists() and any(raw.iterdir()):
         raise ValueError('Acquisition requires an empty raw directory; use a new run directory')
+    def stage(name):
+        (reports / 'acquisition_status.json').write_text(json.dumps({'status': 'in_progress', 'phase': name}))
+        print('Acquisition phase: ' + name, flush=True)
+    stage('credentials_format')
     env = auth_environment(secret)
     raw.mkdir(parents=True, exist_ok=True)
+    stage('public_metadata')
     metadata = metadata_fetch()
+    (reports / 'source_metadata.json').write_text(json.dumps(metadata, indent=2))
+    stage('authenticated_download')
     # Both outputs are suppressed: third-party errors can contain credentials.
     result = runner(['kaggle', 'datasets', 'download', '-d',
                      f"{DATASET}/{metadata['version']}", '--unzip', '-p', str(raw)],
@@ -75,6 +82,7 @@ def acquire(raw, reports, secret, *, runner=subprocess.run, metadata_fetch=publi
                     timeout=5400, check=False)
     if result.returncode:
         raise RuntimeError('Kaggle download/authentication failed; verify secret format and dataset access')
+    stage('source_inventory')
     files = inventory(raw)
     if not files:
         raise RuntimeError('Kaggle returned no source files')
@@ -94,11 +102,16 @@ def main():
     args = parser.parse_args()
     try:
         acquire(args.raw, args.out, os.environ.get('KAGGLE_API_TOKEN'))
-    except Exception:
+    except Exception as error:
         # No exception repr/traceback: SDK or HTTP errors may expose authentication.
         Path(args.out).mkdir(parents=True, exist_ok=True)
-        (Path(args.out) / 'acquisition_status.json').write_text(json.dumps({
-            'status': 'failed', 'detail': 'Check KAGGLE secret format, Kaggle access, metadata version, disk space and network. No credentials logged.'}))
+        status_path = Path(args.out) / 'acquisition_status.json'
+        status = json.loads(status_path.read_text()) if status_path.exists() else {}
+        status.update(status='failed', error_type=type(error).__name__)
+        if isinstance(getattr(error, 'code', None), int):
+            status['http_status'] = error.code
+        status_path.write_text(json.dumps(status))
+        print(json.dumps(status), flush=True)
         raise SystemExit('Historical acquisition failed. See acquisition_status.json; credentials withheld.') from None
 
 
