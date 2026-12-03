@@ -1,0 +1,173 @@
+# Take the historical NBA games out of the Kaggle dataset, once.
+#
+# The audit established that the dataset holds team game results from
+# 1946-47 and no player statistics at all. This reduces its 4.66 GB to a
+# file small enough to live in the repository, so that the historical half
+# of the archive becomes an INPUT like every other input this project
+# builds a database from: no credential, no network, reproducible from a
+# checkout, and diffable when the upstream dataset moves.
+#
+# It commits two files and a provenance record, and NOTHING else. It builds
+# no database, computes no rating and does not touch `ui/`. The commit is
+# marked `[skip ci]`, so `ci-and-deploy.yml` has to be dispatched by hand
+# afterwards if the extract is meant to reach the site.
+#
+# It is dispatch-only and deliberately rare: re-run it when the upstream
+# dataset publishes a new version, not on a schedule.
+name: NBA historical game extract (Kaggle)
+
+on:
+  # TEMPORARY, AND TO BE REMOVED BEFORE THIS MERGES, for the same reason as
+  # in nba-historical-audit.yml: `workflow_dispatch` cannot reach a workflow
+  # that has never been on the default branch, so a workflow that has never
+  # merged cannot be dispatched. Scoped to this branch and this one file.
+  push:
+    branches:
+      - claude/project-thread-soipdj
+    paths:
+      - .github/workflows/nba-historical-extract.yml
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Kaggle dataset slug."
+        type: string
+        default: "wyattowalsh/basketball"
+      boundary:
+        description: "First season our own feed owns. Nothing extracted may
+          describe this season or later."
+        type: string
+        default: "2002"
+      commit:
+        description: "Commit the extract. Off means extract and report only."
+        type: boolean
+        default: true
+
+concurrency:
+  group: nba-historical-extract
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RAW: ${{ github.workspace }}/data/raw/nba/kaggle
+      REPORTS: ${{ github.workspace }}/reports/nba_historical
+      OUT: ${{ github.workspace }}/data/nba/historical
+      # A push event carries no inputs, so every input needs its default
+      # here as well.
+      DATASET: ${{ inputs.dataset || 'wyattowalsh/basketball' }}
+      BOUNDARY: ${{ inputs.boundary || '2002' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install the Kaggle client and the test runner
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade kaggle 'pytest>=7,<10'
+
+      - name: Validate the extract before spending anything
+        run: |
+          python -m pytest tests/test_nba_historical_games.py \
+            tests/test_nba_historical_source.py -q
+
+      - name: Download the dataset
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE }}
+        run: |
+          # `cmd | tee` reports tee's status, so without pipefail a refused
+          # download would pass this step and the extract would run on
+          # nothing.
+          set -o pipefail
+          python -m src.nba.historical_source \
+            --dataset "$DATASET" \
+            --dest "$RAW" \
+            --manifest "$REPORTS/dataset_manifest.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Extract the games
+        run: |
+          set -o pipefail
+          python -m src.nba.historical_games \
+            --source "$RAW/nba.sqlite" \
+            --out "$OUT" \
+            --manifest "$REPORTS/dataset_manifest.json" \
+            --boundary "$BOUNDARY" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Say what is in it
+        run: |
+          {
+            echo
+            echo '### Provenance'
+            echo
+            echo '```json'
+            cat "$OUT/source.json"
+            echo '```'
+            echo
+            echo "### The provider's teams"
+            echo
+            echo '```'
+            head -40 "$OUT/teams.csv"
+            echo '```'
+            echo
+            ls -l "$OUT"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Prove the raw dataset is not being committed
+        run: |
+          # data/raw/nba/kaggle is gitignored. If that ever stops being
+          # true, this step is what catches it before 4.66 GB of someone
+          # else's data is pushed.
+          if [ -n "$(git status --porcelain -- data/raw)" ]; then
+            echo "::error::The raw dataset is not ignored:"
+            git status --porcelain -- data/raw
+            exit 1
+          fi
+          echo "The raw dataset is ignored, as it must be."
+
+      - name: Commit the extract
+        if: ${{ inputs.commit || github.event_name == 'push' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nba/historical
+          if git diff --cached --quiet; then
+            echo "The extract matches what is already committed." \
+              >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "Extract the historical NBA games from Kaggle [skip ci]"
+          # Guarded rather than chained: `git merge && git push` pushes a
+          # conflicted tree, because the push still runs after the merge
+          # fails.
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+            if ! git pull --rebase origin "${GITHUB_REF_NAME}"; then
+              echo "::error::Could not rebase onto ${GITHUB_REF_NAME}."
+              exit 1
+            fi
+            if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "::error::Could not push the extract."
+              exit 1
+            fi
+          fi
+          echo "Committed the extract to ${GITHUB_REF_NAME}. \
+          \`ci-and-deploy.yml\` must be dispatched by hand, because the \
+          commit is marked [skip ci]." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the extract as an artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nba-historical-extract
+          path: ${{ env.OUT }}
+          if-no-files-found: warn
+          retention-days: 90
