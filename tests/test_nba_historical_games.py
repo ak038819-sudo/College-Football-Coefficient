@@ -355,3 +355,36 @@ def test_main_refuses_a_dataset_without_the_columns(tmp_path, capsys):
     assert extract.main(['--source', str(raw),
                          '--out', str(tmp_path / 'out')]) == 1
     assert 'does not have the columns' in capsys.readouterr().out
+
+
+def test_season_shape_counts_clubs_and_phases_from_the_games(tmp_path):
+    """The gate's expectations come from here, so a count that is off by
+    one is an export the gate would wrongly refuse or wrongly pass."""
+    rows = [
+        {'season': 1950, 'season_label': '1949-50', 'season_type': 'regular', 'game_date': '1950-01-01',
+         'provider_game_id': 'g1', 'home_provider_team_id': 1,
+         'home_team_name': 'A', 'away_provider_team_id': 2,
+         'away_team_name': 'B', 'home_points': 90, 'away_points': 80},
+        {'season': 1950, 'season_label': '1949-50', 'season_type': 'regular', 'game_date': '1950-01-02',
+         'provider_game_id': 'g2', 'home_provider_team_id': 3,
+         'home_team_name': 'C', 'away_provider_team_id': 2,
+         'away_team_name': 'B', 'home_points': 70, 'away_points': 80},
+        {'season': 1950, 'season_label': '1949-50', 'season_type': 'postseason',
+         'game_date': '1950-04-02', 'provider_game_id': 'g3',
+         'home_provider_team_id': 1, 'home_team_name': 'A',
+         'away_provider_team_id': 2, 'away_team_name': 'B',
+         'home_points': 99, 'away_points': 80},
+        {'season': 1951, 'season_label': '1950-51', 'season_type': 'postseason',
+         'game_date': '1951-04-02', 'provider_game_id': 'g4',
+         'home_provider_team_id': 1, 'home_team_name': 'A',
+         'away_provider_team_id': 3, 'away_team_name': 'C',
+         'home_points': 99, 'away_points': 80},
+    ]
+    extract.write_extract(tmp_path, rows, {'rows': 4, 'kept': 4})
+    shape = extract.season_shape(tmp_path / extract.GAMES_FILE)
+    assert shape == {
+        1950: {'clubs': 3, 'games': 3, 'regular': 2, 'postseason': 1},
+        # A season the source holds only the playoffs for. The page says so
+        # out loud, and it can only do that if this is counted apart.
+        1951: {'clubs': 2, 'games': 1, 'regular': 0, 'postseason': 1},
+    }

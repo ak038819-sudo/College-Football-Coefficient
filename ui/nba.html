@@ -683,7 +683,7 @@
   <header>
     <div class="brand">
       <h1>Elocast</h1>
-      <p class="preview-note">v0.1 · Every NBA game since 2001-02</p>
+      <p class="preview-note" id="preview-note">v0.1</p>
       <div class="leagues" id="leagues" role="group" aria-label="League"></div>
     </div>
     <div class="head-controls">
@@ -699,6 +699,12 @@
 
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <nav class="days subnav" id="subnav" aria-label="Views" hidden></nav>
+
+  <!-- What this archive does NOT hold for the season on screen. Five
+       seasons in the historical source carry their playoffs and no regular
+       season at all, and without this line a reader sees a 1961-62 board of
+       clubs with a 0-0 record and no way to tell why. -->
+  <p class="note" id="archive-note" hidden></p>
 
   <div class="panel refusal" id="refusal" hidden>
     <h2>These ratings are not being shown</h2>
@@ -781,7 +787,7 @@
   </section>
 </div>
 
-<script src="nba_loader.js?v=ed48df556ab1"></script>
+<script src="nba_loader.js?v=93df887fd5d6"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="nba_app.js?v=632c6b97b104"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
@@ -1281,7 +1287,50 @@
     });
   }
 
+  /* What the note under the wordmark claims, from the MANIFEST rather than
+   * typed into the markup. It said "since 2001-02" while the archive began
+   * in 1946-47, which is the kind of sentence a reader checks us on. */
+  function previewNote() {
+    var host = el('preview-note');
+    if (!host) return;
+    var seasons = loader.seasons(state.manifest);
+    host.textContent = seasons.length
+      ? 'v0.1 · Every NBA game since '
+        + loader.seasonLabel(seasons[seasons.length - 1])
+      : 'v0.1';
+  }
+
+  /* The gap in the archive behind the season on screen, said out loud.
+   *
+   * Read from the MANIFEST's coverage row rather than the payload, so it is
+   * decided the same way whatever the page is in the middle of fetching. A
+   * season whose every game is a playoff game is a season whose regular
+   * season this source does not have; it is not a short season.
+   */
+  function archiveNote() {
+    var host = el('archive-note');
+    if (!host) return;
+    var rows = (state.manifest && state.manifest.coverage) || [];
+    var row = null;
+    for (var i = 0; i < rows.length; i += 1) {
+      if (rows[i] && rows[i].season === state.season) row = rows[i];
+    }
+    var games = row && row.games;
+    var post = row && row.postseason;
+    if (!row || !games || games !== post) {
+      host.hidden = true;
+      text(host, '');
+      return;
+    }
+    host.hidden = false;
+    text(host, 'This archive holds only the playoffs for '
+      + loader.seasonLabel(state.season) + ': the source carries none of '
+      + 'its regular season, which is why every record below reads 0-0. '
+      + 'The ratings are carried forward from the season before.');
+  }
+
   function seasonSelect() {
+    previewNote();
     var host = el('season');
     var seasons = loader.seasons(state.manifest);
     host.innerHTML = '';
@@ -4015,6 +4064,7 @@
     syncSeason();
     meta();
     refusal();
+    archiveNote();
     tabs();
     subnav();
     if (!state.verdict || !state.verdict.ok) {

@@ -321,3 +321,32 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
+
+
+def season_shape(path: Path = None) -> dict:
+    """What the committed extract actually holds, season by season.
+
+    The publish gate needs to know how many clubs a 1954 season had and how
+    many games it played, and neither is a thing to recall: the league
+    changed size almost every year, and five seasons in this source hold
+    only their playoffs. So the answer is READ BACK FROM THE EXTRACT the
+    ratings were built from. A gate that checks an export against the
+    archive behind it cannot drift away from it.
+    """
+    path = Path(path or (DEFAULT_OUT / GAMES_FILE))
+    shape: dict[int, dict] = {}
+    for row in read_extract(path):
+        season = shape.setdefault(int(row['season']),
+                                  {'clubs': set(), 'games': 0, 'regular': 0,
+                                   'postseason': 0})
+        season['games'] += 1
+        if row['season_type'] == 'regular':
+            season['regular'] += 1
+        elif row['season_type'] == 'postseason':
+            season['postseason'] += 1
+        season['clubs'].add(int(row['home_provider_team_id']))
+        season['clubs'].add(int(row['away_provider_team_id']))
+    return {season: {'clubs': len(value['clubs']), 'games': value['games'],
+                     'regular': value['regular'],
+                     'postseason': value['postseason']}
+            for season, value in sorted(shape.items())}

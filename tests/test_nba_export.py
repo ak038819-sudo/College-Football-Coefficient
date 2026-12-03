@@ -382,3 +382,97 @@ class TestPublish:
                                    '--out', str(tmp_path / 'out')])
         assert code == 0
         assert 'Publish gate PASSED' in capsys.readouterr().out
+
+
+class TestHistoricalGate:
+    """A season older than our own feed, checked against the extract.
+
+    The league changed size almost every year before 2002 and five seasons
+    of the source hold only their playoffs, so there is no fixed count to
+    demand. What there is, is the committed extract the ratings were built
+    from, and the gate checks the export against that.
+    """
+
+    SHAPE = {1955: {'clubs': 8, 'games': 309, 'regular': 288,
+                    'postseason': 21}}
+
+    def row(self, **changes):
+        base = dict(season=1955, season_label='1954-55', teams=8,
+                    rated_teams=8, games=309, complete=True, played_teams=8)
+        base.update(changes)
+        return base
+
+    def test_a_season_matching_the_extract_passes(self):
+        assert publish_gate.check_historical_season(self.row(),
+                                                    self.SHAPE) == []
+
+    def test_a_season_short_of_games_is_refused(self):
+        # A FLOOR would have passed this: 269 games is more than many real
+        # seasons of that era. Only the equality catches 40 lost games.
+        reasons = publish_gate.check_historical_season(self.row(games=269),
+                                                       self.SHAPE)
+        assert reasons == ['1955 carries 269 games; the extract holds 309']
+
+    def test_a_season_with_extra_games_is_refused_too(self):
+        reasons = publish_gate.check_historical_season(self.row(games=400),
+                                                       self.SHAPE)
+        assert any('the extract holds 309' in reason for reason in reasons)
+
+    def test_a_season_short_of_clubs_is_refused(self):
+        reasons = publish_gate.check_historical_season(self.row(teams=7),
+                                                       self.SHAPE)
+        assert reasons == ['1955 carries 7 clubs; the extract holds 8']
+
+    def test_a_complete_season_must_rate_every_club(self):
+        reasons = publish_gate.check_historical_season(
+            self.row(rated_teams=6), self.SHAPE)
+        assert any('rated clubs' in reason for reason in reasons)
+
+    def test_a_season_the_extract_never_heard_of_is_refused(self):
+        reasons = publish_gate.check_historical_season(
+            self.row(season=1961), self.SHAPE)
+        assert any('no such season' in reason for reason in reasons)
+
+    def test_a_modern_season_is_not_sent_down_this_road(self, league,
+                                                        monkeypatch):
+        """The extract must not be consulted for 2002 onward, and the
+        fixed-size check must still bite there."""
+        monkeypatch.setattr(publish_gate, 'historical_shape',
+                            lambda: (_ for _ in ()).throw(
+                                AssertionError('read the extract for a '
+                                               'modern season')))
+        manifest, _, _, _ = build(league)
+        manifest['coverage'][0]['teams'] = 29
+        assert any('franchises' in reason
+                   for reason in publish_gate.check(manifest, now=NOW))
+
+    def test_a_historical_season_is_checked_through_the_whole_gate(
+            self, league, monkeypatch):
+        monkeypatch.setattr(publish_gate, 'historical_shape',
+                            lambda: self.SHAPE)
+        manifest, _, _, _ = build(league)
+        manifest['coverage'] = [self.row(games=269)]
+        assert any('the extract holds 309' in reason
+                   for reason in publish_gate.check(manifest, now=NOW))
+
+    def test_an_unreadable_extract_refuses_the_historical_season(
+            self, league, monkeypatch):
+        """Unverifiable is not the same as fine. An export carrying a
+        season nothing can vouch for does not publish."""
+        monkeypatch.setattr(publish_gate, 'historical_shape', lambda: None)
+        manifest, _, _, _ = build(league)
+        manifest['coverage'] = [self.row()]
+        assert any('cannot be read' in reason
+                   for reason in publish_gate.check(manifest, now=NOW))
+
+    def test_the_committed_extract_is_what_the_gate_reads(self):
+        """Not a fixture: the file in the repository, which is what a real
+        run checks against."""
+        shape = publish_gate.historical_shape()
+        assert shape is not None
+        assert shape[1947] == {'clubs': 11, 'games': 350, 'regular': 331,
+                               'postseason': 19}
+        # The five seasons this source holds only the playoffs for.
+        assert sorted(season for season, held in shape.items()
+                      if held['regular'] == 0) == [1962, 1967, 1971, 1976,
+                                                   1977]

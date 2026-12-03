@@ -142,6 +142,54 @@ redistributed, whether derived statistics may be published. Until that is
 reviewed, the position is the conservative one — the raw files stay out of
 git and nothing derived from this dataset is published.
 
+## What the historical team Elo actually does
+
+The audit found that the one thing this dataset genuinely unlocks is team
+ratings: 37,214 games from 1946-47 to 2000-01, every one with both clubs,
+both scores and a date, and no player box score anywhere in the set.
+
+Three things about it are worth having written down.
+
+**The games are committed, the dataset is not.** `data/nba/historical/`
+holds a 368 KB gzipped CSV of the extract and a `source.json` saying which
+dataset version it came from. The 4.66 GB download happens once, in
+`.github/workflows/nba-historical-extract.yml`; nothing else ever needs a
+Kaggle key.
+
+**Which franchise played a historical game is a written-down table**, not
+a name match. `src/nba/historical_identity.py` carries all 29 surviving
+franchises and the 15 clubs that folded. Two clubs in this archive are
+both spelled "Baltimore Bullets" and two "Denver Nuggets", so a name join
+would merge a club that folded in 1954 with one founded in 1963. A club
+the crosswalk has never seen stops the ingest; it is not a row to drop.
+
+**The history is off by default, and that is a measurement, not caution.**
+Elo carries a rating from one season into the next, so 54 preceding
+seasons change every modern rating already published.
+`scripts/measure_nba_history_effect.py` replays the committed model with
+and without them. Measured on a real runner, 2026-12-03: Brier 0.21197
+with the history against 0.21206 without it over the 32,501 modern games,
+and the clubs move 11.3 Elo on average at the end of 2002, 0.0 by 2027.
+The history is worth having for its own sake; it is not a way to improve
+the modern numbers.
+
+### What the source does not hold
+
+1960-61 is absent entirely, and 1961-62, 1966-67, 1970-71, 1975-76 and
+1976-77 carry their playoffs and no regular season. The page says so on
+those seasons rather than leaving a reader to wonder why every record
+reads 0-0. Nothing is invented to fill them.
+
+### How a pre-2002 season is gated
+
+The league had 8 clubs in 1955 and 23 in 1985, so the fixed-size check
+that guards the modern seasons cannot apply. The gate's
+`check_historical_season` instead checks each historical season against
+the committed extract it was built from, as an equality in both directions: a
+floor would pass an export that had quietly lost half of 1949. The page's
+own gate has no extract to read, so it checks what it still can — that a
+season rates as many clubs as it carries.
+
 ## What is deliberately not here yet
 
 Milestone A stops at measurement. Still to come, each gated on the audit
