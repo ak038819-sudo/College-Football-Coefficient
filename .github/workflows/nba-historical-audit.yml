@@ -31,6 +31,8 @@ on:
       - claude/project-thread-soipdj
     paths:
       - .github/workflows/nba-historical-audit.yml
+      - src/nba/historical_source.py
+      - src/nba/historical_audit.py
   workflow_dispatch:
     inputs:
       dataset:

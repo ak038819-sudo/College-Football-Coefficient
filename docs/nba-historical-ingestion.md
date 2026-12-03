@@ -33,23 +33,40 @@ from everywhere this gets read from.
 
 ## The credential
 
-The secret may hold any of three shapes, and `read_credentials` works out
-which without ever echoing the value:
+Kaggle has **two** schemes, and its client prefers the newer one. Read in
+`kagglesdk/kaggle_env.py` and `kaggle/api/kaggle_api_extended.py` of
+`kaggle==2.2.5` rather than from memory:
 
-- the `kaggle.json` object Kaggle gives you — `{"username": …, "key": …}`
-- that object base64-encoded
-- `username:key`
+| scheme | what it is | sent as | where the client looks |
+| --- | --- | --- | --- |
+| access token | one opaque string, no username | `Authorization: Bearer` | `KAGGLE_API_TOKEN`, `~/.kaggle/access_token` |
+| legacy API key | `{"username": …, "key": …}` | basic auth | `KAGGLE_USERNAME`/`KAGGLE_KEY`, `~/.kaggle/kaggle.json` |
 
-A **bare API key is refused**, not guessed at: Kaggle's API needs the
-username too, and inventing one turns an auth problem into a 403 nobody can
-read. The only thing any log says about the secret is its shape, and
-`redact()` filters the credential out of subprocess output before it is
-shown, rather than trusting the subprocess to keep quiet.
+`authenticate()` tries the access token first and falls back to the legacy
+key, so the two are not interchangeable: an access token written into a
+`kaggle.json` makes the client attempt basic auth with a username of
+`None`.
+
+`read_credentials` accepts an access token (bare or as a `{"access_token":
+…}` object), the legacy object, that object base64-encoded, and
+`username:key`, working out which without ever echoing the value. It
+refuses only what no token could be — under 16 characters, or containing
+whitespace.
+
+**The first real run failed here**, on 2026-12-03: the first version of
+this module refused a single opaque string on the reasoning that Kaggle's
+API needs a username. That is true of the legacy scheme only. The lesson is
+the ordinary one — a provider's auth is a thing to read the client for, not
+to reason about.
+
+The only thing any log says about the secret is its shape and which scheme
+it is, and `redact()` filters the credential out of subprocess output
+before it is shown, rather than trusting the subprocess to keep quiet.
 
 Two download routes are tried in order — Kaggle's own client, then the HTTP
-API with basic auth — because that client's credential conventions have
-moved three times and a dead client should not stop an audit. The manifest
-records which route worked.
+API with the same `Authorization` header — because that client's credential
+conventions have moved and a dead client should not stop an audit. The
+manifest records which route worked.
 
 ## What the audit will not do
 

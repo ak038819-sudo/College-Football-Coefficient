@@ -14,12 +14,21 @@ never reach a log, a report or a commit. `redact()` exists so that output
 captured from a subprocess can be filtered before it is shown, rather than
 trusting that the subprocess kept quiet.
 
-Kaggle's own client has carried three different credential conventions, so
-`read_credentials` accepts every shape the secret could plausibly hold and
-fails with an instruction rather than a traceback when it holds none of
-them. A bare key is a REFUSAL, not a guess: Kaggle's API needs the username
-too, and inventing one would turn an auth problem into a 403 nobody can
-read.
+Kaggle has TWO credential schemes, and the client prefers the newer one:
+
+1. An **access token** -- one opaque string, no username, sent as
+   `Authorization: Bearer`. This is what Kaggle's settings page hands out
+   now, what `KAGGLE_API_TOKEN` and `~/.kaggle/access_token` carry, and
+   what `kagglesdk` tries FIRST.
+2. A **legacy API key** -- the `kaggle.json` pair of username and key, sent
+   as basic auth.
+
+`read_credentials` works out which of them the secret holds without ever
+echoing the value, and a single opaque string is read as an access token
+rather than refused. The first version of this module refused it, on the
+reasoning that Kaggle's API needs a username: that was true of the legacy
+scheme only, and it is what made the first real run fail at the credential
+step.
 """
 
 from __future__ import annotations
@@ -61,18 +70,37 @@ class AcquisitionError(RuntimeError):
     """The dataset could not be downloaded."""
 
 
+# The two schemes, in the order Kaggle's own client tries them.
+ACCESS_TOKEN = 'access token'
+API_KEY = 'legacy API key'
+# Shorter than this and it is a typo, not a token. A legacy key is 32 hex
+# characters and a modern access token is longer, so the floor is well
+# under both.
+MIN_TOKEN_LENGTH = 16
+
+
 @dataclass(frozen=True)
 class Credentials:
-    username: str
+    username: str | None
     key: str
     shape: str
+    kind: str = API_KEY
 
     def as_kaggle_json(self) -> str:
         return json.dumps({'username': self.username, 'key': self.key})
 
-    def basic_auth(self) -> str:
+    def auth_header(self) -> str:
+        """What goes in `Authorization`, for whichever scheme this is."""
+        if self.kind == ACCESS_TOKEN:
+            return f'Bearer {self.key}'
         pair = f'{self.username}:{self.key}'.encode()
         return 'Basic ' + base64.b64encode(pair).decode()
+
+    # Kept under its old name because `auth_header` is the honest one now
+    # that two schemes are supported, and nothing should call this expecting
+    # basic auth for an access token.
+    def basic_auth(self) -> str:
+        return self.auth_header()
 
 
 def _from_mapping(parsed: object, shape: str) -> Credentials | None:
@@ -83,7 +111,13 @@ def _from_mapping(parsed: object, shape: str) -> Credentials | None:
     key = parsed.get('key') or parsed.get('api_key') or parsed.get('token')
     if isinstance(username, str) and isinstance(key, str):
         if username.strip() and key.strip():
-            return Credentials(username.strip(), key.strip(), shape)
+            return Credentials(username.strip(), key.strip(), shape, API_KEY)
+    # An object carrying only a token is the newer scheme written as JSON.
+    for field in ('access_token', 'api_token', 'token', 'key'):
+        value = parsed.get(field)
+        if isinstance(value, str) and len(value.strip()) >= MIN_TOKEN_LENGTH:
+            return Credentials(None, value.strip(),
+                               f'{shape} (token only)', ACCESS_TOKEN)
     return None
 
 
@@ -125,15 +159,23 @@ def read_credentials(raw: str | None) -> Credentials:
     if ':' in text and '\n' not in text and not text.startswith(('{', '[')):
         username, _, key = text.partition(':')
         if username.strip() and key.strip():
-            return Credentials(username.strip(), key.strip(), 'username:key')
+            return Credentials(username.strip(), key.strip(), 'username:key',
+                               API_KEY)
+
+    # One opaque string with no username is the ACCESS TOKEN scheme, which
+    # is the one Kaggle's settings page hands out now and the one its client
+    # tries first. It is read as that rather than refused.
+    if len(text) >= MIN_TOKEN_LENGTH and not any(c.isspace() for c in text):
+        return Credentials(None, text, 'bare access token', ACCESS_TOKEN)
 
     raise CredentialError(
         f'The {SECRET_ENV} secret is set but is not a shape Kaggle can '
-        'authenticate. It must be the kaggle.json object '
+        'authenticate. It must be an access token (one opaque string from '
+        'kaggle.com/settings/api), the legacy kaggle.json object '
         '({"username": ..., "key": ...}), that object base64-encoded, or '
-        '"username:key". A bare API key cannot be used on its own, because '
-        "Kaggle's API needs the username as well. Its value has not been "
-        'printed and will not be.')
+        f'"username:key". What is there is shorter than {MIN_TOKEN_LENGTH} '
+        'characters or contains whitespace, which no token does. Its value '
+        'has not been printed and will not be.')
 
 
 def credentials_from_env(env: dict[str, str] | None = None) -> Credentials:
@@ -148,11 +190,21 @@ def credentials_from_env(env: dict[str, str] | None = None) -> Credentials:
 
 
 def install_credentials(creds: Credentials, home: Path) -> Path:
-    """Write kaggle.json where the client looks for it, readable by us only."""
+    """Write the credential where the client looks for it, for us only.
+
+    Which file depends on the scheme: `access_token` holds one opaque
+    string, `kaggle.json` holds the legacy pair. Writing a kaggle.json for
+    an access token would have the client try basic auth with a username of
+    `None`.
+    """
     directory = Path(home) / '.kaggle'
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / 'kaggle.json'
-    path.write_text(creds.as_kaggle_json())
+    if creds.kind == ACCESS_TOKEN:
+        path = directory / 'access_token'
+        path.write_text(creds.key)
+    else:
+        path = directory / 'kaggle.json'
+        path.write_text(creds.as_kaggle_json())
     path.chmod(0o600)
     return path
 
@@ -161,8 +213,8 @@ def redact(text: str, creds: Credentials | None) -> str:
     """Blank the credential out of captured output before it is shown."""
     if not text or creds is None:
         return text
-    for secret in (creds.key, creds.username, creds.as_kaggle_json(),
-                   creds.basic_auth()):
+    for secret in (creds.key, creds.username, creds.auth_header(),
+                   creds.as_kaggle_json() if creds.username else None):
         if secret:
             text = text.replace(secret, '[redacted]')
     return text
@@ -222,7 +274,7 @@ def dataset_view(slug: str, creds: Credentials, opener=None) -> dict:
     opener = urllib.request.urlopen if opener is None else opener
     request = urllib.request.Request(
         f'{API_ROOT}/datasets/view/{slug}',
-        headers={'Authorization': creds.basic_auth(),
+        headers={'Authorization': creds.auth_header(),
                  'User-Agent': 'elocast-historical-audit'})
     try:
         with opener(request, timeout=60) as response:
@@ -286,8 +338,16 @@ def download_with_client(slug: str, dest: Path, creds: Credentials, *,
     # Belt and braces: the client reads kaggle.json, but recent versions
     # prefer these, and a client that honours neither is caught by the
     # caller falling back to the HTTP route.
-    env['KAGGLE_USERNAME'] = creds.username
-    env['KAGGLE_KEY'] = creds.key
+    if creds.kind == ACCESS_TOKEN:
+        env['KAGGLE_API_TOKEN'] = creds.key
+        # A stale legacy pair in the environment would be tried after the
+        # token and muddy the failure, so it is cleared.
+        env.pop('KAGGLE_USERNAME', None)
+        env.pop('KAGGLE_KEY', None)
+    else:
+        env['KAGGLE_USERNAME'] = creds.username
+        env['KAGGLE_KEY'] = creds.key
+        env.pop('KAGGLE_API_TOKEN', None)
     Path(dest).mkdir(parents=True, exist_ok=True)
     return _run([client, 'datasets', 'download', '-d', slug, '--unzip',
                  '--force', '-p', str(dest)], creds, env)
@@ -306,7 +366,7 @@ def download_over_http(slug: str, dest: Path, creds: Credentials,
     archive = dest / '_kaggle_download.zip'
     request = urllib.request.Request(
         f'{API_ROOT}/datasets/download/{slug}',
-        headers={'Authorization': creds.basic_auth(),
+        headers={'Authorization': creds.auth_header(),
                  'User-Agent': 'elocast-historical-audit'})
     try:
         with opener(request, timeout=1800) as response, \
@@ -354,6 +414,7 @@ def manifest(slug: str, root: Path, *, creds: Credentials,
             timespec='seconds'),
         'acquired_via': route,
         'credential_shape': creds.shape,
+        'credential_kind': creds.kind,
         'provenance': provenance(view or {}),
         'files': files,
         'file_count': len(files),
@@ -382,7 +443,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f'::error::{error}')
         return 2
     install_credentials(creds, Path.home())
-    print(f'Credential resolved: {creds.shape}. Its value is not printed.')
+    print(f'Credential resolved: {creds.shape}, used as a '
+          f'{creds.kind}. Its value is not printed.')
     if args.check_credentials_only:
         return 0
 

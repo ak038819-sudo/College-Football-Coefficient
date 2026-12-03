@@ -23,6 +23,8 @@ from src.nba import historical_source as source
 USERNAME = 'elocast-bot'
 KEY = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4'
 KAGGLE_JSON = json.dumps({'username': USERNAME, 'key': KEY})
+# What kaggle.com/settings/api hands out now: one opaque string.
+TOKEN = 'kgl_pat_' + 'Zx9' * 12
 
 
 # ------------------------------------------------------------- credentials
@@ -66,23 +68,47 @@ def test_an_empty_secret_names_where_to_get_a_token(raw):
     assert 'kaggle.json' in str(raised.value)
 
 
-def test_a_bare_key_is_refused_rather_than_guessed_at():
-    """A username cannot be invented; a 403 nobody can read is worse."""
-    with pytest.raises(source.CredentialError) as raised:
-        source.read_credentials(KEY)
-    message = str(raised.value)
-    assert 'bare API key' in message
-    assert KEY not in message
+def test_one_opaque_string_is_read_as_an_access_token():
+    """Kaggle's current scheme: one token, no username, sent as Bearer.
+
+    Refusing this is what made the first real run fail at the credential
+    step, so it is pinned here.
+    """
+    creds = source.read_credentials(TOKEN)
+    assert creds.kind == source.ACCESS_TOKEN
+    assert creds.username is None
+    assert creds.key == TOKEN
+    assert creds.shape == 'bare access token'
+    assert creds.auth_header() == f'Bearer {TOKEN}'
 
 
-def test_a_json_object_without_a_key_is_refused():
+def test_a_legacy_pair_still_authenticates_as_basic():
+    creds = source.read_credentials(KAGGLE_JSON)
+    assert creds.kind == source.API_KEY
+    assert creds.auth_header().startswith('Basic ')
+
+
+def test_an_object_carrying_only_a_token_is_the_newer_scheme():
+    creds = source.read_credentials(json.dumps({'access_token': TOKEN}))
+    assert creds.kind == source.ACCESS_TOKEN
+    assert creds.key == TOKEN
+
+
+def test_a_json_object_with_a_username_and_no_key_is_refused():
     with pytest.raises(source.CredentialError):
         source.read_credentials(json.dumps({'username': USERNAME}))
 
 
+@pytest.mark.parametrize('raw', ['abc', 'short', 'two words here and more'])
+def test_something_no_token_could_be_is_refused(raw):
+    with pytest.raises(source.CredentialError) as raised:
+        source.read_credentials(raw)
+    assert 'access token' in str(raised.value)
+
+
 def test_the_refusal_never_quotes_the_secret():
     with pytest.raises(source.CredentialError) as raised:
-        source.read_credentials('definitely-not-a-token-' + KEY)
+        source.read_credentials('no token at all ' + KEY)
     assert KEY not in str(raised.value)
 
 
@@ -105,16 +131,35 @@ def test_credentials_from_env_says_how_to_map_the_secret():
 def test_installed_kaggle_json_is_not_world_readable(tmp_path):
     creds = source.read_credentials(KAGGLE_JSON)
     path = source.install_credentials(creds, tmp_path)
+    assert path.name == 'kaggle.json'
     assert json.loads(path.read_text())['key'] == KEY
     # The file holds a live credential on a shared runner.
     assert oct(path.stat().st_mode)[-3:] == '600'
 
 
+def test_an_access_token_is_installed_as_access_token_not_kaggle_json(
+        tmp_path):
+    """A kaggle.json here would have the client try basic auth with a
+    username of None."""
+    creds = source.read_credentials(TOKEN)
+    path = source.install_credentials(creds, tmp_path)
+    assert path.name == 'access_token'
+    assert path.read_text() == TOKEN
+    assert not (tmp_path / '.kaggle' / 'kaggle.json').exists()
+    assert oct(path.stat().st_mode)[-3:] == '600'
+
+
 def test_basic_auth_is_the_pair_kaggle_expects():
     creds = source.read_credentials(KAGGLE_JSON)
-    header = creds.basic_auth()
+    header = creds.auth_header()
     decoded = base64.b64decode(header.split()[1]).decode()
     assert decoded == f'{USERNAME}:{KEY}'
+
+
+def test_redact_blanks_an_access_token_and_its_bearer_header():
+    creds = source.read_credentials(TOKEN)
+    cleaned = source.redact(f'sent {creds.auth_header()} with {TOKEN}', creds)
+    assert TOKEN not in cleaned
 
 
 def test_redact_blanks_every_form_of_the_credential():
@@ -155,7 +200,30 @@ def test_download_with_client_passes_the_dataset_and_unzips(tmp_path,
     # Recent clients read these in preference to kaggle.json.
     assert seen['env']['KAGGLE_USERNAME'] == USERNAME
     assert seen['env']['KAGGLE_KEY'] == KEY
+    assert 'KAGGLE_API_TOKEN' not in seen['env']
     assert (tmp_path / 'raw').is_dir()
+
+
+def test_download_with_client_passes_an_access_token_as_the_token(
+        tmp_path, monkeypatch):
+    """And clears the legacy pair, which would otherwise be tried after the
+    token and muddy the failure."""
+    creds = source.read_credentials(TOKEN)
+    seen = {}
+
+    class Finished:
+        returncode, stdout, stderr = 0, '', ''
+
+    monkeypatch.setattr(
+        source.subprocess, 'run',
+        lambda argv, **kwargs: seen.update(env=kwargs['env']) or Finished())
+    monkeypatch.setattr(os, 'environ',
+                        {'KAGGLE_USERNAME': 'stale', 'KAGGLE_KEY': 'stale'})
+    source.download_with_client('owner/set', tmp_path, creds,
+                                client='/usr/bin/kaggle')
+    assert seen['env']['KAGGLE_API_TOKEN'] == TOKEN
+    assert 'KAGGLE_USERNAME' not in seen['env']
+    assert 'KAGGLE_KEY' not in seen['env']
 
 
 def test_a_failing_client_raises_with_its_output_redacted(tmp_path,
@@ -228,7 +296,7 @@ def test_download_over_http_authenticates_and_unzips(tmp_path):
 
     source.download_over_http('owner/set', tmp_path, creds, opener=opener)
     assert seen['url'].endswith('/datasets/download/owner/set')
-    assert seen['auth'] == creds.basic_auth()
+    assert seen['auth'] == creds.auth_header()
     assert (tmp_path / 'nba.sqlite').read_bytes().startswith(
         b'SQLite format 3\x00')
     assert (tmp_path / 'csv' / 'game.csv').exists()
@@ -340,6 +408,7 @@ def test_manifest_records_the_shape_not_the_secret(tmp_path):
     serialized = json.dumps(record)
     assert KEY not in serialized
     assert record['credential_shape'] == 'kaggle.json object'
+    assert record['credential_kind'] == source.API_KEY
     assert record['file_count'] == 2
     assert record['kinds'] == {'csv': 1, 'sqlite': 1}
     assert record['total_bytes'] == sum(
