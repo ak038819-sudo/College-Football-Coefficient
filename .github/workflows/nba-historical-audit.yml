@@ -18,21 +18,11 @@
 name: NBA historical dataset audit (Kaggle)
 
 on:
-  # TEMPORARY, AND TO BE REMOVED BEFORE THIS MERGES. `workflow_dispatch`
-  # only reaches a workflow that is already on the default branch, so a
-  # workflow that has never merged cannot be dispatched -- which is why the
-  # three attempts on 2026-12-03 had to borrow another workflow's filename.
-  # A push trigger fires from the pushed ref itself, so the audit can be run
-  # and reviewed before anything merges. It is scoped to this branch and to
-  # this one file, so it fires when the audit is deliberately re-requested
-  # and not on every commit.
-  push:
-    branches:
-      - claude/project-thread-soipdj
-    paths:
-      - .github/workflows/nba-historical-audit.yml
-      - src/nba/historical_source.py
-      - src/nba/historical_audit.py
+  # Dispatch only. This spends a 4.66 GB download and the Kaggle
+  # credential, so it runs when a person asks for it and never on a push or
+  # a schedule. It ran from a temporary push trigger while this branch was
+  # unmerged, because `workflow_dispatch` cannot reach a workflow that has
+  # never been on the default branch; that trigger is gone.
   workflow_dispatch:
     inputs:
       dataset:

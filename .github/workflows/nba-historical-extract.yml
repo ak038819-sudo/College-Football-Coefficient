@@ -17,15 +17,9 @@
 name: NBA historical game extract (Kaggle)
 
 on:
-  # TEMPORARY, AND TO BE REMOVED BEFORE THIS MERGES, for the same reason as
-  # in nba-historical-audit.yml: `workflow_dispatch` cannot reach a workflow
-  # that has never been on the default branch, so a workflow that has never
-  # merged cannot be dispatched. Scoped to this branch and this one file.
-  push:
-    branches:
-      - claude/project-thread-soipdj
-    paths:
-      - .github/workflows/nba-historical-extract.yml
+  # Dispatch only, for the same reason as nba-historical-audit.yml: this
+  # downloads 4.66 GB with the Kaggle credential. It ran from a temporary
+  # push trigger while this branch was unmerged, and that trigger is gone.
   workflow_dispatch:
     inputs:
       dataset:
@@ -57,8 +51,8 @@ jobs:
       RAW: ${{ github.workspace }}/data/raw/nba/kaggle
       REPORTS: ${{ github.workspace }}/reports/nba_historical
       OUT: ${{ github.workspace }}/data/nba/historical
-      # A push event carries no inputs, so every input needs its default
-      # here as well.
+      # Kept as job-level defaults rather than read inline, so a step
+      # reads one name whatever triggered the run.
       DATASET: ${{ inputs.dataset || 'wyattowalsh/basketball' }}
       BOUNDARY: ${{ inputs.boundary || '2002' }}
     steps:
@@ -134,7 +128,7 @@ jobs:
           echo "The raw dataset is ignored, as it must be."
 
       - name: Commit the extract
-        if: ${{ inputs.commit || github.event_name == 'push' }}
+        if: ${{ inputs.commit }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email \
