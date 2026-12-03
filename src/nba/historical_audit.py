@@ -86,6 +86,13 @@ ROLE_SIGNATURES = {
     },
     'player_game': {
         'must': (PLAYER_REF, GAME_REF),
+        # A STATISTIC, not merely the two ids. The first real run took the
+        # dataset's `inactive_players` -- a player id, a game id and nothing
+        # else -- for the box scores, and reported 109,051 "player-game
+        # rows" against 64,034 games, which is 1.7 men a game. Two ids make
+        # a table ABOUT a player in a game; they do not make a box score.
+        'needs_one_of': (('min', 'minutes', 'mp'), ('pts', 'points'),
+                         ('fga', 'fgm', 'reb', 'ast')),
         'markers': ('min', 'pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'fga',
                     'fgm', 'start_position', 'comment', 'plus_minus'),
         'forbid': (),
@@ -93,6 +100,8 @@ ROLE_SIGNATURES = {
     },
     'player_season': {
         'must': (PLAYER_REF, SEASON_REF),
+        'needs_one_of': (('pts', 'points'), ('gp', 'games_played'),
+                         ('min', 'minutes'), ('reb', 'ast', 'fga')),
         'markers': ('gp', 'games_played', 'pts', 'reb', 'ast', 'min',
                     'team_id', 'fga'),
         'forbid': GAME_REF,
@@ -450,7 +459,13 @@ def count_duplicates(connection, table: str, audit: dict,
 
 
 def score_role(audit: dict, role: str) -> dict | None:
-    """How well a table fits a role, and on what evidence."""
+    """How well a table fits a role, and on what evidence.
+
+    A table whose identifiers fit but whose EVIDENCE does not comes back
+    with `fits: False` rather than as nothing, so the report can say "this
+    looked like the box scores and is not" instead of leaving a reader to
+    wonder which table was considered.
+    """
     signature = ROLE_SIGNATURES[role]
     names = audit['column_names']
     if not names:
@@ -463,6 +478,13 @@ def score_role(audit: dict, role: str) -> dict | None:
         matched_must.append(found)
     if signature['forbid'] and first_match(names, signature['forbid']):
         return None
+    # ANY one of these groups is enough -- the name says one of, and
+    # requiring one from each would refuse a season rollup that carries
+    # points and games but no minutes.
+    evidence = signature.get('needs_one_of', ())
+    satisfied = [group for group in evidence if first_match(names, group)]
+    missing = [] if (not evidence or satisfied) else [
+        '/'.join(group) for group in evidence]
     markers = all_matches(names, signature['markers'])
     return {
         'table': audit['table'],
@@ -470,6 +492,8 @@ def score_role(audit: dict, role: str) -> dict | None:
         'score': len(markers) + len(matched_must),
         'matched_required': matched_must,
         'matched_markers': markers,
+        'fits': not missing,
+        'missing_evidence': missing,
     }
 
 
@@ -477,10 +501,15 @@ def classify_tables(audits: list[dict]) -> dict:
     """Which table fills which role. Ties break on row count, then name."""
     roles = {}
     for role in ROLE_SIGNATURES:
-        candidates = [c for c in (score_role(a, role) for a in audits) if c]
+        scored = [c for c in (score_role(a, role) for a in audits) if c]
+        candidates = [c for c in scored if c['fits']]
+        near = [{'table': c['table'], 'rows': c['rows'],
+                 'missing_evidence': c['missing_evidence']}
+                for c in scored if not c['fits']]
         if not candidates:
-            roles[role] = {'table': None, 'what': ROLE_SIGNATURES[role]['what'],
-                           'candidates': []}
+            roles[role] = {'table': None,
+                           'what': ROLE_SIGNATURES[role]['what'],
+                           'candidates': [], 'near_misses': near}
             continue
         candidates.sort(key=lambda c: (-c['score'], -c['rows'], c['table']))
         chosen = candidates[0]
@@ -492,6 +521,7 @@ def classify_tables(audits: list[dict]) -> dict:
             'matched_markers': chosen['matched_markers'],
             'candidates': [{'table': c['table'], 'score': c['score'],
                             'rows': c['rows']} for c in candidates[:6]],
+            'near_misses': near,
         }
     return roles
 
@@ -979,6 +1009,25 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
                 f"| {role} ({found['what']}) | "
                 f"{'`' + table + '`' if table else '**none found**'} | "
                 f"{found.get('rows', '') or ''} | {matched} |")
+        absent = [(role, found) for role, found in database['roles'].items()
+                  if not found.get('table')]
+        if absent:
+            lines += ['',
+                      'Roles nothing in this dataset fills, and what came '
+                      'closest:', '']
+            for role, found in absent:
+                near = found.get('near_misses') or []
+                if near:
+                    for candidate in near:
+                        lines.append(
+                            f"- **{role}**: `{candidate['table']}` has the "
+                            f"identifiers ({candidate['rows']:,} rows) but "
+                            'carries no '
+                            + ' or '.join(candidate['missing_evidence'])
+                            + ' -- it is a table ABOUT a player in a game, '
+                              'not a box score.')
+                else:
+                    lines.append(f'- **{role}**: no table came close.')
         lines += ['', '### Tables', '',
                   '| table | rows | columns | duplicates (basis) | '
                   'dates | seasons |', '| --- | --- | --- | --- | --- | --- |']
@@ -1054,6 +1103,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--manifest',
                         default='reports/nba_historical/dataset_manifest.json')
     parser.add_argument('--out', default='reports/nba_historical')
+    parser.add_argument('--print-report', action='store_true',
+                        help='Also print the markdown report to stdout.')
     parser.add_argument('--csv-budget-bytes', type=int, default=512_000_000,
                         help='Audit CSVs up to this size each; larger ones '
                              'are reported as skipped.')
@@ -1082,6 +1133,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     written = write_reports(Path(args.out), manifest, databases, csvs)
+    if args.print_report:
+        # The artifact store is not reachable from every place this gets
+        # read from, and a measurement nobody can read is not a finding.
+        print()
+        print((Path(args.out) / 'historical_audit.md').read_text())
     coverage = [row for database in databases for row in database['coverage']]
     print(f"Wrote {written['coverage_rows']} season rows to "
           f"{written['out_dir']}")

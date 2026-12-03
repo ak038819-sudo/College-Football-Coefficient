@@ -515,3 +515,63 @@ def test_main_refuses_a_download_with_no_data_in_it(tmp_path, capsys):
     code = audit.main(['--raw', str(raw), '--out', str(tmp_path / 'out')])
     assert code == 1
     assert 'no database and no CSV' in capsys.readouterr().out
+
+
+# --------------------------------------- the bug the first real run exposed
+
+def test_a_table_of_two_ids_is_not_taken_for_the_box_scores(tmp_path):
+    """`inactive_players` is a player id, a game id and nothing else.
+
+    The first real audit took it for the box scores and reported 109,051
+    "player-game rows" against 64,034 games -- 1.7 men a game. Two ids make
+    a table ABOUT a player in a game; they do not make a box score.
+    """
+    path = tmp_path / 'ids-only.sqlite'
+    connection = sqlite3.connect(path)
+    connection.executescript("""
+        CREATE TABLE game (season_id TEXT, game_id TEXT, team_id_home INT,
+            team_id_away INT, game_date TEXT, pts_home REAL, pts_away REAL,
+            season_type TEXT);
+        CREATE TABLE inactive_players (game_id TEXT, player_id INT,
+            team_id INT, first_name TEXT, last_name TEXT, jersey_num TEXT);
+        INSERT INTO game VALUES
+            ('21951','g1',1,2,'1952-01-02',80,70,'Regular Season');
+        INSERT INTO inactive_players VALUES ('g1',500,1,'A','B','7');
+    """)
+    connection.commit()
+    connection.close()
+
+    found = audit.audit_database(path)
+    box = found['roles']['player_game']
+    assert box['table'] is None
+    # And it says what came closest, so a reader is not left guessing.
+    near = {candidate['table'] for candidate in box['near_misses']}
+    assert 'inactive_players' in near
+    missing = box['near_misses'][0]['missing_evidence']
+    assert any('pts' in group for group in missing)
+
+    row = found['coverage'][0]
+    assert row['team_games'] == 1
+    assert row['player_games'] is None
+    assert row['tier_player_profiles'] == 'unavailable'
+    assert row['tier_team_elo'] == 'A'
+
+
+def test_the_report_names_an_absent_role_and_what_nearly_filled_it(tmp_path):
+    path = tmp_path / 'ids-only.sqlite'
+    connection = sqlite3.connect(path)
+    connection.executescript(
+        'CREATE TABLE game (season_id TEXT, game_id TEXT, team_id_home INT,'
+        ' team_id_away INT, game_date TEXT, pts_home REAL, pts_away REAL);'
+        'CREATE TABLE inactive_players (game_id TEXT, player_id INT);'
+        "INSERT INTO game VALUES ('21951','g1',1,2,'1952-01-02',80,70);"
+        "INSERT INTO inactive_players VALUES ('g1',500);")
+    connection.commit()
+    connection.close()
+    report = audit.audit_database(path)
+    markdown = audit.render_markdown(
+        {'dataset': 'owner/set', 'provenance': {}}, [report], [],
+        report['coverage'])
+    assert 'none found' in markdown
+    assert 'not a box score' in markdown
+    assert 'inactive_players' in markdown

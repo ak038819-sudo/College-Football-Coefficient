@@ -125,6 +125,7 @@ jobs:
             --manifest "$REPORTS/dataset_manifest.json" \
             --out "$REPORTS" \
             --csv-budget-bytes "$(( CSV_BUDGET_MB * 1000000 ))" \
+            --print-report \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Lay the findings out where they will be read
