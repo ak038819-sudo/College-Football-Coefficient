@@ -177,6 +177,7 @@ TIER_RULES = {
 
 COVERAGE_COLUMNS = (
     'season', 'season_label', 'league', 'teams', 'players', 'team_games',
+    'regular_season_games', 'preseason_or_allstar_games',
     'player_games', 'games_with_player_rows', 'player_game_coverage',
     'player_season_records', 'playoff_games', 'player_playoff_games',
     'scores_coverage', 'dates_coverage', 'minutes_coverage',
@@ -538,11 +539,11 @@ def games_by_season(connection, audits: dict, roles: dict) -> dict:
     role = roles.get('team_game') or {}
     table = role.get('table')
     if not table:
-        return {}
+        return {}, {}
     names = audits[table]['column_names']
     season = first_match(names, SEASON_REF)
     if not season:
-        return {}
+        return {}, {}
     kind = first_match(names, TYPE_REF)
     date = first_match(names, DATE_REF)
     home = first_match(names, ('team_id_home', 'home_team_id', 'team_id'))
@@ -551,6 +552,7 @@ def games_by_season(connection, audits: dict, roles: dict) -> dict:
         names, ('pts_home', 'pts_away', 'pts', 'points', 'home_score',
                 'away_score'))
 
+    unmapped: dict[str, int] = {}
     pieces = [f'{quote(season)} AS season_raw',
               (f'{quote(kind)}' if kind else 'NULL') + ' AS type_raw',
               'COUNT(*) AS games']
@@ -573,14 +575,22 @@ def games_by_season(connection, audits: dict, roles: dict) -> dict:
     for row in connection.execute(sql):
         year, phase = _season_of_row(row['season_raw'], row['type_raw'])
         if year is None:
+            # NOT a silent `continue`. A row whose season label cannot be
+            # read is a hole in the matrix, and a hole nobody counted reads
+            # as a season that was never played.
+            label = str(row['season_raw'])[:16]
+            unmapped[label] = unmapped.get(label, 0) + row['games']
             continue
         bucket = seasons.setdefault(year, {
             'team_games': 0, 'with_scores': 0, 'with_dates': 0,
-            'playoff_games': 0, 'teams': 0, 'preseason_games': 0})
+            'playoff_games': 0, 'teams': 0, 'preseason_games': 0,
+            'regular_games': 0})
         if phase in ('preseason', 'all-star'):
             bucket['preseason_games'] += row['games']
             continue
         bucket['team_games'] += row['games']
+        if phase == 'regular':
+            bucket['regular_games'] += row['games']
         if 'with_scores' in row.keys():
             bucket['with_scores'] += row['with_scores'] or 0
         if 'with_dates' in row.keys():
@@ -590,7 +600,7 @@ def games_by_season(connection, audits: dict, roles: dict) -> dict:
         for key in ('home_teams', 'away_teams'):
             if key in row.keys():
                 bucket['teams'] = max(bucket['teams'], row[key] or 0)
-    return seasons
+    return seasons, unmapped
 
 
 def _season_join(audits: dict, table: str, roles: dict):
@@ -735,7 +745,15 @@ def pbp_games_by_season(connection, audits: dict, roles: dict) -> dict:
 def coverage_by_season(connection, audits: dict, roles: dict) -> tuple:
     """The season-by-season matrix, and the notes behind it."""
     notes = []
-    games = games_by_season(connection, audits, roles)
+    games, unmapped = games_by_season(connection, audits, roles)
+    if unmapped:
+        worst = sorted(unmapped.items(), key=lambda pair: -pair[1])[:8]
+        notes.append(
+            f'{sum(unmapped.values()):,} game rows carry a season label '
+            'this audit could not read, so they appear in NO season of the '
+            'matrix: '
+            + ', '.join(f'{label} ({count:,} rows)'
+                        for label, count in worst))
     box, box_note = player_games_by_season(connection, audits, roles)
     notes.append(box_note)
     seasons_rows = simple_counts_by_season(connection, audits, roles,
@@ -769,6 +787,10 @@ def coverage_by_season(connection, audits: dict, roles: dict) -> tuple:
             'teams': count(game.get('teams'), 'team_game'),
             'players': count(lines.get('players'), 'player_game'),
             'team_games': count(team_games, 'team_game'),
+            'regular_season_games': count(game.get('regular_games'),
+                                          'team_game'),
+            'preseason_or_allstar_games': count(game.get('preseason_games'),
+                                                'team_game'),
             'player_games': count(player_games, 'player_game'),
             'games_with_player_rows': count(
                 lines.get('games_with_player_rows'), 'player_game'),
@@ -1024,8 +1046,7 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
                             f"identifiers ({candidate['rows']:,} rows) but "
                             'carries no '
                             + ' or '.join(candidate['missing_evidence'])
-                            + ' -- it is a table ABOUT a player in a game, '
-                              'not a box score.')
+                            + f" -- so it cannot serve as {found['what']}.")
                 else:
                     lines.append(f'- **{role}**: no table came close.')
         lines += ['', '### Tables', '',
@@ -1061,10 +1082,11 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
 
     if coverage:
         lines += ['## Coverage by season', '',
-                  '| season | team games | player-game rows | box coverage | '
-                  'minutes | points | reb | ast | stl/blk/tov | pbp | tier |',
+                  '| season | team games | regular | playoff | '
+                  'player-game rows | box coverage | minutes | points | '
+                  'reb/ast | stl/blk/tov | pbp | tier |',
                   '| --- | --- | --- | --- | --- | --- | --- | --- | --- | '
-                  '--- | --- |']
+                  '--- | --- | --- |']
 
         def show(value):
             return '' if value is None else f'{value:.3f}'
@@ -1074,11 +1096,13 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
                                for s in ('steals', 'blocks', 'turnovers'))
             lines.append(
                 f"| {row['season_label']} | {row['team_games'] or ''} | "
+                f"{row['regular_season_games'] or ''} | "
+                f"{row['playoff_games'] or ''} | "
                 f"{row['player_games'] or ''} | "
                 f"{show(row['player_game_coverage'])} | "
                 f"{show(row['minutes_coverage'])} | "
                 f"{show(row['points_coverage'])} | "
-                f"{show(row['rebounds_coverage'])} | "
+                f"{show(row['rebounds_coverage'])}/"
                 f"{show(row['assists_coverage'])} | {defence} | "
                 f"{show(row['possessions_coverage'])} | "
                 f"{row['coverage_tier']} |")

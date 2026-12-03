@@ -573,5 +573,46 @@ def test_the_report_names_an_absent_role_and_what_nearly_filled_it(tmp_path):
         {'dataset': 'owner/set', 'provenance': {}}, [report], [],
         report['coverage'])
     assert 'none found' in markdown
-    assert 'not a box score' in markdown
+    assert 'cannot serve as player-game box scores' in markdown
     assert 'inactive_players' in markdown
+
+
+def test_a_season_label_that_cannot_be_read_is_counted_not_dropped(tmp_path):
+    """A hole nobody counted reads as a season that was never played.
+
+    The first real audit showed seven seasons with only playoff-sized game
+    counts, and there was no number anywhere saying how many rows had
+    fallen out of the matrix.
+    """
+    path = tmp_path / 'odd-labels.sqlite'
+    connection = sqlite3.connect(path)
+    connection.executescript("""
+        CREATE TABLE game (season_id TEXT, game_id TEXT, team_id_home INT,
+            team_id_away INT, game_date TEXT, pts_home REAL, pts_away REAL,
+            season_type TEXT);
+        INSERT INTO game VALUES
+            ('22003','a',1,2,'2004-01-01',100,90,'Regular Season'),
+            ('ABA-1972','b',1,2,'1972-01-01',100,90,'Regular Season'),
+            ('ABA-1972','c',1,2,'1972-01-02',100,90,'Regular Season'),
+            (NULL,'d',1,2,'1972-01-03',100,90,'Regular Season');
+    """)
+    connection.commit()
+    connection.close()
+
+    found = audit.audit_database(path)
+    dropped = [note for note in found['notes'] if 'could not read' in note]
+    assert dropped, found['notes']
+    assert '3 game rows' in dropped[0]
+    assert 'ABA-1972 (2 rows)' in dropped[0]
+    # And the one readable row is still in the matrix.
+    assert [row['season'] for row in found['coverage']] == [2004]
+
+
+def test_the_matrix_separates_the_regular_season_from_the_playoffs(report):
+    row = rows_by_season(report)[2004]
+    assert row['team_games'] == 10
+    assert row['regular_season_games'] == 8
+    assert row['playoff_games'] == 2
+    # 2004-05's three pre-season games are counted, and counted apart.
+    assert rows_by_season(report)[2005]['preseason_or_allstar_games'] == 3
+    assert rows_by_season(report)[2005]['regular_season_games'] == 8
