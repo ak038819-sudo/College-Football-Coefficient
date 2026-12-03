@@ -1,0 +1,28 @@
+{
+  "attribution": "NBA Database by Wyatt Walsh, from Kaggle, under CC BY-SA 4.0. The compilation is licensed; the underlying game results are collected from the NBA. Credit must appear wherever anything derived from this file is published.",
+  "boundary": 2002,
+  "boundary_note": "Our own feed owns 2002 onward. Nothing from this file may describe a season at or after it.",
+  "by_season_type": {
+    "play-in": 0,
+    "postseason": 2168,
+    "regular": 35046
+  },
+  "dataset": "wyattowalsh/basketball",
+  "dataset_url": "https://www.kaggle.com/datasets/wyattowalsh/basketball",
+  "dataset_version": 238,
+  "extracted_at": "2026-12-03T10:11:39+00:00",
+  "games": 37214,
+  "license": "CC BY-SA 4.0",
+  "rows_not_kept": {
+    "at_or_after_boundary": 28396,
+    "dropped_phase": 88
+  },
+  "rows_read": 65698,
+  "season_count": 54,
+  "seasons": [
+    1947,
+    2001
+  ],
+  "source": "kaggle",
+  "teams": 44
+}
