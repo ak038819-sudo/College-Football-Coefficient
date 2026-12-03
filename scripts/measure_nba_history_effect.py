@@ -23,6 +23,11 @@ import json
 import sys
 from pathlib import Path
 
+# A script run as `python scripts/...` gets its own directory on the path,
+# not the repository root, so `src` is not importable without this. The
+# workflow runs it that way, and it failed exactly here.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from src.nba.build_ratings import load_config
 from src.nba.elo import replay
 from src.nba.fit_elo import load_games
