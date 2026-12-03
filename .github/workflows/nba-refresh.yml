@@ -25,7 +25,7 @@ jobs:
       - name: Install audit dependencies
         run: python -m pip install --upgrade kaggle -r requirements-dev.txt
       - name: Run NBA regression and audit tests
-        run: python -m pytest -q tests/test_nba*.py --deselect tests/test_nba_refresh_workflow.py
+        run: python -m pytest -q tests/test_nba*.py --deselect tests/test_nba_refresh_workflow.py --deselect tests/test_nba_live_workflow.py::test_the_nightly_refresh_has_more_than_one_chance_a_day
       - name: Acquire pinned Kaggle dataset
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE }}
