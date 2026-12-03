@@ -57,7 +57,7 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from . import net_points
+from . import net_points, player_impact
 from .store import connect, record_snapshot
 
 # The exposure, in possessions, at which a grade's weight has halved. 2,000
@@ -71,10 +71,13 @@ BASE_ELO = 1500.0
 # Minutes in the displayed season before a rating is ranked or shown as
 # settled.
 ELIGIBLE_MINUTES = 500.0
-# The replay's fixed start, which is where the grades themselves start:
-# ESPN publishes net points from 2018-19 and not before. Moving it changes
-# every opening rating, so it is config, not an argument's default.
-FIRST_SEASON = 2019
+# The replay's fixed start, which is where the ARCHIVE starts. ESPN's
+# measured grades begin in 2018-19; `src/nba/player_impact.py` estimates the
+# earlier seasons from the box score, and both are walked by the one replay,
+# oldest first, so a career that began in 2001-02 is one curve. Every row
+# says which kind of evidence it is and the page says so too. Moving this
+# changes every opening rating, so it is config, not an argument's default.
+FIRST_SEASON = 2002
 RATE_BASE = 100.0
 
 MODEL_NAME = 'player-net-points'
@@ -331,12 +334,79 @@ def next_window_error(rows, records, *, after=5, window=500.0,
     return (squares / counted) ** 0.5, counted
 
 
+def estimate_accuracy(config=None):
+    """What an estimated season's rating is worth, by kind of evidence.
+
+    Taken from the fitted model's OWN held-out measurement
+    (`src/nba/fit_player_impact.py`), so a page that shows an estimate can
+    say how far it has been seen to land from the measurement it stands in
+    for. The median of the held-out seasons, not the best of them.
+
+    Returns {} where the model is not committed: a database with no
+    estimated grades in it needs none, and an export must not fail for
+    want of a number nothing will read.
+    """
+    try:
+        settings = config if config is not None else player_impact.load()
+    except (player_impact.PlayerImpactError, OSError, ValueError):
+        return {}
+    named = {'with_plus_minus': player_impact.ESTIMATED_WITH_PLUS_MINUS,
+             'box_only': player_impact.ESTIMATED_FROM_BOX}
+    out = {}
+    for name, evidence in named.items():
+        scores = (settings.get('validation') or {}).get(name) or []
+        correlations = sorted(one['rating_correlation'] for one in scores
+                              if one.get('rating_correlation') is not None)
+        errors = sorted(one['rating_rmse_impact'] for one in scores
+                        if one.get('rating_rmse_impact') is not None)
+        if not correlations or not errors:
+            continue
+        out[evidence] = {
+            'held_out_seasons': len(scores),
+            'rating_correlation': _median(correlations),
+            'rating_rmse_impact': _median(errors),
+        }
+    return out
+
+
+def _median(ordered):
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2.0
+
+
+def season_evidence(connection):
+    """season -> the evidence its grades carry, for the whole archive.
+
+    A season is measured or estimated, never both: the measured grades
+    start where the estimates stop. Where a season somehow holds more than
+    one kind, the WEAKEST is reported, because that is what a reader of the
+    season's board would have to be told.
+    """
+    order = (player_impact.MEASURED,
+             player_impact.ESTIMATED_WITH_PLUS_MINUS,
+             player_impact.ESTIMATED_FROM_BOX)
+    found = {}
+    rows = connection.execute(
+        'SELECT DISTINCT season, evidence FROM player_net_points')
+    for season, evidence in rows:
+        season = int(season)
+        rank = order.index(evidence) if evidence in order else len(order)
+        if season not in found or rank > found[season][0]:
+            found[season] = (rank, evidence)
+    return {season: evidence for season, (_, evidence) in found.items()}
+
+
 def model_config(*, half_life=HALF_LIFE_POSSESSIONS, scale=DISPLAY_SCALE,
-                 threshold=ELIGIBLE_MINUTES, first_season=FIRST_SEASON):
+                 threshold=ELIGIBLE_MINUTES, first_season=FIRST_SEASON,
+                 estimates=None):
     """The versioned settings a replay is reproducible from."""
     return {'half_life_possessions': half_life, 'display_scale': scale,
             'eligible_minutes': threshold, 'first_season': int(first_season),
-            'base': BASE_ELO, 'source': 'espn-analytics-net-points'}
+            'base': BASE_ELO, 'source': 'espn-analytics-net-points',
+            'estimate_accuracy': (estimate_accuracy() if estimates is None
+                                  else estimates)}
 
 
 def register_model(connection, config, *, now=None, snapshot_id=None):

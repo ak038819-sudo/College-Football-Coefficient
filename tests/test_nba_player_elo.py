@@ -575,7 +575,14 @@ class TestTheSeasonPayload:
         row = export.coverage_row(connection, 2026, [], [],
                                   player_elo_board=board)
         assert row['player_elo'] == {'ranked': 1, 'provisional': 0,
-                                     'graded': 1, 'cutoff_minutes': 500.0}
+                                     'graded': 1, 'cutoff_minutes': 500.0,
+                                     # Which kind of grade the season's
+                                     # board was built from. The page reads
+                                     # this to decide whether to tell a
+                                     # reader the number is estimated, so a
+                                     # coverage row without it would make
+                                     # every season read as measured.
+                                     'evidence': 'espn-net-points'}
 
     def test_the_club_export_never_picks_the_player_model(self, tmp_path):
         # `rating_model` holds both since schema 5, and the club export's
@@ -653,15 +660,16 @@ class TestTheGate:
              'cutoff_minutes': 500.0}))
         assert reasons
 
-    def test_schema_six_is_supported_and_is_the_current_one(self):
+    def test_schema_seven_is_supported_and_is_the_current_one(self):
         # Pinned to literals, not to the constants, so that bumping a
-        # constant cannot make this pass on its own. 6 is the career
+        # constant cannot make this pass on its own. 7 is the `evidence`
+        # column on the grades (src/nba/player_impact.py); 6 is the career
         # honours (src/nba/awards.py); 5, which the ratings in this file
         # arrived with, must stay readable.
-        assert store.SCHEMA_VERSION == 6
-        assert publish_gate.SCHEMA_VERSION == 6
-        assert 6 in publish_gate.SUPPORTED_SCHEMA_VERSIONS
-        assert 5 in publish_gate.SUPPORTED_SCHEMA_VERSIONS
+        assert store.SCHEMA_VERSION == 7
+        assert publish_gate.SCHEMA_VERSION == 7
+        for version in (5, 6, 7):
+            assert version in publish_gate.SUPPORTED_SCHEMA_VERSIONS
 
 
 class TestWhatThePublisherWillNotDo:
@@ -682,27 +690,34 @@ class TestWhatThePublisherWillNotDo:
 
 
 class TestTheStartSeason:
-    """Where the import and the replay begin, pinned to a literal.
+    """Where the import and the replay begin, pinned to literals.
 
-    2019 is the archive's own floor: `season=2018` of ESPN's net points
-    does not exist, while every season from 2018-19 on does. Asserting it
-    against the modules' own constant would restate whatever they hold.
+    THE TWO ARE NO LONGER THE SAME SEASON and that is the point. ESPN's
+    measured grades begin in 2018-19 and cannot go earlier: `season=2018`
+    of the net-points archive does not exist. The REPLAY starts at 2001-02,
+    because `src/nba/player_impact.py` estimates the earlier seasons from
+    the box score and one walk covers both kinds, so a career that began in
+    2001-02 is one curve. Asserting either against the modules' own
+    constant would restate whatever they hold.
     """
 
-    def test_both_layers_start_at_the_2018_19_season(self):
+    def test_the_import_still_stops_where_the_archive_does(self):
         assert net_points.FIRST_SEASON == 2019
-        assert player_elo.FIRST_SEASON == 2019
+
+    def test_the_replay_reaches_back_to_the_archives_own_first_season(self):
+        assert player_elo.FIRST_SEASON == 2002
 
     def test_the_stored_model_says_which_season_it_replayed_from(self):
         # The export publishes this, so a reader can tell how much history
         # a rating has behind it.
-        assert player_elo.model_config()['first_season'] == 2019
+        assert player_elo.model_config()['first_season'] == 2002
 
     def test_the_replay_asks_for_no_season_before_it(self, tmp_path):
-        # A grade stored for 2017-18 -- which the archive does not publish
-        # and nothing should have imported -- is not walked.
+        # A grade stored for 2000-01 -- which the archive carries no games
+        # for at all, so nothing could have graded or estimated it -- is
+        # not walked.
         connection = database(tmp_path)
-        for season, provider in ((2018, SECOND), (2019, THIRD)):
+        for season, provider in ((2001, SECOND), (2002, THIRD)):
             connection.execute(
                 'INSERT INTO game (game_key, provider_id, season,'
                 ' season_label, season_type, game_date, home_team_key,'
@@ -717,7 +732,7 @@ class TestTheStartSeason:
                 stored_grade(season=season,
                              game_key=identity.game_key(provider),
                              source_game_id='00%d00001' % season))], [])
-        assert player_elo.seasons_present(connection) == [2019]
+        assert player_elo.seasons_present(connection) == [2002]
 
 
 class TestAGameOurOwnDateIsADayOutOn:

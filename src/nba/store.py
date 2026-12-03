@@ -23,24 +23,34 @@ from pathlib import Path
 # 1 -> 2 added the game layer (plays.py), 2 -> 3 the people layer, 3 -> 4
 # the team box score (team_box.py), which the team statistics are computed
 # from, 4 -> 5 the ESPN net points (net_points.py) and the player
-# rating replayed from them (player_elo.py), and 5 -> 6 the career honours
+# rating replayed from them (player_elo.py), 5 -> 6 the career honours
 # (awards.py), which come from a DIFFERENT source and are a citation rather
-# than a measurement of ours.
+# than a measurement of ours, and 6 -> 7 the estimated grades
+# (player_impact.py) that carry the player rating back to 2001-02, which are
+# a MODEL of ours rather than a measurement and say so in every row.
 # The bump matters to `publish_gate`, which refuses an export whose
 # database it does not recognise, and to a database built before either
 # layer existed: those tables are created on connect, and an export
 # taken from a database that has never been through the loaders says the
 # layer is absent rather than publishing it empty.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 DEFAULT_PATH = Path('db/nba.db')
 SCHEMA_SQL = Path(__file__).with_name('schema.sql')
 
-# Columns added after schema version 1, by table. Empty today and kept
-# because `CREATE TABLE IF NOT EXISTS` does NOTHING to a table that already
-# exists: the schema file cannot add a column to a database someone already
-# has, and the symptom is an OperationalError on a column the schema file
-# plainly declares, which reads as a typo rather than a missing migration.
-ADDED_COLUMNS = {}
+# Columns added after schema version 1, by table. Kept because
+# `CREATE TABLE IF NOT EXISTS` does NOTHING to a table that already exists:
+# the schema file cannot add a column to a database someone already has, and
+# the symptom is an OperationalError on a column the schema file plainly
+# declares, which reads as a typo rather than a missing migration.
+#
+# A DEFAULT IS WHAT MAKES THIS SAFE for `evidence`: every row already in the
+# table is ESPN's own grade, so the column arrives saying so rather than
+# arriving NULL and making every measurement look like an estimate.
+ADDED_COLUMNS = {
+    'player_net_points': (
+        ('evidence', "TEXT NOT NULL DEFAULT 'espn-net-points'"),
+    ),
+}
 
 GAME_COLUMNS = (
     'game_key', 'provider_id', 'season', 'season_label', 'season_type',
