@@ -57,6 +57,20 @@ on:
           not publish."
         type: string
         default: ""
+      history:
+        description: "Also load the committed 1947-2001 extract. OFF by
+          default: the historical games change ratings already published,
+          because a rating is carried from one season into the next. Leave
+          it off until the measurement below says the history helps and
+          Austin has approved the change."
+        type: boolean
+        default: false
+      measure_history:
+        description: "Report what the history does to today's ratings and
+          publish nothing. Replays the committed model with and without the
+          1947-2001 games and scores both on the modern seasons."
+        type: boolean
+        default: false
       pbp_seasons:
         description: "Only reduce the play-by-play for these seasons. For
           rehearsing a reduction; a partial one may not publish."
@@ -125,7 +139,11 @@ jobs:
             tests/test_nba_awards.py \
             tests/test_nba_team_stats.py \
             tests/test_nba_series.py \
-            tests/test_nba_win_probability.py -q
+            tests/test_nba_win_probability.py \
+            tests/test_nba_historical_games.py \
+            tests/test_nba_historical_identity.py \
+            tests/test_nba_historical_ingest.py \
+            tests/test_nba_history_effect.py -q
 
       - name: Ingest the archive
         run: |
@@ -134,6 +152,33 @@ jobs:
           set -o pipefail
           python -m src.nba.ingest \
             ${{ inputs.seasons && format('--seasons {0}', inputs.seasons) || '' }} \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Load the historical games
+        # 37,214 games from 1946-47 to 2000-01, read from the committed
+        # extract in data/nba/historical/ -- nothing is fetched and no key
+        # is needed. AFTER the modern ingest, because the loader refuses if
+        # the modern archive's own rows move: see `modern_fingerprint`.
+        #
+        # OFF BY DEFAULT, and that is the point. Elo carries a rating from
+        # one season into the next, so 54 preceding seasons change every
+        # rating we have already published. That is Austin's call to make on
+        # a measurement, not a default to drift into on a schedule.
+        if: ${{ inputs.history }}
+        run: |
+          set -o pipefail
+          python -m src.nba.historical_ingest | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure what the history does to the published ratings
+        # A REPORT. It writes nothing, publishes nothing and changes no
+        # rating: it replays the committed model twice over whatever the
+        # database now holds and scores both replays on the seasons our own
+        # feed owns. Run it with `history` on and `publish` off to get the
+        # answer before anything is published.
+        if: ${{ inputs.measure_history }}
+        run: |
+          set -o pipefail
+          python scripts/measure_nba_history_effect.py \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Reduce the play-by-play to the game layer
