@@ -616,3 +616,57 @@ def test_the_matrix_separates_the_regular_season_from_the_playoffs(report):
     # 2004-05's three pre-season games are counted, and counted apart.
     assert rows_by_season(report)[2005]['preseason_or_allstar_games'] == 3
     assert rows_by_season(report)[2005]['regular_season_games'] == 8
+
+
+def test_a_season_with_playoffs_and_no_regular_season_is_called_a_gap():
+    """Seven of these were in the first full audit, and had to be read off
+    a table of 77 rows -- which is how a gap gets taken for a quirk."""
+    coverage = [
+        {'season_label': '2012-13', 'regular_season_games': 0,
+         'playoff_games': 85, 'team_games': 85},
+        {'season_label': '1960-61', 'regular_season_games': 0,
+         'playoff_games': 0, 'team_games': 0},
+        {'season_label': '2013-14', 'regular_season_games': 1230,
+         'playoff_games': 89, 'team_games': 1319},
+    ]
+    gaps = audit.season_gaps(coverage)
+    assert [gap['season'] for gap in gaps] == ['2012-13', '1960-61']
+    assert gaps[0]['what'] == 'playoff games only'
+    assert gaps[1]['what'] == 'no games of any kind'
+
+
+def test_a_lockout_season_is_not_called_a_gap():
+    assert audit.season_gaps([{'season_label': '2011-12',
+                               'regular_season_games': 990,
+                               'playoff_games': 84,
+                               'team_games': 1074}]) == []
+
+
+def test_the_two_copies_of_a_table_are_compared(report):
+    csvs = [{'file': 'player.csv', 'rows': 4831, 'columns': ['a'],
+             'skipped': None},
+            {'file': 'game.csv', 'rows': 33, 'columns': ['a'],
+             'skipped': None},
+            {'file': 'play_by_play.csv', 'rows': 0, 'columns': [],
+             'skipped': 'over budget'}]
+    found = audit.copy_disagreements([report], csvs)
+    assert [row['table'] for row in found] == ['player']
+    assert found[0]['database_rows'] == 4
+    assert found[0]['difference'] == 4827
+    # A CSV that was never audited cannot disagree with anything.
+    assert 'play_by_play' not in {row['table'] for row in found}
+
+
+def test_the_report_states_both_findings(report):
+    coverage = list(report['coverage'])
+    coverage.append({**coverage[0], 'season': 2013, 'season_label': '2012-13',
+                     'regular_season_games': 0, 'playoff_games': 85,
+                     'team_games': 85})
+    markdown = audit.render_markdown(
+        {'dataset': 'owner/set', 'provenance': {}}, [report],
+        [{'file': 'player.csv', 'rows': 4831, 'columns': ['a'],
+          'skipped': None}], coverage)
+    assert 'seasons the dataset does not hold a season of' in markdown
+    assert '| 2012-13 | 85 | 85 | playoff games only |' in markdown
+    assert 'The two copies do not agree' in markdown
+    assert '+4,827' in markdown

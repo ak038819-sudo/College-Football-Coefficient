@@ -924,6 +924,55 @@ def audit_database(path: Path) -> dict:
             'coverage': matrix, 'notes': notes}
 
 
+def season_gaps(coverage: list[dict]) -> list[dict]:
+    """Seasons the dataset does not actually hold a season of.
+
+    A season with playoff games and no regular-season games is not a short
+    season; it is a hole. The first full audit had seven of them and they
+    had to be read off a table of 77 rows, which is how a gap gets taken
+    for a quirk.
+    """
+    gaps = []
+    for row in coverage:
+        regular = row.get('regular_season_games')
+        playoff = row.get('playoff_games') or 0
+        total = row.get('team_games') or 0
+        if regular:
+            continue
+        gaps.append({
+            'season': row['season_label'],
+            'team_games': total,
+            'playoff_games': playoff,
+            'what': ('playoff games only' if playoff else
+                     'no games of any kind'),
+        })
+    return gaps
+
+
+def copy_disagreements(databases: list[dict], csvs: list[dict]) -> list[dict]:
+    """Where the dataset's two copies of a table do not agree.
+
+    This dataset ships each table twice, as a database and as a CSV. They
+    are not the same size, and a later ingest that reads one while a
+    measurement was taken from the other would be reconciling a difference
+    nobody had recorded.
+    """
+    tables = {}
+    for database in databases:
+        for audit in database['tables']:
+            tables[audit['table']] = audit['rows']
+    found = []
+    for record in csvs:
+        if record.get('skipped'):
+            continue
+        name = Path(record['file']).stem
+        if name in tables and tables[name] != record['rows']:
+            found.append({'table': name, 'database_rows': tables[name],
+                          'csv_rows': record['rows'],
+                          'difference': record['rows'] - tables[name]})
+    return sorted(found, key=lambda row: -abs(row['difference']))
+
+
 def licensing(manifest: dict) -> dict:
     """What is known about the licence, and what still has to be decided."""
     stated = (manifest.get('provenance') or {}).get('license')
@@ -976,7 +1025,9 @@ def write_reports(out_dir: Path, manifest: dict, databases: list[dict],
 
     (out / 'historical_audit.md').write_text(
         render_markdown(manifest, databases, csvs, coverage))
-    return {'coverage_rows': len(coverage), 'out_dir': str(out)}
+    return {'coverage_rows': len(coverage), 'out_dir': str(out),
+            'season_gaps': len(season_gaps(coverage)),
+            'copy_disagreements': len(copy_disagreements(databases, csvs))}
 
 
 def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
@@ -1004,6 +1055,7 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
 
     if coverage:
         years = [row['season'] for row in coverage]
+        gaps = season_gaps(coverage)
         lines += [
             '## Headline',
             '',
@@ -1016,8 +1068,24 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
             f"**{sum(r['player_season_records'] or 0 for r in coverage):,}**",
             f"- Playoff games: "
             f"**{sum(r['playoff_games'] or 0 for r in coverage):,}**",
+            f"- Regular-season games: "
+            f"**{sum(r['regular_season_games'] or 0 for r in coverage):,}**",
             '',
         ]
+        if gaps:
+            lines += [
+                f'### {len(gaps)} seasons the dataset does not hold a '
+                'season of', '',
+                'A season with playoff games and no regular-season games is '
+                'not a short season; it is a hole. These are not rows that '
+                'failed to map -- the notes below report that count '
+                'separately.', '',
+                '| season | team games | playoff games | what is there |',
+                '| --- | --- | --- | --- |']
+            lines += [
+                f"| {gap['season']} | {gap['team_games']} | "
+                f"{gap['playoff_games']} | {gap['what']} |" for gap in gaps]
+            lines.append('')
 
     for database in databases:
         lines += [f"## Database `{database['file']}`", '']
@@ -1067,6 +1135,21 @@ def render_markdown(manifest: dict, databases: list[dict], csvs: list[dict],
         if database['notes']:
             lines += ['', '### Notes', '']
             lines += [f'- {note}' for note in database['notes']]
+        lines.append('')
+
+    disagreements = copy_disagreements(databases, csvs)
+    if disagreements:
+        lines += ['## The two copies do not agree', '',
+                  'This dataset ships each table twice, as a database and '
+                  'as a CSV. Where the two disagree, a measurement taken '
+                  'from one and an ingest reading the other would differ by '
+                  'this much with nothing recording why.', '',
+                  '| table | rows in nba.sqlite | rows in the CSV | '
+                  'difference |', '| --- | --- | --- | --- |']
+        lines += [
+            f"| `{row['table']}` | {row['database_rows']:,} | "
+            f"{row['csv_rows']:,} | {row['difference']:+,} |"
+            for row in disagreements]
         lines.append('')
 
     if csvs:
