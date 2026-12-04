@@ -33,18 +33,39 @@ name: Refresh NBA ratings
 
 on:
   schedule:
-    # Early morning US time through the NBA season, which runs October to
-    # June. Out of season this publishes the same export and commits nothing.
-    - cron: "20 11 * 10,11,12,1,2,3,4,5,6 *"
-    # A SECOND CHANCE, late in the US evening. GitHub defers scheduled runs
-    # under load, and this one has been deferred by six to ten hours on every
-    # run since it was added: the 11:20 cron has actually started between
-    # 16:52 and 21:28 UTC. One cron a day therefore means one chance a day,
-    # and a skipped run loses a whole day of results. The run is idempotent --
-    # the database is rebuilt from scratch and the publish gate refuses an
-    # export that would roll anything back -- so a second attempt costs eight
-    # minutes and can only move the archive forward.
-    - cron: "40 23 * 10,11,12,1,2,3,4,5,6 *"
+    # MIDNIGHT WHERE AUSTIN IS (America/Chicago), through the NBA season,
+    # which runs October to June. Out of season this publishes the same
+    # export and commits nothing.
+    #
+    # GitHub's cron is UTC and knows nothing about daylight saving, so
+    # midnight local is two entries: 06:00 UTC while Chicago is on CST and
+    # 05:00 UTC while it is on CDT. The changeovers are mid-March and early
+    # November, so March is listed with the CST entry and runs at 01:00 local
+    # for the last two weeks of it. One hour of drift a fortnight a year is
+    # the price of not having two runs a night for two months, which is what
+    # listing March and November under both entries would cost.
+    - cron: "0 6 * 11,12,1,2,3 *"
+    - cron: "0 5 * 4,5,6,10 *"
+    # AND THE RUN THAT ACTUALLY GAINS A DAY. This is not a duplicate of the
+    # one above, and the reason is measured: the source publishes once a day
+    # and its own build lands around 13:00 UTC (every 2026-27 release asset
+    # read on 2026-12-04 carried `Last-Modified: Wed, 02 Dec 2026 13:02 GMT`,
+    # and the release's `timestamp.json` said `2026-12-02 08:03:09 EST`).
+    # Midnight in Chicago is 06:00 UTC, which is SEVEN HOURS BEFORE that
+    # build: a run then can only ever rebuild yesterday's snapshot, however
+    # punctual it is. The entry below runs after the source has published, so
+    # last night's games reach the site the same day instead of the next one
+    # -- which is also what the old 11:20 UTC cron got wrong, by sitting an
+    # hour and three quarters ahead of the source it was waiting for.
+    #
+    # It is a second chance as well as a later one. GitHub defers scheduled
+    # runs under load, by six to ten hours on some runs of this workflow, so
+    # one cron a day means one CHANCE a day and a deferred run can lose a
+    # whole day of results. The run is idempotent -- the database is rebuilt
+    # from scratch and the publish gate refuses an export that would roll
+    # anything back -- so another attempt costs eight minutes and can only
+    # move the archive forward.
+    - cron: "30 14 * 10,11,12,1,2,3,4,5,6 *"
   workflow_dispatch:
     inputs:
       publish:
@@ -125,7 +146,8 @@ jobs:
             tests/test_nba_awards.py \
             tests/test_nba_team_stats.py \
             tests/test_nba_series.py \
-            tests/test_nba_win_probability.py -q
+            tests/test_nba_win_probability.py \
+            tests/test_nba_freshness.py -q
 
       - name: Ingest the archive
         run: |
@@ -135,6 +157,32 @@ jobs:
           python -m src.nba.ingest \
             ${{ inputs.seasons && format('--seasons {0}', inputs.seasons) || '' }} \
             | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Say whether the source itself is current
+        run: |
+          # A GREEN RUN IS NOT A FRESH ARCHIVE, and until this step existed
+          # nothing said so. On 2026-12-04 the published export was stamped
+          # 2026-12-03T22:25Z with its newest final a game played on
+          # 2026-12-01: the pipeline was fine and the SOURCE had stopped
+          # publishing for two days. A refresh in that state rebuilds an
+          # identical archive, passes every gate and reports success, so the
+          # one person who could act on it is the last to know.
+          #
+          # It REPORTS and never refuses: `--fail-when-stale` is deliberately
+          # not passed. A stalled upstream is not a failure of this pipeline
+          # and no commit here can mend it, so failing the run would light the
+          # NBA health light red over a working pipeline, and a red light
+          # nobody can clear is a light people stop reading.
+          #
+          # AFTER the ingest, so it can say what the archive now holds, and
+          # before the long reduction, so the warning is in the log even if a
+          # later step fails. Its own failure is swallowed for the same
+          # reason: a report must never be able to end a run that has the
+          # data in hand.
+          set -o pipefail
+          if ! python -m src.nba.freshness | tee -a "$GITHUB_STEP_SUMMARY"; then
+            echo "::warning::Could not read the source's freshness; carrying on."
+          fi
 
       - name: Reduce the play-by-play to the game layer
         run: |
