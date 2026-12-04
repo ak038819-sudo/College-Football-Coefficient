@@ -29,6 +29,13 @@
    * comfortably. The season is named for the year it ENDS, so `2005` is
    * 2004-05, the expansion's first. */
   var EXPANSION_SEASON = 2005;
+  /* Our own feed owns 2002 onward. Before it the league changed size almost
+   * every year -- 8 clubs in 1955, 23 in 1985 -- so there is no club count
+   * to demand. The build-time gate checks those seasons against the
+   * committed extract they were built from, which this page does not have;
+   * what it can still catch is a season that rates fewer clubs than it
+   * carries, which is a mangled file rather than a smaller league. */
+  var HISTORICAL_BOUNDARY = 2002;
   var TEAMS_BEFORE_EXPANSION = 29;
   var TEAMS_AFTER_EXPANSION = 30;
 
@@ -102,7 +109,17 @@
        * src/nba/publish_gate.py; an unmarked season is read as finished, so
        * a missing flag cannot be the way a thin export gets through. */
       var complete = !season || season.complete !== false;
-      var wanted = expectedTeams(season && season.season);
+      var year = season && season.season;
+      if (isNumber(year) && year < HISTORICAL_BOUNDARY) {
+        if (!isNumber(teams) || teams < 2) {
+          reasons.push('season ' + year + ' carries ' + teams + ' clubs');
+        } else if (complete && rated !== teams) {
+          reasons.push('season ' + year + ' rates only ' + rated + ' of ' +
+                       teams + ' clubs');
+        }
+        return;
+      }
+      var wanted = expectedTeams(year);
       if (teams !== wanted) {
         reasons.push('season ' + (season && season.season) + ' carries ' +
                      teams + ' franchises and the league had ' + wanted);
@@ -285,6 +302,7 @@
     peopleIndexSource: peopleIndexSource,
     playerSource: playerSource,
     EXPANSION_SEASON: EXPANSION_SEASON,
+    HISTORICAL_BOUNDARY: HISTORICAL_BOUNDARY,
     MAX_HOLDOUT_BRIER: MAX_HOLDOUT_BRIER,
     STALE_AFTER_MINUTES: STALE_AFTER_MINUTES,
     expectedTeams: expectedTeams,

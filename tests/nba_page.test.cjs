@@ -3147,3 +3147,88 @@ test('career tiles use award colors and expose seasons without hover', async () 
   assert.ok(!found.host.textContent.includes('more honours'));
   dom.window.close();
 });
+
+/* ------------------------------------------------------------------
+ * The archive behind the season, said out loud.
+ *
+ * Five seasons of the historical source carry their playoffs and no
+ * regular season at all. Without a line saying so, a reader sees a board
+ * of clubs with a 0-0 record and nothing to explain it.
+ * ------------------------------------------------------------------ */
+
+function playoffsOnlyCoverage() {
+  return [{
+    season: 2026, season_label: '2025-26', teams: 30, rated_teams: 30,
+    games: 80, finals: 80, rateable: 80, postseason: 80, complete: true,
+    played_teams: 30
+  }];
+}
+
+test('a season the source has only playoffs for says so', async () => {
+  const dom = await open({ coverage: playoffsOnlyCoverage() });
+  const note = dom.window.document.querySelector('#archive-note');
+  assert.equal(note.hidden, false);
+  assert.match(note.textContent, /only the playoffs for 2025-26/);
+  assert.match(note.textContent, /0-0/);
+  dom.window.close();
+});
+
+test('a season with a regular season says nothing', async () => {
+  const dom = await open();
+  const note = dom.window.document.querySelector('#archive-note');
+  assert.equal(note.hidden, true);
+  assert.equal(note.textContent, '');
+  dom.window.close();
+});
+
+test('the note under the wordmark names the earliest season held',
+  async () => {
+    // `past` adds 2024-25 beside 2025-26, so the claim must move with it
+    // rather than repeat whatever was typed into the markup.
+    const dom = await open(null, null, null, null, true);
+    assert.equal(
+      dom.window.document.querySelector('#preview-note').textContent,
+      'v0.1 · Every NBA game since 2024-25');
+    dom.window.close();
+  });
+
+/* The browser-side gate on a season older than our own feed. ------------- */
+
+function historicalManifest(row) {
+  const base = manifest();
+  base.coverage = [Object.assign({
+    season: 1955, season_label: '1954-55', teams: 8, rated_teams: 8,
+    games: 309, finals: 309, rateable: 309, complete: true, played_teams: 8
+  }, row || {})];
+  return base;
+}
+
+test('a pre-2002 season is not held to a modern league size', () => {
+  // The league had eight clubs in 1954-55. Demanding 29 would refuse the
+  // whole export over a season that is simply older than our own feed.
+  assert.deepEqual(loader.refusals(historicalManifest()), []);
+  assert.equal(loader.HISTORICAL_BOUNDARY, 2002);
+});
+
+test('a pre-2002 season that rates fewer clubs than it carries is refused',
+  () => {
+    // What this page CAN still catch, having no extract to check against:
+    // a file that lost rows between the games and the board.
+    const reasons = loader.refusals(historicalManifest({ rated_teams: 6 }));
+    assert.equal(reasons.length, 1);
+    assert.match(reasons[0], /season 1955 rates only 6 of 8 clubs/);
+  });
+
+test('a pre-2002 season carrying no clubs at all is refused', () => {
+  const reasons = loader.refusals(
+    historicalManifest({ teams: 0, rated_teams: 0 }));
+  assert.equal(reasons.length, 1);
+  assert.match(reasons[0], /season 1955 carries 0 clubs/);
+});
+
+test('2002 onward is still held to the exact league size', () => {
+  const base = manifest();
+  base.coverage = [{ season: 2003, season_label: '2002-03', teams: 8,
+    rated_teams: 8, games: 1200, complete: true, played_teams: 8 }];
+  assert.match(loader.refusals(base)[0], /carries 8 franchises/);
+});

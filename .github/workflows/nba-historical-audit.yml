@@ -1,0 +1,162 @@
+# Milestone A of the historical NBA expansion: what does the dataset hold?
+#
+# A PROBE AND AN AUDIT. It downloads Wyatt Walsh's Kaggle NBA database,
+# writes down a SHA-256 of every file so a later claim can be pinned to the
+# bytes it was measured on, and reports the schema and the season-by-season
+# coverage. It opens no database of ours, writes nothing under `db/`, `ui/`
+# or `sql/`, makes no commit and starts no deploy -- and the last step
+# proves that rather than asserting it.
+#
+# The dataset is NOT committed. It is a couple of gigabytes, and its licence
+# has to be reviewed before anything derived from it is published, let alone
+# the raw files redistributed. Only the reports leave this run, as an
+# artifact.
+#
+# The KAGGLE secret is never printed. The one thing this workflow will say
+# about it is its SHAPE, because that is what a human needs in order to fix
+# a bad secret.
+name: NBA historical dataset audit (Kaggle)
+
+on:
+  # Dispatch only. This spends a 4.66 GB download and the Kaggle
+  # credential, so it runs when a person asks for it and never on a push or
+  # a schedule. It ran from a temporary push trigger while this branch was
+  # unmerged, because `workflow_dispatch` cannot reach a workflow that has
+  # never been on the default branch; that trigger is gone.
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Kaggle dataset slug."
+        type: string
+        default: "wyattowalsh/basketball"
+      credentials_only:
+        description: "Check the secret and stop, downloading nothing."
+        type: boolean
+        default: false
+      csv_budget_mb:
+        description: "Audit CSVs up to this size each; larger ones are
+          reported as skipped, since the database holds the same data."
+        type: string
+        default: "512"
+
+concurrency:
+  group: nba-historical-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RAW: ${{ github.workspace }}/data/raw/nba/kaggle
+      REPORTS: ${{ github.workspace }}/reports/nba_historical
+      # A push event carries no inputs, so every input needs its default
+      # here as well. Without this the dataset slug would arrive empty and
+      # the run would fail on a 404 that looked like a credential problem.
+      DATASET: ${{ inputs.dataset || 'wyattowalsh/basketball' }}
+      CSV_BUDGET_MB: ${{ inputs.csv_budget_mb || '512' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install the Kaggle client and the test runner
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade kaggle 'pytest>=7,<10'
+          # The version is worth recording: this client's credential
+          # conventions have moved three times.
+          python -m pip show kaggle | grep -i '^version' || true
+
+      - name: Validate the audit before spending anything
+        run: |
+          python -m pytest tests/test_nba_historical_source.py \
+            tests/test_nba_historical_audit.py -q
+
+      - name: Resolve the credential
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE }}
+        run: |
+          set -o pipefail
+          python -m src.nba.historical_source --check-credentials-only \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Room to work
+        run: df -h / | tail -1
+
+      - name: Download the dataset and record its provenance
+        if: ${{ inputs.credentials_only != true }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE }}
+        run: |
+          # `cmd | tee` reports tee's status, so without pipefail a refused
+          # download would pass this step and the audit would run on
+          # nothing.
+          set -o pipefail
+          python -m src.nba.historical_source \
+            --dataset "$DATASET" \
+            --dest "$RAW" \
+            --manifest "$REPORTS/dataset_manifest.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Audit the schema and the coverage
+        if: ${{ inputs.credentials_only != true }}
+        run: |
+          set -o pipefail
+          python -m src.nba.historical_audit \
+            --raw "$RAW" \
+            --manifest "$REPORTS/dataset_manifest.json" \
+            --out "$REPORTS" \
+            --csv-budget-bytes "$(( CSV_BUDGET_MB * 1000000 ))" \
+            --print-report \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lay the findings out where they will be read
+        if: ${{ always() && inputs.credentials_only != true }}
+        run: |
+          # Printed into the summary, not only filed: the artifact store is
+          # not reachable from every place this gets read from.
+          if [ -f "$REPORTS/historical_audit.md" ]; then
+            {
+              echo
+              cat "$REPORTS/historical_audit.md"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No audit report was written." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Prove nothing of ours was touched
+        if: always()
+        run: |
+          # The acceptance criterion is "no production database changes".
+          # A tracked file changed under any of these is a failure, however
+          # green everything above was. The raw download lives under
+          # data/raw/nba/kaggle, which .gitignore keeps out of the way.
+          changed=$(git status --porcelain -- db ui sql config src data \
+            | grep -v '^?? reports/' || true)
+          if [ -n "$changed" ]; then
+            echo "::error::This audit modified tracked files:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "No tracked file under db/, ui/, sql/, config/, src/ or data/ changed."
+
+      - name: Publish the audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nba-historical-audit
+          path: ${{ env.REPORTS }}
+          if-no-files-found: warn
+          retention-days: 90
+
+      # The dataset itself is deliberately NOT uploaded: its licence has not
+      # been reviewed, and a 2 GB artifact of someone else's data is a
+      # redistribution whether or not it was meant as one.
