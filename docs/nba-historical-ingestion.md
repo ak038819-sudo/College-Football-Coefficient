@@ -156,6 +156,14 @@ dataset version it came from. The 4.66 GB download happens once, in
 `.github/workflows/nba-historical-extract.yml`; nothing else ever needs a
 Kaggle key.
 
+**The pre-2002 Charlotte games go where the NBA credits them.** Austin
+ruled on 2026-12-03: provider club 1610612766 resolves to today's
+Charlotte Hornets (ESPN team 30), not to the Pelicans who actually played
+those seasons before moving in 2002. The cost is visible and intended —
+the Pelicans' rating here begins in 2002-03, and the Hornets' begins in
+1988-89 with a gap before their 2004-05 expansion season. One constant,
+`CHARLOTTE_BEFORE_2002`, is the whole of it.
+
 **Which franchise played a historical game is a written-down table**, not
 a name match. `src/nba/historical_identity.py` carries all 29 surviving
 franchises and the 15 clubs that folded. Two clubs in this archive are

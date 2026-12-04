@@ -14,22 +14,24 @@ franchise nobody has ruled on is a thing a person should look at.
 ## The one judgement call, and it is visible on the site
 
 Provider team 1610612766 is spelled "Charlotte Hornets" and holds the
-1988-89 to 2001-02 Charlotte games. The NBA credits that history to
-today's Charlotte Hornets, who are an expansion team of 2004-05. This
-archive cannot: our own feed has the 2001-02 Charlotte season on ESPN team
-3, which is the New Orleans Pelicans today, and that is the club that
-actually played the games — the franchise moved, and the name stayed behind
-and was later given back.
+1988-89 to 2001-02 Charlotte games. Two clubs can claim them. The
+franchise that played them moved to New Orleans in 2002 and is the
+Pelicans today, which is where our own feed files the 2001-02 Charlotte
+season; the NBA instead credits that history to today's Charlotte
+Hornets, an expansion club of 2004-05 that was given the name and the
+record back in 2014.
 
-So those games resolve to ESPN team 3, and the Pelicans' history here runs
-from Charlotte in 1988-89. The alternative, following the NBA's
-attribution, would split one club's unbroken run of games across two
-ratings at 2002 and leave each with half a history, which for a rating that
-is carried forward game by game is not a labelling difference but a wrong
-answer.
+AUSTIN RULED ON 2026-12-03: follow the NBA's own attribution. The games
+resolve to ESPN team 30, and the Hornets' history here runs from 1988-89.
 
-It is a choice, not a fact, and it is Austin's to overrule: changing
-`CHARLOTTE_BEFORE_2002` is the whole of it.
+What that costs is worth stating, because it is visible: the Pelicans'
+unbroken run of games is split at 2002, so their rating here begins in
+2002-03 rather than carrying Charlotte's form forward, and the Hornets'
+begins in 1988-89 with a fourteen-year gap before their 2004-05 expansion
+season. Both are what the league's own books say.
+
+Setting `CHARLOTTE_BEFORE_2002` back to 3 follows the club that played
+the games instead, and is the whole of the change.
 
 ## Why the defunct clubs get our own namespace
 
@@ -48,9 +50,9 @@ SPORT = 'nba'
 HISTORICAL_PROVIDER = 'nba'
 ESPN_PROVIDER = 'espn'
 
-# See the module note. Set this to 30 to follow the NBA's own attribution
-# and give the pre-2002 Charlotte games to today's Hornets instead.
-CHARLOTTE_BEFORE_2002 = 3
+# See the module note. Austin's ruling: the NBA's own attribution. Set
+# this to 3 to follow the club that played the games instead.
+CHARLOTTE_BEFORE_2002 = 30
 
 # Provider team id -> our ESPN team id. Every one of the twenty-nine
 # franchises that played before 2001-02 and still exists. The names in the

@@ -28,9 +28,15 @@ def test_no_two_provider_clubs_claim_the_same_franchise():
     assert len(set(mapped)) == len(mapped)
 
 
-def test_only_todays_charlotte_has_no_pre_2002_history():
-    """Our team 30 is the 2004-05 expansion club, so it played none."""
-    assert set(range(1, 31)) - set(hid.FRANCHISE_CROSSWALK.values()) == {30}
+def test_exactly_one_of_our_thirty_has_no_pre_2002_history():
+    """Which one depends on the Charlotte ruling, and only one can be left
+    out either way: 3 and 30 are the two claimants and the crosswalk gives
+    the games to one of them."""
+    missing = set(range(1, 31)) - set(hid.FRANCHISE_CROSSWALK.values())
+    # Parenthesised deliberately: `assert a == b if c else d` asserts the
+    # truthiness of `d` on the other branch, which is a test that cannot
+    # fail. This repository has shipped that mistake before.
+    assert missing == ({3} if hid.CHARLOTTE_BEFORE_2002 == 30 else {30})
 
 
 def test_the_two_baltimore_bullets_are_different_clubs():
@@ -56,16 +62,22 @@ def test_the_two_denver_nuggets_are_different_clubs():
     assert folded['team_key'] != modern['team_key']
 
 
-def test_the_charlotte_games_follow_the_club_that_played_them():
+def test_the_charlotte_games_follow_the_nbas_own_attribution():
     """The one judgement call, pinned so a change to it is deliberate.
 
-    Provider club 1610612766 holds the 1988-2002 Charlotte games. They
-    resolve to our team 3 — the Pelicans — because that is the club that
-    played them and the club our own 2001-02 season is filed under.
+    Provider club 1610612766 holds the 1988-2002 Charlotte games. Austin
+    ruled on 2026-12-03 that they go where the NBA credits them: today's
+    Charlotte Hornets, our team 30, and not the Pelicans who played them.
     """
-    assert hid.CHARLOTTE_BEFORE_2002 == 3
-    assert hid.resolve(1610612766)['team_id'] == 3
-    assert hid.resolve(1610612766)['team_key'] == 'nba:espn:team:3'
+    assert hid.CHARLOTTE_BEFORE_2002 == 30
+    assert hid.resolve(1610612766)['team_id'] == 30
+    assert hid.resolve(1610612766)['team_key'] == 'nba:espn:team:30'
+
+
+def test_the_pelicans_carry_no_charlotte_history_under_that_ruling():
+    """The cost of the ruling, stated rather than left to be noticed: the
+    club that played those games keeps none of them here."""
+    assert 3 not in hid.FRANCHISE_CROSSWALK.values()
 
 
 def test_a_franchise_resolves_to_our_espn_namespace():
