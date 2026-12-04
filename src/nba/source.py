@@ -64,7 +64,27 @@ DEFAULT_RAW_ROOT = Path('data/nba/raw')
 ATTEMPTS = 5
 BACKOFF_SECONDS = 2.0
 TIMEOUT_SECONDS = 180
-RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
+# A STATUS THAT WILL ANSWER THE SAME WAY HOWEVER OFTEN IT IS ASKED. Everything
+# else backs off and tries again, which is the opposite of the allow-list this
+# module shipped with -- and the reason it shipped with one is worth writing
+# down, because an allow-list is the safer-looking choice and was the wrong
+# one here.
+#
+# A release asset is not served by github.com: the URL answers 302 to a
+# presigned object URL, and that redirect target is what delivers the bytes.
+# When its token has expired the CDN answers **HTTP 618 `jwt:expired`**, a
+# status outside every standard range, which the allow-list could not contain
+# and so failed at once. Measured twice in the same 24 hours
+# (2026-12-01 00:14Z on `player_box_2026`, 2026-12-01 12:11Z on
+# `nba_schedule_2026`), each time taking down a whole ninety-minute run and
+# a whole day of results. A retry re-requests the github.com URL and is handed
+# a FRESH redirect, so retrying is not hopeful -- it is the actual remedy.
+#
+# The entries below are the four kinds of answer that a sixth attempt cannot
+# improve: the request is wrong (400), we may not have it (401/403), it is not
+# there (404/410), the method or media is refused (405/451). A 429 is NOT here:
+# it is a rate limit, which is precisely what backing off is for.
+FATAL_STATUS = frozenset({400, 401, 403, 404, 405, 410, 451})
 # A season of play-by-play is 22 MB and is the largest thing fetched here.
 # An order of magnitude of headroom still refuses a redirect to something
 # that is not one of these files.
@@ -90,7 +110,12 @@ def asset_url(dataset, season):
 
 
 def fetch_asset(url, *, opener=None, sleep=None, attempts=ATTEMPTS):
-    """Download one asset and return its bytes. Retries 5xx, not 404."""
+    """Download one asset and return its bytes.
+
+    Retries anything that could answer differently next time, including the
+    non-standard 618 the release CDN sends for an expired redirect token; a
+    404 and the other `FATAL_STATUS` answers fail at once.
+    """
     open_url = opener if opener is not None else urlopen
     wait = sleep if sleep is not None else time.sleep
     last = None
@@ -115,15 +140,61 @@ def fetch_asset(url, *, opener=None, sleep=None, attempts=ATTEMPTS):
             return body
         except HTTPError as error:
             last = error
-            if error.code not in RETRYABLE_STATUS:
+            if error.code in FATAL_STATUS:
                 raise NbaSourceError(
                     f'{url} failed with HTTP {error.code}') from error
         except (URLError, TimeoutError, OSError) as error:
             last = error
         if attempt < attempts:
             wait(BACKOFF_SECONDS * (2 ** (attempt - 1)))
-    raise NbaSourceError(f'{url} failed after {attempts} attempts: '
-                         f'{type(last).__name__}')
+    detail = type(last).__name__
+    if isinstance(last, HTTPError):
+        detail = f'HTTP {last.code} ({last.reason})'
+    raise NbaSourceError(f'{url} failed after {attempts} attempts: {detail}')
+
+
+def fetch_text(url, *, opener=None, sleep=None, attempts=ATTEMPTS,
+               max_bytes=1024 * 1024):
+    """A small text file from the same release store, with the same retries.
+
+    `fetch_asset` cannot serve this: it insists on Parquet's magic number,
+    which is exactly right for a season file and wrong for the 40-byte
+    `timestamp.json` published beside it. What the two share is the retry
+    policy, and that is what matters -- a `timestamp.json` reached over the
+    same expiring redirect as the data would otherwise be the one fetch in
+    this module that gives up on the first 618.
+    """
+    open_url = opener if opener is not None else urlopen
+    wait = sleep if sleep is not None else time.sleep
+    last = None
+    for attempt in range(1, attempts + 1):
+        try:
+            request = Request(url, headers={'User-Agent': USER_AGENT})
+            with open_url(request, timeout=TIMEOUT_SECONDS) as response:
+                status = getattr(response, 'status', 200) or 200
+                if status >= 400:
+                    raise HTTPError(url, status, 'error', {}, None)
+                body = response.read(max_bytes + 1)
+            if len(body) > max_bytes:
+                raise NbaSourceError(
+                    f'{url} is larger than expected; refusing rather than '
+                    'reading it')
+            if not body:
+                raise NbaSourceError(f'{url} came back empty')
+            return body.decode('utf-8')
+        except HTTPError as error:
+            last = error
+            if error.code in FATAL_STATUS:
+                raise NbaSourceError(
+                    f'{url} failed with HTTP {error.code}') from error
+        except (URLError, TimeoutError, OSError) as error:
+            last = error
+        if attempt < attempts:
+            wait(BACKOFF_SECONDS * (2 ** (attempt - 1)))
+    detail = type(last).__name__
+    if isinstance(last, HTTPError):
+        detail = f'HTTP {last.code} ({last.reason})'
+    raise NbaSourceError(f'{url} failed after {attempts} attempts: {detail}')
 
 
 def cache_path(dataset, season, root=None):
