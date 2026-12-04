@@ -140,6 +140,42 @@ def test_an_unreadable_stamp_is_neither_fresh_nor_late(connection):
     assert 'unreadable stamp' in freshness.render(report)
 
 
+def test_an_unestablished_freshness_is_never_reported_as_on_time(connection):
+    """Codex on PR #263, P2: the all-current conclusion was reached by
+
+    `not report['stale']`, so four unreadable stamps printed "The source is
+    publishing on time" -- false reassurance in exactly the case this report
+    exists to tell apart from verified freshness.
+    """
+    report = freshness.measure(connection, now=NOW,
+                               opener=_opener('whenever'),
+                               sleep=lambda _s: None)
+    rendered = freshness.render(report)
+    assert 'publishing on time' not in rendered
+    assert 'could NOT be established' in rendered
+    for name in freshness.WATCHED:
+        assert f'`{name}`' in rendered
+    # And mixed: one readable and current, the rest unreadable, is still not
+    # a clean bill of health.
+    stamps = iter(['2026-12-03 08:00:00 EST', 'whenever', 'whenever',
+                   'whenever'])
+    mixed = freshness.measure(
+        connection, now=NOW,
+        opener=lambda _r, timeout=None: _Response(
+            json.dumps({'last_updated': next(stamps)}).encode()),
+        sleep=lambda _s: None)
+    assert 'publishing on time' not in freshness.render(mixed)
+
+
+def test_a_source_known_current_everywhere_says_so(connection):
+    # The other side of the line above: when every stamp was read and none is
+    # late, the report must not hedge.
+    rendered = freshness.render(freshness.measure(
+        connection, now=NOW, opener=_opener(), sleep=lambda _s: None))
+    assert 'publishing on time' in rendered
+    assert 'could NOT be established' not in rendered
+
+
 def test_a_fetch_failure_is_reported_rather_than_raised(connection):
     def refused(_request, timeout=None):
         raise HTTPError('u', 404, 'gone', {}, None)

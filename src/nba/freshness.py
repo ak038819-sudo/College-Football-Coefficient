@@ -177,6 +177,18 @@ def render(report):
               'run rebuilt the archive from the newest files the source has. '
               'Until it publishes again the site cannot carry last night\'s '
               'games, however often this runs.')
+    elif report['unknown']:
+        # NOT "publishing on time". An unreadable or unreachable stamp says
+        # nothing, and the one situation this report exists to tell apart is
+        # a stalled source from a verified-current one: four unreadable
+        # stamps under a line reading "on time" is the false reassurance it
+        # was written to prevent. Still not a failure -- unknown is not late.
+        lines.append(
+            'Freshness could NOT be established for '
+            + ', '.join(f'`{name}`' for name in report['unknown'])
+            + ': the published build time was not readable, so this run '
+              'cannot say whether the source is current. Nothing is known to '
+              'be late, and nothing here failed.')
     else:
         lines.append('The source is publishing on time; the archive is as '
                      'current as the source is.')
