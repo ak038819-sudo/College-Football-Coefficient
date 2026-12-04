@@ -232,3 +232,9 @@ data/nba/raw/
 # ESPN's net points, the same way: a season of per-player, per-game grades
 # is a 2 MB parquet refetched by the refresh, not committed.
 data/nba/net_points/
+
+# Someone else's data, downloaded by .github/workflows/nba-historical-audit.yml.
+# Gigabytes, and a licence that has not been reviewed: it is never committed.
+data/raw/nba/kaggle/
+# The historical staging database is built from it and is just as derived.
+data/staging/

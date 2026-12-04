@@ -71,10 +71,60 @@ MIN_HOLDOUT_GAMES = 2000
 FUTURE_TOLERANCE = timedelta(minutes=5)
 
 
+# Our own feed owns 2002 onward. A season before it comes from the committed
+# historical extract instead, and NONE of the fixed-size reasoning above
+# holds there: the league had 8 clubs in 1955 and 23 in 1985, and five
+# seasons in that source hold only their playoffs. So those seasons are
+# checked against the extract itself rather than against a recalled table.
+HISTORICAL_BOUNDARY = 2002
+
+
 def expected_teams(season):
-    """How many franchises a season must carry. Exact, not a floor."""
+    """How many franchises a modern season must carry. Exact, not a floor."""
     return (TEAMS_AFTER_EXPANSION if season >= EXPANSION_SEASON
             else TEAMS_BEFORE_EXPANSION)
+
+
+def historical_shape():
+    """What the committed extract holds per season, or None if unreadable.
+
+    Imported here rather than at the top so a gate run against a directory
+    on a machine with no extract still checks every modern season; a
+    manifest that actually carries a historical season is refused below
+    with that as the reason.
+    """
+    try:
+        from .historical_games import season_shape
+        return season_shape()
+    except (ImportError, OSError, ValueError, KeyError):
+        return None
+
+
+def check_historical_season(row, shape):
+    """One pre-2002 coverage row against the archive it was built from.
+
+    An equality, not a floor, and in both directions: the export must carry
+    exactly the games and exactly the clubs the extract holds for that
+    season. A floor here would pass an export that had quietly lost half of
+    1949, which is 380 games and nothing a page could tell was missing.
+    """
+    season = row.get('season')
+    held = shape.get(season)
+    if held is None:
+        return [f'{season} is before {HISTORICAL_BOUNDARY} and the committed '
+                'extract holds no such season, so nothing can vouch for it']
+    reasons = []
+    if row.get('teams') != held['clubs']:
+        reasons.append(f"{season} carries {row.get('teams')!r} clubs; the "
+                       f"extract holds {held['clubs']}")
+    if row.get('games') != held['games']:
+        reasons.append(f"{season} carries {row.get('games')!r} games; the "
+                       f"extract holds {held['games']}")
+    if row.get('complete') and row.get('rated_teams') != held['clubs']:
+        reasons.append(f"{season} is marked complete with "
+                       f"{row.get('rated_teams')!r} rated clubs, not "
+                       f"{held['clubs']}")
+    return reasons
 
 
 def _parse_time(value):
@@ -145,6 +195,7 @@ def check_coverage(manifest):
     if not isinstance(coverage, list) or not coverage:
         return ['the manifest describes no season']
     reasons = []
+    shape = None
     for row in coverage:
         if not isinstance(row, dict):
             reasons.append('a coverage row is not an object')
@@ -152,6 +203,18 @@ def check_coverage(manifest):
         season = row.get('season')
         if not isinstance(season, int):
             reasons.append(f'a coverage row has season {season!r}')
+            continue
+        if season < HISTORICAL_BOUNDARY:
+            # Read at most once, and only if a historical season is present.
+            if shape is None:
+                shape = historical_shape()
+            if shape is None:
+                reasons.append(
+                    f'{season} is before {HISTORICAL_BOUNDARY} and the '
+                    'committed historical extract cannot be read, so '
+                    'nothing can vouch for it')
+                continue
+            reasons.extend(check_historical_season(row, shape))
             continue
         teams, wanted = row.get('teams'), expected_teams(season)
         if teams != wanted:
