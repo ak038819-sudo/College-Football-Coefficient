@@ -7691,6 +7691,10 @@
     },
     "401869533": {
       "away_id": 39,
+      "candidate_brier": 0.13491811,
+      "candidate_log_loss": 0.45777787,
+      "flat_brier": 0.13449749,
+      "flat_log_loss": 0.45687262,
       "home_bonus": 0.0,
       "home_id": 19,
       "kickoff_utc": "2026-12-05T01:00:00.000Z",
@@ -7698,6 +7702,8 @@
       "p_candidate": 0.632688,
       "p_flat": 0.633261,
       "recorded_at": "2026-11-28T02:13:31.173107Z",
+      "result": 1.0,
+      "scored_at": "2026-12-05T12:34:20.559437Z",
       "season": 2026
     },
     "401869534": {
@@ -7741,6 +7747,10 @@
     },
     "401869542": {
       "away_id": 11,
+      "candidate_brier": 0.12161959,
+      "candidate_log_loss": 0.42884633,
+      "flat_brier": 0.12498488,
+      "flat_log_loss": 0.43623158,
       "home_bonus": 61.354,
       "home_id": 21,
       "kickoff_utc": "2026-12-05T01:00:00.000Z",
@@ -7748,6 +7758,8 @@
       "p_candidate": 0.65126,
       "p_flat": 0.646468,
       "recorded_at": "2026-11-28T02:13:31.173107Z",
+      "result": 1.0,
+      "scored_at": "2026-12-05T12:34:20.559437Z",
       "season": 2026
     },
     "401869545": {
@@ -7763,6 +7775,10 @@
     },
     "401869546": {
       "away_id": 47,
+      "candidate_brier": 0.08848602,
+      "candidate_log_loss": 0.35306148,
+      "flat_brier": 0.08940279,
+      "flat_log_loss": 0.35525167,
       "home_bonus": 55.105,
       "home_id": 61,
       "kickoff_utc": "2026-12-05T00:00:00.000Z",
@@ -7770,6 +7786,8 @@
       "p_candidate": 0.702534,
       "p_flat": 0.700997,
       "recorded_at": "2026-11-29T09:19:07.184938Z",
+      "result": 1.0,
+      "scored_at": "2026-12-05T12:34:20.559437Z",
       "season": 2026
     },
     "401869842": {
@@ -9365,11 +9383,11 @@
     "version": "centered_hfa_v1"
   },
   "summary": {
-    "candidate_brier": 0.201643,
-    "candidate_log_loss": 0.59103,
-    "flat_brier": 0.201387,
-    "flat_log_loss": 0.590315,
-    "games": 545
+    "candidate_brier": 0.201169,
+    "candidate_log_loss": 0.590057,
+    "flat_brier": 0.200921,
+    "flat_log_loss": 0.589361,
+    "games": 548
   },
   "version": "centered_hfa_v1"
 }
