@@ -3385,6 +3385,10 @@
     },
     "401858318": {
       "away_id": 94,
+      "candidate_brier": 0.28979596,
+      "candidate_log_loss": 0.77289843,
+      "flat_brier": 0.29556293,
+      "flat_log_loss": 0.78451056,
       "home_bonus": 0.0,
       "home_id": 127,
       "kickoff_utc": "2026-12-05T17:00:00.000Z",
@@ -3392,6 +3396,8 @@
       "p_candidate": 0.538327,
       "p_flat": 0.543657,
       "recorded_at": "2026-11-29T00:59:10.836015Z",
+      "result": 0.0,
+      "scored_at": "2026-12-05T20:56:27.587868Z",
       "season": 2026
     },
     "401858472": {
@@ -6199,6 +6205,17 @@
       "scored_at": "2026-11-29T00:59:10.836015Z",
       "season": 2026
     },
+    "401862844": {
+      "away_id": 110,
+      "home_bonus": 0.0,
+      "home_id": 109,
+      "kickoff_utc": "2026-12-12T20:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.393002,
+      "p_flat": 0.383307,
+      "recorded_at": "2026-12-05T20:56:27.587868Z",
+      "season": 2026
+    },
     "401864513": {
       "away_id": 9,
       "candidate_brier": 0.32487948,
@@ -7736,6 +7753,10 @@
     },
     "401869536": {
       "away_id": 80,
+      "candidate_brier": 0.05038454,
+      "candidate_log_loss": 0.25420217,
+      "flat_brier": 0.04971874,
+      "flat_log_loss": 0.25228533,
       "home_bonus": 0.0,
       "home_id": 112,
       "kickoff_utc": "2026-12-05T17:00:00.000Z",
@@ -7743,6 +7764,8 @@
       "p_candidate": 0.224465,
       "p_flat": 0.222977,
       "recorded_at": "2026-11-29T00:59:10.836015Z",
+      "result": 0.0,
+      "scored_at": "2026-12-05T20:56:27.587868Z",
       "season": 2026
     },
     "401869542": {
@@ -9383,11 +9406,11 @@
     "version": "centered_hfa_v1"
   },
   "summary": {
-    "candidate_brier": 0.201169,
-    "candidate_log_loss": 0.590057,
-    "flat_brier": 0.200921,
-    "flat_log_loss": 0.589361,
-    "games": 548
+    "candidate_brier": 0.201056,
+    "candidate_log_loss": 0.589778,
+    "flat_brier": 0.200819,
+    "flat_log_loss": 0.589103,
+    "games": 550
   },
   "version": "centered_hfa_v1"
 }
