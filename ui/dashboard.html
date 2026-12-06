@@ -369,6 +369,9 @@
   .directory-form label { width: 100%; }
   .directory-form input { flex: 1; min-width: 0; max-width: 480px; padding: 11px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); font: inherit; border-radius: 3px; }
   .action-button { padding: 10px 14px; background: var(--amber); color: var(--bg); border: 1px solid var(--amber); border-radius: 3px; font: inherit; cursor: pointer; }
+  .directory-toggle { display: flex; align-items: center; gap: 8px; color: var(--ink-dim); font-size: 13px; margin: 0 0 14px; cursor: pointer; }
+  .directory-toggle input { accent-color: var(--amber); cursor: pointer; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--amber); text-decoration: underline; cursor: pointer; }
   .directory-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr)); gap: 12px; }
   .directory-card { display: block; color: var(--ink); text-decoration: none; background: var(--panel-2); border: 1px solid var(--line); padding: 14px; border-radius: 4px; }
   .directory-card:hover { border-color: var(--amber); }
@@ -1548,7 +1551,7 @@
 </script>
 <script src="geography.js?v=4017799eb6cf"></script>
 <script src="stats.js?v=0ff45953ade3"></script>
-<script src="navigation.js?v=edf3a08afc2c"></script>
+<script src="navigation.js?v=2f42a2d846b0"></script>
 <script src="live_teams.js?v=54a8d417a516"></script>
 <script src="search.js?v=3a1460ff4b97"></script>
 <script src="favorites.js?v=f60a9b0ee68c"></script>
@@ -6021,12 +6024,31 @@ function fillTeamStatistics(team) {
   }).catch(()=>{if(version===renderVersion&&seq===teamStatisticsSeq)target.innerHTML=head+'<p>Statistics could not be loaded.</p>';});
 }
 
+// A program is CURRENT when it has a conference membership row in the latest
+// season the archive holds. Measured 2026-12-06: that is exactly the 138 teams
+// the 2026 Elo board rates, and the other 151 of the directory's 289 rows are
+// programs that have left the top division (Princeton, Carlisle, Chicago and
+// the rest, promoted with the 1869-1979 archive). The equivalence is pinned in
+// tests/team_directory_filter.test.cjs.
+function isCurrentTeam(t) {
+  return !!t && LATEST_SEASON != null && Number(t.conference_year) === Number(LATEST_SEASON);
+}
+// How many of the directory's rows are current. If a membership refresh ever
+// leaves none of them current, the filter would empty the tab, so the default
+// falls back to every team rather than to nothing.
+function currentTeamCount() { return TEAMS.filter(isCurrentTeam).length; }
+function directoryShowsAll() { return state.allTeams || currentTeamCount() === 0; }
+
 function renderTeamDirectory() {
+  const showAll = directoryShowsAll();
   return teamsSwitch('') + '<div class="panel"><h2 class="view-title">Teams</h2>' +
     '<form class="directory-form" id="directory-form"><label for="team-query">Search by team name or alias</label>' +
     '<input type="search" id="team-query" name="q" maxlength="150" placeholder="BYU, Florida Atlantic, Miami…" value="' + esc(state.query) + '">' +
     '<button class="action-button" type="submit">Search</button>' +
     (state.query ? '<a class="side-link" href="#section=teams">Clear</a>' : '') + '</form>' +
+    '<label class="directory-toggle"><input type="checkbox" id="team-show-all"' +
+    (showAll ? ' checked' : '') + (currentTeamCount() === 0 ? ' disabled' : '') +
+    '> Show all teams, including programs no longer in the top division</label>' +
     '<div id="directory-results" aria-live="polite"></div></div>' + renderConferenceDirectory();
 }
 
@@ -6187,22 +6209,44 @@ function renderConferenceDirectory() {
       : '<p class="empty-note">No matching conferences.</p>') + '</div>';
 }
 
+// The rows a given search and toggle ask for, and how many the toggle is
+// holding back. Separated from the DOM so the rule can be tested.
+function directoryMatches(aliasTeams, query, showAll) {
+  const aliasMap = new Map((aliasTeams || []).map(t => [String(t.id), t.aliases || []]));
+  const q = CfbNavigation.normalizeSearch(query);
+  const matches = TEAMS.filter(t => !q || [t.name, t.slug, ...(aliasMap.get(String(t.id)) || [])]
+    .some(s => CfbNavigation.normalizeSearch(s).includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  const teams = showAll ? matches : matches.filter(isCurrentTeam);
+  return { teams, hidden: matches.length - teams.length };
+}
+
 function fillDirectoryResults(aliasTeams, message) {
   const target = document.getElementById('directory-results');
   if (!target) return;
-  const aliasMap = new Map((aliasTeams || []).map(t => [String(t.id), t.aliases || []]));
-  const q = CfbNavigation.normalizeSearch(state.query);
-  const teams = TEAMS.filter(t => !q || [t.name, t.slug, ...(aliasMap.get(String(t.id)) || [])]
-    .some(s => CfbNavigation.normalizeSearch(s).includes(q))).sort((a, b) => a.name.localeCompare(b.name));
+  const showAll = directoryShowsAll();
+  const { teams, hidden } = directoryMatches(aliasTeams, state.query, showAll);
+  // A reader who searches "Princeton" with the toggle off would otherwise be
+  // told there is no such team, which is not what the archive says. Only a
+  // SEARCH gets this offer: with no search the checkbox is right above the
+  // count saying the same thing, and two controls for one choice is chrome.
+  const showHeld = '<button class="link-button" type="button" id="directory-show-all">show ' +
+    (hidden === 1 ? 'the 1 match' : 'the ' + hidden + ' matches') + ' from earlier seasons</button>';
+  // Only a SEARCH gets this offer, and only beside results: with no search the
+  // checkbox sits right above the count saying the same thing, and two
+  // controls for one choice is chrome. An empty result carries it instead.
+  const held = hidden && state.query && teams.length ? ' ' + showHeld : '';
   target.innerHTML = '<p class="section-note">' + teams.length + ' team' + (teams.length === 1 ? '' : 's') +
-    (state.query ? ' matching “' + esc(state.query) + '”' : '') + '.</p>' + (message || '') +
+    (showAll ? '' : ' in ' + LATEST_SEASON) +
+    (state.query ? ' matching “' + esc(state.query) + '”' : '') + '.' + held + '</p>' + (message || '') +
     (teams.length ? '<ul class="directory-grid">' + teams.map(t => '<li><a class="directory-card" href="' + esc(teamHref(t.name)) + '">' +
       '<span class="name-cell">' + logoMarkup(t.name, 'team', 'sm', t.conference_year || state.year) + '<span>' + esc(t.name) + '</span></span>' +
       '<small>' + esc(t.conference || 'Conference unavailable') + (t.conference_year ? ' · ' + t.conference_year : '') + '</small></a>' +
       (stadiumData && teamHomeStadiums(stadiumData, t.id).length
         ? '<div class="directory-stadiums">Home: ' + stadiumLinks(teamHomeStadiums(stadiumData, t.id)) + '</div>' : '') +
       '</li>').join('') + '</ul>'
-      : '<p class="empty-note">No matching teams. Try another name or clear your search.</p>');
+      : hidden
+        ? '<p class="empty-note">No team in ' + LATEST_SEASON + ' matches that — ' + showHeld + '.</p>'
+        : '<p class="empty-note">No matching teams. Try another name or clear your search.</p>');
 }
 
 function hydrateDirectory(version) {
@@ -12066,6 +12110,11 @@ document.getElementById('content').addEventListener('click', e => {
     document.querySelector('#games-results li:nth-child(' + (finderCount - 9) + ') a')?.focus();
     return;
   }
+  if (e.target.id === 'directory-show-all' && state.view === 'tab' && state.section === 'teams') {
+    pendingFocus = 'team-show-all';
+    navigate({ allTeams: true });
+    return;
+  }
   if (e.target.id === 'retry-games' || e.target.id === 'retry-directory' || e.target.id === 'retry-standings') render();
 });
 document.getElementById('content').addEventListener('change', e => {
@@ -12089,6 +12138,11 @@ document.getElementById('content').addEventListener('change', e => {
     navigate({ matchupAway: Number(document.getElementById('matchup-a').value),
       matchupHome: Number(document.getElementById('matchup-b').value),
       venue: document.getElementById('matchup-venue').value });
+    return;
+  }
+  if (e.target.id === 'team-show-all' && state.view === 'tab' && state.section === 'teams') {
+    pendingFocus = 'team-show-all';
+    navigate({ allTeams: e.target.checked });
     return;
   }
   if (state.view !== 'tab' || state.section !== 'home') return;

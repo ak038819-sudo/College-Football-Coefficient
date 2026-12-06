@@ -172,6 +172,12 @@
       dir: p.get('dir') === 'asc' ? 'asc' : 'desc', page: Math.max(1, Math.min(10000, Number(p.get('page')) || 1)),
       peopleKind: section === 'people' && ['player','coach'].includes(p.get('kind')) ? p.get('kind') : '',
       query: (section === 'people' || section === 'teams' && subview !== 'stadiums') ? (p.get('q') || '').trim().slice(0, 150) : '',
+      // The Teams directory lists the programs playing THIS season by default.
+      // `all=1` opens it to every program the archive holds, which since the
+      // 1869-1979 promotion includes ~150 schools that left the top division.
+      // It is in the URL, not page state, so "show me every program" is a link
+      // somebody can send.
+      allTeams: section === 'teams' && subview !== 'stadiums' && p.get('all') === '1',
       game, week, team: teamFilter, opponent, finder, findSeason, conf, stage, span, track,
       stadium: section === 'teams' && subview === 'stadiums' && /^\d{1,10}$/.test(p.get('stadium') || '') ? Number(p.get('stadium')) : null,
       matchupHome: section === 'matchups' ? matchupId('home') : null,
@@ -182,6 +188,7 @@
       route.view = kind;
       route.subview = '';
       route.query = '';
+      route.allTeams = false;
       route.game = null;
       route.week = null; route.team = null; route.opponent = null; route.finder = false;
       route.findSeason = null; route.conf = null; route.stage = null;
@@ -314,6 +321,7 @@
       }
       if (route.section === 'people' && route.peopleKind) p.set('kind',route.peopleKind);
       if ((route.section === 'people' || route.section === 'teams' && route.subview !== 'stadiums') && route.query) p.set('q', route.query);
+      if (route.section === 'teams' && route.subview !== 'stadiums' && route.allTeams) p.set('all', '1');
       if (route.section === 'teams' && route.subview === 'stadiums' && route.stadium != null) p.set('stadium', route.stadium);
     }
     return '#' + p.toString();
