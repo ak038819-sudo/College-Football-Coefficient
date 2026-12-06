@@ -286,7 +286,14 @@ def printed(value, digits):
     scaled = Fraction(value) * 10 ** digits
     # floor(x + 1/2), exactly, so that a rate ending in 5 rounds up.
     whole = (scaled.numerator * 2 + scaled.denominator) // (scaled.denominator * 2)
-    return f"{Fraction(whole, 10 ** digits):.{digits}f}"
+    if not digits:
+        return str(whole)
+    # Written out from the integer rather than formatted from the Fraction:
+    # Fraction.__format__ took a float presentation only in Python 3.12, and
+    # CI runs 3.11.
+    sign = "-" if whole < 0 else ""
+    places = 10 ** digits
+    return f"{sign}{abs(whole) // places}.{abs(whole) % places:0{digits}d}"
 
 
 def _as_printed(entry):
