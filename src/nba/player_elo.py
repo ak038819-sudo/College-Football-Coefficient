@@ -57,7 +57,7 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from . import net_points, player_impact
+from . import bpm_impact, net_points, player_impact, season_impact
 from .store import connect, record_snapshot
 
 # The exposure, in possessions, at which a grade's weight has halved. 2,000
@@ -71,13 +71,19 @@ BASE_ELO = 1500.0
 # Minutes in the displayed season before a rating is ranked or shown as
 # settled.
 ELIGIBLE_MINUTES = 500.0
-# The replay's fixed start, which is where the ARCHIVE starts. ESPN's
+# The replay's fixed start, which is where the EVIDENCE starts. ESPN's
 # measured grades begin in 2018-19; `src/nba/player_impact.py` estimates the
-# earlier seasons from the box score, and both are walked by the one replay,
-# oldest first, so a career that began in 2001-02 is one curve. Every row
-# says which kind of evidence it is and the page says so too. Moving this
-# changes every opening rating, so it is config, not an argument's default.
-FIRST_SEASON = 2002
+# seasons back to 2001-02 from the box score, and
+# `src/nba/season_impact.py` grades 1973-74 to 2000-01 from Box
+# Plus/Minus, a season at a time, because no box-score line exists for
+# those years at all. All three are walked by the one replay, oldest first,
+# so a career that began in 1973-74 is one curve. Every row says which kind
+# of evidence it is and the page says so too. Moving this changes every
+# opening rating, so it is config, not an argument's default.
+FIRST_SEASON = 1974
+# Where the per-appearance archive begins. A season below this moves once,
+# not 82 times, and that is the whole difference between the two paths.
+APPEARANCE_FIRST_SEASON = 2002
 RATE_BASE = 100.0
 
 MODEL_NAME = 'player-net-points'
@@ -229,12 +235,60 @@ def replay(rows, *, half_life=HALF_LIFE_POSSESSIONS, impacts=None):
     return records, carried
 
 
+def replay_seasons(rows, *, half_life=HALF_LIFE_POSSESSIONS, impacts=None):
+    """Walk SEASON-level grades, one step a player, and return a record each.
+
+    The same accumulators and the same decay as `replay`, because it is
+    the same rating: what differs is that a step is a season rather than a
+    night, and `game_key` is None because there is no game. A record with
+    no game is kept out of `player_rating_game`, which is a log of
+    appearances and would otherwise carry a fixture nobody played.
+    """
+    carried = impacts if impacts is not None else defaultdict(Impact)
+    records = []
+    for row in rows:
+        exposure = row.get('exposure')
+        offense, defense = row.get('offense_grade'), row.get('defense_grade')
+        if offense is None or defense is None or not exposure \
+                or exposure <= 0:
+            continue
+        state = carried[row['person_key']]
+        before = state.impact
+        after = state.update(offense, defense, exposure, half_life)
+        records.append({
+            'person_key': row['person_key'],
+            'game_key': None,
+            'season': row['season'],
+            'game_date': None,
+            'offense_grade': offense,
+            'defense_grade': defense,
+            'game_grade': offense + defense,
+            'exposure': exposure,
+            'pregame_impact': before,
+            'postgame_impact': after,
+            'offense_impact': state.offense,
+            'defense_impact': state.defense,
+            'change': None if before is None else after - before,
+        })
+    return records, carried
+
+
 def season_minutes(connection, season):
     """Minutes each person played in a season, from our own archive."""
     rows = connection.execute(
         'SELECT person_key, COALESCE(SUM(minutes), 0) FROM person_game '
         "WHERE season = ? AND season_type = 'regular' AND played = 1 "
         'GROUP BY person_key', (int(season),))
+    played = {person: float(minutes) for person, minutes in rows}
+    if played:
+        return played
+    # NO `person_game` BEFORE 2001-02, so eligibility there comes from the
+    # season-level layer's own minutes, which is the same archive the grade
+    # came from. Only where our own archive has nothing for the season: a
+    # season we hold box scores for is never measured from somewhere else.
+    rows = connection.execute(
+        'SELECT person_key, COALESCE(minutes, 0) FROM player_season_impact '
+        'WHERE season = ?', (int(season),))
     return {person: float(minutes) for person, minutes in rows}
 
 
@@ -369,6 +423,43 @@ def estimate_accuracy(config=None):
     return out
 
 
+def _bpm_accuracy(config=None):
+    """What a season-level BPM grade has been measured to be worth.
+
+    Reported A SIDE AT A TIME and never as one number, because the two are
+    not close: offence comes back near 0.91 and defence near 0.69, and an
+    average of the two would hide the half a reader should discount. These
+    are correlations on the SEASON'S GRADE, not on the rating the replay
+    builds out of it, which is a different and kinder statistic -- the
+    numbers the other two tiers publish are on the rating, so the payload
+    names these fields differently rather than letting them be compared.
+
+    {} where the model is not committed, for the reason above.
+    """
+    try:
+        settings = config if config is not None else bpm_impact.load()
+    except (bpm_impact.BpmImpactError, OSError, ValueError):
+        return {}
+    validation = settings.get('validation') or {}
+    out, seasons = {}, 0
+    for side in sorted(bpm_impact.SIDES):
+        scores = validation.get(side) or []
+        correlations = sorted(one['correlation'] for one in scores
+                              if one.get('correlation') is not None)
+        errors = sorted(one['rmse'] for one in scores
+                        if one.get('rmse') is not None)
+        if not correlations or not errors:
+            return {}
+        seasons = max(seasons, len(scores))
+        out[f'{side}_grade_correlation'] = _median(correlations)
+        out[f'{side}_grade_rmse_impact'] = _median(errors)
+    out['held_out_seasons'] = seasons
+    # A season is ONE STEP here, and a page that did not say so would be
+    # drawing a season-granularity rating the way it draws a nightly one.
+    out['steps_per_season'] = 1
+    return {bpm_impact.ESTIMATED_FROM_BPM: out}
+
+
 def _median(ordered):
     middle = len(ordered) // 2
     if len(ordered) % 2:
@@ -386,10 +477,13 @@ def season_evidence(connection):
     """
     order = (player_impact.MEASURED,
              player_impact.ESTIMATED_WITH_PLUS_MINUS,
-             player_impact.ESTIMATED_FROM_BOX)
+             player_impact.ESTIMATED_FROM_BOX,
+             bpm_impact.ESTIMATED_FROM_BPM)
     found = {}
-    rows = connection.execute(
-        'SELECT DISTINCT season, evidence FROM player_net_points')
+    rows = list(connection.execute(
+        'SELECT DISTINCT season, evidence FROM player_net_points'))
+    rows += list(connection.execute(
+        'SELECT DISTINCT season, evidence FROM player_season_impact'))
     for season, evidence in rows:
         season = int(season)
         rank = order.index(evidence) if evidence in order else len(order)
@@ -402,11 +496,19 @@ def model_config(*, half_life=HALF_LIFE_POSSESSIONS, scale=DISPLAY_SCALE,
                  threshold=ELIGIBLE_MINUTES, first_season=FIRST_SEASON,
                  estimates=None):
     """The versioned settings a replay is reproducible from."""
+    if estimates is None:
+        # THE TWO CONFIGS ARE SEPARATE FILES and each is read by the
+        # function that knows its shape: `estimate_accuracy` reads
+        # `config/nba_player_impact.json`, `_bpm_accuracy` reads
+        # `config/nba_bpm_impact.json`. Merged here, because what the
+        # export publishes is one map of evidence to what it is worth.
+        estimates = dict(estimate_accuracy())
+        estimates.update(_bpm_accuracy())
     return {'half_life_possessions': half_life, 'display_scale': scale,
             'eligible_minutes': threshold, 'first_season': int(first_season),
+            'appearance_first_season': APPEARANCE_FIRST_SEASON,
             'base': BASE_ELO, 'source': 'espn-analytics-net-points',
-            'estimate_accuracy': (estimate_accuracy() if estimates is None
-                                  else estimates)}
+            'estimate_accuracy': estimates}
 
 
 def register_model(connection, config, *, now=None, snapshot_id=None):
@@ -443,7 +545,8 @@ def store(connection, model_id, records, rows, *, snapshot_id=None):
         [(one['person_key'], one['game_key'], model_id, one['season'],
           one['game_date'], one['offense_grade'], one['defense_grade'],
           one['game_grade'], one['exposure'], one['pregame_impact'],
-          one['postgame_impact'], one['change']) for one in records])
+          one['postgame_impact'], one['change']) for one in records
+         if one['game_key'] is not None])
     connection.executemany(
         'INSERT INTO player_rating (person_key, season, model_id, as_of, '
         'elo, impact_per_100, offense_per_100, defense_per_100, '
@@ -457,15 +560,26 @@ def store(connection, model_id, records, rows, *, snapshot_id=None):
           one['last_graded_game'], one['status'], snapshot_id)
          for one in rows])
     connection.commit()
-    return dict(appearances=len(records), snapshots=len(rows),
+    return dict(appearances=sum(1 for one in records
+                                if one['game_key'] is not None),
+                season_steps=sum(1 for one in records
+                                 if one['game_key'] is None),
+                snapshots=len(rows),
                 people=len({one['person_key'] for one in records}))
 
 
 def seasons_present(connection, first=FIRST_SEASON):
-    """The seasons with grades stored, oldest first, from the fixed start."""
+    """The seasons with grades stored, oldest first, from the fixed start.
+
+    BOTH LAYERS, because both are the one replay. A database that has
+    never been through `season_impact` simply has nothing in the second
+    table and the walk starts where it always did.
+    """
     rows = connection.execute(
         'SELECT DISTINCT season FROM player_net_points WHERE season >= ? '
-        'ORDER BY season', (int(first),))
+        'UNION '
+        'SELECT DISTINCT season FROM player_season_impact WHERE season >= ? '
+        'ORDER BY season', (int(first), int(first)))
     return [int(one[0]) for one in rows]
 
 
@@ -492,9 +606,24 @@ def build(connection, *, seasons=None, now=None, config=None):
     records, rows = [], []
     for season in walk:
         stored = net_points.season_rows(connection, season)
-        made, impacts = replay(stored,
-                               half_life=settings['half_life_possessions'],
-                               impacts=impacts)
+        coarse = season_impact.season_rows(connection, season)
+        # ONE SEASON, ONE KIND OF EVIDENCE. Walking both would count the
+        # season twice, and the two layers are built to be disjoint -- the
+        # season-level one stops where our own box scores start -- so an
+        # overlap is a loading mistake and not a case to average over.
+        if stored and coarse:
+            raise ValueError(
+                f'Season {season} carries both {len(stored)} graded '
+                f'appearances and {len(coarse)} season-level grades; one '
+                'of the two layers was loaded over the other')
+        if coarse:
+            made, impacts = replay_seasons(
+                coarse, half_life=settings['half_life_possessions'],
+                impacts=impacts)
+        else:
+            made, impacts = replay(
+                stored, half_life=settings['half_life_possessions'],
+                impacts=impacts)
         records.extend(made)
         rows.extend(snapshots(
             made, season_minutes(connection, season), as_of=stamp,
@@ -556,9 +685,11 @@ def main(argv=None):
         report = build(connection, seasons=seasons)
     finally:
         connection.close()
-    print('%d appearances replayed for %d people over seasons %s'
-          % (report['appearances'], report['people'],
-             ', '.join(str(one) for one in report['seasons'])))
+    print('%d appearances and %d whole seasons replayed for %d people '
+          'over %d-%d'
+          % (report['appearances'], report['season_steps'],
+             report['people'], min(report['seasons']),
+             max(report['seasons'])))
     print('%d season rows, %d of them ranked'
           % (report['snapshots'], report['ranked']))
     return 0

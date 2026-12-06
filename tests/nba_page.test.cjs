@@ -3232,3 +3232,150 @@ test('2002 onward is still held to the exact league size', () => {
     rated_teams: 8, games: 1200, complete: true, played_teams: 8 }];
   assert.match(loader.refusals(base)[0], /carries 8 franchises/);
 });
+
+// --- the seasons with no box score at all --------------------------------
+//
+// `src/nba/season_impact.py` carries the player rating back to 1973-74 by
+// grading a WHOLE SEASON from Box Plus/Minus. Such a man has no games, no
+// season statistics and no coverage row, and the one thing the page must
+// not do with him is draw a once-a-year estimate the way it draws a
+// measurement. Driven as a page, because that claim is about the DOM.
+
+function historicalPeople() {
+  return {
+    index: {
+      count: 2,
+      types: ['regular', 'postseason', 'playin'],
+      players: [
+        [-77, 'Kareem Abdul-Jabbar', 'C', 1974, 1989, 0, 0],
+        [1966, 'LeBron James', 'SF', 2026, 2026, 70, 1700]
+      ]
+    },
+    detail: {
+      '-77': {
+        b: { i: -77, n: 'Kareem Abdul-Jabbar', first: 1974, last: 1989 },
+        s: [],
+        // One row a season, and NO `rg`: there is no game log under a
+        // season-level grade because there are no games.
+        r: [[1986, 1587.5, 3.5, 2.4, 1.1, 2800, 1, 5712, 'rated'],
+            [1987, 1570.0, 2.8, 2.0, 0.8, 2600, 1, 5304, 'rated']]
+      },
+      1966: {
+        b: { i: 1966, n: 'LeBron James', first: 2026, last: 2026 },
+        s: [],
+        r: [[2026, 1600.0, 4.0, 2.5, 1.5, 2400, 70, 4800, 'rated']]
+      }
+    }
+  };
+}
+
+/* The warnings the career panel actually drew.
+ *
+ * NOT `document.body.textContent`: this page carries its scripts inline, so
+ * body text includes the page's own source and every comment in it. An
+ * assertion that a phrase is ABSENT from the body therefore matches the
+ * code that writes it and can never pass. */
+function warnings(dom) {
+  return Array.from(
+    dom.window.document.querySelectorAll('#player-body p.note.warn'))
+    .map((one) => one.textContent);
+}
+
+function historicalEvidence(overrides) {
+  return manifest(Object.assign({
+    player_evidence: { 1986: 'estimated-season-bpm',
+      1987: 'estimated-season-bpm', 2026: 'espn-net-points' },
+    player_estimate_accuracy: {
+      'estimated-season-bpm': {
+        offense_grade_correlation: 0.9130084903995419,
+        defense_grade_correlation: 0.6859935148680292,
+        offense_grade_rmse_impact: 0.75,
+        defense_grade_rmse_impact: 0.76,
+        held_out_seasons: 4,
+        steps_per_season: 1
+      }
+    }
+  }, overrides || {}));
+}
+
+test('a man of 1986 is drawn with his rating and no invented statistics',
+  async () => {
+    const dom = await open(historicalEvidence(), undefined, undefined,
+      '#league=nba&section=people&player=-77', undefined, undefined,
+      historicalPeople());
+    await settlePeople(dom, 'player-body', /Loading the career/);
+    const text = dom.window.document.getElementById('player-body')
+      .textContent;
+    assert.match(text, /Kareem Abdul-Jabbar/);
+    assert.match(text, /Player Elo/);
+    // The two seasons are there, named the way a straddling season is.
+    assert.match(text, /1985-86/);
+    assert.match(text, /1986-87/);
+    dom.window.close();
+  });
+
+test('a season-level season says it was graded once, above the table',
+  async () => {
+    const dom = await open(historicalEvidence(), undefined, undefined,
+      '#league=nba&section=people&player=-77', undefined, undefined,
+      historicalPeople());
+    await settlePeople(dom, 'player-body', /Loading the career/);
+    const found = warnings(dom).filter((one) => /graded ONCE/.test(one));
+    assert.equal(found.length, 1);
+    // EVERY season of his, not some of them.
+    assert.match(found[0], /Every season here is graded ONCE/);
+    // And the measured correlations, a side at a time: 0.91 and 0.69 are
+    // not one model that is right 0.80 of the time.
+    assert.match(found[0], /0\.91 on offence/);
+    assert.match(found[0], /0\.69 on defence/);
+    dom.window.close();
+  });
+
+test('the once-a-year note is absent for a man the archive measured',
+  async () => {
+    const dom = await open(historicalEvidence(), undefined, undefined,
+      '#league=nba&section=people&player=1966', undefined, undefined,
+      historicalPeople());
+    await settlePeople(dom, 'player-body', /Loading the career/);
+    assert.match(
+      dom.window.document.getElementById('player-body').textContent,
+      /LeBron James/);
+    assert.deepEqual(warnings(dom).filter((one) => /graded ONCE/.test(one)),
+                     []);
+    dom.window.close();
+  });
+
+test('a season-level row is marked estimated with no coverage row to read',
+  async () => {
+    // The whole reason the manifest carries `player_evidence`: 1986 has no
+    // coverage row at all, and a row read only from coverage would be
+    // drawn as a measurement.
+    const dom = await open(historicalEvidence(), undefined, undefined,
+      '#league=nba&section=people&player=-77', undefined, undefined,
+      historicalPeople());
+    await settlePeople(dom, 'player-body', /Loading the career/);
+    const marks = Array.from(dom.window.document.querySelectorAll('td.sub'))
+      .map((one) => one.textContent);
+    assert.ok(marks.filter((one) => /estimated/.test(one)).length >= 2,
+      'both of his seasons should be marked estimated, got '
+      + JSON.stringify(marks));
+    dom.window.close();
+  });
+
+test('with no evidence map at all nothing claims to be measured', async () => {
+  // An export written before this layer existed names no `player_evidence`.
+  // The page must still draw, and must not assert the opposite.
+  const base = historicalEvidence();
+  delete base.player_evidence;
+  delete base.player_estimate_accuracy;
+  const dom = await open(base, undefined, undefined,
+    '#league=nba&section=people&player=-77', undefined, undefined,
+    historicalPeople());
+  await settlePeople(dom, 'player-body', /Loading the career/);
+  assert.match(
+    dom.window.document.getElementById('player-body').textContent,
+    /Kareem Abdul-Jabbar/);
+  assert.deepEqual(warnings(dom).filter((one) => /graded ONCE/.test(one)),
+                   []);
+  dom.window.close();
+});

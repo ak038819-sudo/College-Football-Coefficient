@@ -635,3 +635,73 @@ CREATE TABLE IF NOT EXISTS person_award_unresolved (
     snapshot_id INTEGER REFERENCES snapshot(snapshot_id),
     PRIMARY KEY (label, award, season)
 );
+
+-- Schema 8: a grade for a whole SEASON, for the fifty years with no box
+-- score at all. `player_net_points` above is one row an APPEARANCE and it
+-- cannot carry these: there is no game to key them to, and inventing a
+-- `game` row for a season would put a fixture in the archive that was
+-- never played.
+--
+-- `src/nba/season_impact.py` writes this from Basketball Reference's Box
+-- Plus/Minus, rescaled onto the measured scale by the coefficients in
+-- `config/nba_bpm_impact.json`. The replay reads it as ONE STEP a season,
+-- weighted by `exposure`, which is why the rating moves once a season in
+-- these years and not 82 times.
+--
+-- `evidence` is 'estimated-season-bpm' and nothing else may be written
+-- here: this table exists so that a season-level model can never be
+-- mistaken for a game-level one by a reader who joined the wrong table.
+CREATE TABLE IF NOT EXISTS player_season_impact (
+    person_key   TEXT    NOT NULL REFERENCES person(person_key),
+    season       INTEGER NOT NULL,
+    -- Basketball Reference's own player id, kept as the string it is. It
+    -- is the only identifier these seasons have, and a person_key minted
+    -- from it is negative so that it can never collide with an ESPN id.
+    source_player_id TEXT NOT NULL,
+    source_name  TEXT    NOT NULL,
+    -- The club the source prints, as a code and not joined to a franchise
+    -- of ours: a man traded mid-season is printed as TOT, which is no
+    -- club at all, and the replay has no use for the club in any case.
+    source_team  TEXT,
+    games        INTEGER,
+    minutes      REAL,
+    -- The two rescaled grades, in points per 100 possessions above
+    -- average, which is the same unit `player_net_points` carries.
+    offense_grade REAL   NOT NULL,
+    defense_grade REAL   NOT NULL,
+    -- The source numbers the grades were rescaled FROM, so that a reader
+    -- can recover the mapping without re-reading the archive.
+    source_offense REAL,
+    source_defense REAL,
+    -- The possessions this step is weighed by: the season's minutes times
+    -- the possessions-per-minute measured on our own graded seasons in the
+    -- same run. It is an estimate of the season's floor time in the unit
+    -- the replay's half-life is written in, and it is reported.
+    exposure     REAL    NOT NULL,
+    -- How the man was resolved: 'espn-name' where the season belongs to a
+    -- player our own archive already carries, 'historical' where it does
+    -- not and he exists here alone.
+    resolved_by  TEXT    NOT NULL,
+    evidence     TEXT    NOT NULL DEFAULT 'estimated-season-bpm',
+    snapshot_id  INTEGER REFERENCES snapshot(snapshot_id),
+    PRIMARY KEY (person_key, season)
+);
+
+CREATE INDEX IF NOT EXISTS player_season_impact_by_season
+    ON player_season_impact(season);
+
+-- A name the crosswalk would not settle, kept out of the table above and
+-- counted. A name that resolves to two of our players, or two of the
+-- source's, is NEVER merged on a guess: the season is given its own
+-- historical identity and listed here for review, because a wrong merge
+-- joins two men's careers into one curve and raises nothing.
+CREATE TABLE IF NOT EXISTS player_season_impact_review (
+    source_player_id TEXT NOT NULL,
+    source_name  TEXT    NOT NULL,
+    first_season INTEGER NOT NULL,
+    last_season  INTEGER NOT NULL,
+    reason       TEXT    NOT NULL,
+    candidates   TEXT,
+    snapshot_id  INTEGER REFERENCES snapshot(snapshot_id),
+    PRIMARY KEY (source_player_id)
+);

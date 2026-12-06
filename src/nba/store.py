@@ -28,12 +28,17 @@ from pathlib import Path
 # than a measurement of ours, and 6 -> 7 the estimated grades
 # (player_impact.py) that carry the player rating back to 2001-02, which are
 # a MODEL of ours rather than a measurement and say so in every row.
+# 7 -> 8 added `player_season_impact` (season_impact.py), a grade for a
+# whole season where no box score exists at all, which carries the player
+# rating back to 1973-74. It is a SEPARATE TABLE and not a widening of
+# `player_net_points`, because a season-level grade has no game to key
+# itself to and must never be read as one more appearance.
 # The bump matters to `publish_gate`, which refuses an export whose
 # database it does not recognise, and to a database built before either
 # layer existed: those tables are created on connect, and an export
 # taken from a database that has never been through the loaders says the
 # layer is absent rather than publishing it empty.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 DEFAULT_PATH = Path('db/nba.db')
 SCHEMA_SQL = Path(__file__).with_name('schema.sql')
 

@@ -21,7 +21,7 @@
    * refused the older ones would blank the page for anyone served this
    * script before the next refresh rewrites the export, and one that refused
    * the newest would blank it for everyone after. */
-  var SUPPORTED_SCHEMA_VERSIONS = [1, 2, 3, 4, 5, 6, 7];
+  var SUPPORTED_SCHEMA_VERSIONS = [1, 2, 3, 4, 5, 6, 7, 8];
 
   /* The NBA is a fixed-size league, so this is an equality, not a floor: 30
    * franchises from the 2004-05 Charlotte expansion and 29 before it. An
@@ -288,10 +288,15 @@
     if (!people || typeof people.v !== 'string' || !people.v) return null;
     var id = String(athleteId === null || athleteId === undefined
       ? '' : athleteId).trim();
-    // A PLAYER ID IS DIGITS. The id reaches here off the URL, where a reader
-    // may have typed anything, and it is about to become a path: anything
-    // else is refused rather than fetched.
-    if (!/^[0-9]+$/.test(id)) return null;
+    // A PLAYER ID IS DIGITS, OR DIGITS AFTER ONE MINUS SIGN. The id reaches
+    // here off the URL, where a reader may have typed anything, and it is
+    // about to become a path: anything else is refused rather than
+    // fetched. A NEGATIVE id is one of the men who played before 2001-02,
+    // where our own people layer begins -- there is no ESPN athlete id for
+    // him, so his is the negation of the source's own player id, and the
+    // sign is what guarantees the two can never collide. Neither form can
+    // carry a dot or a slash, which is what this guard is for.
+    if (!/^-?[0-9]+$/.test(id)) return null;
     return (base || 'data/nba/') + 'people/' + id + '.js?v=' + people.v;
   }
 

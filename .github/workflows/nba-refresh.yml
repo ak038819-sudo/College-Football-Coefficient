@@ -377,6 +377,22 @@ jobs:
           python -m src.nba.fit_bpm_impact --dry-run \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Grade the seasons with no box score at all
+        run: |
+          # 1973-74 to 2000-01, from Basketball Reference's Box Plus/Minus
+          # and the committed coefficients in config/nba_bpm_impact.json.
+          # NOTHING IS FITTED HERE either, for the reason the step above
+          # gives: the fit runs only when it is asked for, and a person
+          # commits what it printed.
+          #
+          # AFTER the net-points import, because the minutes-to-possessions
+          # rate this step weighs a season by is measured on the MEASURED
+          # grades, and after the people, because a career that crosses
+          # 2001-02 is joined onto a player of ours by name. BEFORE the
+          # replay, which walks a season-level grade as one step.
+          set -o pipefail
+          python -m src.nba.season_impact | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Replay the player rating
         run: |
           # The whole archive of grades walked in order into one rating a
