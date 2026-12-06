@@ -130,7 +130,14 @@ def game_rows(archive, eligibility, first, last):
 
 
 def write(out_dir: Path, archive, records, first=FIRST, last=LAST):
-    """Write one file a season plus the eligibility table they were cut by."""
+    """Write each season's games and the eligibility they were cut by.
+
+    ONE FILE A SEASON ON BOTH SIDES. A run can be asked for part of the
+    range, and a single shared eligibility table would then be rewritten
+    with that part alone while every other season's games stayed on disk
+    -- leaving games whose evidence had been deleted. Per season, a
+    partial run rewrites only the seasons it was asked for.
+    """
     if first < FIRST or last > LAST or last < first:
         raise ValueError("Historical range must be within 1869-1979")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -138,20 +145,23 @@ def write(out_dir: Path, archive, records, first=FIRST, last=LAST):
     by_season = defaultdict(list)
     for season, row in game_rows(archive, eligibility, first, last):
         by_season[season].append(row)
+    eligibility_by_season = defaultdict(list)
+    for row in eligibility:
+        eligibility_by_season[int(row["season"])].append(row)
 
     for season, rows in sorted(by_season.items()):
-        path = out_dir / f"games_{season}.csv"
-        with path.open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=FIELDS)
-            writer.writeheader()
-            writer.writerows(rows)
-
-    with (out_dir / "eligibility.csv").open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=ELIGIBILITY_FIELDS)
-        writer.writeheader()
-        writer.writerows(eligibility)
+        _table(out_dir / f"games_{season}.csv", FIELDS, rows)
+        _table(out_dir / f"eligibility_{season}.csv", ELIGIBILITY_FIELDS,
+               eligibility_by_season.get(season, []))
 
     return summarize(by_season, eligibility, first, last)
+
+
+def _table(path: Path, fields, rows):
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def summarize(by_season, eligibility, first, last):

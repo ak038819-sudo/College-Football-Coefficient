@@ -165,16 +165,29 @@ def test_an_unreadable_payload_still_yields_a_row(tmp_path, archive):
     assert rows[1950][0]['home_name_raw'] == 'Yale'
 
 
-def test_one_file_a_season_and_the_eligibility_beside_them(tmp_path, archive):
+def test_one_file_a_season_and_the_eligibility_beside_it(tmp_path, archive):
     game(archive, 1, 'Yale', 'Princeton', season=1901)
     game(archive, 2, 'Yale', 'Princeton', season=1902)
     summary, rows, out = promoted(tmp_path, archive)
     assert sorted(rows) == [1901, 1902]
     assert summary['seasons_written'] == 2
-    table = list(csv.DictReader((out / 'eligibility.csv').open()))
+    table = list(csv.DictReader((out / 'eligibility_1901.csv').open()))
     assert {(row['season'], row['team_raw']) for row in table} == {
-        ('1901', 'Yale'), ('1901', 'Princeton'),
-        ('1902', 'Yale'), ('1902', 'Princeton')}
+        ('1901', 'Yale'), ('1901', 'Princeton')}
+
+
+def test_promoting_part_of_the_range_leaves_the_rest_alone(tmp_path, archive):
+    # A shared eligibility table would be rewritten with the requested
+    # seasons alone while every other season's games stayed on disk,
+    # leaving games whose evidence had been deleted.
+    game(archive, 1, 'Yale', 'Princeton', season=1901)
+    game(archive, 2, 'Yale', 'Princeton', season=1950)
+    _, _, out = promoted(tmp_path, archive)
+    promote.write(out, promote.read_only(archive),
+                  sqlite3.connect(':memory:'), 1940, 1960)
+    assert (out / 'games_1901.csv').exists()
+    kept = list(csv.DictReader((out / 'eligibility_1901.csv').open()))
+    assert {row['team_raw'] for row in kept} == {'Yale', 'Princeton'}
 
 
 def test_the_rateable_schools_are_listed_for_review(tmp_path, archive):
