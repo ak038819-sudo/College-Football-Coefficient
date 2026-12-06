@@ -171,3 +171,19 @@ def test_the_pipeline_loads_the_archive():
     # the pipeline rather than from a workflow of its own.
     body = (ROOT / 'run_pipeline.py').read_text()
     assert 'src/load_historical_games.py' in body
+
+
+def test_it_loads_into_the_repository_schema_itself(tmp_path):
+    # The fixture above is hand-written and happens to carry every column
+    # this loader writes. sql/schema.sql does not: venue_text is an
+    # additive migration the modern loader makes when it runs, so a
+    # loader that assumed it would work only on a database a modern
+    # season had already been loaded into.
+    connection = sqlite3.connect(':memory:')
+    connection.executescript((ROOT / 'sql/schema.sql').read_text())
+    for name in ('Princeton', 'Rutgers'):
+        connection.execute('INSERT INTO teams (team_name) VALUES (?)', (name,))
+    connection.commit()
+    counts = loader.load(connection, archive(tmp_path, [row(1)]))
+    assert counts['inserted'] == 1
+    assert connection.execute('SELECT venue_text FROM games').fetchone() == (None,)

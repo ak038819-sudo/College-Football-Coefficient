@@ -66,10 +66,24 @@ def phase_of(season_type):
         else "bowl"
 
 
+def ensure_venue_column(cur):
+    """The same additive migration the modern loader makes.
+
+    `venue_text` is not in sql/schema.sql: load_games.py adds it when it
+    runs. Relying on that would make this loader work only on a database
+    a modern season had already been loaded into, and fail on a freshly
+    bootstrapped one -- a dependency nothing states and nothing checks.
+    """
+    if "venue_text" not in {row[1] for row
+                            in cur.execute("PRAGMA table_info(games)")}:
+        cur.execute("ALTER TABLE games ADD COLUMN venue_text TEXT")
+
+
 def load(conn, directory=ARCHIVE, first=FIRST, last=LAST):
     if first < FIRST or last > LAST or last < first:
         raise ValueError("The historical archive is 1869-1979")
     cur = conn.cursor()
+    ensure_venue_column(cur)
     inserted = already = skipped = 0
     for season, path in seasons_in(Path(directory), first, last):
         with path.open() as handle:
