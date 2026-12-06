@@ -77,12 +77,17 @@ def make_db(path=":memory:"):
     return db
 
 
-def test_schema_8_migrates_7_and_defaults_to_no_certification(tmp_path):
+def test_schema_9_migrates_7_and_defaults_to_no_certification(tmp_path):
+    # FROM 7, which is two steps back: 8 is main's season-level impact
+    # grades and 9 is this layer. Migrating the older of the two is the
+    # case worth driving, because a database that has not been opened
+    # since before either layer existed is the one a migration can lose
+    # rows from.
     db = make_db(tmp_path / "production.sqlite")
     db.execute("UPDATE schema_version SET version = 7")
     db.commit()
-    assert store.migrate(db) == 8
-    assert store.migrate(db) == 8
+    assert store.migrate(db) == 9
+    assert store.migrate(db) == 9
     assert {tuple(row) for row in db.execute("SELECT title_code, required_norm_count FROM title_definitions")} == {
         ("GM", 3)
     }
