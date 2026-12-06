@@ -17,6 +17,7 @@ Each test was checked against the mutation that breaks it.
 """
 
 import json
+import sqlite3
 
 import pytest
 
@@ -24,6 +25,7 @@ from src.nba import store
 from src.nba.titles import impact, impact_source
 
 PLAYER, OTHER = 'nba:espn:player:1966', 'nba:espn:player:3975'
+HOME, AWAY = 'nba:espn:team:1', 'nba:espn:team:2'
 HOME_NBA, AWAY_NBA = '1610612737', '1610612738'
 
 
@@ -118,18 +120,37 @@ class TestWhichSeasonsTheTableOffers:
 
 
 class TestTheRowsHandedToTheMeasurement:
-    def test_the_schedule_carries_the_sources_club_ids(self, tmp_path):
-        # NOT ESPN's. The pilot matches a game's two sides against the
-        # `team_id` on each grade row, and those are the NBA's own: an
-        # ESPN integer there would match neither side and the game would
-        # be rejected.
+    def test_the_schedule_and_the_grades_name_clubs_the_same_way(self,
+                                                                  tmp_path):
+        # OUR OWN KEYS, because for seventeen of the twenty-four seasons
+        # there is no source id at all: `player_impact` writes the literal
+        # 'estimated' into all three, deliberately. A run that keyed on
+        # them found ONE CLUB in the league and refused 2001-02.
         connection = database(tmp_path)
         rows = impact_source.schedule(connection, 2005)
         assert [row['game_type'] for row in rows] \
             == ['regular_season', 'playoffs']
-        assert rows[0]['home_team_id'] == HOME_NBA
-        assert rows[0]['away_team_id'] == AWAY_NBA
-        assert rows[0]['game_id'] == '20050000'
+        assert rows[0]['home_team_id'] == HOME
+        assert rows[0]['away_team_id'] == AWAY
+        assert rows[0]['game_id'] == 'nba:espn:game:20050000'
+        # And the grades name the same two, or the game has no sides.
+        sides = {row['team_id'] for row in impact_source.grades(
+            connection, 2005)}
+        assert sides == {HOME, AWAY}
+
+    def test_an_estimated_season_has_no_source_id_to_key_on(self, tmp_path):
+        # The defect this module was rewritten for, pinned: the string
+        # 'estimated' is what `player_impact` stores, and it is the same
+        # string for every man and every club.
+        connection = database(tmp_path)
+        connection.execute(
+            "UPDATE player_net_points SET source_player_id = 'estimated',"
+            " source_team_id = 'estimated', source_game_id = 'estimated'"
+            " WHERE season = 2005")
+        connection.commit()
+        rows = impact_source.grades(connection, 2005)
+        assert {row['team_id'] for row in rows} == {HOME, AWAY}
+        assert len({row['player_id'] for row in rows}) == 10
 
     def test_the_grades_carry_real_booleans(self, tmp_path):
         # SQLite keeps these as 1 and 0, and `impact.inspect_games` reads
@@ -145,7 +166,8 @@ class TestTheRowsHandedToTheMeasurement:
         assert all(row['played'] is True for row in rows)
         assert rows[0]['o_net_pts'] == 6.0
         assert rows[0]['d_team_poss'] == 40.0
-        assert rows[0]['player_id'] == '100'
+        assert PLAYER in {row['player_id'] for row in rows[:5]}
+        assert OTHER in {row['player_id'] for row in rows[5:10]}
 
     def test_the_measurement_accepts_them_unchanged(self, tmp_path):
         # The whole point: the same `season_trial` that reads Parquet.
@@ -225,32 +247,32 @@ class TestTheScriptsWiderSample:
 
 
 class TestTheCrosswalkComesOutOfTheGrades:
-    def test_the_join_is_already_in_the_table(self, tmp_path):
+    def test_the_join_is_the_identity_map_with_the_names_on_it(self,
+                                                               tmp_path):
         # The CSV the Parquet path needs is not in this repository, and it
         # is the single reason the committed impact results cannot be
-        # reproduced from a checkout. The database already holds the join.
+        # reproduced from a checkout. This path has no such file to lose:
+        # the grades are keyed by person already, and what the crosswalk
+        # adds is the NAME a report prints.
         connection = database(tmp_path)
         resolved, ambiguous = impact_source.crosswalk(connection)
         assert ambiguous == []
-        found = {row['nba_id']: row['person_key'] for row in resolved}
-        assert found['100'] == PLAYER
-        assert found['200'] == OTHER
+        found = {row['nba_id']: row['player'] for row in resolved}
+        assert found[PLAYER] == 'A Player'
+        assert found[OTHER] == 'B Player'
         assert len(found) == 10
-        assert resolved[0]['player'] == 'A Player'
+        assert all(row['nba_id'] == row['person_key'] for row in resolved)
 
-    def test_one_source_id_resolved_to_two_men_is_refused(self, tmp_path):
-        # It cannot happen through `net_points`, which keys on the pair.
-        # A crosswalk that silently kept one of the two would file a
-        # career under the wrong man and raise nothing, so it is dropped
-        # and named instead.
+    def test_the_schema_will_not_let_a_grade_outlive_its_person(self,
+                                                                tmp_path):
+        # Which is why the crosswalk's join can be an inner one without
+        # losing a grade: `player_net_points.person_key` is a real foreign
+        # key and `store.connect` turns the constraint on. Exercised, not
+        # assumed -- "nothing went missing" passes with the pragma off too.
         connection = database(tmp_path)
-        connection.execute(
-            "UPDATE player_net_points SET source_player_id = '100' "
-            "WHERE source_player_id = '200'")
-        connection.commit()
-        resolved, ambiguous = impact_source.crosswalk(connection)
-        assert ambiguous == ['100']
-        assert '100' not in {row['nba_id'] for row in resolved}
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute(
+                'DELETE FROM person WHERE person_key = ?', (OTHER,))
 
     def test_the_script_needs_no_crosswalk_file_with_a_database(self,
                                                                 tmp_path):

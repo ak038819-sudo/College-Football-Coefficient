@@ -50,28 +50,39 @@ TIERS = (player_impact.MEASURED,
          player_impact.ESTIMATED_WITH_PLUS_MINUS,
          player_impact.ESTIMATED_FROM_BOX)
 
+# OUR OWN KEYS, NOT THE SOURCE'S IDS, and this is not a preference.
+# `src/nba/player_impact.py` writes the literal string 'estimated' into
+# `source_player_id`, `source_game_id` and `source_team_id`, deliberately:
+# an estimate comes from no source row, and inventing an NBA id there
+# would read as a crosswalk nobody can audit. So for seventeen of the
+# twenty-four seasons there is no source id to key on at all, and a run
+# that tried found one club in the league and refused the season.
+#
+# `person_key`, `game_key` and `team_key` are on every row of both tiers.
+# The pilot treats all three as opaque strings, so they serve, and the
+# crosswalk is then the identity map. The cost is that a result from this
+# path cannot be joined to a Parquet run's output by NBA id; the summary
+# says which path produced it.
 SCHEDULE_SQL = """
-SELECT g.provider_id   AS game_id,
-       g.season        AS season,
-       g.season_type   AS season_type,
-       g.home_team_id  AS espn_home,
-       g.away_team_id  AS espn_away,
-       (SELECT n.source_team_id FROM player_net_points n
-         WHERE n.game_key = g.game_key AND n.home = 1 LIMIT 1) AS home_team_id,
-       (SELECT n.source_team_id FROM player_net_points n
-         WHERE n.game_key = g.game_key AND n.home = 0 LIMIT 1) AS away_team_id
+SELECT g.game_key       AS game_id,
+       g.season         AS season,
+       g.season_type    AS season_type,
+       g.home_team_key  AS home_team_id,
+       g.away_team_key  AS away_team_id
   FROM game g
  WHERE g.season = ? AND g.season_type IN ('regular', 'postseason')
    AND EXISTS (SELECT 1 FROM player_net_points n
                 WHERE n.game_key = g.game_key)
- ORDER BY g.game_date, g.provider_id
+ ORDER BY g.game_date, g.game_key
 """
 
 GRADE_SQL = """
-SELECT g.provider_id         AS game_id,
+SELECT n.game_key            AS game_id,
        n.season              AS season,
-       n.source_player_id    AS player_id,
-       n.source_team_id      AS team_id,
+       n.person_key          AS player_id,
+       COALESCE(n.team_key,
+                CASE WHEN n.home = 1 THEN g.home_team_key
+                     ELSE g.away_team_key END) AS team_id,
        n.home                AS home,
        n.played              AS played,
        n.seconds_played      AS seconds_played,
@@ -82,7 +93,7 @@ SELECT g.provider_id         AS game_id,
   FROM player_net_points n
   JOIN game g ON g.game_key = n.game_key
  WHERE n.season = ? AND g.season_type IN ('regular', 'postseason')
- ORDER BY g.game_date, g.provider_id, n.source_player_id
+ ORDER BY g.game_date, n.game_key, n.person_key
 """
 
 
@@ -115,12 +126,10 @@ def evidence_of(connection, season):
 def schedule(connection, season):
     """The season's graded games, in the archive's own row shape.
 
-    **THE CLUB IDS ARE THE SOURCE'S, NOT ESPN'S.** The pilot matches a
-    game's two sides against the `team_id` on each grade row, and those are
-    the NBA's own ids; ESPN's integer would never match one. They are read
-    off the grades rather than translated, so a game whose grades name a
-    club our map does not carry simply has no side rather than a wrong one
-    -- which `impact.inspect_games` already rejects and counts.
+    The two sides are the game's own `home_team_key` and `away_team_key`,
+    which is what the grades carry in `team_key` as well, so a game's
+    sides and its grades are named in one scheme. See the note above
+    SCHEDULE_SQL for why it cannot be the source's ids.
     """
     out = []
     for row in connection.execute(SCHEDULE_SQL, (int(season),)):
@@ -192,12 +201,12 @@ def expected(connection, season):
 
 
 CROSSWALK_SQL = """
-SELECT DISTINCT n.source_player_id AS nba_id,
-       n.person_key               AS person_key,
-       p.full_name                AS player
+SELECT DISTINCT n.person_key AS nba_id,
+       n.person_key          AS person_key,
+       p.full_name           AS player
   FROM player_net_points AS n
   JOIN person AS p ON p.person_key = n.person_key
- ORDER BY n.source_player_id
+ ORDER BY n.person_key
 """
 
 
@@ -206,16 +215,16 @@ def crosswalk(connection):
 
     The Parquet path needs this handed to it as a CSV, and that CSV is not
     in the repository, which is the single reason the committed impact
-    results cannot be reproduced from a checkout. The database already
-    holds the join: `player_net_points` carries both the source's player
-    id and the `person_key` the importer resolved it to. So the database
-    path needs no such file, and its run is reproducible from the archive
-    the refresh builds.
+    results cannot be reproduced from a checkout. This path has no such
+    file to lose: the grades are already keyed by `person_key`, so the
+    crosswalk is the identity map, carrying the NAME each key belongs to
+    so a report can print it.
 
-    A source id resolved to two people is NOT returned. It cannot happen
-    through `net_points`, which keys on the pair, but a crosswalk that
-    silently kept one of two would attribute a career to the wrong man and
-    raise nothing, so it is refused here instead.
+    The join can be an inner one without losing a grade:
+    `player_net_points.person_key` is a real foreign key and
+    `store.connect` turns the constraint on, so a grade cannot outlive its
+    person. A key that somehow carried two names -- which the primary key
+    on `person` forbids -- is dropped rather than guessed.
     """
     seen, duplicates = {}, set()
     for row in connection.execute(CROSSWALK_SQL):
