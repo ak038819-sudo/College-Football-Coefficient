@@ -114,7 +114,8 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
     months, faults = {}, []
     raw_bytes = stored_rows = 0
     counts = {'plays': 0, 'with_athlete': 0, 'with_coordinate': 0,
-              'scoring': 0, 'shooting': 0}
+              'placeholder_coordinate': 0, 'scoring': 0, 'shooting': 0,
+              'shots_with_coordinate': 0}
     unknown_keys = set()
     for index, game in enumerate(games_in(pending), start=1):
         key, event = game['game_key'], game['espn_event_id']
@@ -220,9 +221,15 @@ def render(report):
         '',
         f"**{counts['plays']} plays**, {counts['with_athlete']} naming a "
         f"player ({100 * counts['with_athlete'] / plays:.1f}%), "
-        f"{counts['with_coordinate']} with a shot coordinate "
-        f"({100 * counts['with_coordinate'] / plays:.1f}%), "
         f"{counts['scoring']} scoring, {counts['shooting']} shots.",
+        '',
+        f"{counts['shots_with_coordinate']} of {counts['shooting']} shots "
+        'carry a location '
+        f"({100 * counts['shots_with_coordinate'] / max(counts['shooting'], 1):.1f}%); "
+        f"{counts['with_coordinate']} plays in all have one, and "
+        f"{counts['placeholder_coordinate']} carried ESPN's placeholder "
+        'instead, which is stored as no location rather than as a point far '
+        'off the court.',
         '',
     ]
     if report['games_stored']:

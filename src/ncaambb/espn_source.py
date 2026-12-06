@@ -139,6 +139,27 @@ def clock_seconds(play):
         return None
 
 
+# A COORDINATE IS NOT ALWAYS A LOCATION. The first real collection (run
+# 47665168271, 60 games) reported that 100% of plays carried a shot
+# coordinate -- including free throws, substitutions and the end of a period,
+# which have no location at all. ESPN sends a SENTINEL on a play that has
+# none, far outside any court, so a coordinate is kept only when it is
+# plausible and the sentinels are counted separately rather than stored as
+# shot locations. The bound is deliberately generous: ESPN's court grid runs
+# to a few tens in each axis, so a hundred admits every real location and
+# admits no sentinel.
+COORDINATE_BOUND = 100
+
+
+def plausible_coordinate(x, y):
+    """The pair, or (None, None) when the feed sent a placeholder."""
+    if x is None or y is None:
+        return None, None
+    if abs(x) > COORDINATE_BOUND or abs(y) > COORDINATE_BOUND:
+        return None, None
+    return x, y
+
+
 def _int(value):
     if isinstance(value, bool) or value is None:
         return None
@@ -197,8 +218,8 @@ def reduce_play(play):
         _int(play.get('pointsAttempted')),
         _int(play.get('homeScore')),
         _int(play.get('awayScore')),
-        _int(coordinate.get('x')),
-        _int(coordinate.get('y')),
+        *plausible_coordinate(_int(coordinate.get('x')),
+                              _int(coordinate.get('y'))),
     ]
 
 
@@ -250,8 +271,19 @@ def reduce_summary(payload, *, event_id=None):
     # worth storing sorted, so a reader never has to trust that.
     rows.sort(key=lambda row: (row[0] if row[0] is not None else 0))
     with_athlete = sum(1 for row in rows if row[4])
-    with_coordinate = sum(1 for row in rows
-                          if row[12] is not None and row[13] is not None)
+    located = [row for row in rows
+               if row[12] is not None and row[13] is not None]
+    shots = [row for row in rows if row[7]]
+    # A coordinate is only interesting where the play could have one, so the
+    # share is reported against the SHOTS, not against every play.
+    shots_located = sum(1 for row in shots
+                        if row[12] is not None and row[13] is not None)
+    placeholder = sum(
+        1 for play in plays
+        if isinstance(play.get('coordinate'), dict)
+        and plausible_coordinate(_int(play['coordinate'].get('x')),
+                                 _int(play['coordinate'].get('y')))
+        == (None, None))
     return {
         'event_id': str(header.get('id') or event_id or ''),
         'state': state,
@@ -263,8 +295,10 @@ def reduce_summary(payload, *, event_id=None):
         'counts': {
             'plays': len(rows),
             'with_athlete': with_athlete,
-            'with_coordinate': with_coordinate,
+            'with_coordinate': len(located),
+            'placeholder_coordinate': placeholder,
+            'shooting': len(shots),
+            'shots_with_coordinate': shots_located,
             'scoring': sum(row[6] for row in rows),
-            'shooting': sum(row[7] for row in rows),
         },
     }

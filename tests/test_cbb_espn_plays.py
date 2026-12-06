@@ -154,6 +154,41 @@ class TestWhatIsKeptOfAPlay:
         reduced = espn_source.reduce_summary(payload)
         assert reduced['plays'][0][2] == 48
 
+    def test_espns_placeholder_coordinate_is_not_a_shot_location(self):
+        """The first real run called 100% of plays located, free throws
+        and substitutions included, because ESPN sends a sentinel far off
+        the court for a play that has no location."""
+        payload = summary(plays=2)
+        payload['plays'][0]['coordinate'] = {'x': -214748365, 'y': -214748365}
+        payload['plays'][0]['shootingPlay'] = False
+        reduced = espn_source.reduce_summary(payload)
+        first = dict(zip(espn_source.PLAY_FIELDS, reduced['plays'][0]))
+        assert (first['x'], first['y']) == (None, None)
+        assert reduced['counts']['placeholder_coordinate'] == 1
+        assert reduced['counts']['with_coordinate'] == 1, (
+            'only the real location counts')
+        assert reduced['counts']['shots_with_coordinate'] == 1
+        assert reduced['counts']['shooting'] == 1
+
+    def test_the_located_share_is_reported_against_the_shots(self):
+        """A rebound can carry a location; it is not a shot attempt."""
+        payload = summary(plays=2)
+        payload['plays'][1]['shootingPlay'] = False
+        payload['plays'][1]['coordinate'] = {'x': 4, 'y': 11}
+        counts = espn_source.reduce_summary(payload)['counts']
+        assert counts['with_coordinate'] == 2
+        assert counts['shooting'] == 1
+        assert counts['shots_with_coordinate'] == 1, (
+            'the share of shots with a location cannot be measured over '
+            'plays that are not shots')
+
+    def test_a_location_on_the_court_survives_unchanged(self):
+        payload = summary(plays=1)
+        payload['plays'][0]['coordinate'] = {'x': -3, 'y': 24}
+        reduced = espn_source.reduce_summary(payload)
+        assert reduced['plays'][0][12:] == [-3, 24]
+        assert reduced['counts']['placeholder_coordinate'] == 0
+
     def test_a_play_naming_nobody_is_kept_with_an_empty_list(self):
         reduced = espn_source.reduce_summary(summary(plays=1, athlete=None))
         assert reduced['plays'][0][4] == []
