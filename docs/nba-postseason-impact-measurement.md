@@ -26,7 +26,9 @@ at all. See
 [the wider impact sample](../reports/nba_titles/impact_wider/README.md).
 
 Austin's ruling on 2026-12-06 was **measure it first, change nothing**.
-`scripts/measure_nba_postseason_impact.py` is that measurement.
+`scripts/measure_nba_postseason_impact.py` is that measurement, and the
+numbers it came back with are in
+[reports/nba_titles/postseason/](../reports/nba_titles/postseason/README.md).
 
 ## What it does
 

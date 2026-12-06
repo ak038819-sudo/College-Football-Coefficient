@@ -12,8 +12,8 @@ no certification issued and nothing written.
 
 ## Finding 1: there is not one PLAYOFF grade in the table, in any season
 
-**CORRECTED 2026-12-06** by the measurement in
-[docs/nba-postseason-impact-measurement.md](../../../docs/nba-postseason-impact-measurement.md).
+**CORRECTED 2026-12-06** by [the postseason
+measurement](../postseason/README.md).
 The first version of this section said the archive holds playoff grades
 for 2018-19 onward and for no season before it, and that the published
 rating therefore counts the postseason for a modern career and not for a
