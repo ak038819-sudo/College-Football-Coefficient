@@ -145,6 +145,72 @@ def test_a_five_hundred_is_retried_and_a_four_oh_four_is_not():
     assert calls == [], 'a 404 must fail at once, not back off five times'
 
 
+def test_the_expiring_redirect_token_is_retried():
+    """HTTP 618 `jwt:expired` must back off, not fail the run.
+
+    A release asset is not served by github.com: that URL answers 302 to a
+    presigned object URL, and when the token on it has expired the CDN
+    answers 618 -- a status outside every standard range. The allow-list
+    this module shipped with could not contain it, so a single expired
+    redirect ended the whole ninety-minute refresh. It did exactly that
+    twice in 24 hours: run 46542613040 on `player_box_2026` and run
+    46643537172 on `nba_schedule_2026`, each costing a day of results.
+
+    A retry re-requests the github.com URL and is handed a FRESH redirect,
+    so this is the remedy and not merely hope.
+    """
+    from urllib.error import HTTPError
+
+    attempts = []
+
+    def expiring(_request, timeout=None):
+        attempts.append('try')
+        if len(attempts) < 3:
+            raise HTTPError('u', 618, 'jwt:expired', {}, None)
+        return _Response(b'PAR1payloadPAR1')
+
+    body = source_module.fetch_asset('https://example.invalid/x.parquet',
+                                     opener=expiring,
+                                     sleep=lambda _s: None)
+    assert body.endswith(b'PAR1')
+    assert len(attempts) == 3, 'a 618 must be retried, not raised at once'
+
+
+def test_a_rate_limit_backs_off_and_a_denial_does_not():
+    # 429 is what backing off is for; 403 will answer the same way however
+    # often it is asked.
+    from urllib.error import HTTPError
+
+    assert 429 not in source_module.FATAL_STATUS
+    assert {401, 403, 404, 410} <= source_module.FATAL_STATUS
+
+    waits = []
+
+    def limited(_request, timeout=None):
+        raise HTTPError('u', 429, 'slow down', {}, None)
+
+    with pytest.raises(source_module.NbaSourceError, match='HTTP 429'):
+        source_module.fetch_asset('https://example.invalid/x.parquet',
+                                  opener=limited,
+                                  sleep=lambda s: waits.append(s))
+    assert len(waits) == 4, 'five attempts means four waits'
+
+
+def test_an_exhausted_retry_says_which_status_it_kept_getting():
+    # `NbaSourceError: ... failed after 5 attempts: HTTPError` named the
+    # exception class and not the answer, which is the one fact a person
+    # reading the failed run needs.
+    from urllib.error import HTTPError
+
+    def busy(_request, timeout=None):
+        raise HTTPError('u', 503, 'busy', {}, None)
+
+    with pytest.raises(source_module.NbaSourceError,
+                       match=r'after 5 attempts: HTTP 503'):
+        source_module.fetch_asset('https://example.invalid/x.parquet',
+                                  opener=busy, sleep=lambda _s: None)
+
+
 def test_the_seasons_to_fetch_turn_over_in_september():
     august = datetime(2026, 8, 31, tzinfo=timezone.utc)
     september = datetime(2026, 9, 1, tzinfo=timezone.utc)

@@ -259,3 +259,45 @@ class TestStore:
         connection.close()
         with pytest.raises(RuntimeError, match='schema version'):
             store.connect(path)
+
+
+def test_the_release_cdn_expiring_token_is_retried_here_too():
+    """The NFL fetchers read the same GitHub release store the NBA's does.
+
+    HTTP 618 `jwt:expired` from the presigned redirect took down two NBA
+    refreshes on 2026-12-01, and both NFL fetchers held the same allow-list
+    of retryable statuses, so they carried the same landmine. `pbp_source`
+    is the one actually reading release assets; `source` reads
+    raw.githubusercontent and is widened with it so the two cannot drift.
+    """
+    from urllib.error import HTTPError
+
+    from src.nfl import pbp_source, source as nfl_source
+
+    assert 429 not in nfl_source.FATAL_STATUS
+    assert {401, 403, 404, 410} <= nfl_source.FATAL_STATUS
+    assert pbp_source.FATAL_STATUS is nfl_source.FATAL_STATUS
+
+    attempts = []
+
+    class _Response:
+        status = 200
+
+        def read(self, _size=None):
+            return b'game_id,season\n1,2026\n'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+    def expiring(_request, timeout=None):
+        attempts.append('try')
+        if len(attempts) < 3:
+            raise HTTPError('u', 618, 'jwt:expired', {}, None)
+        return _Response()
+
+    text = nfl_source.fetch_games_csv(opener=expiring, sleep=lambda _s: None)
+    assert text.startswith('game_id')
+    assert len(attempts) == 3

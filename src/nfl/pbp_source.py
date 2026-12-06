@@ -32,7 +32,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from .identity import FIRST_SEASON, current_season, seasons_through
-from .source import (ATTEMPTS, BACKOFF_SECONDS, RETRYABLE_STATUS,
+from .source import (ATTEMPTS, BACKOFF_SECONDS, FATAL_STATUS,
                      TIMEOUT_SECONDS, USER_AGENT, NflSourceError)
 
 RELEASE = 'https://github.com/nflverse/nflverse-data/releases/download'
@@ -111,7 +111,7 @@ def download(url, target, *, opener=None, sleep=None, attempts=ATTEMPTS,
             if error.code == 404:
                 raise NflNotPublished(
                     f'{url} is not there (HTTP 404)') from error
-            if error.code not in RETRYABLE_STATUS:
+            if error.code in FATAL_STATUS:
                 raise NflSourceError(
                     f'{url} failed with HTTP {error.code}') from error
         except (URLError, TimeoutError, OSError) as error:
@@ -121,8 +121,10 @@ def download(url, target, *, opener=None, sleep=None, attempts=ATTEMPTS,
                 target.unlink(missing_ok=True)
         if attempt < attempts:
             wait(BACKOFF_SECONDS * (2 ** (attempt - 1)))
-    raise NflSourceError(f'{url} failed after {attempts} attempts: '
-                         f'{type(last).__name__}')
+    detail = type(last).__name__
+    if isinstance(last, HTTPError):
+        detail = f'HTTP {last.code} ({last.reason})'
+    raise NflSourceError(f'{url} failed after {attempts} attempts: {detail}')
 
 
 def rows(path, wanted):
