@@ -33,7 +33,7 @@ from pathlib import Path
 # layer existed: those tables are created on connect, and an export
 # taken from a database that has never been through the loaders says the
 # layer is absent rather than publishing it empty.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 DEFAULT_PATH = Path('db/nba.db')
 SCHEMA_SQL = Path(__file__).with_name('schema.sql')
 
@@ -105,17 +105,25 @@ def add_missing_columns(connection):
 
 def migrate(connection):
     """Apply the schema. Idempotent. A future version is refused, not written."""
+    from .titles.certification import migrate_titles
+
+    row = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_version'"
+    ).fetchone()
+    if row:
+        version = connection.execute('SELECT version FROM schema_version').fetchone()
+        if version and version['version'] > SCHEMA_VERSION:
+            raise RuntimeError(f'Database is at schema version {version["version"]}, '
+                               f'this code expects {SCHEMA_VERSION}')
     added = add_missing_columns(connection)
     connection.executescript(SCHEMA_SQL.read_text(encoding='utf-8'))
     if added:
         connection.commit()
+    migrate_titles(connection)
     row = connection.execute('SELECT version FROM schema_version').fetchone()
     if row is None:
         connection.execute('INSERT INTO schema_version (version) VALUES (?)',
                            (SCHEMA_VERSION,))
-    elif row['version'] > SCHEMA_VERSION:
-        raise RuntimeError(f'Database is at schema version {row["version"]}, '
-                           f'this code expects {SCHEMA_VERSION}')
     elif row['version'] < SCHEMA_VERSION:
         connection.execute('UPDATE schema_version SET version = ?',
                            (SCHEMA_VERSION,))

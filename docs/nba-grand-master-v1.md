@@ -1,0 +1,37 @@
+# NBA Grand Master v1.0 research
+
+A player needs three distinct certified GM norms. A pathway may independently qualify a norm, and multiple pathways for the same norm still contribute one. Version 1.0 registers ASC, STD, CON, SOV, SCR, ARC, BAS, CNS, CMP and EAN.
+
+## Research and storage
+
+NBA schema version 8 adds title and norm definitions, title-to-norm membership, versioned pathways, permanent player title and norm ledgers, evidence, and the certification audit. Existing SQLite databases migrate through the usual NBA connection entry point. A separate SQLite file stores the research run and its pathway evaluations. The runner refuses a database that already contains production tables. The optional archive database input is opened read-only.
+
+The awards evaluator accepts canonical person keys, deduplicates award seasons, and handles MVP winners independently of voting coverage. It evaluates six-season Consensus windows over consecutive season-ending years. A defensible positive can stand even when another pathway remains unresolved. First qualifying seasons in reports reflect the earliest **observed** qualifying evidence.
+
+A certification transaction requires explicit runtime authorization, the exact approved pathway and model version, a review reference, and source evidence. Approved pathways default to zero. The certification ledger records evidence hashes and links a title to the three norms that established it. Subsequent certifications preserve the original title record. Corrections are explicit and audited. The correction prototype can revoke a norm and flag its dependent title as revoked while retaining the original links. A full administrative replacement and re-adjudication workflow is still needed before launch.
+
+This branch has no certification command, scheduler, public GM export, or UI integration. A future authority-controlled certification workflow needs candidate-to-research evidence verification, historical review and owner approval before enabling any pathway. The ordinary NBA achievement export stays on its existing path.
+
+## Reproduce the award backtest
+
+Use the committed NBA People exports at Elocast revision `d168d58df7dfeca171961293c05add82cd70a1af`, and use the pinned HoopsHype file below. The report records the award and identity digests. Run these commands from the repository root.
+
+```sh
+awards_source=https://raw.githubusercontent.com/jsierrahoopshype/nba-player-data/c8681d1dbc35cb4b00bb4bbda1d7172f7779d3ad/awards.json
+curl -fsSL "$awards_source" -o /tmp/elocast-nba-awards.json
+mkdir -p /tmp/elocast-gm
+python -m scripts.backtest_nba_gm \
+  --people-export ui/data/nba/people \
+  --identity-version d168d58df7dfeca171961293c05add82cd70a1af \
+  --awards /tmp/elocast-nba-awards.json --awards-source "$awards_source" \
+  --through 2026 --output /tmp/elocast-gm \
+  --research-db /tmp/elocast-gm/research.sqlite
+```
+
+The full per-player CSV and pathway JSONL are generated locally. The repository includes recipient lists, source coverage, unresolved awards, overlap and summary metrics under [reports/nba_titles](../reports/nba_titles).
+
+## EAN and remaining data work
+
+[PR #215](https://github.com/ak038819-sudo/College-Football-Coefficient/pull/215) is an open draft on `research/ean-v03-scoring` at `c0f94c3fdbeee3fc25187bb12136f6439412dab9`. Its EAN evaluator already checks the score and component gates. It assumes validated inputs and rounds the returned EAS after applying the gates. Its career result favors the highest qualifying score. When that branch is ready, reuse the evaluator and retain separate evidence for the first qualifying season. Historical rarity estimation, participation and elite-performance inputs remain outstanding.
+
+The next milestone is an official awards cross-check with an NBA-ID-to-Elocast historical player crosswalk and season-level MVP ballots. Then rerun the award backtest and review the recipient evidence. The [historical ingestion documentation](nba-historical-ingestion.md) records team-game data back to 1946–47. Statistical norm work still requires player season totals, official scoring and assists titles, and era-specific qualification rules. Impact norms require validated league-wide rankings and player-game inputs, including a check of Conqueror playoff-length and elite-performance defaults.

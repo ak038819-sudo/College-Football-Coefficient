@@ -1,0 +1,225 @@
+import hashlib
+import json
+import sqlite3
+
+import pytest
+
+from scripts.backtest_nba_gm import run
+from src.nba import store
+from src.nba.titles import evaluation as ev
+from src.nba.titles.certification import certify, revoke_norm
+from src.nba.titles.definitions import NORMS, VERSION
+from src.nba.titles.research import open_ledger
+
+PERSON = "nba:espn:player:1"
+CAREER = set(range(2000, 2012))
+COVERED = {award: CAREER for award in ev.AWARD_START}
+
+
+def awards(name, years):
+    return [dict(award=name, season=year) for year in years]
+
+
+@pytest.mark.parametrize(("norm", "path", "award", "count"), [
+    ("SOV", "two_mvp", ev.MVP, 2),
+    ("BAS", "two_dpoy", ev.DPOY, 2),
+    ("BAS", "five_first_defense", ev.DEFENSE_FIRST, 5),
+    ("CNS", "ten", "All-NBA Third Team", 10),
+])
+def test_distinct_season_award_boundaries(norm, path, award, count):
+    rows = awards(award, range(2000, 2000 + count - 1))
+    rows += rows[:1]
+    assert ev.award_pathways(rows, CAREER, COVERED)[norm, path].status == ev.NOT_QUALIFIED
+    rows += awards(award, [2000 + count - 1])
+    answer = ev.award_pathways(rows, CAREER, COVERED)[norm, path]
+    assert (answer.status, answer.earned_season) == (ev.QUALIFIED, 2000 + count - 1)
+
+
+def test_voting_pathways_and_winner_exclusion():
+    rows = awards(ev.MVP, [2000])
+    vote = dict.fromkeys(CAREER)
+    vote.update({2000: 1, 2001: 5, 2002: 3})
+    result = ev.award_pathways(rows, CAREER, COVERED, voting=vote)
+    assert result["SOV", "mvp_and_top_five"].status == ev.NOT_QUALIFIED
+    vote.update({2004: 2, 2005: 3, 2008: 2})
+    result = ev.award_pathways(rows, CAREER, COVERED, voting=vote)
+    assert result["SOV", "mvp_and_top_five"].earned_season == 2004
+    assert result["SOV", "top_three"].earned_season == 2008
+    assert ev.award_pathways(rows, CAREER, COVERED)["SOV", "top_three"].status == ev.INSUFFICIENT_DATA
+
+
+def test_consensus_paths_are_independent_and_use_same_window():
+    rows = awards(ev.ALL_NBA_FIRST, [2000, 2001, 2002, 2009])
+    rows += awards("All-NBA Second Team", [2003, 2004, 2005, 2008, 2009])
+    decisions = ev.award_pathways(rows, CAREER, COVERED)
+    assert decisions["CNS", "eight_and_four"].earned_season == 2009
+    assert decisions["CNS", "six_consecutive"].earned_season == 2005
+    assert decisions["CNS", "ten"].status == ev.NOT_QUALIFIED
+    rows = [r for r in rows if r["season"] != 2003]
+    assert ev.award_pathways(rows, CAREER, COVERED)["CNS", "six_consecutive"].status == ev.NOT_QUALIFIED
+    incomplete = {award: seasons - {2003} for award, seasons in COVERED.items()}
+    assert ev.award_pathways(rows, CAREER, incomplete)["CNS", "six_consecutive"].status == ev.INSUFFICIENT_DATA
+
+
+def test_unavailable_defensive_model_remains_unresolved():
+    paths = ev.evaluate_player([], set(range(1957, 1967)), {})
+    bastion = {path: result for (code, path), result in paths.items() if code == "BAS"}
+    assert bastion["two_dpoy"].status == ev.NOT_QUALIFIED
+    assert bastion["five_first_defense"].status == ev.NOT_QUALIFIED
+    assert ev.aggregate(bastion)[0] == ev.INSUFFICIENT_DATA
+
+
+def make_db(path=":memory:"):
+    db = store.connect(path)
+    with db:
+        db.execute("INSERT INTO person (person_key, athlete_id, full_name) VALUES (?, 1, 'Test Player')",
+                   (PERSON,))
+    return db
+
+
+def test_schema_8_migrates_7_and_defaults_to_no_certification(tmp_path):
+    db = make_db(tmp_path / "production.sqlite")
+    db.execute("UPDATE schema_version SET version = 7")
+    db.commit()
+    assert store.migrate(db) == 8
+    assert store.migrate(db) == 8
+    assert {tuple(row) for row in db.execute("SELECT title_code, required_norm_count FROM title_definitions")} == {
+        ("GM", 3)
+    }
+    assert {row[0] for row in db.execute("SELECT norm_code FROM norm_definitions")} == set(NORMS)
+    assert db.execute("SELECT SUM(certification_enabled) FROM norm_definitions").fetchone()[0] == 0
+    assert db.execute("SELECT COUNT(*) FROM norm_pathways WHERE approved_model_version IS NOT NULL").fetchone()[0] == 0
+    assert db.execute("SELECT COUNT(*) FROM person").fetchone()[0] == 1
+    with pytest.raises(ValueError, match="dedicated research"):
+        open_ledger(tmp_path / "production.sqlite")
+
+
+def candidate(norm, path, season, earned_date=None):
+    return dict(
+        person_key=PERSON, norm_code=norm, pathway_code=path, rule_version=VERSION,
+        model_version="test-model", evaluation_status=ev.QUALIFIED,
+        earned_season=season, earned_date=earned_date, evidence_reference=f"test:{norm}:{path}",
+        evidence=[dict(type="award", season=season, source="test", record_id=path, source_version="1")],
+    )
+
+
+def approve_for_test(db):
+    with db:
+        db.execute("UPDATE norm_definitions SET certification_enabled = 1")
+        db.execute("UPDATE norm_pathways SET approved_model_version = 'test-model', approval_reference = 'test'")
+
+
+def apply(db, *rows):
+    certify(db, rows, enabled=True, actor="test", review_reference="test review")
+
+
+def test_distinct_norm_count_idempotency_permanence_and_audit():
+    db = make_db()
+    sov = candidate("SOV", "two_mvp", 2000, "2000-06-01")
+    cns = candidate("CNS", "ten", 2002, "2002-06-01")
+    ean = candidate("EAN", "extraordinary", 2005)
+    with pytest.raises(PermissionError):
+        certify(db, [sov])
+    with pytest.raises(PermissionError):
+        apply(db, sov)
+    approve_for_test(db)
+    apply(db, sov, cns, candidate("CNS", "eight_and_four", 2003))
+    assert db.execute("SELECT COUNT(*) FROM player_titles").fetchone()[0] == 0
+    apply(db, ean, ean)
+    first = dict(db.execute("SELECT * FROM player_titles").fetchone())
+    assert (first["earned_season"], first["earned_date"], first["date_precision"]) == (2005, None, "season")
+    apply(db, candidate("BAS", "two_dpoy", 1999), cns, ean)
+    assert dict(db.execute("SELECT * FROM player_titles").fetchone()) == first
+    assert db.execute("SELECT COUNT(*) FROM player_norms").fetchone()[0] == 4
+    assert db.execute("SELECT COUNT(*) FROM title_norm_evidence").fetchone()[0] == 3
+    assert db.execute("SELECT COUNT(*) FROM certification_audit").fetchone()[0] == 5
+    for row in db.execute("SELECT evidence_payload, evidence_hash FROM norm_evidence"):
+        assert hashlib.sha256(row[0].encode()).hexdigest() == row[1]
+    with pytest.raises(sqlite3.IntegrityError), db:
+        db.execute("INSERT INTO player_norms (person_key,norm_id,qualifying_pathway,earned_season,"
+                   "date_precision,rule_version,evidence_reference) SELECT person_key,norm_id,qualifying_pathway,"
+                   "earned_season,date_precision,rule_version,evidence_reference FROM player_norms WHERE earned_date IS NULL")
+    with pytest.raises(sqlite3.IntegrityError), db:
+        db.execute("INSERT INTO player_titles (person_key,title_id,earned_season,date_precision,rule_version) "
+                   "SELECT person_key,title_id,earned_season,date_precision,rule_version FROM player_titles")
+    norm_id = db.execute("SELECT player_norm_id FROM player_norms WHERE qualifying_pathway = 'extraordinary'").fetchone()[0]
+    revoke_norm(db, norm_id, enabled=True, actor="admin", reason="Invalid source record")
+    apply(db, ean)
+    assert db.execute("SELECT certification_status FROM player_titles").fetchone()[0] == "REVOKED"
+    corrections = db.execute(
+        "SELECT * FROM certification_audit WHERE event_type LIKE 'REVOKE_%'"
+    ).fetchall()
+    assert len(corrections) == 2
+    assert all(json.loads(row["previous_values"])["certification_status"] == "CERTIFIED"
+               and row["responsible_actor"] == "admin" for row in corrections)
+
+
+def test_bad_candidate_rolls_back_norms_and_evidence():
+    db = make_db()
+    approve_for_test(db)
+    sov = candidate("SOV", "two_mvp", 2000)
+    cns = dict(candidate("CNS", "ten", 2002), rule_version="2.0")
+    with pytest.raises(PermissionError):
+        apply(db, sov, cns)
+    cns = dict(candidate("CNS", "ten", 2002), evidence=[{}])
+    with pytest.raises(KeyError):
+        apply(db, sov, cns)
+    for table in ("player_norms", "player_titles", "norm_evidence", "certification_audit"):
+        assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_exact_third_norm_date():
+    db = make_db()
+    approve_for_test(db)
+    apply(db, candidate("SOV", "two_mvp", 2000),
+          candidate("BAS", "two_dpoy", 2001, "2001-05-10"),
+          candidate("CNS", "ten", 2002, "2002-05-08"))
+    assert tuple(db.execute("SELECT earned_date, date_precision FROM player_titles").fetchone()) == (
+        "2002-05-08", "day"
+    )
+
+
+def test_backtest_reconciles_identities_and_isolates_ledger(tmp_path):
+    def record(name, award, year):
+        return {"PLAYER / COACH": name, "AWARD": award, "YEAR": year, "TEAM": "Test"}
+
+    people = [{
+        "person_key": PERSON, "full_name": "Test Player", "date_of_birth": "1975-01-01",
+        "first_season": 2000, "last_season": 2008, "career_seasons": list(range(2000, 2009)),
+        "aliases": [],
+    }]
+    body = json.dumps([
+        record("Test Player", "All-Star", 2000),
+        record("Test Player", ev.MVP, 2004), record("Test Player", ev.MVP, 2005),
+        record("Unmapped Player", ev.DPOY, 2003),
+    ]).encode()
+    db = open_ledger(tmp_path / "research.sqlite")
+    for _ in range(2):
+        result = run(people, body, 2008, {"fixture": "test"}, tmp_path, db)
+    assert result["recipients"]["SOV"] == 1
+    assert result["research_gm"] == 0
+    assert result["unresolved_rows"] == 1
+    assert db.execute("SELECT COUNT(*) FROM backtest_runs").fetchone()[0] == 1
+    assert db.execute("SELECT COUNT(*) FROM norm_evaluations").fetchone()[0] == sum(
+        len(entry[2]) for entry in NORMS.values()
+    )
+    assert json.loads(db.execute(
+        "SELECT evidence_reference FROM norm_evaluations WHERE norm_code = 'SOV' AND pathway_code = 'two_mvp'"
+    ).fetchone()[0])["source_rows"] == [1, 2]
+    assert not db.execute("SELECT name FROM sqlite_master WHERE name = 'player_norms'").fetchone()
+
+
+def test_single_pathway_approval_is_versioned_audited_and_idempotent():
+    from src.nba.titles.certification import approve_pathway
+
+    db = make_db()
+    with pytest.raises(PermissionError):
+        approve_pathway(db, "CNS", "ten", VERSION, "test-model")
+    for _ in range(2):
+        approve_pathway(db, "CNS", "ten", VERSION, "test-model", enabled=True,
+                        actor="owner", approval_reference="approved evidence")
+    assert db.execute("SELECT COUNT(*) FROM certification_audit").fetchone()[0] == 1
+    with pytest.raises(PermissionError):
+        apply(db, candidate("CNS", "eight_and_four", 2002))
+    apply(db, candidate("CNS", "ten", 2002))
+    assert db.execute("SELECT COUNT(*) FROM player_norms").fetchone()[0] == 1
