@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2266]={"b":{"first":1986,"i":-2266,"last":1986,"n":"Pete Williams","s":"Pete Williams"},"r":[[1986,1481.9,-0.725,-1.113,0.388,573.0,1,1176.4,"rated"]],"s":[]};

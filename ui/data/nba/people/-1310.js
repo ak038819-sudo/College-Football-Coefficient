@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1310]={"b":{"first":1974,"i":-1310,"last":1974,"n":"Milt Williams","s":"Milt Williams"},"r":[[1974,1443.2,-2.273,-2.07,-0.203,505.0,1,1036.8,"rated"]],"s":[]};

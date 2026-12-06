@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2885]={"b":{"first":1996,"i":-2885,"last":1996,"n":"Tim Breaux","s":"Tim Breaux"},"r":[[1996,1390.9,-4.363,-3.096,-1.267,570.0,1,1170.2,"rated"]],"s":[]};

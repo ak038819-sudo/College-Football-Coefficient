@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1404]={"b":{"first":1974,"i":-1404,"last":1974,"n":"Stan Love","s":"Stan Love"},"r":[[1974,1443.7,-2.251,-2.344,0.093,698.0,1,1433.0,"rated"]],"s":[]};

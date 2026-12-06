@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2397]={"b":{"first":1990,"i":-2397,"last":1991,"n":"Tod Murphy","s":"Tod Murphy"},"r":[[1990,1491.4,-0.346,-0.497,0.152,2493.0,1,5118.3,"rated"],[1991,1471.7,-1.131,-1.01,-0.121,1063.0,1,2182.4,"rated"]],"s":[]};

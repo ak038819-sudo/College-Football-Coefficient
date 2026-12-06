@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3018]={"b":{"first":1998,"i":-3018,"last":1998,"n":"Reggie Geary","s":"Reggie Geary"},"r":[[1998,1444.5,-2.219,-3.848,1.629,685.0,1,1406.3,"rated"]],"s":[]};

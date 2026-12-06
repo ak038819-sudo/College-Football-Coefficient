@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-977]={"b":{"first":1974,"i":-977,"last":1975,"n":"Jim Davis","s":"Jim Davis"},"r":[[1974,1483.7,-0.653,-1.455,0.802,947.0,1,1944.3,"rated"],[1975,1503.4,0.135,-0.543,0.678,1078.0,1,2213.2,"rated"]],"s":[]};

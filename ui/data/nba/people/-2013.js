@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2013]={"b":{"first":1982,"i":-2013,"last":1982,"n":"Kenny Dennard","s":"Kenny Dennard"},"r":[[1982,1496.7,-0.134,-1.113,0.979,607.0,1,1246.2,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2411]={"b":{"first":1990,"i":-2411,"last":1993,"n":"Charles Shackleford","s":"Charles Shackleford"},"r":[[1990,1440.9,-2.364,-1.865,-0.498,1557.0,1,3196.6,"rated"],[1992,1451.3,-1.948,-1.62,-0.329,1399.0,1,2872.2,"rated"],[1993,1449.0,-2.041,-1.758,-0.283,568.0,1,1166.1,"rated"]],"s":[]};

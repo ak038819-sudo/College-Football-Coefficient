@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-877]={"b":{"first":1977,"i":-877,"last":1977,"n":"Freddie Lewis","s":"Freddie Lewis"},"r":[[1977,1440.4,-2.386,-1.592,-0.794,552.0,1,1133.3,"rated"]],"s":[]};

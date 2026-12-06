@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1779]={"b":{"first":1979,"i":-1779,"last":1980,"n":"Robert Smith","s":"Robert Smith"},"r":[[1979,1478.9,-0.843,-1.113,0.27,1479.0,1,3036.5,"rated"],[1980,1466.8,-1.329,-1.374,0.045,809.0,1,1660.9,"rated"]],"s":[]};

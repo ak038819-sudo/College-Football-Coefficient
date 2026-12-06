@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2165]={"b":{"first":1985,"i":-2165,"last":1985,"n":"Chuck Aleksinas","s":"Chuck Aleksinas"},"r":[[1985,1407.3,-3.707,-2.617,-1.09,1114.0,1,2287.1,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1983]={"b":{"first":1983,"i":-1983,"last":1983,"n":"Charles Bradley","s":"Charles Bradley"},"r":[[1983,1452.4,-1.902,-2.823,0.92,532.0,1,1092.2,"rated"]],"s":[]};

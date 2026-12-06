@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2140]={"b":{"first":1986,"i":-2140,"last":1986,"n":"Pace Mannion","s":"Pace Mannion"},"r":[[1986,1465.5,-1.381,-1.592,0.211,673.0,1,1381.7,"rated"]],"s":[]};

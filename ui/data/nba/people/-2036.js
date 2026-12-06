@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2036]={"b":{"first":1983,"i":-2036,"last":1983,"n":"Steve Hayes","s":"Steve Hayes"},"r":[[1983,1434.7,-2.612,-2.823,0.211,1058.0,1,2172.1,"rated"]],"s":[]};

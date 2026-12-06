@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2376]={"b":{"first":1988,"i":-2376,"last":1988,"n":"Michael Jackson","s":"Michael Jackson"},"r":[[1988,1418.8,-3.247,-2.275,-0.971,760.0,1,1560.3,"rated"]],"s":[]};

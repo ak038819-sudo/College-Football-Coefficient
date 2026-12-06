@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3233]={"b":{"first":2001,"i":-3233,"last":2001,"n":"Chris Porter","s":"Chris Porter"},"r":[[2001,1427.6,-2.896,-1.865,-1.03,1147.0,1,2354.9,"rated"]],"s":[]};

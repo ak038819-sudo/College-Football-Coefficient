@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1396]={"b":{"first":1977,"i":-1396,"last":1977,"n":"Randy Denton","s":"Randy Denton"},"r":[[1977,1440.1,-2.395,-1.66,-0.735,700.0,1,1437.1,"rated"]],"s":[]};

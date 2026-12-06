@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1791]={"b":{"first":1978,"i":-1791,"last":1979,"n":"Wilson Washington","s":"Wilson Washington"},"r":[[1978,1446.9,-2.124,-2.275,0.152,561.0,1,1151.8,"rated"],[1979,1459.9,-1.604,-1.897,0.292,1139.0,1,2338.4,"rated"]],"s":[]};

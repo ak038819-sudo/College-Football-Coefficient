@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3073]={"b":{"first":1998,"i":-3073,"last":2000,"n":"Keith Closs","s":"Keith Closs"},"r":[[1998,1467.0,-1.322,-1.592,0.27,740.0,1,1519.3,"rated"],[2000,1466.6,-1.336,-1.411,0.075,820.0,1,1683.5,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1580]={"b":{"first":1976,"i":-1580,"last":1976,"n":"Glenn McDonald","s":"Glenn McDonald"},"r":[[1976,1470.6,-1.176,-1.386,0.211,1019.0,1,2092.1,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1674]={"b":{"first":1977,"i":-1674,"last":1977,"n":"Mel Bennett","s":"Mel Bennett"},"r":[[1977,1428.5,-2.861,-2.481,-0.38,911.0,1,1870.3,"rated"]],"s":[]};

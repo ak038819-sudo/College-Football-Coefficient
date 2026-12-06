@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1094]={"b":{"first":1974,"i":-1094,"last":1974,"n":"Don May","s":"Don May"},"r":[[1974,1443.2,-2.273,-2.07,-0.203,812.0,1,1667.1,"rated"]],"s":[]};

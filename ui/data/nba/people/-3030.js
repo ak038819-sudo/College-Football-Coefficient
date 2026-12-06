@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3030]={"b":{"first":1997,"i":-3030,"last":1998,"n":"Todd Fuller","s":"Todd Fuller"},"r":[[1997,1406.8,-3.729,-2.344,-1.385,949.0,1,1948.4,"rated"],[1998,1409.4,-3.624,-2.488,-1.136,613.0,1,1258.5,"rated"]],"s":[]};

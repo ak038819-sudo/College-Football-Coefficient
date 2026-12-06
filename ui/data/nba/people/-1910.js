@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1910]={"b":{"first":1981,"i":-1910,"last":1982,"n":"Cedrick Hordges","s":"Cedrick Hordges"},"r":[[1981,1446.3,-2.149,-1.592,-0.558,1599.0,1,3282.9,"rated"],[1982,1427.6,-2.894,-1.834,-1.06,1372.0,1,2816.8,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2790]={"b":{"first":1998,"i":-2790,"last":1998,"n":"Eric Riley","s":"Eric Riley"},"r":[[1998,1421.1,-3.155,-3.78,0.625,544.0,1,1116.9,"rated"]],"s":[]};

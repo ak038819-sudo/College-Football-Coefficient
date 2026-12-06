@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2955]={"b":{"first":1996,"i":-2955,"last":1998,"n":"Shawn Respert","s":"Shawn Respert"},"r":[[1996,1470.0,-1.201,-0.702,-0.498,845.0,1,1734.8,"rated"],[1998,1457.0,-1.721,-0.748,-0.973,911.0,1,1870.3,"rated"]],"s":[]};

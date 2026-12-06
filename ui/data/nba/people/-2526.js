@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2526]={"b":{"first":1990,"i":-2526,"last":1991,"n":"Michael Ansley","s":"Michael Ansley"},"r":[[1990,1483.9,-0.642,0.802,-1.444,1221.0,1,2506.8,"rated"],[1991,1492.8,-0.286,0.556,-0.843,877.0,1,1800.5,"rated"]],"s":[]};

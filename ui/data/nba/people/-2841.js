@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2841]={"b":{"first":1997,"i":-2841,"last":1997,"n":"Brooks Thompson","s":"Brooks Thompson"},"r":[[1997,1482.2,-0.713,-0.155,-0.558,1055.0,1,2166.0,"rated"]],"s":[]};

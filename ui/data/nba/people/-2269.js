@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2269]={"b":{"first":1990,"i":-2269,"last":1990,"n":"Sedric Toney","s":"Sedric Toney"},"r":[[1990,1420.3,-3.188,-2.275,-0.912,968.0,1,1987.4,"rated"]],"s":[]};

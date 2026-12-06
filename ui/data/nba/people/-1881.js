@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1881]={"b":{"first":1980,"i":-1881,"last":1981,"n":"Ollie Mack","s":"Ollie Mack"},"r":[[1980,1472.5,-1.101,-0.839,-0.262,681.0,1,1398.1,"rated"],[1981,1480.6,-0.776,-0.311,-0.465,1682.0,1,3453.3,"rated"]],"s":[]};

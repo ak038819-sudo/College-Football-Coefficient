@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3111]={"b":{"first":2000,"i":-3111,"last":2000,"n":"Charles Jones","s":"Charles Jones"},"r":[[2000,1456.0,-1.761,-0.908,-0.853,662.0,1,1359.1,"rated"]],"s":[]};

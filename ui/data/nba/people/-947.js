@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-947]={"b":{"first":1976,"i":-947,"last":1976,"n":"Donnie Freeman","s":"Donnie Freeman"},"r":[[1976,1476.8,-0.927,-0.429,-0.498,1480.0,1,3038.5,"rated"]],"s":[]};

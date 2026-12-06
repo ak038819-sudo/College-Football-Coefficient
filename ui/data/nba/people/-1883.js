@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1883]={"b":{"first":1980,"i":-1883,"last":1980,"n":"Paul Dawkins","s":"Paul Dawkins"},"r":[[1980,1431.6,-2.737,-2.002,-0.735,776.0,1,1593.2,"rated"]],"s":[]};

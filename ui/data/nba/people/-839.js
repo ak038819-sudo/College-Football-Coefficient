@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-839]={"b":{"first":1974,"i":-839,"last":1974,"n":"Willis Reed","s":"Willis Reed"},"r":[[1974,1521.0,0.839,0.392,0.447,500.0,1,1026.5,"rated"]],"s":[]};

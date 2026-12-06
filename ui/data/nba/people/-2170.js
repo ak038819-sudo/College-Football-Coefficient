@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2170]={"b":{"first":1985,"i":-2170,"last":1985,"n":"Devin Durrant","s":"Devin Durrant"},"r":[[1985,1429.4,-2.824,-2.207,-0.617,756.0,1,1552.1,"rated"]],"s":[]};

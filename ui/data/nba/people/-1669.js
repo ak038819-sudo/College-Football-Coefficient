@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1669]={"b":{"first":1976,"i":-1669,"last":1976,"n":"Lindsay Hairston","s":"Lindsay Hairston"},"r":[[1976,1472.7,-1.092,-0.771,-0.321,651.0,1,1336.5,"rated"]],"s":[]};

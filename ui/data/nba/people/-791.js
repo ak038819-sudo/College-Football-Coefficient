@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-791]={"b":{"first":1975,"i":-791,"last":1975,"n":"Zelmo Beaty","s":"Zelmo Beaty"},"r":[[1975,1484.5,-0.619,-0.771,0.152,1213.0,1,2490.4,"rated"]],"s":[]};

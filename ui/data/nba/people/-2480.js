@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2480]={"b":{"first":1990,"i":-2480,"last":1992,"n":"Alexander Volkov","s":"Alexander Volkov"},"r":[[1990,1479.6,-0.815,-0.908,0.093,937.0,1,1923.7,"rated"],[1992,1515.4,0.617,0.241,0.376,1516.0,1,3112.4,"rated"]],"s":[]};

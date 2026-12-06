@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2622]={"b":{"first":1991,"i":-2622,"last":1992,"n":"Tate George","s":"Tate George"},"r":[[1991,1440.9,-2.364,-1.865,-0.498,594.0,1,1219.5,"rated"],[1992,1448.5,-2.059,-1.605,-0.454,1037.0,1,2129.0,"rated"]],"s":[]};

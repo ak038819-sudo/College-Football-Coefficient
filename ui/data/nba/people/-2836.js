@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2836]={"b":{"first":1997,"i":-2836,"last":1997,"n":"Antonio Lang","s":"Antonio Lang"},"r":[[1997,1438.5,-2.459,-3.438,0.979,843.0,1,1730.7,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2351]={"b":{"first":1988,"i":-2351,"last":1988,"n":"Clinton Wheeler","s":"Clinton Wheeler"},"r":[[1988,1491.4,-0.342,-0.908,0.566,513.0,1,1053.2,"rated"]],"s":[]};

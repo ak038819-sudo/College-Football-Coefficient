@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2974]={"b":{"first":1998,"i":-2974,"last":1998,"n":"Brian Evans","s":"Brian Evans"},"r":[[1998,1482.3,-0.709,-0.566,-0.144,893.0,1,1833.4,"rated"]],"s":[]};

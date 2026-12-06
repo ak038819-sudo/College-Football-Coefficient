@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2496]={"b":{"first":1991,"i":-2496,"last":1991,"n":"Derrick Gervin","s":"Derrick Gervin"},"r":[[1991,1458.5,-1.661,-1.044,-0.617,743.0,1,1525.4,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2000]={"b":{"first":1983,"i":-2000,"last":1984,"n":"Hank McDowell","s":"Hank McDowell"},"r":[[1983,1439.2,-2.432,-1.934,-0.498,505.0,1,1036.8,"rated"],[1984,1432.7,-2.692,-1.89,-0.803,611.0,1,1254.4,"rated"]],"s":[]};

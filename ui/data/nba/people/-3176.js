@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3176]={"b":{"first":2000,"i":-3176,"last":2000,"n":"Chris Herren","s":"Chris Herren"},"r":[[2000,1435.7,-2.572,-1.66,-0.912,597.0,1,1225.7,"rated"]],"s":[]};

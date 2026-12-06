@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1841]={"b":{"first":1979,"i":-1841,"last":1979,"n":"Tommie Green","s":"Tommie Green"},"r":[[1979,1425.5,-2.982,-3.37,0.388,809.0,1,1660.9,"rated"]],"s":[]};

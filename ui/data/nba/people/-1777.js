@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1777]={"b":{"first":1978,"i":-1777,"last":1978,"n":"Ricky Marsh","s":"Ricky Marsh"},"r":[[1978,1448.4,-2.065,-2.275,0.211,851.0,1,1747.2,"rated"]],"s":[]};

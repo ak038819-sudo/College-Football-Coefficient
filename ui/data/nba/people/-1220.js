@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1220]={"b":{"first":1977,"i":-1220,"last":1977,"n":"Rich Jones","s":"Rich Jones"},"r":[[1977,1447.6,-2.096,-2.07,-0.026,877.0,1,1800.5,"rated"]],"s":[]};

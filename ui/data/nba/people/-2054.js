@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2054]={"b":{"first":1983,"i":-2054,"last":1983,"n":"Dave Batton","s":"Dave Batton"},"r":[[1983,1468.0,-1.281,-1.728,0.447,558.0,1,1145.6,"rated"]],"s":[]};

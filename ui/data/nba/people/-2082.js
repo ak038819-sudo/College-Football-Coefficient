@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2082]={"b":{"first":1984,"i":-2082,"last":1988,"n":"Mark McNamara","s":"Mark McNamara"},"r":[[1984,1442.2,-2.311,-1.044,-1.267,1037.0,1,2129.0,"rated"],[1988,1436.2,-2.553,-1.315,-1.238,581.0,1,1192.8,"rated"]],"s":[]};

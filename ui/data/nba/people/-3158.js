@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3158]={"b":{"first":2000,"i":-3158,"last":2000,"n":"Sam Jacobson","s":"Sam Jacobson"},"r":[[2000,1434.9,-2.606,-2.344,-0.262,681.0,1,1398.1,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2010]={"b":{"first":1982,"i":-2010,"last":1982,"n":"John Douglas","s":"John Douglas"},"r":[[1982,1458.5,-1.661,-1.044,-0.617,1031.0,1,2116.7,"rated"]],"s":[]};

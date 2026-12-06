@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1781]={"b":{"first":1978,"i":-1781,"last":1978,"n":"Steve Sheppard","s":"Steve Sheppard"},"r":[[1978,1457.4,-1.705,-0.497,-1.208,698.0,1,1433.0,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1684]={"b":{"first":1977,"i":-1684,"last":1977,"n":"Steve Green","s":"Steve Green"},"r":[[1977,1446.5,-2.14,-1.523,-0.617,918.0,1,1884.7,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2255]={"b":{"first":1986,"i":-2255,"last":1986,"n":"Ken Johnson","s":"Ken Johnson"},"r":[[1986,1418.1,-3.275,-2.481,-0.794,815.0,1,1673.2,"rated"]],"s":[]};

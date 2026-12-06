@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2976]={"b":{"first":1997,"i":-2976,"last":1997,"n":"Chris Robinson","s":"Chris Robinson"},"r":[[1997,1443.6,-2.255,-1.934,-0.321,681.0,1,1398.1,"rated"]],"s":[]};

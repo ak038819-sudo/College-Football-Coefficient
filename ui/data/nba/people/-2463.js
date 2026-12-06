@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2463]={"b":{"first":1989,"i":-2463,"last":1989,"n":"Ron Grandison","s":"Ron Grandison"},"r":[[1989,1452.4,-1.903,-1.523,-0.38,528.0,1,1084.0,"rated"]],"s":[]};

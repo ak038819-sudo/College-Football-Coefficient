@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-854]={"b":{"first":1974,"i":-854,"last":1975,"n":"Jon McGlocklin","s":"Jon McGlocklin"},"r":[[1974,1476.4,-0.946,-0.566,-0.38,1910.0,1,3921.4,"rated"],[1975,1480.6,-0.777,-0.351,-0.427,1853.0,1,3804.3,"rated"]],"s":[]};

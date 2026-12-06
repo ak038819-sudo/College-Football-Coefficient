@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3088]={"b":{"first":1999,"i":-3088,"last":1999,"n":"Rusty LaRue","s":"Rusty LaRue"},"r":[[1999,1437.1,-2.516,-2.549,0.034,732.0,1,1502.8,"rated"]],"s":[]};

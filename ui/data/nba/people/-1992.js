@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1992]={"b":{"first":1982,"i":-1992,"last":1982,"n":"Ed Rains","s":"Ed Rains"},"r":[[1982,1439.0,-2.441,-2.002,-0.439,637.0,1,1307.8,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2731]={"b":{"first":1993,"i":-2731,"last":1993,"n":"Litterial Green","s":"Litterial Green"},"r":[[1993,1460.5,-1.58,-1.318,-0.262,626.0,1,1285.2,"rated"]],"s":[]};

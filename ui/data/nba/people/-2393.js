@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2393]={"b":{"first":1989,"i":-2393,"last":1990,"n":"Scott Roth","s":"Scott Roth"},"r":[[1989,1419.0,-3.24,-3.096,-0.144,536.0,1,1100.4,"rated"],[1990,1449.2,-2.034,-2.029,-0.005,1061.0,1,2178.3,"rated"]],"s":[]};

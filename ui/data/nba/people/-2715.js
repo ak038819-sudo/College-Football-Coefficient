@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2715]={"b":{"first":1994,"i":-2715,"last":1994,"n":"Elmore Spencer","s":"Elmore Spencer"},"r":[[1994,1430.3,-2.789,-2.823,0.034,1930.0,1,3962.4,"rated"]],"s":[]};

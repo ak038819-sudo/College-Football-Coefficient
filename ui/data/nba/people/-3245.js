@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3245]={"b":{"first":2001,"i":-3245,"last":2001,"n":"Dragan Tarla\u0107","s":"Dragan Tarla\u0107"},"r":[[2001,1378.1,-4.875,-4.259,-0.617,598.0,1,1227.7,"rated"]],"s":[]};

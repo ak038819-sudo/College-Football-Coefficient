@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2398]={"b":{"first":1988,"i":-2398,"last":1988,"n":"Tony White","s":"Tony White"},"r":[[1988,1411.4,-3.542,-2.275,-1.267,581.0,1,1192.8,"rated"]],"s":[]};

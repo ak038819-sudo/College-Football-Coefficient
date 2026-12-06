@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2141]={"b":{"first":1984,"i":-2141,"last":1985,"n":"Paul Thompson","s":"Paul Thompson"},"r":[[1984,1511.4,0.457,0.187,0.27,1731.0,1,3553.9,"rated"],[1985,1503.3,0.134,-0.442,0.575,942.0,1,1934.0,"rated"]],"s":[]};

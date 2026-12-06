@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2241]={"b":{"first":1986,"i":-2241,"last":1986,"n":"Georgi Glouchkov","s":"Georgi Glouchkov"},"r":[[1986,1392.7,-4.294,-4.327,0.034,772.0,1,1585.0,"rated"]],"s":[]};

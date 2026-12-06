@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2745]={"b":{"first":1993,"i":-2745,"last":1996,"n":"Richard Dumas","s":"Richard Dumas"},"r":[[1993,1524.6,0.985,0.597,0.388,1320.0,1,2710.0,"rated"],[1996,1485.1,-0.595,-0.858,0.262,739.0,1,1517.2,"rated"]],"s":[]};

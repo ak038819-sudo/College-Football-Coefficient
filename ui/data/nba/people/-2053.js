@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2053]={"b":{"first":1983,"i":-2053,"last":1984,"n":"Darren Tillis","s":"Darren Tillis"},"r":[[1983,1453.7,-1.85,-2.002,0.152,526.0,1,1079.9,"rated"],[1984,1419.7,-3.21,-3.362,0.152,730.0,1,1498.7,"rated"]],"s":[]};

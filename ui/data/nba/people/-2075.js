@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2075]={"b":{"first":1983,"i":-2075,"last":1983,"n":"Jose Slaughter","s":"Jose Slaughter"},"r":[[1983,1429.7,-2.811,-2.549,-0.262,515.0,1,1057.3,"rated"]],"s":[]};

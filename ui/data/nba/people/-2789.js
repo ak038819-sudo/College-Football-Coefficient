@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2789]={"b":{"first":1996,"i":-2789,"last":1996,"n":"Doug Edwards","s":"Doug Edwards"},"r":[[1996,1429.8,-2.808,-2.959,0.152,519.0,1,1065.5,"rated"]],"s":[]};

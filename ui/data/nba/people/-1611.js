@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1611]={"b":{"first":1975,"i":-1611,"last":1975,"n":"Rod Derline","s":"Rod Derline"},"r":[[1975,1450.6,-1.975,-1.181,-0.794,666.0,1,1367.3,"rated"]],"s":[]};

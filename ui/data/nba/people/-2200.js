@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2200]={"b":{"first":1986,"i":-2200,"last":1986,"n":"Rick Carlisle","s":"Rick Carlisle"},"r":[[1986,1448.6,-2.055,-2.207,0.152,760.0,1,1560.3,"rated"]],"s":[]};

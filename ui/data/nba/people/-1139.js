@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1139]={"b":{"first":1974,"i":-1139,"last":1975,"n":"Rick Adelman","s":"Rick Adelman"},"r":[[1974,1467.1,-1.315,-2.412,1.097,618.0,1,1268.8,"rated"],[1975,1473.1,-1.078,-1.995,0.917,1074.0,1,2205.0,"rated"]],"s":[]};

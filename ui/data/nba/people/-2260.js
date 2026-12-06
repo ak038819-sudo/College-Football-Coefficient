@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2260]={"b":{"first":1986,"i":-2260,"last":1986,"n":"Michael Phelps","s":"Michael Phelps"},"r":[[1986,1426.2,-2.954,-3.165,0.211,880.0,1,1806.7,"rated"]],"s":[]};

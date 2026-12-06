@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1798]={"b":{"first":1980,"i":-1798,"last":1980,"n":"Del Beshore","s":"Del Beshore"},"r":[[1980,1413.4,-3.464,-3.438,-0.026,869.0,1,1784.1,"rated"]],"s":[]};

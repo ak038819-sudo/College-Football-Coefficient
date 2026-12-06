@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2710]={"b":{"first":1993,"i":-2710,"last":1993,"n":"Dexter Cambridge","s":"Dexter Cambridge"},"r":[[1993,1437.6,-2.498,-1.113,-1.385,885.0,1,1817.0,"rated"]],"s":[]};

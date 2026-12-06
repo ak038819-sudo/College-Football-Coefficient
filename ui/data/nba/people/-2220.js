@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2220]={"b":{"first":1986,"i":-2220,"last":1986,"n":"Alfredrick Hughes","s":"Alfredrick Hughes"},"r":[[1986,1407.8,-3.688,-2.481,-1.208,866.0,1,1778.0,"rated"]],"s":[]};

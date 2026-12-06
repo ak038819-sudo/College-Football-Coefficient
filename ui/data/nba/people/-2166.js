@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2166]={"b":{"first":1985,"i":-2166,"last":1985,"n":"Cory Blackwell","s":"Cory Blackwell"},"r":[[1985,1371.2,-5.152,-4.122,-1.03,551.0,1,1131.2,"rated"]],"s":[]};

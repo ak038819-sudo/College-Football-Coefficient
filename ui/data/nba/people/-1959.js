@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1959]={"b":{"first":1981,"i":-1959,"last":1982,"n":"Reggie Carter","s":"Reggie Carter"},"r":[[1981,1439.5,-2.419,-2.275,-0.144,536.0,1,1100.4,"rated"],[1982,1441.0,-2.361,-2.174,-0.188,923.0,1,1895.0,"rated"]],"s":[]};

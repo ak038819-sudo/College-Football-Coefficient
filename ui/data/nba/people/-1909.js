@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1909]={"b":{"first":1981,"i":-1909,"last":1983,"n":"Carlos Terry","s":"Carlos Terry"},"r":[[1981,1516.8,0.672,-0.839,1.511,504.0,1,1034.7,"rated"],[1983,1496.4,-0.144,-1.937,1.792,514.0,1,1055.3,"rated"]],"s":[]};

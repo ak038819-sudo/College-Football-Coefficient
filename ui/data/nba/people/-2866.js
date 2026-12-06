@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2866]={"b":{"first":1997,"i":-2866,"last":1997,"n":"Ivano Newbill","s":"Ivano Newbill"},"r":[[1997,1436.5,-2.54,-3.165,0.625,850.0,1,1745.1,"rated"]],"s":[]};

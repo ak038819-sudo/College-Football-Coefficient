@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2419]={"b":{"first":1990,"i":-2419,"last":1990,"n":"David Rivers","s":"David Rivers"},"r":[[1990,1428.9,-2.846,-1.934,-0.912,724.0,1,1486.4,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2812]={"b":{"first":1994,"i":-2812,"last":1994,"n":"Mike Peplowski","s":"Mike Peplowski"},"r":[[1994,1423.2,-3.072,-3.165,0.093,667.0,1,1369.4,"rated"]],"s":[]};

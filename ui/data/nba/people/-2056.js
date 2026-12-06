@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2056]={"b":{"first":1983,"i":-2056,"last":1983,"n":"David Thirdkill","s":"David Thirdkill"},"r":[[1983,1409.0,-3.641,-3.438,-0.203,521.0,1,1069.6,"rated"]],"s":[]};

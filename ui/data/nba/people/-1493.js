@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1493]={"b":{"first":1977,"i":-1493,"last":1977,"n":"Bo Lamar","s":"Bo Lamar"},"r":[[1977,1456.5,-1.739,-1.181,-0.558,1165.0,1,2391.8,"rated"]],"s":[]};

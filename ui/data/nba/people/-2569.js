@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2569]={"b":{"first":1991,"i":-2569,"last":1991,"n":"Bo Kimble","s":"Bo Kimble"},"r":[[1991,1401.8,-3.927,-3.37,-0.558,1004.0,1,2061.3,"rated"]],"s":[]};

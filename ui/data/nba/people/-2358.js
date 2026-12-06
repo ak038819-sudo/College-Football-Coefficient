@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2358]={"b":{"first":1990,"i":-2358,"last":1990,"n":"Eddie Hughes","s":"Eddie Hughes"},"r":[[1990,1453.4,-1.865,-2.549,0.684,892.0,1,1831.3,"rated"]],"s":[]};
