@@ -187,3 +187,25 @@ def test_it_loads_into_the_repository_schema_itself(tmp_path):
     counts = loader.load(connection, archive(tmp_path, [row(1)]))
     assert counts['inserted'] == 1
     assert connection.execute('SELECT venue_text FROM games').fetchone() == (None,)
+
+
+def test_an_id_already_used_by_another_season_is_an_error_not_a_skip(db, tmp_path):
+    # The archive keys a game by the source's own id, and modern CFBD ids run
+    # down into the same range (the lowest in use is 49660). A collision must
+    # stop the load, not be counted as a game already present and the archive
+    # game lost.
+    db.execute(
+        "INSERT INTO games (game_id, season_year, week, game_date, home_team_id,"
+        " away_team_id, home_score, away_score, went_ot, neutral_site,"
+        " is_playoff, is_nit, game_phase) VALUES (4242, 2024, 1, '2024-09-01',"
+        " 1, 2, 7, 3, 0, 0, 0, 0, 'regular')")
+    db.commit()
+    with pytest.raises(sqlite3.IntegrityError):
+        loader.load(db, archive(tmp_path, [row(4242)]))
+
+
+def test_the_same_archive_game_loaded_twice_is_counted_not_refused(db, tmp_path):
+    directory = archive(tmp_path, [row(7)])
+    assert loader.load(db, directory)['inserted'] == 1
+    assert loader.load(db, directory) == {
+        'inserted': 0, 'already_present': 1, 'not_rateable': 0}

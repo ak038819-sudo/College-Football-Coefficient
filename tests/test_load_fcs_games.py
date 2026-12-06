@@ -207,7 +207,11 @@ def test_the_real_archive_keeps_every_game_with_an_fbs_side_and_no_rating(db_pat
                 fbs = load_fcs_games.fbs_side_by_classification(csv_row)
                 if fbs is None:
                     continue
-                if not load_fcs_games.resolve_database_name(
+                # held_name, not resolve_database_name: a school the database
+                # holds ONLY for its pre-1980 seasons (Holy Cross, VMI) is not
+                # a team this project shows a schedule for, so its own early-80s
+                # games belong on nobody's page. 104 such games, all before 1995.
+                if not load_fcs_games.held_name(
                         cur, csv_row[f"{fbs}_team"].strip()):
                     continue
                 gid = int(csv_row["game_id"])
@@ -240,3 +244,44 @@ def test_the_real_archive_has_utah_66_idaho_14(db_path):
         assert got == ("Utah", "Idaho", 66, 14, 1, "fcs")
     finally:
         conn.close()
+
+
+def test_a_school_held_only_for_its_pre_1980_seasons_is_not_a_side(db, tmp_path,
+                                                                    monkeypatch):
+    """These files are a modern-era idea, and the archive brought 150 old
+    programs into `teams`. If they counted as sides, a 2026 Division III
+    fixture of Centenary (LA)'s would become one of this project's games,
+    hanging off a school this project rates for the 1920s."""
+    db.execute("INSERT INTO teams (team_id, team_name) VALUES (9, 'Centenary (LA)')")
+    db.commit()
+    monkeypatch.setattr(load_fcs_games, 'historical_only_programs',
+                        lambda: frozenset({'centenary (la)'}))
+    result = load_fcs_games.load(db, write(tmp_path, [row(
+        home_team="Centenary (LA)", away_team="Westgate Christian",
+        home_classification="iii", away_classification="iii")]), 2024)
+    assert result["loaded"] == 0
+    assert db.execute("SELECT COUNT(*) FROM non_fbs_games").fetchone()[0] == 0
+
+
+def test_such_a_school_is_still_named_as_the_opponent(db, tmp_path, monkeypatch):
+    # The other half of the same rule: Alabama playing one of them is still
+    # Alabama's game, and the old school is the opponent, exactly as before
+    # it had a row at all.
+    db.execute("INSERT INTO teams (team_id, team_name) VALUES (9, 'Santa Clara')")
+    db.commit()
+    monkeypatch.setattr(load_fcs_games, 'historical_only_programs',
+                        lambda: frozenset({'santa clara'}))
+    result = load_fcs_games.load(db, write(tmp_path, [row(
+        away_team="Santa Clara", away_classification="")]), 2024)
+    assert result["loaded"] == 1
+    assert db.execute("SELECT opponent_name FROM non_fbs_games").fetchone() == (
+        "Santa Clara",)
+
+
+def test_the_shipped_list_is_the_one_the_registry_does_not_cover():
+    from team_identity import canonical_name
+    names = load_fcs_games.historical_only_programs()
+    assert len(names) == 150
+    # None of them is a school the registry already holds; if one were, this
+    # rule would be hiding a team the project really does rate today.
+    assert [n for n in names if canonical_name(n)] == []

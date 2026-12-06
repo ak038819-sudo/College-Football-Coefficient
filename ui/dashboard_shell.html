@@ -1587,6 +1587,19 @@ const DATED_CONFERENCE_LOGOS = LOGO_MANIFEST.conferences || {};
 // Built by src/export_static_data.py; every value in them comes from an
 // authoritative table (nothing is recomputed in the browser).
 const STATIC_MANIFEST = JSON.parse(document.getElementById('static-manifest').textContent);
+// Merits needs five prior seasons of games, so the first season it can be
+// awarded in moves whenever the archive widens: it was 1985 while the data
+// began in 1980 and is 1877 now that it begins in 1869. Read it from the
+// manifest the exporter wrote rather than naming a year in the copy.
+function meritsFirstSeason() {
+  const seasons = Object.keys(STATIC_MANIFEST.details || {}).map(Number).filter(Number.isFinite);
+  return seasons.length ? Math.min(...seasons) : null;
+}
+function meritsBeginsNote() {
+  const first = meritsFirstSeason();
+  return first ? 'Merits begins in ' + first + ', once five prior seasons exist.'
+               : 'Merits begins once five prior seasons exist.';
+}
 const _dataScripts = new Map();
 function loadDataScript(src) {
   if (!_dataScripts.has(src)) {
@@ -7619,7 +7632,7 @@ function fillCoeLedger(tp, team, season) {
   const ok = () => state.view === 'team' && teamPageState.teamId === team.id && (teamPageState.ledgerSeason ?? season) === season && target();
   Promise.all([loadSeasonGames(season), loadGameDetails(season)]).then(([data, details]) => {
     if (!ok()) return;
-    if (!details) { target().innerHTML = '<div class="empty-note">Not available for ' + season + ': Merits begins in 1985, once five prior seasons exist.</div>'; return; }
+    if (!details) { target().innerHTML = '<div class="empty-note">Not available for ' + season + ': ' + meritsBeginsNote() + '</div>'; return; }
     const C = details.params;
     const games = data.games.filter(g => g.completed && (g.home_id === team.id || g.away_id === team.id));
     let total = 0, mismatch = false;
@@ -11263,7 +11276,7 @@ function hydrateGamePage(version) {
       // are still told apart, now as a line under the table rather than a panel
       // of their own.
       const coeMissing = g.completed && !d
-        ? '<p class="section-note">No Game Merits: Merits begins in 1985, once five prior seasons exist.</p>'
+        ? '<p class="section-note">No Game Merits: ' + meritsBeginsNote() + '</p>'
         : !g.completed ? '<p class="section-note">Game Merits is awarded when the game is played.</p>' : '';
       const srHelp = hasSr
         ? '<p class="section-note"><b>xSRDiff</b> is what the matchup implied before kickoff; <b>SR+</b> is how far ' +

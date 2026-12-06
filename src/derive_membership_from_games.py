@@ -41,20 +41,45 @@ from pathlib import Path
 RAW_DIR = Path("data/raw")
 
 
-def derive_for_year(year: int) -> tuple[dict, list]:
-    games_path = RAW_DIR / f"games_{year}.csv"
-    if not games_path.exists():
-        return {}, []
+HISTORICAL_DIR = RAW_DIR / "historical"
 
+
+def season_games(year: int):
+    """A season's games and the column names they carry.
+
+    The 1869-1979 archive is promoted into its own directory with the
+    source's raw school names rather than resolved ones, so it is read
+    under its own column names -- and only its rateable rows, because a
+    team whose season was never classified at the top level has no
+    membership to derive. Same conference fields underneath either way.
+    """
+    modern = RAW_DIR / f"games_{year}.csv"
+    if modern.exists():
+        with modern.open(newline="") as handle:
+            for row in csv.DictReader(handle):
+                yield row["home_team"], row["away_team"], \
+                    row.get("home_conference", ""), row.get("away_conference", "")
+        return
+    historical = HISTORICAL_DIR / f"games_{year}.csv"
+    if not historical.exists():
+        return
+    with historical.open(newline="") as handle:
+        for row in csv.DictReader(handle):
+            if str(row.get("rateable", "")).strip() != "1":
+                continue
+            yield row["home_name_raw"], row["away_name_raw"], \
+                row.get("home_conference", ""), row.get("away_conference", "")
+
+
+def derive_for_year(year: int) -> tuple[dict, list]:
     conf_votes = defaultdict(Counter)  # team_name -> Counter({conference: count})
-    with games_path.open(newline="") as f:
-        for row in csv.DictReader(f):
-            home, away = row["home_team"], row["away_team"]
-            home_conf, away_conf = row.get("home_conference", ""), row.get("away_conference", "")
-            if home and home_conf:
-                conf_votes[home][home_conf] += 1
-            if away and away_conf:
-                conf_votes[away][away_conf] += 1
+    for home, away, home_conf, away_conf in season_games(year):
+        if home and home_conf:
+            conf_votes[home][home_conf] += 1
+        if away and away_conf:
+            conf_votes[away][away_conf] += 1
+    if not conf_votes:
+        return {}, []
 
     result = {}
     ambiguous = []

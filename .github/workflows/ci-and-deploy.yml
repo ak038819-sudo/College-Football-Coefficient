@@ -83,6 +83,13 @@ jobs:
               python3 src/load_games.py "data/raw/games_${year}.csv"
             fi
           done
+          # The 1869-1979 archive, which run_pipeline.py loads too. Without
+          # it this job tested a database the deploy would never produce --
+          # one that starts in 1980 -- and three tests keyed to that shape
+          # passed here and then failed in the deploy, after the merge.
+          if [ -d data/raw/historical ]; then
+            python3 src/load_historical_games.py --db db/league.db
+          fi
           # Games against opponents this project holds no rating for, and
           # games not yet played. Both live in their own tables that no rating
           # engine reads, and run_pipeline.py -- which is what the deploy job

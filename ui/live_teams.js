@@ -12,7 +12,12 @@
       if (index.has(key) && index.get(key) !== team) index.set(key, null);
       else if (!index.has(key)) index.set(key, team);
     }
-    teams.forEach(team => add(team.name, team));
+    // Only the schools this registry reviewed. The team list also holds the
+    // 150 schools kept for their pre-1980 seasons alone, and a live feed that
+    // names one of those -- Texas Southern, Holy Cross -- must stay unmatched
+    // rather than borrow an archive team's id, logo and Elo prediction.
+    const reviewed = new Set(identities.map(identity => identity.name));
+    teams.forEach(team => { if (reviewed.has(team.name)) add(team.name, team); });
     identities.forEach(identity => {
       const team = byName.get(identity.name);
       identity.aliases.forEach(alias => add(alias, team));

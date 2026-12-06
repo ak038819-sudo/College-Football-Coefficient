@@ -130,6 +130,18 @@ test('at the last stage every column equals the season the exporter exported', (
     const tp = tpFor(season);
     const rows = ctx.eloAsOfRows(tp, timeline, timeline.stages.length - 1);
     assert.ok(rows.length, `${season} has no rows`);
+    // The exporter ranks on full-precision SOS; the browser can only rank the
+    // SHIPPED value, rounded to a tenth. Two teams a hundredth apart therefore
+    // tie here and not there, so the rank a tie can produce is a BAND, not a
+    // number: every exporter rank that shares this rounded SOS. 2024 Army sits
+    // in such a tie (110 in the browser, 109 from the exporter).
+    const ranksBySos = new Map();
+    for (const [, bySeason] of tp.seasonsByTeam) {
+      const e = bySeason.get(season);
+      if (!e) continue;
+      if (!ranksBySos.has(e.sos)) ranksBySos.set(e.sos, []);
+      ranksBySos.get(e.sos).push(e.sosRank);
+    }
     for (const row of rows) {
       const exported = (tp.seasonsByTeam.get(row.tid) || new Map()).get(season);
       if (!exported) continue;
@@ -148,7 +160,10 @@ test('at the last stage every column equals the season the exporter exported', (
       // strength is not a number anyone reads; a whole point would mean the
       // recomputation is counting the wrong games.
       assert.ok(Math.abs(row.sos - exported.sos) <= 0.15, `${season} ${row.name} SOS`);
-      assert.equal(row.sosRank, exported.sosRank, `${season} ${row.name} SOS rank`);
+      const band = ranksBySos.get(exported.sos) || [exported.sosRank];
+      assert.ok(row.sosRank >= Math.min(...band) && row.sosRank <= Math.max(...band),
+        `${season} ${row.name} SOS rank ${row.sosRank} outside the tie band ` +
+        `${Math.min(...band)}-${Math.max(...band)} for SOS ${exported.sos}`);
       assert.ok(Math.abs(row.aboveExp - exported.aboveExp) < 0.05,
         `${season} ${row.name} wins above expectation`);
       teamsChecked++;

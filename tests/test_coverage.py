@@ -182,9 +182,17 @@ def test_real_coverage_confirms_the_documented_era_boundaries(db_conn):
     cov = build_coverage(db_conn)
     first = cov["first"]
     # Always present: these come from the game results every build loads.
-    assert first["scores"] == 1980
-    assert first["elo"] == 1980
-    assert first["coe2"] == 1985, "CoE 2.0 needs five prior seasons"
+    # Taken from the archive rather than written down, because the archive
+    # now reaches 1869 in a full build and 1980 in CI's leaner bootstrap,
+    # and 1871 has no games at all, which moves where CoE 2.0 can start.
+    played = {y for (y,) in db_conn.execute(
+        "SELECT DISTINCT season_year FROM games")}
+    assert first["scores"] == min(played)
+    assert first["elo"] == min(played)
+    assert all(y in played for y in range(first["coe2"] - 5, first["coe2"])), \
+        "CoE 2.0 needs five prior seasons"
+    assert not any(all(y in played for y in range(c - 5, c))
+                   for c in played if c < first["coe2"])
     # Optional loads: right boundary when present, cleanly absent when not.
     # Per-game efficiency joined this group once EXP-03's fetch was actually run. It
     # used to be asserted absent, as the one dimension implemented but uncollected;
