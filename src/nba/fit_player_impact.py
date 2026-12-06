@@ -212,6 +212,10 @@ def _correlation(one, other):
     return cov / (spread * spread_other)
 
 
+#: Public name for the same function, for a measurement outside this module.
+correlation = _correlation
+
+
 def score_season(rows, season, *, with_plus_minus, lam=LAMBDA):
     """Hold a season out, fit on the rest, and score the RATING."""
     held = [row for row in rows if row['season'] == season]

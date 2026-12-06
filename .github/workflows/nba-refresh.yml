@@ -136,6 +136,15 @@ on:
           default."
         type: boolean
         default: false
+      postseason_measure:
+        description: "Measure what estimating the postseason would do to the
+          player rating, and change nothing. Checks the estimate against the
+          measured postseason from 2018-19, counts the evidence it would add
+          back to 2001-02, and replays the whole archive twice to report how
+          far published ratings would move. Opens the database READ-ONLY and
+          writes nothing. OFF by default."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -451,6 +460,41 @@ jobs:
         run: |
           set -o pipefail
           python -m src.nba.build_ratings | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure what estimating the postseason would do
+        if: ${{ inputs.postseason_measure }}
+        run: |
+          # THE ARCHIVE HOLDS NOT ONE ESTIMATED PLAYOFF GRADE.
+          # `src/nba/player_impact.py` reads regular-season appearances
+          # only, so a career rated from 2018-19 has its postseason counted
+          # as evidence and one rated 2001-02 to 2017-18 does not, and
+          # Conqueror -- what share of a playoff run a man was elite in --
+          # cannot be calibrated before 2018-19 by any change to the pilot.
+          #
+          # Austin's ruling on 2026-12-06 was MEASURE IT FIRST, CHANGE
+          # NOTHING. This step is that measurement and nothing else: it
+          # opens db/nba.db READ-ONLY, estimates the postseason in memory,
+          # and reports whether the estimate holds there, how much evidence
+          # it would add, and how far published ratings would move.
+          #
+          # AFTER the replay, so the published rating it measures against is
+          # the one this run built.
+          set -o pipefail
+          python -m scripts.measure_nba_postseason_impact \
+            --db db/nba.db \
+            --output "${RUNNER_TEMP}/postseason" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### Would the estimate hold in the postseason?'
+            echo '```'
+            cat "${RUNNER_TEMP}/postseason/validation.csv"
+            echo '```'
+            echo '### What it would add, and who would move'
+            echo '```'
+            cat "${RUNNER_TEMP}/postseason/coverage.csv"
+            cat "${RUNNER_TEMP}/postseason/biggest_movers.csv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build the export, which refuses rather than writes
         run: |
