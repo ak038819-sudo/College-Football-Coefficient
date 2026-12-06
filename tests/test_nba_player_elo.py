@@ -661,11 +661,22 @@ class TestTheGate:
         assert reasons
 
     def test_title_storage_migration_preserves_the_player_ratings_export_version(self):
-        # Storage 8 adds the certification ledger. The public payload keeps the
-        # version 7 shape because it carries no Grand Master evidence or badges.
-        assert store.SCHEMA_VERSION == 8
+        # Pinned to literals, not to the constants, so that bumping a
+        # constant cannot make this pass on its own. STORAGE 9 adds the
+        # certification ledger; 8 is the season-level grades
+        # (src/nba/season_impact.py), which carry the rating back to
+        # 1973-74; 7 is the `evidence` column on the grades
+        # (src/nba/player_impact.py); 6 the career honours
+        # (src/nba/awards.py); 5, which the ratings in this file arrived
+        # with, must stay readable.
+        #
+        # THE PUBLIC PAYLOAD KEEPS THE VERSION 7 SHAPE, because it carries
+        # no Grand Master evidence or badges: a storage bump is not an
+        # export bump, and a reader must not be told to expect a layer the
+        # export does not publish.
+        assert store.SCHEMA_VERSION == 9
         assert publish_gate.SCHEMA_VERSION == 7
-        for version in (5, 6, 7):
+        for version in (5, 6, 7, 8):
             assert version in publish_gate.SUPPORTED_SCHEMA_VERSIONS
 
 
@@ -689,32 +700,38 @@ class TestWhatThePublisherWillNotDo:
 class TestTheStartSeason:
     """Where the import and the replay begin, pinned to literals.
 
-    THE TWO ARE NO LONGER THE SAME SEASON and that is the point. ESPN's
+    THE THREE ARE NO LONGER THE SAME SEASON and that is the point. ESPN's
     measured grades begin in 2018-19 and cannot go earlier: `season=2018`
-    of the net-points archive does not exist. The REPLAY starts at 2001-02,
-    because `src/nba/player_impact.py` estimates the earlier seasons from
-    the box score and one walk covers both kinds, so a career that began in
-    2001-02 is one curve. Asserting either against the modules' own
-    constant would restate whatever they hold.
+    of the net-points archive does not exist. Our own BOX SCORES begin in
+    2001-02, which is as far back as `src/nba/player_impact.py` can
+    estimate an appearance. The REPLAY starts at 1973-74, because
+    `src/nba/season_impact.py` grades a whole season from Box Plus/Minus
+    where no box score exists at all, and one walk covers all three kinds,
+    so a career that began in 1973-74 is one curve. Asserting any of them
+    against the modules' own constant would restate whatever they hold.
     """
 
     def test_the_import_still_stops_where_the_archive_does(self):
         assert net_points.FIRST_SEASON == 2019
 
-    def test_the_replay_reaches_back_to_the_archives_own_first_season(self):
-        assert player_elo.FIRST_SEASON == 2002
+    def test_the_replay_reaches_back_to_the_season_level_sources_first(self):
+        assert player_elo.FIRST_SEASON == 1974
+
+    def test_our_own_box_scores_are_still_where_an_appearance_begins(self):
+        assert player_elo.APPEARANCE_FIRST_SEASON == 2002
 
     def test_the_stored_model_says_which_season_it_replayed_from(self):
         # The export publishes this, so a reader can tell how much history
         # a rating has behind it.
-        assert player_elo.model_config()['first_season'] == 2002
+        assert player_elo.model_config()['first_season'] == 1974
+        assert player_elo.model_config()['appearance_first_season'] == 2002
 
     def test_the_replay_asks_for_no_season_before_it(self, tmp_path):
-        # A grade stored for 2000-01 -- which the archive carries no games
-        # for at all, so nothing could have graded or estimated it -- is
-        # not walked.
+        # A grade stored for 1972-73 -- which neither source reaches, Box
+        # Plus/Minus needing turnovers the league did not record -- is not
+        # walked.
         connection = database(tmp_path)
-        for season, provider in ((2001, SECOND), (2002, THIRD)):
+        for season, provider in ((1973, SECOND), (2002, THIRD)):
             connection.execute(
                 'INSERT INTO game (game_key, provider_id, season,'
                 ' season_label, season_type, game_date, home_team_key,'
@@ -904,6 +921,6 @@ def test_the_module_runs_as_a_module(tmp_path, capsys):
     connection.close()
     assert player_elo.main(['--db', str(path)]) == 0
     printed = capsys.readouterr().out
-    assert '2 appearances replayed' in printed
+    assert '2 appearances and 0 whole seasons replayed' in printed
     assert math.isfinite(sqlite3.connect(path).execute(
         'SELECT elo FROM player_rating').fetchone()[0])

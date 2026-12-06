@@ -121,6 +121,13 @@ on:
           other seasons with no rating at all and may not publish."
         type: string
         default: ""
+      fit_bpm:
+        description: "Fit Box Plus/Minus onto the measured grades and print
+          the coefficients. Reports only: NOTHING is written to the
+          archive or committed, and the fit is read out of the log and
+          committed by hand. OFF by default."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -351,6 +358,41 @@ jobs:
                 inputs.impact_seasons) || '' }} \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Fit Box Plus/Minus onto the measured grades
+        if: ${{ inputs.fit_bpm }}
+        run: |
+          # The per-season measured grades live in this archive and in no
+          # committed file, so the fit can only run where the archive is.
+          # It writes NOTHING: --dry-run prints the two lines and the
+          # held-out score for each overlapping season, and a person reads
+          # them out of this log and commits them to
+          # config/nba_bpm_impact.json. A pipeline that refitted on a
+          # schedule would change what fifty years of historical ratings
+          # mean on a night nobody is watching, which is the rule the
+          # estimate above and the club model both follow.
+          #
+          # AFTER the net-points import, which is the target it fits
+          # against.
+          set -o pipefail
+          python -m src.nba.fit_bpm_impact --dry-run \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Grade the seasons with no box score at all
+        run: |
+          # 1973-74 to 2000-01, from Basketball Reference's Box Plus/Minus
+          # and the committed coefficients in config/nba_bpm_impact.json.
+          # NOTHING IS FITTED HERE either, for the reason the step above
+          # gives: the fit runs only when it is asked for, and a person
+          # commits what it printed.
+          #
+          # AFTER the net-points import, because the minutes-to-possessions
+          # rate this step weighs a season by is measured on the MEASURED
+          # grades, and after the people, because a career that crosses
+          # 2001-02 is joined onto a player of ours by name. BEFORE the
+          # replay, which walks a season-level grade as one step.
+          set -o pipefail
+          python -m src.nba.season_impact | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Replay the player rating
         run: |
           # The whole archive of grades walked in order into one rating a
@@ -393,7 +435,17 @@ jobs:
           # `impact_seasons` is the same again one layer along: estimating
           # one of the seventeen earlier seasons would publish an archive
           # whose other sixteen have no rating at all.
-          ALLOWED: ${{ (inputs.publish == null && 'true' || inputs.publish)
+          # `inputs.publish == null` was the test here and it never
+          # worked: GitHub's `==` coerces both sides to a number, so
+          # `false == null` is 0 == 0, which is TRUE, and an explicit
+          # `publish: false` published anyway. Measured on run
+          # 47617613501, dispatched with publishing off, which committed
+          # an export to the branch it ran on. The event name is the real
+          # question -- only a dispatch carries inputs at all. The
+          # basketball and NFL refreshes were fixed this way; this one was
+          # missed.
+          ALLOWED: ${{ (github.event_name != 'workflow_dispatch'
+            || inputs.publish)
             && (inputs.seasons == null || inputs.seasons == '')
             && (inputs.pbp_seasons == null || inputs.pbp_seasons == '')
             && (inputs.team_box_seasons == null

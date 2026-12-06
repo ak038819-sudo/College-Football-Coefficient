@@ -787,7 +787,7 @@
   </section>
 </div>
 
-<script src="nba_loader.js?v=93df887fd5d6"></script>
+<script src="nba_loader.js?v=7122c7977481"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="nba_app.js?v=632c6b97b104"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
@@ -1015,6 +1015,11 @@
    * the earlier seasons from the box score. Null where the season was
    * never replayed. */
   var MEASURED_EVIDENCE = 'espn-net-points';
+  /* The coarsest tier: one grade for a whole season, which is the only
+   * kind of evidence that exists before 2001-02. Named because a page
+   * that drew it like a nightly rating would be drawing a once-a-year
+   * number as if it had 82 measurements behind it. */
+  var SEASON_LEVEL_EVIDENCE = 'estimated-season-bpm';
 
   function evidenceOf(season) {
     var rows = (state.manifest && state.manifest.coverage) || [];
@@ -1023,7 +1028,21 @@
         return (rows[i].player_elo && rows[i].player_elo.evidence) || null;
       }
     }
+    /* A SEASON WITH NO COVERAGE ROW STILL HAS EVIDENCE. The seasons before
+     * 2001-02 have no games, no clubs and no board, so the export carries
+     * them in a map of its own; without this a 1986 row on a player's page
+     * would be drawn as a measurement. */
+    var map = (state.manifest && state.manifest.player_evidence) || null;
+    if (map && map[String(season)]) return map[String(season)];
     return null;
+  }
+
+  /* What a kind of evidence has been measured to be worth, from the
+   * manifest rather than a season payload, for the same reason. */
+  function evidenceAccuracy(evidence) {
+    var map = (state.manifest
+               && state.manifest.player_estimate_accuracy) || null;
+    return (map && map[evidence]) || null;
   }
 
   /* What to call it in a sentence. Short, because it goes in a table cell
@@ -1033,6 +1052,9 @@
       return 'estimated from the box score and plus/minus';
     }
     if (evidence === 'estimated-box') return 'estimated from the box score';
+    if (evidence === 'estimated-season-bpm') {
+      return 'estimated from Box Plus/Minus, a whole season at a time';
+    }
     return 'measured';
   }
 
@@ -2902,12 +2924,15 @@
     }
     host.appendChild(node('h3', 'section', 'Most points in this archive'));
     host.appendChild(peopleTable(app.topScorers(index, PEOPLE_SHOWN)));
-    host.appendChild(node('p', 'note', 'Every player who has taken the floor '
-      + 'since ' + loader.seasonLabel(2002) + ': ' + (index.count || 0)
-      + ' of them. Type two letters to find one. The totals are the regular '
-      + 'season, and they are the archive’s own count of what each man '
-      + 'did in it rather than a career record — a man who played '
-      + 'before ' + loader.seasonLabel(2002) + ' did that elsewhere.'));
+    host.appendChild(node('p', 'note', (index.count || 0) + ' players, '
+      + 'every one who has taken the floor since '
+      + loader.seasonLabel(2002) + ' and, carrying a rating and nothing '
+      + 'else, the men of ' + loader.seasonLabel(1974) + ' to '
+      + loader.seasonLabel(2001) + '. Type two letters to find one. The '
+      + 'totals are the regular season, and they are the archive’s '
+      + 'own count of what each man did in it rather than a career record '
+      + '— a man who played before ' + loader.seasonLabel(2002)
+      + ' has no box score here at all, so his points read as none.'));
   }
 
 
@@ -3460,6 +3485,40 @@
         + 'before ' + loader.seasonLabel(2009) + ', where this archive '
         + 'carries no plus/minus either, the defensive half is the weakest '
         + 'number on this page.'));
+    }
+    // AND A SEASON BEFORE 2001-02 IS COARSER STILL, which the line above
+    // does not say: there is no box-score line for those years anywhere
+    // we can reach, so the season is graded ONCE, from Box Plus/Minus,
+    // and the rating moves once a year rather than every night. A reader
+    // comparing a 1986 row with a 2024 row is comparing two different
+    // resolutions and is owed that before the table, not after it.
+    var coarse = rows.filter(function (row) {
+      return evidenceOf(row.season) === SEASON_LEVEL_EVIDENCE;
+    });
+    if (coarse.length) {
+      var worth = evidenceAccuracy(SEASON_LEVEL_EVIDENCE);
+      host.appendChild(node('p', 'note warn',
+        (coarse.length === rows.length ? 'Every season here' :
+          coarse.length + ' of these seasons')
+        + ' is graded ONCE, FOR THE WHOLE SEASON. Nobody recorded who was '
+        + 'on the floor for what before ' + loader.seasonLabel(2002)
+        + ' — there is no box score for a single game of it that we '
+        + 'can reach — so the grade is Basketball Reference’s Box '
+        + 'Plus/Minus for the season, rescaled onto the measured scale. '
+        + 'The rating moves once a year in those years instead of every '
+        + 'night, there is no game log under them, and the minutes are '
+        + 'the season’s.'
+        + (worth
+            ? ' Holding each measured season out of the fit in turn, it '
+              + 'reproduced the season’s own measured grade with a '
+              + 'correlation of '
+              + worth.offense_grade_correlation.toFixed(2)
+              + ' on offence and '
+              + worth.defense_grade_correlation.toFixed(2)
+              + ' on defence — so the defensive half of a season '
+              + 'before ' + loader.seasonLabel(2002) + ' is the weakest '
+              + 'number on this page.'
+            : '')));
     }
     host.appendChild(ratingSeasonTable(rows));
     host.appendChild(node('p', 'note', 'What his club was worth with him on '

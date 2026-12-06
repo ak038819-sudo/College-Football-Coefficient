@@ -231,3 +231,31 @@ def test_the_freshness_tests_run_before_anything_is_published(steps):
     validate = next(step for step in steps
                     if (step.get('name') or '').startswith('Validate'))
     assert 'tests/test_nba_freshness.py' in validate['run']
+
+
+def test_the_season_level_grades_land_between_the_import_and_the_replay(
+        steps):
+    # The ORDER is the correctness claim, and nothing in the modules
+    # enforces it. The minutes-to-possessions rate a 1986 season is weighed
+    # by is measured on the MEASURED grades, so the net-points import has
+    # to have run; a career that crosses 2001-02 is joined onto a player of
+    # ours by name, so the people loader has to have run; and the replay
+    # walks a season-level grade as one step, so it has to come after both.
+    runs = [step.get('run') or '' for step in steps]
+    def position(fragment):
+        return next(i for i, run in enumerate(runs) if fragment in run)
+    people = position('src.nba.people')
+    imported = position('src.nba.net_points')
+    graded = position('src.nba.season_impact')
+    replayed = position('src.nba.player_elo')
+    assert people < graded
+    assert imported < graded < replayed
+
+
+def test_the_season_level_grades_are_not_gated_on_an_input(steps):
+    # Unlike the FIT above it, which writes nothing and runs only when it
+    # is asked for. This step writes the layer the replay reads, so a run
+    # that skipped it would publish a rating with fifty years missing.
+    step = next(step for step in steps
+                if 'src.nba.season_impact' in (step.get('run') or ''))
+    assert 'if' not in step

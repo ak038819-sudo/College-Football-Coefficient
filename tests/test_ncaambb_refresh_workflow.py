@@ -343,10 +343,15 @@ def test_the_people_seasons_come_from_the_exporter():
 @pytest.mark.parametrize('path', [
     '.github/workflows/cbb-refresh.yml',
     '.github/workflows/nfl-refresh.yml',
+    # The NBA refresh was NOT in this list, and so it kept the broken form
+    # long after the other two were fixed. Dispatched with publish: false on
+    # run 47617613501 it committed an export to the branch it ran on. A
+    # workflow that decides whether it may publish belongs here.
+    '.github/workflows/nba-refresh.yml',
 ])
 def test_publish_false_actually_means_false(path):
-    """MEASURED on cbb run 41671313813, dispatched with publish: false, which
-    replaced the published export anyway.
+    """MEASURED on cbb run 41671313813 and again on nba run 47617613501,
+    both dispatched with publish: false, which published anyway.
 
     `inputs.publish == null && 'true' || inputs.publish` reads as "default to
     true when no input was given", and it is not: GitHub's `==` coerces both

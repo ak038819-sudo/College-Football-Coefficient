@@ -525,9 +525,16 @@ def coverage_row(connection, season, games, rows, *, complete=True,
 
 
 def player_elo_graded(connection, season):
-    """How many of a season's people have a graded appearance at all."""
+    """How many of a season's people the replay found any evidence for.
+
+    FROM `player_rating` AND NOT FROM `player_rating_game`. The two agree
+    for every season of appearances -- a man with a season row is a man
+    with at least one appearance in it -- but the seasons before 2001-02
+    move once a season and have no appearance log at all, so counting the
+    log would report that fifty years of history graded nobody.
+    """
     return connection.execute(
-        'SELECT COUNT(DISTINCT person_key) FROM player_rating_game '
+        'SELECT COUNT(DISTINCT person_key) FROM player_rating '
         'WHERE season = ?', (int(season),)).fetchone()[0]
 
 
@@ -683,6 +690,16 @@ def build(connection, *, model_name=None, seasons=None, now=None):
                                        team_stats=statistics.get(season))
             if months:
                 detail[season] = months
+    # WHICH EVIDENCE EVERY REPLAYED SEASON STANDS ON, including the ones
+    # that have no season payload at all. A season of games carries this
+    # in its coverage row, but the seasons before 2001-02 have no games,
+    # no clubs and no board -- and a career table on a player's page spans
+    # them, so the page needs to be able to mark a 1986 row as estimated
+    # without a coverage row to read it from. Published as a plain map
+    # rather than invented coverage rows, because a coverage row with no
+    # clubs in it is one the publish gate refuses, and rightly.
+    evidence = {str(season): name for season, name
+                in sorted(player_elo.season_evidence(connection).items())}
     manifest = dict(
         schema_version=SCHEMA_VERSION,
         sport='nba',
@@ -694,6 +711,17 @@ def build(connection, *, model_name=None, seasons=None, now=None):
         seasons={},
         files={},
     )
+    if evidence:
+        manifest['player_evidence'] = evidence
+        # And what each kind has been measured to be worth, from the
+        # replay's own stored config, so a page that marks a row estimated
+        # can say by how much without opening a season payload.
+        replayed = connection.execute(
+            'SELECT config FROM rating_model WHERE name = ?',
+            (player_elo.MODEL_NAME,)).fetchone()
+        manifest['player_estimate_accuracy'] = (
+            json.loads(replayed['config']).get('estimate_accuracy')
+            if replayed else None) or {}
     # The people layer, an index and a file per player, or nothing where the
     # loader has never run. Absent is said out loud for the same reason the
     # game layer's absence is: see people_export.has_people.
