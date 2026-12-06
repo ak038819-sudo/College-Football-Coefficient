@@ -179,9 +179,31 @@ class TestTheFit:
             row(2019, "2", "twin", "BBB", obpm=9.0, dbpm=9.0),
             row(2019, "3", "lone", obpm=2.0, dbpm=2.0),
         )]
-        joined, ambiguous = fit_bpm_impact.pair(rows, archive)
+        joined, dropped = fit_bpm_impact.pair(rows, archive)
         assert [entry["name"] for entry in joined] == ["lone"]
-        assert ambiguous == 1
+        assert dropped == {"ambiguous_name": 1, "outside_archive_seasons": 0,
+                           "absent_from_archive": 0}
+
+    def test_a_season_the_archive_does_not_reach_is_not_an_ambiguous_name(self):
+        # The archive ends after 2021-22 and the grades run to the current
+        # season, so most unjoined rows are simply out of its range.
+        # Calling those ambiguous reported more dropped than joined.
+        rows = [measured(2019, "player a", 1.0, 1.0),
+                measured(2025, "player a", 1.0, 1.0)]
+        archive = [bpm_impact._entry(row(2019, "1", "player a"))]
+        joined, dropped = fit_bpm_impact.pair(rows, archive)
+        assert [entry["season"] for entry in joined] == [2019]
+        assert dropped == {"outside_archive_seasons": 1, "ambiguous_name": 0,
+                           "absent_from_archive": 0}
+
+    def test_a_man_the_archive_simply_does_not_carry_is_counted_as_absent(self):
+        rows = [measured(2019, "player a", 1.0, 1.0),
+                measured(2019, "player b", 1.0, 1.0)]
+        archive = [bpm_impact._entry(row(2019, "1", "player a"))]
+        joined, dropped = fit_bpm_impact.pair(rows, archive)
+        assert [entry["name"] for entry in joined] == ["playera"]
+        assert dropped == {"absent_from_archive": 1, "ambiguous_name": 0,
+                           "outside_archive_seasons": 0}
 
     def test_no_season_in_common_is_an_error_rather_than_an_empty_model(self):
         rows = [measured(2019, "player a", 1.0, 1.0)]

@@ -93,25 +93,37 @@ def pair(measured, archive):
     and the grades are ESPN's. A name that resolves to two player-seasons
     in one season on either side is dropped rather than guessed, because a
     wrong join here moves a coefficient and never raises.
+
+    **A SEASON THE ARCHIVE DOES NOT REACH IS NOT AN AMBIGUOUS NAME.** The
+    archive ends after 2021-22 and the measured grades run to the current
+    season, so most unjoined rows are simply outside its range. Counting
+    those as ambiguous reported 2,082 dropped names against 1,615 joined
+    and made a clean join look like a broken one.
     """
+    covered = {row['season'] for row in archive}
     counts = defaultdict(int)
     for row in archive:
         counts['a', row['season'], strict_name(row['player'])] += 1
     for row in measured:
         counts['m', row['season'], row['name']] += 1
     by_name = {(row['season'], strict_name(row['player'])): row for row in archive}
-    joined, ambiguous = [], 0
+    joined = []
+    dropped = {'outside_archive_seasons': 0, 'ambiguous_name': 0, 'absent_from_archive': 0}
     for row in measured:
         key = row['season'], row['name']
-        if counts['a', key[0], key[1]] != 1 or counts['m', key[0], key[1]] != 1:
-            ambiguous += 1
+        if key[0] not in covered:
+            dropped['outside_archive_seasons'] += 1
+            continue
+        if counts['a', key[0], key[1]] > 1 or counts['m', key[0], key[1]] > 1:
+            dropped['ambiguous_name'] += 1
             continue
         entry = by_name.get(key)
         if entry is None:
+            dropped['absent_from_archive'] += 1
             continue
         joined.append(dict(row, bpm=entry[bpm_impact.TOTAL],
                            obpm=entry['obpm'], dbpm=entry['dbpm']))
-    return joined, ambiguous
+    return joined, dropped
 
 
 def line(rows, target, feature):
@@ -158,7 +170,7 @@ def validate(rows, target, feature):
 
 
 def fit(measured, archive):
-    rows, ambiguous = pair(measured, archive)
+    rows, dropped = pair(measured, archive)
     if not rows:
         raise ValueError('The two sources have no season and name in common')
     model, validation = {}, {}
@@ -178,7 +190,7 @@ def fit(measured, archive):
         'first_measured_season': net_points.FIRST_SEASON,
         'overlap_seasons': overlap,
         'overlap_player_seasons': len(rows),
-        'ambiguous_names_dropped': ambiguous,
+        'unjoined_measured_seasons': dropped,
         'minimum_possessions_a_side': MINIMUM_POSSESSIONS,
         'fitted_at': datetime.now(timezone.utc).isoformat(),
         'model': model,
@@ -187,9 +199,12 @@ def fit(measured, archive):
 
 
 def summarise(config):
+    dropped = config['unjoined_measured_seasons']
     lines = [f'BPM fitted on {config["overlap_player_seasons"]} player-seasons '
-             f'over {len(config["overlap_seasons"])} overlapping seasons '
-             f'({config["ambiguous_names_dropped"]} dropped as ambiguous)']
+             f'over {len(config["overlap_seasons"])} overlapping seasons; '
+             f'measured rows not joined: '
+             + ', '.join(f'{count} {reason.replace("_", " ")}'
+                         for reason, count in sorted(dropped.items()))]
     for side in sorted(config['model']):
         model = config['model'][side]
         lines.append(f'  {side:8s} = {model["slope"]:+.4f} * {model["feature"]}'
@@ -223,6 +238,12 @@ def main(argv=None):
                                       through=max(row['season'] for row in measured))
     config = fit(measured, archive)
     print(summarise(config))
+    # The whole config, so that a dry run's coefficients are committed by
+    # copying them rather than by retyping them, which is how a digit goes
+    # missing.
+    print('--- config/nba_bpm_impact.json ---')
+    print(json.dumps(config, indent=2, sort_keys=True))
+    print('--- end ---')
     if not args.dry_run:
         args.out.write_text(json.dumps(config, indent=2, sort_keys=True) + '\n',
                             encoding='utf-8')
