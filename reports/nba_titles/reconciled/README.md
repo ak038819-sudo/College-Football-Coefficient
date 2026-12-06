@@ -28,6 +28,32 @@ Jokić ranked first in 2021–22, 2022–23 and 2023–24. He also finished top 
 
 These issues still block the baseline regular-season game-grade thresholds for Conqueror in the three recovered seasons. Its 566 evaluated playoff runs remain from the first five seasons. Season totals cannot recover individual game grades.
 
+## A completeness hole found after this run, and still unmeasured
+
+The cohort for a recovered ranking is built from the NBA game logs, and
+the coverage check asks only that both clubs appear in every scheduled
+game. A player the logs omit **entirely** passes that check: his clubs
+still played every game, and the season totals were read only for players
+the logs had already named. He never became eligible and never became
+unresolved, so the ranking published a field one place too high for
+everyone below him — which is the only quantity these rankings are read
+for.
+
+`season_totals_trial` now reads the totals population too. A
+regular-season total that would clear the eligibility bar with no
+appearance behind it leaves the season unresolved rather than ranked, and
+the audit counts it as `players_absent_from_game_logs`. The bar is taken
+against the shortest team schedule, because a total does not say which
+club it belongs to.
+
+**The numbers on this page were measured before that check existed.**
+Whether the three recovered seasons stay usable — and therefore whether
+Jokić's Ascendancy and Standard routes and Giannis's Standard route still
+stand — has to be re-measured where the saved ESPN grades and NBA logs
+live. It cannot be re-measured from the repository alone. Found by the
+Codex review of PR #270 and verified against a synthetic 30-club fixture
+in which the best player's logs vanish and his season total remains.
+
 ## Evidence and reproduction
 
 - [Coverage by season](season_coverage.csv)
