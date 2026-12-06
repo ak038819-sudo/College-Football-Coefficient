@@ -1,0 +1,591 @@
+source,source_game_id,season,season_type,week,date,home_name_raw,away_name_raw,home_score,away_score,neutral_site,venue,home_conference,away_conference,home_classification,away_classification,home_eligibility,away_eligibility,rateable,payload_sha256
+cfbd,34328,1958,regular,1,1958-09-13,Florida State,Tennessee Tech,22,7,0,,FBS Independents,OVC,fbs,ii/iii,major_college,lower_division,0,2e7288154edee00cf1844344d7bd73d260c0854e41ec332b49ff95b5848459cc
+cfbd,34329,1958,regular,1,1958-09-13,Kentucky,Hawai'i,51,0,0,,SEC,Independent DII,fbs,ii,major_college,lower_division,0,a42bd6d78682c4ef45b4fcd140b6d39940672fc86e5ca4f93d4a7bab964203e6
+cfbd,34330,1958,regular,1,1958-09-13,South Dakota State,Drake,12,6,0,,North Central,FBS Independents,ii/iii,fbs,lower_division,major_college,0,07c488d374a246feb8fae289437e3933bbe436ebb0c8207b0631495597148277
+cfbd,34331,1958,regular,1,1958-09-13,New Mexico State,Trinity (Texas),0,20,0,,Border,,fbs,,major_college,unknown,0,a2345b2cb443921ab0b214ddee8b5674a5e8eb80b399387a047d6775f2e3c81e
+cfbd,34332,1958,regular,2,1958-09-19,Catawba,Davidson,22,17,0,,,Southern,,ii/iii,unknown,lower_division,0,f8429b48e9fcce379afbb6192c78c527f9f4bdcb62b57068e977e316997f373a
+cfbd,34333,1958,regular,2,1958-09-19,Detroit Mercy,George Washington,21,6,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,3a3bce59cfc50e5edc7b71adac304f35ee2b92ae67183008c53ca5917c5bf0f9
+cfbd,34334,1958,regular,2,1958-09-19,Denver,Oklahoma State,14,31,0,,Skyline,FBS Independents,fbs,fbs,major_college,major_college,1,a8f4945745f4f6a2d5f990f6715ecf0205ede7e113d38fee64aead8959d20b4e
+cfbd,34335,1958,regular,2,1958-09-19,USC,Oregon State,21,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,6bec10259c2bbf77a64ca3783c5b79f6456ce28610cbdfc74fea2343ac2f0faf
+cfbd,34336,1958,regular,2,1958-09-20,Arizona,Utah State,7,6,0,,Border,Skyline,fbs,fbs,major_college,major_college,1,126f7e970a80f1093cf72b1542de3009f0820f5b02b03fc0a8fdffa70cec18e8
+cfbd,34337,1958,regular,2,1958-09-20,Arizona State,Hawai'i,47,6,0,,Border,Independent DII,fbs,ii,major_college,lower_division,0,9799af6fb514c56d6b73dd0bba70524306b9957199da0b7ae8d6262547138389
+cfbd,34338,1958,regular,2,1958-09-20,Arkansas,Baylor,0,12,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,1b615cb5e42a55634e2b2f922138d188567a2d0a8494509575b0e2e58f7b5b33
+cfbd,34339,1958,regular,2,1958-09-20,Boston College,Scranton,48,0,0,,FBS Independents,,fbs,,major_college,unknown,0,872fe8d622037724e16ce59900086e60636e3de639095bf08c590aa833a1005f
+cfbd,34340,1958,regular,2,1958-09-20,Wichita State,Bowling Green,14,20,0,,Missouri Valley,Mid-American,fbs,fbs,major_college,major_college,1,385c8937dfd7da00bab9ce7fc3991c48194a93e99adf80ae5d5e902499011f28
+cfbd,34341,1958,regular,2,1958-09-20,BYU,Fresno State,29,7,0,,Skyline,California Collegiate Athletic,fbs,ii,major_college,lower_division,0,2b580abe0ad88144b510f43eb6d4dab0992c72e5c91437f3b19fd941af577cbd
+cfbd,34342,1958,regular,2,1958-09-20,Cincinnati,Dayton,14,0,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,8b2a19501c28caa6e5a31dcad26275f6c53e01f16d4c3c762a9b521c8d5234f8
+cfbd,34343,1958,regular,2,1958-09-20,Clemson,Virginia,20,15,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,75e167ca31a007593467d7d78095f66bb3b9f35957cc1e1274f041faa91cf7a3
+cfbd,34344,1958,regular,2,1958-09-20,Florida,Tulane,34,14,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,b5f1d8229d7b5b6e023085ac980ab453a11302efc139965e524db3b30ee0088e
+cfbd,34345,1958,regular,2,1958-09-20,Florida State,Furman,42,6,0,,FBS Independents,Southern,fbs,ii/iii,major_college,lower_division,0,4b9d6d0ff89149ae0adcc27f7577e119a6c69674a5e01b4132f94e20322ff752
+cfbd,34346,1958,regular,2,1958-09-20,Tulsa,Hardin Simmons,0,14,0,,Missouri Valley,Border,fbs,fbs,major_college,major_college,1,1962f9c7c0ba891f28a0a263abdcc066b16b5392e552ce36963edc312967387d
+cfbd,34347,1958,regular,2,1958-09-20,Iowa State,Drake,33,0,0,,Big 8,FBS Independents,fbs,fbs,major_college,major_college,1,d0ad96df908b737e120a5001155215a283a715d729bb3596a7bfc0fca0599a9d
+cfbd,34348,1958,regular,2,1958-09-20,Kansas State,Wyoming,17,14,0,,Big 8,Skyline,fbs,fbs,major_college,major_college,1,c9e609890d63674a7ba8a57d61dfde8956c6040a826b18773ad92b1ea31e0b5a
+cfbd,34349,1958,regular,2,1958-09-20,Kentucky,Georgia Tech,13,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,3e105a5a9971189904e8fe687cc72433d46d2566c56a1e9a981887d3e725a83e
+cfbd,34350,1958,regular,2,1958-09-20,Rice,LSU,6,26,0,,Southwest,SEC,fbs,fbs,major_college,major_college,1,ecb997dbf804379b1d44014eaf2cbb2134b8f29793b99c2b930cdaab4d63685d
+cfbd,34351,1958,regular,2,1958-09-20,Marquette,South Dakota State,18,7,0,,FBS Independents,North Central,fbs,ii/iii,major_college,lower_division,0,9ad2103caafc3166b7f03cfbd490a24431340cee32749e54cd67de9866692b3d
+cfbd,34352,1958,regular,2,1958-09-20,Memphis,Ole Miss,0,17,0,,FBS Independents,SEC,fbs,fbs,major_college,major_college,1,4dc6753afdce6b98c60e98971e8d93346d315a694e6270493391fdc37f2e1514
+cfbd,34353,1958,regular,2,1958-09-20,Nebraska,Penn State,14,7,0,,Big 8,FBS Independents,fbs,fbs,major_college,major_college,1,ddcf37342dceb7fb4eaa522115110d4439af759f6e7eb750f9d3f4fdcc83388f
+cfbd,34354,1958,regular,2,1958-09-20,New Mexico State,New Mexico,7,16,0,,Border,Skyline,fbs,fbs,major_college,major_college,1,bc43645abc5947b4f746c2622c2f10b059885f9fe8ef7223c46e254873f8c668
+cfbd,34355,1958,regular,2,1958-09-20,The Citadel,Newberry,0,16,0,,Southern,,fbs,,major_college,unknown,0,41c3b317e4174b657c12d4eec68118eee1cb99cb2c460c204d53e92b21a038b3
+cfbd,34356,1958,regular,2,1958-09-20,North Carolina,NC State,14,21,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,09c14dd9a76446bf06fecb9f5fbcc304c7ad10b89f73969b2826359f330b1d5e
+cfbd,34357,1958,regular,2,1958-09-20,North Texas,UTEP,26,8,0,,Missouri Valley,Border,fbs,fbs,major_college,major_college,1,77305a5060d1843036de0606a005336a41f10e7ffde54a790732021c2985e363
+cfbd,34358,1958,regular,2,1958-09-20,Oregon,Idaho,27,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,1fb5fb8c0441c50c9f9544b952114839cacdd119a12b198625ab9de5fcfb7544
+cfbd,34359,1958,regular,2,1958-09-20,California,Pacific,20,24,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,abb11717fd9fa090910d2648b48fb32ecc71459d087f6bfe48765c855e563466
+cfbd,34360,1958,regular,2,1958-09-20,UCLA,Pittsburgh,6,27,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,3cf8a7ec3f440de30b3a5c65051c4d36f9fbea1088b3447de6de2239c59464b1
+cfbd,34361,1958,regular,2,1958-09-20,South Carolina,Duke,8,0,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,0c62e883276a60e852d796cc8246eca2357ffa0e5487e62e8add23c5f20ecef8
+cfbd,34362,1958,regular,2,1958-09-20,Texas,Georgia,13,8,0,,Southwest,SEC,fbs,fbs,major_college,major_college,1,c69d5a61c72620a5b27e358c80cc8110c5323dc35f9a2c8fea6a74444f6af430
+cfbd,34363,1958,regular,2,1958-09-20,Kansas,TCU,0,42,0,,Big 8,Southwest,fbs,fbs,major_college,major_college,1,bb16e28c81d7f906d939e9a3e9dfa5b1da87b786b4abbee7911210265c7372ca
+cfbd,34364,1958,regular,2,1958-09-20,Texas Tech,Texas A&M,15,14,0,,FBS Independents,Southwest,fbs,fbs,major_college,major_college,1,04db0f4bbbe2656761a9bc9937c8ba915e5a4079c3e14814abc120f485981808
+cfbd,34365,1958,regular,2,1958-09-20,Utah,Montana,20,6,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,66f9004f23d106cd0e2c9a8a0544455c024ab995138e1c2f634fc64e49ecf88d
+cfbd,34366,1958,regular,2,1958-09-20,Missouri,Vanderbilt,8,12,0,,Big 8,SEC,fbs,fbs,major_college,major_college,1,e84cfef6654133e0fa7885911f447420f86198bad90966e1dbeecc6a25fb7d06
+cfbd,34367,1958,regular,2,1958-09-20,Villanova,West Chester,28,14,0,,FBS Independents,,fbs,,major_college,unknown,0,e896bb9cd9b71f979bb8b201a8589264a68ad8e2782b1e0605e8aec86b4d34a1
+cfbd,34368,1958,regular,2,1958-09-20,VMI,Morehead State,46,20,0,,Southern,OVC,fbs,ii/iii,major_college,lower_division,0,81883becc4be0abe0020eece7ac48bb822dbaaaf6e696f62305fd7bdfd2fb869
+cfbd,34369,1958,regular,2,1958-09-20,Virginia Tech,West Texas,28,12,0,,Southern,Border,fbs,fbs,major_college,major_college,1,cb562cfe9c98b53ddb2a9d77fb642d02fff5d5c4e012c6598a2f67ed8390ad25
+cfbd,34370,1958,regular,2,1958-09-20,Wake Forest,Maryland,34,0,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,118818b96ca34a838a267f8d06409e5689f09d7b43286023f35ba34e73973d39
+cfbd,34371,1958,regular,2,1958-09-20,Washington,San José State,14,6,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,aca4031370f31920ca87d8884ec716927e7b025fa40f88436e4c57828c1a9506
+cfbd,34372,1958,regular,2,1958-09-20,Washington State,Stanford,40,6,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,5bde9f66acf6dd0eebe6ff097940f48aeabd2ec94acd0fe2633befa399c1edb5
+cfbd,34373,1958,regular,2,1958-09-20,West Virginia,Richmond,66,22,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d09405fe352a6429a8df0365b4adf0b16f474a3cea6a236c6c4859859b56bdab
+cfbd,34374,1958,regular,3,1958-09-26,Detroit Mercy,Air Force,6,37,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,9bb450435d8283310449a6b5442d39a86b6e6ee118b25c8e28976e28e9fab21b
+cfbd,34375,1958,regular,3,1958-09-26,Utah State,Denver,8,20,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,9c57e201a51668e9a409a4ba54acb3999f145db0dc8983bf9c7b1909e0be8edb
+cfbd,34376,1958,regular,3,1958-09-26,Georgia Tech,Florida State,17,3,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,82095441a617d262423b59673ed61e4b44e11195f737a5fd35119b969416ed54
+cfbd,34377,1958,regular,3,1958-09-26,New Mexico State,University of Mexico,28,14,0,,Border,,fbs,,major_college,unknown,0,aaf06212e6012e5894fc45433f019a85388d093ad6304a7703912e71997806f4
+cfbd,34378,1958,regular,3,1958-09-26,Tulane,Texas,20,21,0,,SEC,Southwest,fbs,fbs,major_college,major_college,1,d2a71e7c5f35de54c2a7b7d17da56a5b6dc3613e538ba4e2300503cce0a701ae
+cfbd,34379,1958,regular,3,1958-09-26,Miami,Wisconsin,0,20,0,,FBS Independents,Big Ten,fbs,fbs,major_college,major_college,1,de51095dce52ceecd3f4fffdcdb27c9da060d24b17a9ec228360081f100a0cde
+cfbd,34380,1958,regular,3,1958-09-27,Army,South Carolina,45,8,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,f1edc2ecf51f03157cfdedb5fa18b1052096bd394b3e1a305db2650cdb7fd8f9
+cfbd,34381,1958,regular,3,1958-09-27,Auburn,Tennessee,13,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,a6c3facfbdeff3b5b926acd5b28542b16ec1bac9bb8c064ca9b7ebbda1c462d4
+cfbd,34382,1958,regular,3,1958-09-27,Baylor,Hardin Simmons,14,7,0,,Southwest,Border,fbs,fbs,major_college,major_college,1,b5d205a00455988d4fcbf213358a5e31626141a7cba855c01846bf92c7069927
+cfbd,34383,1958,regular,3,1958-09-27,Massachusetts,Boston University,14,28,0,,Yankee,FBS Independents,fcs,fbs,lower_division,major_college,0,8631ccf4e588e4b9e4b279e029756b0645fb5c5fb9d21c534fb28a67a2ada8e1
+cfbd,34384,1958,regular,3,1958-09-27,Utah,BYU,7,14,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,1f266f3a5f3bb3b86f3692728aeccead3c1822d978161c37ee4c383e312a4a35
+cfbd,34385,1958,regular,3,1958-09-27,Columbia,Brown,0,22,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,368d412fc28ec7075b142abf35757dac49bac0878f85f1780c99d415757b463f
+cfbd,34386,1958,regular,3,1958-09-27,Harvard,Buffalo,3,6,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,8d12da758d854e459c77d1f03735d17e2a6ebf7b5af167da89028e434dae33a3
+cfbd,34387,1958,regular,3,1958-09-27,Clemson,North Carolina,26,21,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,1ec6d3bf6bb483a42636cbee21f5fc11577e467d907bb250c3c535f90ad66776
+cfbd,34388,1958,regular,3,1958-09-27,Colorado,Kansas State,13,3,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,7da164e46ef9672a8427afef7cb100af17ddfeaa899d2df1c9d0a85cc424bb3e
+cfbd,34389,1958,regular,3,1958-09-27,Drake,Colorado State,0,21,0,,FBS Independents,Skyline,fbs,fbs,major_college,major_college,1,55635f74e1e8c11a8a16132030f40acd66dc1e41bc6604442ecce08525ecb916
+cfbd,34390,1958,regular,3,1958-09-27,Cornell,Colgate,13,0,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,39261c0dfdc9b1d3ea5d98d8d64e75fb0662ea34b64edf4e697853d53f43a35a
+cfbd,34391,1958,regular,3,1958-09-27,Dartmouth,Lafayette,20,0,0,,Ivy,College Division Independents,fbs,ii/iii,major_college,lower_division,0,c759738d27efc1eac7031aaf39655a37f8dcce79f38bbe13ffc4df749605f55b
+cfbd,34392,1958,regular,3,1958-09-27,Dayton,Richmond,13,12,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,9856d0fc0083d3756d59b5dae19bd03643841d99306ea22e701dfadb5ada0dcf
+cfbd,34393,1958,regular,3,1958-09-27,San José State,Hawai'i,6,8,0,,FBS Independents,Independent DII,fbs,ii,major_college,lower_division,0,8edfc39e1551ccc7f98f78e8c637365467de267972df3c2dfc1c958f47074159
+cfbd,34394,1958,regular,3,1958-09-27,Houston,Texas A&M,39,7,0,,Missouri Valley,Southwest,fbs,fbs,major_college,major_college,1,0ecb203b902bec23d63749dca6f610acfc1e9b09af97d6746da7275f9a6b472b
+cfbd,34395,1958,regular,3,1958-09-27,Iowa,TCU,17,0,0,,Big Ten,Southwest,fbs,fbs,major_college,major_college,1,331510ceac80c7e0519461d025f257947c69e136af3b0c1ed0f28d57223ec16b
+cfbd,34396,1958,regular,3,1958-09-27,Arizona,Iowa State,0,14,0,,Border,Big 8,fbs,fbs,major_college,major_college,1,11a668212f51a13a6a5444d596451ab5da8e362431c8ed0445cd2587a4c9b762
+cfbd,34397,1958,regular,3,1958-09-27,Alabama,LSU,3,13,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,c525236eb892a2944db6f265711e29b7051c780ca32da8f432e2b4f07e71b99e
+cfbd,34398,1958,regular,3,1958-09-27,NC State,Maryland,6,21,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,4420c60181fe49284c8aeebd072029d6f622383d084c82af7e9ce5faa75fa0e1
+cfbd,34399,1958,regular,3,1958-09-27,Michigan,USC,20,19,0,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,563236a5a41f9ac8b62668690aef8b91436f3ff90349f05bda10b463e26625af
+cfbd,34400,1958,regular,3,1958-09-27,Michigan State,California,32,12,0,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,cc91db5fd7191447cb3b94c120db0b20f06805dce966d819130c6d536773968b
+cfbd,34401,1958,regular,3,1958-09-27,Ole Miss,Kentucky,27,6,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,8ff0e52176ac5035b97b17569526d8bb6f41fe4d3ca07417ea59264aed8f521d
+cfbd,34402,1958,regular,3,1958-09-27,Florida,Mississippi State,7,14,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,b310b98147e946c92f8a58f759324ab4333c89c9c055095b86bcc2d43069130a
+cfbd,34403,1958,regular,3,1958-09-27,Missouri,Idaho,14,10,0,,Big 8,Pacific,fbs,fbs,major_college,major_college,1,58e686afd50c21ad254320d3216fdf13ffc5e840e0e57419684a1ee4fe85644a
+cfbd,34404,1958,regular,3,1958-09-27,Navy,William & Mary,14,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,f9d6c63338a22887f944d8538012e9fecf446ba1d5ee2a1bd68d10f80395a8a6
+cfbd,34405,1958,regular,3,1958-09-27,Northwestern,Washington State,29,28,0,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,81e013cdaf1d1246735a09a8ba5b184319a538d50fbce442c9107196d016e86b
+cfbd,34406,1958,regular,3,1958-09-27,Notre Dame,Indiana,18,0,0,,FBS Independents,Big Ten,fbs,fbs,major_college,major_college,1,32b52fc8ac8491a1e94337f53bbb72936f96ef5ebc4d48641ff40ebece874a98
+cfbd,34407,1958,regular,3,1958-09-27,Ohio State,SMU,23,20,0,,Big Ten,Southwest,fbs,fbs,major_college,major_college,1,de022e3baa18d28e243dd3b75d3e0800fae4bc41b3a80e87d26842401adccc6f
+cfbd,34408,1958,regular,3,1958-09-27,Oklahoma,West Virginia,47,14,0,,Big 8,Southern,fbs,fbs,major_college,major_college,1,be5112f494d81e4b79f4dba22cd8f1d772e89c66deb6966cf22fae084b24313b
+cfbd,34409,1958,regular,3,1958-09-27,Oklahoma State,North Texas,21,14,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,b1cf95486ae1983cd43c7a0fbfc2549566c701912b0edf2ff52e666638045618
+cfbd,34410,1958,regular,3,1958-09-27,Oregon State,Kansas,12,0,0,,Pacific,Big 8,fbs,fbs,major_college,major_college,1,d37800faa5fe5fed904326a96a1c30d8b936e084d5124a9746856681c08700a6
+cfbd,34411,1958,regular,3,1958-09-27,Pacific,Arizona State,34,16,0,,FBS Independents,Border,fbs,fbs,major_college,major_college,1,bae01061fb4e0f34c418c66afaf419a82353d339bfadf5fdc2f17a2d7a391b77
+cfbd,34412,1958,regular,3,1958-09-27,Pennsylvania,Penn State,0,43,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,513c9a15056e2620dd63dccb56a56d76b9b4084184aba11432faf23d5256eb47
+cfbd,34413,1958,regular,3,1958-09-27,Pittsburgh,Holy Cross,17,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,8a2ae5cb31170fd877b8bb75b83a0f626c64d4bf776019c43697129a21a6ee21
+cfbd,34414,1958,regular,3,1958-09-27,Purdue,Nebraska,28,0,0,,Big Ten,Big 8,fbs,fbs,major_college,major_college,1,72fc41b508f3af783010402465d013cde2ad8925e9af5a8e964238ad5185349f
+cfbd,34415,1958,regular,3,1958-09-27,Stanford,Rice,7,30,0,,Pacific,Southwest,fbs,fbs,major_college,major_college,1,fce393a1a3f26c73ff078dbb683e0b7c542312fe9c747ca22ff5eb256b01b94e
+cfbd,34416,1958,regular,3,1958-09-27,Princeton,Rutgers,0,28,0,,Ivy,Middle Atlantic University,fbs,fbs,major_college,major_college,1,6b9c5357d296cd8d836784b0cecb9600414d2d859f2c633454f45c3c66e9d0e9
+cfbd,34417,1958,regular,3,1958-09-27,Syracuse,Boston College,24,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,01102bff0c0ca3af1acf887629ded6422dee9f42c894c568267604efb0ba0568
+cfbd,34418,1958,regular,3,1958-09-27,Texas Tech,West Texas,32,7,0,,FBS Independents,Border,fbs,fbs,major_college,major_college,1,a02f1999725803aa7c9816d465d4eae4845a4d835cf885c5ba2948756f148a11
+cfbd,34419,1958,regular,3,1958-09-27,UTEP,New Mexico,15,6,0,,Border,Skyline,fbs,fbs,major_college,major_college,1,d2a5b8769173486250208820f2cd8ebf9c1847b37436e12511de63b6f426ea7e
+cfbd,34420,1958,regular,3,1958-09-27,Arkansas,Tulsa,14,27,0,,Southwest,Missouri Valley,fbs,fbs,major_college,major_college,1,d06320640495488fc39d1e7e74c688a33830fda0d7cb34ef93079afe10ae079d
+cfbd,34421,1958,regular,3,1958-09-27,Illinois,UCLA,14,18,0,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,732883ab3070b4a83fdf7cf24de9b9ef3176a1910aec6d019f52674b71741206
+cfbd,34422,1958,regular,3,1958-09-27,Vanderbilt,Georgia,21,14,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,73a58bc235fd5cdac81022b10f2e6e3567206f6f9f97f45bd08be451eb5aba78
+cfbd,34423,1958,regular,3,1958-09-27,Virginia,Duke,15,12,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,c909ec63b4a5f79869e9698c37358dea3d2952b51994dd5b970ba8a9cfa2f1e4
+cfbd,34424,1958,regular,3,1958-09-27,Villanova,VMI,6,33,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,dbf866344e2b06c8443d48c7c039e672fe711342f555c7d435d7e56256165c94
+cfbd,34425,1958,regular,3,1958-09-27,Wake Forest,Virginia Tech,13,6,0,,ACC,Southern,fbs,fbs,major_college,major_college,1,d84bc06d7974d26dfb157ce4fa1a43a5db42291be5da22182a18e21bf8e73910
+cfbd,34426,1958,regular,3,1958-09-27,Washington,Minnesota,24,21,0,,Pacific,Big Ten,fbs,fbs,major_college,major_college,1,23de71edde8a676f6aa2bb26631032b3e72572bfc12cb3706349e0e4f77e1615
+cfbd,34427,1958,regular,3,1958-09-27,Wichita State,Cincinnati,16,16,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,3dbcd97808b230b93e230d020b0a4edc8a4b537ad46a8e9bf1e868992f06b47e
+cfbd,34428,1958,regular,3,1958-09-27,Wyoming,Montana,21,14,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,a3e55ae1714df983f6ff18f10dc815c6602d956588f9bed980761559d5a1912f
+cfbd,34429,1958,regular,3,1958-09-27,Yale,UConn,8,6,0,,Ivy,Yankee,fbs,fcs,major_college,lower_division,0,23b5574f776796f2356e5390260656a87557648e5b475637fc5585081d5fedd8
+cfbd,34430,1958,regular,4,1958-10-03,Detroit Mercy,Quantico Marines,26,13,0,,FBS Independents,,fbs,,major_college,unknown,0,b2a0a2427fd99b4d8fd4659d9e71183830e1dd8acd52013fcfd4bac2ab30dd51
+cfbd,34431,1958,regular,4,1958-10-03,George Washington,Furman,11,8,0,,Southern,Southern,fbs,ii/iii,major_college,lower_division,0,83bb2dec5da42c137273405b6b18f33fd7dfc603b9f50d20e6ecb03ab466ac1c
+cfbd,34432,1958,regular,4,1958-10-03,USC,North Carolina,7,8,0,,Pacific,ACC,fbs,fbs,major_college,major_college,1,ed2d5009355b18fd9db234a158b32b0caaf364b828b75265cec21a27b285b0cb
+cfbd,34433,1958,regular,4,1958-10-04,UTEP,Abilene Christian,6,14,0,,Border,College Division Independents,fbs,ii/iii,major_college,lower_division,0,84b009a4b10a542a64ec163e5834218fb235e5c3b74b6a5ba21091d054ca126d
+cfbd,34434,1958,regular,4,1958-10-04,Air Force,Iowa,13,13,0,,FBS Independents,Big Ten,fbs,fbs,major_college,major_college,1,d86a0daf0fb610423ed6fbe0eceba6470972552d015d841d61e0cfe80570d557
+cfbd,34435,1958,regular,4,1958-10-04,Arizona State,West Texas,16,13,0,,Border,Border,fbs,fbs,major_college,major_college,1,07a5e7f87aa7831e06e8bb0fe48d027ee8ff641377c9f879911390998865a34c
+cfbd,34436,1958,regular,4,1958-10-04,Army,Penn State,26,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,f812c521e8fdbde3e63f02a4d0a954e3d3abbce44901c52db3e896eceb9c1514
+cfbd,34437,1958,regular,4,1958-10-04,Auburn,Chattanooga,30,8,0,,SEC,College Division Independents,fbs,ii/iii,major_college,lower_division,0,4e7a91f478b3097eafb0108fe06fd642c48dd958678f2b1ebfa40f921bb87c40
+cfbd,34438,1958,regular,4,1958-10-04,Dayton,Bowling Green,0,25,0,,FBS Independents,Mid-American,fbs,fbs,major_college,major_college,1,8615f2ecd068d0cc8b17730e85cbd6b1b26f92e2afa33aab2a83e6f8021bef37
+cfbd,34439,1958,regular,4,1958-10-04,Brown,Yale,35,29,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,1a53ebc6376f3d6a931e1acf161b85a498ad13ab7e59699fe7b8bcd339a7c2bf
+cfbd,34440,1958,regular,4,1958-10-04,California,Washington State,34,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,8a09fd8f1307566ef3c023c47c959b6243e1e10697e255ad802dc53e8660a1e9
+cfbd,34441,1958,regular,4,1958-10-04,Maryland,Clemson,0,8,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,9802252e1110d32760932f006c0c4a8cb4ec4c91ceeb85755f1267629292dea6
+cfbd,34442,1958,regular,4,1958-10-04,Kansas,Colorado,0,31,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,d7bc0d7f4be983b9c926ffad6c0b9d5273f68ae0c44c8508128b9889ab1ebaf3
+cfbd,34443,1958,regular,4,1958-10-04,Colorado State,BYU,32,6,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,61252051c46ed0dc5eb019e857f175678a23a1abb2fafb16e519a6e1ee9db367
+cfbd,34444,1958,regular,4,1958-10-04,Cornell,Harvard,21,14,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,e7de27a950e754fbae52877b558da8f51a6fdc84d9ce40bfa9a5881142e7d61b
+cfbd,34445,1958,regular,4,1958-10-04,Dartmouth,Pennsylvania,13,12,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,55fe6dd5a1dbff823e775840f898af3c9735ffd10d9130273719663752c45c42
+cfbd,34446,1958,regular,4,1958-10-04,The Citadel,Davidson,6,8,0,,Southern,Southern,fbs,ii/iii,major_college,lower_division,0,f1445011025841100704a470d7c65317a904a53fb3e452ac9f257e64b1168dd4
+cfbd,34447,1958,regular,4,1958-10-04,Duke,Illinois,15,13,0,,ACC,Big Ten,fbs,fbs,major_college,major_college,1,20ea01e8c54d815fd1e49625b154ec9cc73949ac7227ef0bafdb36f8380889b1
+cfbd,34448,1958,regular,4,1958-10-04,Florida State,Wake Forest,27,24,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,3fb1bc6006231307d76853024fcfb0661f5ea69001bca92a1d2ea2ed1c67e15d
+cfbd,34449,1958,regular,4,1958-10-04,Georgia Tech,Tulane,14,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,837457d40b878017b1dcf353fcfdd3b01800bce51339291ad6924ace7b764397
+cfbd,34450,1958,regular,4,1958-10-04,Holy Cross,Syracuse,14,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,315624abff17b327d8728ade9ab0041ff61c809d730868e00f5e2b333901faf1
+cfbd,34451,1958,regular,4,1958-10-04,Cincinnati,Houston,13,34,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,e287b49f5d096c67abf959e33c486e8e859c91c5732f28738d12eea7b1515e56
+cfbd,34452,1958,regular,4,1958-10-04,Utah,Idaho,0,20,0,,Skyline,Pacific,fbs,fbs,major_college,major_college,1,c2a33c093ff9bbcbfd86fda319270ec4841ea9ff83ee48f6b320ca52a96eec17
+cfbd,34453,1958,regular,4,1958-10-04,Indiana,West Virginia,13,12,0,,Big Ten,Southern,fbs,fbs,major_college,major_college,1,54854ef476bb197cdc95f1f3b04e5acc8955d8484d270d40a40222ec487b37eb
+cfbd,34454,1958,regular,4,1958-10-04,LSU,Hardin Simmons,20,6,0,,SEC,Border,fbs,fbs,major_college,major_college,1,d981f55d6c80286936e4e0213a899718627085559072279111c92fa19232a09e
+cfbd,34455,1958,regular,4,1958-10-04,Baylor,Miami,8,14,0,,Southwest,FBS Independents,fbs,fbs,major_college,major_college,1,85b13cd59b9316045785c1826493813b035ce2da1d4f37df223329783a97feeb
+cfbd,34456,1958,regular,4,1958-10-04,Michigan,Michigan State,12,12,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,0b234b845a41a4666ba79956609b5cc93dceed402543ae099fbf0d8a4bce9a8c
+cfbd,34457,1958,regular,4,1958-10-04,Trinity (Texas),Ole Miss,0,21,0,,,SEC,,fbs,unknown,major_college,0,1ea54513e7c380387cf7a8366be7ec2f3aa02e86e37a2bea163bbc89947c51e0
+cfbd,34458,1958,regular,4,1958-10-04,Boston University,Navy,14,28,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,986307963304679176101f5701ae6d45d102ca13dd651584b39d3192c1d734f8
+cfbd,34459,1958,regular,4,1958-10-04,Nebraska,Iowa State,7,6,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,80b442ef6968d3bee8e07f687b49ac052431582347fe906aaf7e8dc00bd18f9a
+cfbd,34460,1958,regular,4,1958-10-04,New Mexico,Montana,44,16,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,5adcffeef4aea1c6aaa674e427e9a50f59202da46adb4efd83f862bef12b4ef4
+cfbd,34461,1958,regular,4,1958-10-04,Virginia,NC State,14,26,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,7773d46a9c21823d97e853bfa8ac8ff6d4392bf583ee43103acfc8a2710fc17a
+cfbd,34462,1958,regular,4,1958-10-04,North Texas,New Mexico State,43,12,0,,Missouri Valley,Border,fbs,fbs,major_college,major_college,1,aba9678506d42704b0e360a262c42d5cb14d60fd94569caa56bf56cf5c47fe45
+cfbd,34463,1958,regular,4,1958-10-04,Northern Iowa,Drake,20,16,0,,North Central,FBS Independents,ii/iii,fbs,lower_division,major_college,0,fdc1270f446ac8810b7cdfeda917d63ae25b509ea2c191632e4ef456e7fc5d64
+cfbd,34464,1958,regular,4,1958-10-04,Northwestern,Stanford,28,0,0,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,a1ed2aed40237f330ab1919517e4427c8b2c9a4adc898c5d0c48cfd9a9d082e4
+cfbd,34465,1958,regular,4,1958-10-04,SMU,Notre Dame,6,14,0,,Southwest,FBS Independents,fbs,fbs,major_college,major_college,1,a1da88236a1acc3915e7f283061642f843822e10db63657215a0d7b421a6f817
+cfbd,34466,1958,regular,4,1958-10-04,Ohio State,Washington,12,7,0,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,eb90a58c702d0d05e40910573d341f5fd0b6fed46cfd6fb8acbb57ff7011ea5c
+cfbd,34467,1958,regular,4,1958-10-04,Oklahoma,Oregon,6,0,0,,Big 8,Pacific,fbs,fbs,major_college,major_college,1,0e4762d9fe0005c81500e9b6d5fbda1523dacc2fad691b184ff804e61fd9d838
+cfbd,34468,1958,regular,4,1958-10-04,Wichita State,Oklahoma State,12,43,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,fa2d251799b84e6462c4b90b62cd3c7a05821aa2752e59c38284edd231094ecb
+cfbd,34469,1958,regular,4,1958-10-04,Oregon State,UCLA,14,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,b2693341ef24310141732bd1458582f219f475d443d59e85d37c5665ee574a59
+cfbd,34470,1958,regular,4,1958-10-04,Minnesota,Pittsburgh,7,13,0,,Big Ten,FBS Independents,fbs,fbs,major_college,major_college,1,b0d3245baea288e4e8b020e639db43359481f0a6586eb00d41074ab09501ceb0
+cfbd,34471,1958,regular,4,1958-10-04,Princeton,Columbia,43,8,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,c626397950ad58e90c35c921c3a814caad10912c3bb4e99f5403f26b1dab9ab9
+cfbd,34472,1958,regular,4,1958-10-04,Rice,Purdue,0,24,0,,Southwest,Big Ten,fbs,fbs,major_college,major_college,1,881885d038f021eaa9189aef277936b686c1e5faadc9490679bd0d2dcfe729e5
+cfbd,34473,1958,regular,4,1958-10-04,Colgate,Rutgers,7,21,0,,FBS Independents,Middle Atlantic University,fbs,fbs,major_college,major_college,1,107adbd9381096023ce99a3160657396abea0be4dad015c7e9587353fef766dc
+cfbd,34474,1958,regular,4,1958-10-04,Georgia,South Carolina,14,24,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,3270251f1ecf3f3c4939c8ee243b51a53939c96c8958bae1b315673cb4bdcc77
+cfbd,34475,1958,regular,4,1958-10-04,Tennessee,Mississippi State,13,8,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,2cf71d794e5e526955c0b56636d3fc4701da7365eb69a7e964ee353bae980dbc
+cfbd,34476,1958,regular,4,1958-10-04,Texas,Texas Tech,12,7,0,,Southwest,FBS Independents,fbs,fbs,major_college,major_college,1,e56250cdafbf7abe6d66ab247b8ee1a70db229c6c5900030a3df8986900c963f
+cfbd,34477,1958,regular,4,1958-10-04,Texas A&M,Missouri,12,0,0,,Southwest,Big 8,fbs,fbs,major_college,major_college,1,35cc0e469446ae3440874f43807c8ade6e8a02ae8d538bee3e60a110b143eb89
+cfbd,34478,1958,regular,4,1958-10-04,TCU,Arkansas,12,7,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,f8f0f108e934ff313bc832d3232c05a289b077d56df183a22c3710d3f7c43ebe
+cfbd,34479,1958,regular,4,1958-10-04,Tulsa,Arizona,34,0,0,,Missouri Valley,Border,fbs,fbs,major_college,major_college,1,8d160be4f587d4b5899589f34f6cb05779263212da3f59ef55e09954baf31edf
+cfbd,34480,1958,regular,4,1958-10-04,Kansas State,Utah State,13,20,0,,Big 8,Skyline,fbs,fbs,major_college,major_college,1,9f24685d39367d3c35518a3009004b2a48d995b6b7bf9e86805b46a327a85ace
+cfbd,34481,1958,regular,4,1958-10-04,Vanderbilt,Alabama,0,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,763fb806829a7431a9dc2d2c0ebea4563e758f46aa7c66228d309eceb44b66f6
+cfbd,34482,1958,regular,4,1958-10-04,Boston College,Villanova,19,21,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,1a484e41bdad3ef64ce3a76e95b454e3480bf5d727c124d1e19f3882b9f8303e
+cfbd,34483,1958,regular,4,1958-10-04,VMI,Richmond,12,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,20d0e1811916f969fe1887242b318bb5cf46521cffcbaf0ad59588d025d8cd35
+cfbd,34484,1958,regular,4,1958-10-04,Virginia Tech,William & Mary,27,15,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,14686665fd39efe7be3d7419d1454d3c153da3b9709e63c90be94e76059cddbe
+cfbd,34485,1958,regular,4,1958-10-04,Wisconsin,Marquette,50,0,0,,Big Ten,FBS Independents,fbs,fbs,major_college,major_college,1,93b77ec0161b4f0dae18aa26e8ab9d284b7fb6d930b97cd71c0ecbd5ae9330b2
+cfbd,34486,1958,regular,4,1958-10-04,Wyoming,Denver,15,12,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,89e9cb449fc843e375b706195803cd8a46c217d929b0ae2a57f572fe5355fb62
+cfbd,34487,1958,regular,5,1958-10-10,Denver,Montana,29,0,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,ce628ddb9a86abade6b2193aef1c891550cea172441ed686c83dae0cb598d4da
+cfbd,34488,1958,regular,5,1958-10-10,UCLA,Florida,14,21,0,,Pacific,SEC,fbs,fbs,major_college,major_college,1,f392f30e6ef0e9491cb4fb7da6635de1b20377dfdbd1671aeaa60d175cb9c12e
+cfbd,34489,1958,regular,5,1958-10-10,Miami,LSU,0,41,0,,FBS Independents,SEC,fbs,fbs,major_college,major_college,1,ddf45290f2e23379fa29b8095fe6224e0f3698a8986e3b18d97c297198e585b4
+cfbd,34490,1958,regular,5,1958-10-10,Wofford,The Citadel,18,6,0,,,Southern,,fbs,unknown,major_college,0,442c2347fe9b7052d4258af2641056a91b2785d26ed96c99a724e9c5351b20f0
+cfbd,34491,1958,regular,5,1958-10-11,Air Force,Colorado State,36,6,0,,FBS Independents,Skyline,fbs,fbs,major_college,major_college,1,dda6a9b8c696e5bb16e0e8cde6ae2c7bcde368be0c0ac269ec5b5a29ee3a038f
+cfbd,34492,1958,regular,5,1958-10-11,Alabama,Furman,29,6,0,,SEC,Southern,fbs,ii/iii,major_college,lower_division,0,fe426f65a5cacb43acb07f7a83bf8c6ca6b51d6e3437ea7b3cccea0080a6f994
+cfbd,34493,1958,regular,5,1958-10-11,Notre Dame,Army,2,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,d2c9ebc65f43510fa6f8c3e29e57af2e3e3739a1fe71e50d6ab0c4483df9c7a8
+cfbd,34494,1958,regular,5,1958-10-11,Kentucky,Auburn,0,8,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,2eac1a1b5eb8d26e35c1460fcb4d32e01419e60faf1756d60e50dbe099be40e0
+cfbd,34495,1958,regular,5,1958-10-11,West Virginia,Boston University,30,36,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,00647635f8ad5bfab5533f586d5baad0a168618ae05246684a99161f000714fa
+cfbd,34496,1958,regular,5,1958-10-11,San José State,Cal Poly,6,10,0,,FBS Independents,California Collegiate Athletic,fbs,ii/iii,major_college,lower_division,0,ac48474bfdc199e9395d84ac072c1215bc572f1ddca01ea84917de6373f0092b
+cfbd,34497,1958,regular,5,1958-10-11,California,Utah,36,21,0,,Pacific,Skyline,fbs,fbs,major_college,major_college,1,e3114cf1e39e187f2a3f1829a72cc11a9a666d1a7297b08676787bb69da94331
+cfbd,34498,1958,regular,5,1958-10-11,Cincinnati,Xavier,14,8,0,,Missouri Valley,,fbs,,major_college,unknown,0,118f24758b598d9d07fd90a2d0a1904d035b9606f7ab9964403a6d18f3308088
+cfbd,34499,1958,regular,5,1958-10-11,Vanderbilt,Clemson,7,12,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,e9045b09d61288b8876eabd72816b3141cfc91b7c455b54f97fd66f35877daa3
+cfbd,34500,1958,regular,5,1958-10-11,Bucknell,Colgate,0,7,0,,Middle Atlantic University,FBS Independents,ii/iii,fbs,lower_division,major_college,0,a1a260b2c3a34bd723d50a3c696f6722948f11b0c008b562303f126feaa7deb3
+cfbd,34501,1958,regular,5,1958-10-11,Arizona,Colorado,12,65,0,,Border,Big 8,fbs,fbs,major_college,major_college,1,315e10f99dece478310c2b0c655982cc23cb63ba9972f5c863907d9837242302
+cfbd,34502,1958,regular,5,1958-10-11,Columbia,Yale,13,0,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,3837528ac2339029ed441b1515cb440d397fd92092e190c75f2fb4b195fd9775
+cfbd,34503,1958,regular,5,1958-10-11,Brown,Dartmouth,0,20,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,bc85a3a4bbb5e78d5d477f0756e9edbc01bba80e7126af989e8a3c9632ffab80
+cfbd,34504,1958,regular,5,1958-10-11,Presbyterian,Davidson,6,7,0,,,Southern,,ii/iii,unknown,lower_division,0,59084b47b7e1d277068f60c981a616d10523594f7cd74903cac6d2cab0ec3449
+cfbd,34505,1958,regular,5,1958-10-11,Duke,Baylor,12,7,0,,ACC,Southwest,fbs,fbs,major_college,major_college,1,e090e556d82707fa9228295e358a68ac520f362be858cc19cf58594844b5ce0e
+cfbd,34506,1958,regular,5,1958-10-11,Florida State,Georgia,13,28,0,,FBS Independents,SEC,fbs,fbs,major_college,major_college,1,67e2ed5547bd55dfea299923f228ab6811ed6cedaae3e06e26fa22b468c9d0f4
+cfbd,34507,1958,regular,5,1958-10-11,Georgia Tech,Tennessee,21,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,447846a76daaa84ee4f75e85fc956a5a95586db7c57d57f090697bb55a082db5
+cfbd,34508,1958,regular,5,1958-10-11,Arizona State,Hardin Simmons,6,14,0,,Border,Border,fbs,fbs,major_college,major_college,1,38de1d51fa8bd16872c841ebf431df75c33179183ad0e597a3e44e7c34e51f6d
+cfbd,34509,1958,regular,5,1958-10-11,Harvard,Lehigh,20,0,0,,Ivy,Middle Atlantic University,fbs,ii/iii,major_college,lower_division,0,583d6c351a75da1940cb8f5e58c5cd895a4b7589e3d796973f98da180ff1e88e
+cfbd,34510,1958,regular,5,1958-10-11,Houston,Wichita State,44,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,aa85ab0b060deda221511c5c030d51fdeaa4bb2ee1ea5bdc639bd7e97e149a18
+cfbd,34511,1958,regular,5,1958-10-11,Iowa,Indiana,34,13,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,ca334803ae73605e706cec3a9d598101ee5bbbee62dd39c815043d066b54c865
+cfbd,34512,1958,regular,5,1958-10-11,Iowa State,Kansas,0,7,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,c14ad63a7a0c9f294cae0aa78a480c0c847728eb5f324285345bc4435870fe86
+cfbd,34513,1958,regular,5,1958-10-11,Nebraska,Kansas State,6,23,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,5a2c0c2d527829b3f52ca3ec5ce2ec192be7fdecde746e424e916783a745aa94
+cfbd,34514,1958,regular,5,1958-10-11,Michigan State,Pittsburgh,22,8,0,,Big Ten,FBS Independents,fbs,fbs,major_college,major_college,1,aca165c1d10abf48862c53e59efb012f6ba70c1d1af654d308f698a277bed5fd
+cfbd,34515,1958,regular,5,1958-10-11,Tulane,Ole Miss,8,19,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,59adda10310e5afd0ff8205b039444630c594ebe85248d986598101adc478e15
+cfbd,34516,1958,regular,5,1958-10-11,Mississippi State,Memphis,28,6,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,c299e696b1c3fd021730bc9628a6c9d5bcc4b75fdcd8a7156dcc0ec2e962a01f
+cfbd,34517,1958,regular,5,1958-10-11,Michigan,Navy,14,20,0,,Big Ten,FBS Independents,fbs,fbs,major_college,major_college,1,e10d6e5ec2efe7db7b785602a6d4bea59309af795f31b671732b37ac1ab3da10
+cfbd,34518,1958,regular,5,1958-10-11,New Mexico,Utah State,34,14,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,edde903cfe79e9228557f53c70889009eab6e709dbd1b9628eca08d64fd581fb
+cfbd,34519,1958,regular,5,1958-10-11,Western Colorado,New Mexico State,24,27,0,,,Border,,fbs,unknown,major_college,0,dea231c018f9f6435e06b63b3aa98032f2ae7245d70f54fe5f29077204e0b162
+cfbd,34520,1958,regular,5,1958-10-11,North Carolina,South Carolina,6,0,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,8c75ccb5a9d871b9ff429727467bf433353e5070c4b08b79de9ea1b20c83f29a
+cfbd,34521,1958,regular,5,1958-10-11,Drake,North Texas,0,42,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,6efde9603a80deb1b30edd5a48dd1c1533f5b18d836134cb777f20074c3512f8
+cfbd,34522,1958,regular,5,1958-10-11,Minnesota,Northwestern,3,7,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,288c1ad79be24dad0796a7a80101baaf6a39f0b368a6ce2faa71c6db6bef883e
+cfbd,34523,1958,regular,5,1958-10-11,Dayton,Ohio,8,27,0,,FBS Independents,Mid-American,fbs,fbs,major_college,major_college,1,d8ff98bccceeab7a2ccd013a1e0046d11204bb703b7e902b52695ce084fed8c2
+cfbd,34524,1958,regular,5,1958-10-11,Illinois,Ohio State,13,19,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,f503b74a09c41a2bb75e5d272f7580a80cb7423a270d1ae7680f1c61f7d2e259
+cfbd,34525,1958,regular,5,1958-10-11,Oregon,USC,25,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,4592a550a766cece9df3c27fb8f74a75d5b564b253f8159eef59acebc7249081
+cfbd,34526,1958,regular,5,1958-10-11,Pacific,BYU,26,8,0,,FBS Independents,Skyline,fbs,fbs,major_college,major_college,1,0d5d936af163041668452654209b3e8a250a785eb29d54b729955936e5d49adc
+cfbd,34527,1958,regular,5,1958-10-11,Penn State,Marquette,40,8,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,fb70a73ebf814b257cd3ffd429846ef120696f4fb81e167202f1734c02ef9b47
+cfbd,34528,1958,regular,5,1958-10-11,Pennsylvania,Princeton,14,20,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,d05cd4aa563b68c8026fe57cba0b8f3c5ee5a4f610f013c42280a43cb143ebbe
+cfbd,34529,1958,regular,5,1958-10-11,Arkansas,Rice,0,24,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,a4e81a65e54c2b3af7d15c1ad276019457b156e4f3dcd3c9dfa699a93eaab7ad
+cfbd,34530,1958,regular,5,1958-10-11,Rutgers,Richmond,23,12,0,,Middle Atlantic University,Southern,fbs,fbs,major_college,major_college,1,7b2821481b27db1fac8804f3a3a7ccab4c2a53285ac1ea30103c28a5d528364b
+cfbd,34531,1958,regular,5,1958-10-11,Missouri,SMU,19,32,0,,Big 8,Southwest,fbs,fbs,major_college,major_college,1,e95cc37fba682e0ee6bdda547cf47476c3c772ff13cb3386a1975d2863e06fb2
+cfbd,34532,1958,regular,5,1958-10-11,Stanford,Washington,22,12,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,e95a78f73c9f0b2a2bae32723d9d3decef38830cb05db9adcd67025d05a78e47
+cfbd,34533,1958,regular,5,1958-10-11,Syracuse,Cornell,55,0,0,,FBS Independents,Ivy,fbs,fbs,major_college,major_college,1,edb0ba4cb4d8d8ae89ce306463fa9199232e64902ca278e596d2b0d620202ecd
+cfbd,34534,1958,regular,5,1958-10-11,Texas,Oklahoma,15,14,0,,Southwest,Big 8,fbs,fbs,major_college,major_college,1,4e637b3395e7f8626f0a6a615320b38efca8b308adf63f4d1ab764f0bd9c4389
+cfbd,34535,1958,regular,5,1958-10-11,Maryland,Texas A&M,10,14,0,,ACC,Southwest,fbs,fbs,major_college,major_college,1,1e50c87affa7f1b6715e3f698d12e33fb296abffc45e286904d5692b54392de9
+cfbd,34536,1958,regular,5,1958-10-11,TCU,Texas Tech,26,0,0,,Southwest,FBS Independents,fbs,fbs,major_college,major_college,1,9d84d88201e5b4c3d41d6036c6a5d52fb8227b14cb378919d48ab6ada71c2e56
+cfbd,34537,1958,regular,5,1958-10-11,West Texas,UTEP,12,29,0,,Border,Border,fbs,fbs,major_college,major_college,1,b4c1c0ef950d6affd959ab23dc9fac016993d5799076023fea89d471f6728130
+cfbd,34538,1958,regular,5,1958-10-11,Tulsa,Oklahoma State,24,16,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,d2249a27d3babfa7a7bd37127cb5b3059b03d14ba9dcdf420413570b041d1b91
+cfbd,34539,1958,regular,5,1958-10-11,Villanova,Detroit Mercy,7,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b55078a9afe226a36b0aa7c24a88de7542b0384fe39f4b74deda3efdf79327a3
+cfbd,34540,1958,regular,5,1958-10-11,Virginia Tech,Virginia,22,13,0,,Southern,ACC,fbs,fbs,major_college,major_college,1,468d639466eacf1e38c5812a7ee095e174ebd450472934d6205f62e1517d2288
+cfbd,34541,1958,regular,5,1958-10-11,Wake Forest,NC State,13,7,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,3f5e354eb96fd79c1698bbaf47bbb18561390e7059016790e13de3b8ad2f1f66
+cfbd,34542,1958,regular,5,1958-10-11,Idaho,Washington State,0,8,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,43fe474ac0b8ac0b029332f0823384ca38fa354bb13a5cf00465fa7e0b9b306c
+cfbd,34543,1958,regular,5,1958-10-11,William & Mary,VMI,6,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,7340daf59f49ee042f75b947f922e3dbaada66ca16991d5e1bace59cb685d9c8
+cfbd,34544,1958,regular,5,1958-10-11,Wisconsin,Purdue,31,6,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,03a976267ac520ff99efed11c8de03adc64461162b14d08bcb76104f3636afb6
+cfbd,34545,1958,regular,5,1958-10-11,Wyoming,Oregon State,28,0,0,,Skyline,Pacific,fbs,fbs,major_college,major_college,1,000d828a2649f058f8fbb6d58f0d217265f871475711a6678d12611023fddbcf
+cfbd,34546,1958,regular,6,1958-10-17,George Washington,Richmond,6,26,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,61657cc34cd2af522ca4f389e1a731bfaad3e37df3306bd1bbfbb40df4486845
+cfbd,34547,1958,regular,6,1958-10-18,Stanford,Air Force,0,16,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,b0f7aaa8a0a57fad6431012b698a3e24091215d20bc9987a7d19b348c868262e
+cfbd,34548,1958,regular,6,1958-10-18,Army,Virginia,35,6,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,023b548e229ed010c18bfb951c76710a52dbb7910ad2fefda2a9796c2010b731
+cfbd,34549,1958,regular,6,1958-10-18,Auburn,Georgia Tech,7,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,fe5aae05eadeee6625d3e0cb273e28d6efcd3a879ca3d99018256bfaf4bfa720
+cfbd,34550,1958,regular,6,1958-10-18,Texas Tech,Baylor,7,26,0,,FBS Independents,Southwest,fbs,fbs,major_college,major_college,1,2464f1dc6cf3239e646ca358b2f77d2ad36d17de636123ddc6ef444062cdf96f
+cfbd,34551,1958,regular,6,1958-10-18,Marquette,Boston College,13,21,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,ce60b8d4ece88bb1bc17ec4090c0a92fef1ffa67c4db1d9e4d189155bab5470b
+cfbd,34552,1958,regular,6,1958-10-18,USC,California,12,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,1fb7558e21570702b9fb494a9c085794b246660c25f7f19fc7c0c6f970346131
+cfbd,34553,1958,regular,6,1958-10-18,Pacific,Cincinnati,6,12,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,578b030495784dfb90fa8c70eb78e3642afb5929d933459c927fe77e3d090750
+cfbd,34554,1958,regular,6,1958-10-18,Memphis,The Citadel,26,28,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,006402ee1f34e3da7e4e802d052bc924dc91309563e1b7f91eff0ba9b183b8c2
+cfbd,34555,1958,regular,6,1958-10-18,Iowa State,Colorado,0,20,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,c81138ba3cd21f1bf832c8d018396d064cb8412b8219aee91f429a2da1a46cfe
+cfbd,34556,1958,regular,6,1958-10-18,Yale,Cornell,7,12,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,b170e4812967c530c126e60eb9acba05579588a7f8b452face4a3451b55ca06d
+cfbd,34557,1958,regular,6,1958-10-18,Davidson,Carson Newman,41,12,0,,Southern,,ii/iii,,lower_division,unknown,0,596a3df69f3d0dba9809c689c571cd1f567b7ab580a1a8b10810a50d952bf887
+cfbd,34558,1958,regular,6,1958-10-18,Dayton,Louisville,26,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,fe7da96b28c1397f672769ee16aee525546a3b33a9aa4c58c66e2de3e7226150
+cfbd,34559,1958,regular,6,1958-10-18,Xavier,Detroit Mercy,6,31,0,,,FBS Independents,,fbs,unknown,major_college,0,b0a8d8c97744a671d214f7e1d3e3d98954b8118d222684a3c7dd848ede0c3784
+cfbd,34560,1958,regular,6,1958-10-18,Florida State,Virginia Tech,28,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,dbcac71d049f12759a459fa91f6ddf0d57402fefca02407425771681a91ebf43
+cfbd,34561,1958,regular,6,1958-10-18,Furman,Wofford,40,39,0,,Southern,,ii/iii,,lower_division,unknown,0,96644711e55140185443d30c94183e47c6495f78eafab1e81c36b3f74aae82c9
+cfbd,34562,1958,regular,6,1958-10-18,Columbia,Harvard,0,26,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,11e822126c1e8a224de02191e3b3f02be23bdd8d3714ad1822facbf3fdaec216
+cfbd,34563,1958,regular,6,1958-10-18,Dartmouth,Holy Cross,8,14,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,0be25a99e65c5b840e4140961854a9553a17d3b7f86cbc12261992a8d37a60e1
+cfbd,34564,1958,regular,6,1958-10-18,Minnesota,Illinois,8,20,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,513908b1a596c2850fbc7add1de5a8cd222648e348e689187d7b6b42ba02c475
+cfbd,34565,1958,regular,6,1958-10-18,Wisconsin,Iowa,9,20,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,03fca9a8299856ada6688a648e0e75a55add94057180451012da684cc489ff9c
+cfbd,34566,1958,regular,6,1958-10-18,LSU,Kentucky,32,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,a9c6f11274655a659e6e83fef5b796a614506546291695054968ebf6c619f113
+cfbd,34567,1958,regular,6,1958-10-18,Ole Miss,Hardin Simmons,24,0,0,,SEC,Border,fbs,fbs,major_college,major_college,1,7234dc740ff0d269f4455095682e72ad44f24dea5b830012f70ad9bbae56e5d0
+cfbd,34568,1958,regular,6,1958-10-18,Mississippi State,Arkansas State,38,0,0,,SEC,Independent DII,fbs,ii,major_college,lower_division,0,defd6a6f7cc2f026a678b481ce1d5a1b8e2dfa6a5cefa69eea47328ce2987597
+cfbd,34569,1958,regular,6,1958-10-18,Kansas State,Missouri,8,32,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,c1c49e3dbe17648ba5abdf4328a64600c17306302ca01522bd9794de1e76e234
+cfbd,34570,1958,regular,6,1958-10-18,New Mexico,Arizona,33,13,0,,Skyline,Border,fbs,fbs,major_college,major_college,1,6e7226c46c7e3aa02b5ec050f0e403dc786560aec878bb50670a4a897e1da019
+cfbd,34571,1958,regular,6,1958-10-18,North Carolina,Maryland,27,0,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,01b5457c0b654f5f20d7f2791519e779ec3b55a5085d7d613f9612cb62ff97f0
+cfbd,34572,1958,regular,6,1958-10-18,BYU,North Texas,6,12,0,,Skyline,Missouri Valley,fbs,fbs,major_college,major_college,1,b94ef8d569139d70fcdb122897d9f6587b80da1ae0bce806f5b50522256663ce
+cfbd,34573,1958,regular,6,1958-10-18,Northwestern,Michigan,55,24,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,76b4e3d60b740fbfc0ed04f8e1e3cc739d63d0b70768feb7eb3e11cd64c75c08
+cfbd,34574,1958,regular,6,1958-10-18,Notre Dame,Duke,9,7,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,9beca6e1e1d48bcaba6afbdce910458811a9f66668749657a0fd119e10c51f33
+cfbd,34575,1958,regular,6,1958-10-18,Ohio State,Indiana,49,8,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,98a44b901a0944a4f50af67b372acf8e123eb69ba4f56942c2fe0d114be7831d
+cfbd,34576,1958,regular,6,1958-10-18,Kansas,Oklahoma,0,43,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,0c867fd8f38084add92b40e882bbb824be4dd1c36043c3200b5525c564a26853
+cfbd,34577,1958,regular,6,1958-10-18,Houston,Oklahoma State,0,7,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,9609d3fca4894c8cbced9f4c2c0e26ad7c195c71aa359e04b7b37dfc1282418f
+cfbd,34578,1958,regular,6,1958-10-18,Idaho,Oregon State,6,20,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,ed1cee23cf025e7d5ad4e6db06c2835f3419588ac2c76a270dd178ae71c12cbe
+cfbd,34579,1958,regular,6,1958-10-18,Boston University,Penn State,0,34,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,6bb469f7c74e56ee80a2474d24e2b7e81b8f1043e1c7a02bb3f4cef3d4ca0d5e
+cfbd,34580,1958,regular,6,1958-10-18,Pennsylvania,Brown,21,20,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,f87fab92a282dd08eabf5fa67932862175d5875c2f216aec1a8c38d384635721
+cfbd,34581,1958,regular,6,1958-10-18,Pittsburgh,West Virginia,15,8,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,e19fa5c3ef250a3767816459e8b25e0030254b3d200d1249a39d6b17eec943df
+cfbd,34582,1958,regular,6,1958-10-18,Princeton,Colgate,40,13,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,b43f4b56312c613b55042d839134b5db2ad622f27912846fe77e2150d6ee3dd9
+cfbd,34583,1958,regular,6,1958-10-18,Purdue,Michigan State,14,6,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,fdac7ac6cc7526b7859538a253e3f4ac750ed9e976c51ff23e0565f0c7600924
+cfbd,34584,1958,regular,6,1958-10-18,SMU,Rice,7,13,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,a7ab404acf803cabff1f46951c6fbab8a48a2531a5fd3c87491a5720fc9661a2
+cfbd,34585,1958,regular,6,1958-10-18,Rutgers,Bucknell,57,12,0,,Middle Atlantic University,Middle Atlantic University,fbs,ii/iii,major_college,lower_division,0,59a18a5580076586bfa5b1b0736ed6ce7e8da112bb1cae8b60534308b955dfd4
+cfbd,34586,1958,regular,6,1958-10-18,Arizona State,San José State,20,21,0,,Border,FBS Independents,fbs,fbs,major_college,major_college,1,208aa7d8e7866ff191cd5125b833d434461ca20b7d2ba34253c1f1db191787b0
+cfbd,34587,1958,regular,6,1958-10-18,Syracuse,Nebraska,38,0,0,,FBS Independents,Big 8,fbs,fbs,major_college,major_college,1,466e80aabbe3a9a298d90ba6cc9476a5466ef811c4a6bfd461082463cac74ffd
+cfbd,34588,1958,regular,6,1958-10-18,Tennessee,Alabama,14,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,8b217690130c5c62f6fa75f12e017e5902d95214dafdca84452bd75f76267d28
+cfbd,34589,1958,regular,6,1958-10-18,Texas,Arkansas,24,6,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,47b93ff70d6dc92a375f62bc31f614954d5271eafa80069fee33bc573644fcee
+cfbd,34590,1958,regular,6,1958-10-18,Texas A&M,TCU,8,24,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,0b9420bad673c3ff39ef21cc578c6635ca8b42bb87f5a9f41e7865323d7270c1
+cfbd,34591,1958,regular,6,1958-10-18,West Texas,Trinity (Texas),7,35,0,,Border,,fbs,,major_college,unknown,0,7dac8729e2149da1c6da83acc36712fd20c1325b919812c2f1af01a623f15e6b
+cfbd,34592,1958,regular,6,1958-10-18,Navy,Tulane,6,14,0,,FBS Independents,SEC,fbs,fbs,major_college,major_college,1,a060fa4c8c465ee58020f8ffd317b7b4cb85da6cdb017b512f5f82a0a05d6708
+cfbd,34593,1958,regular,6,1958-10-18,Tulsa,Drake,59,0,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,4152e20ca773f9907b07e1eb65e51d966180bb71175a7d11a4eb26efc06c9ffc
+cfbd,34594,1958,regular,6,1958-10-18,Washington,UCLA,0,20,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,66c6e18c41229b50cffce45c51e3c173389d6fbde3ee1fd8ce9b8f41ca8f9050
+cfbd,34595,1958,regular,6,1958-10-18,Utah,Denver,20,16,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,eee6ed4607a0cf728a01a33ef31dbd72a4de2446dafa753a0faa9e3ddfdd6370
+cfbd,34596,1958,regular,6,1958-10-18,Montana,Utah State,14,27,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,3a4ea69c708948008cd5a63ad5efcc3a2159adbb415701a70c277fc6dd0940ae
+cfbd,34597,1958,regular,6,1958-10-18,Vanderbilt,Florida,6,6,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,a16d91d08b521338708e0784cf22c8e56ba263f7b02f46127d39f83a703579c0
+cfbd,34598,1958,regular,6,1958-10-18,Villanova,Wake Forest,9,7,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,2975556afd8637f287df6fa8c41612d0baf879f5fafa2596b6188b8fcd972798
+cfbd,34599,1958,regular,6,1958-10-18,Tampa,VMI,12,13,0,,,Southern,,fbs,unknown,major_college,0,143d75ab187c8bbb2791ac5dd78cddc548bfda4e1c9626255ab85d7ca6795298
+cfbd,34600,1958,regular,6,1958-10-18,Oregon,Washington State,0,6,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,a0aaae3fb7703eb198ec1ea28f2855131e57b396f4f632ef89510c1a005e9a8a
+cfbd,34601,1958,regular,6,1958-10-18,William & Mary,NC State,13,6,0,,Southern,ACC,fbs,fbs,major_college,major_college,1,734491e3983b38ba03edb3dce8a9f888122e74ba3ce8a4207c502de6675f7515
+cfbd,34602,1958,regular,6,1958-10-18,Colorado State,Wyoming,6,7,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,d5b9c40ee102d59945d07beac51818cfdc6bccd9383e5cd5bf75a0b22092349c
+cfbd,34603,1958,regular,7,1958-10-23,South Carolina,Clemson,26,6,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,f03c231070a19ca5dfbcdfcba5947504a126662331e26c77ffdf09c959d543f6
+cfbd,34604,1958,regular,7,1958-10-24,George Washington,William & Mary,7,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,b771b88731a892f2cf9fa9f0b372cbe02a8b155a699b9d71886beb31d9e4beb3
+cfbd,34605,1958,regular,7,1958-10-25,Air Force,Utah,16,14,0,,FBS Independents,Skyline,fbs,fbs,major_college,major_college,1,b729ac0c0a1406d37f20488c42dd64ab5375a7c838dccecccd26c2dcac756805
+cfbd,34606,1958,regular,7,1958-10-25,Mississippi State,Alabama,7,9,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,1021eb922e68e4298bcf64e945e4f30a23f087ce22ccce6988d5b235a1218a14
+cfbd,34607,1958,regular,7,1958-10-25,Detroit Mercy,Arizona State,6,27,0,,FBS Independents,Border,fbs,fbs,major_college,major_college,1,058b0e79adb5d25ec45d829645d7f8f221a146e13af4922e7cb619ee39850cff
+cfbd,34608,1958,regular,7,1958-10-25,Army,Pittsburgh,14,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,750744b404277cd5ed296b259022aeee2dd06b92c6cf9076676475ac0838205e
+cfbd,34609,1958,regular,7,1958-10-25,Auburn,Maryland,20,7,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,a37608b7163b6739358f8fce639bb891ef4a720206be33cce66488aad10b0703
+cfbd,34610,1958,regular,7,1958-10-25,Boston College,Miami,6,2,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,31dc131e060e9d4d940ff794c5ecce5af5ba1e84cde9d7fca7c1e142832247e6
+cfbd,34611,1958,regular,7,1958-10-25,Montana,BYU,12,41,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,59361c0ed0fc125c596985f475c59f8cc25b3fad8a220541b8513a48ece09a50
+cfbd,34612,1958,regular,7,1958-10-25,Brown,Rhode Island,47,6,0,,Ivy,Yankee,fbs,ii/iii,major_college,lower_division,0,c187cd027601963bb01ee39f0344d127703cd7e162cb7d567789b69e0f5057a8
+cfbd,34613,1958,regular,7,1958-10-25,Buffalo,Columbia,34,14,0,,FBS Independents,Ivy,fbs,fbs,major_college,major_college,1,5f15462ace2a8de0fb085ce7f616c539e9ad25e5e7c9f39745dd7a7c9c993118
+cfbd,34614,1958,regular,7,1958-10-25,California,Oregon,23,6,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,e14c4f89c14c07b2f18588d101cce61741b779cca212f660c3eb29af2e2fdb66
+cfbd,34615,1958,regular,7,1958-10-25,Furman,The Citadel,6,24,0,,Southern,Southern,ii/iii,fbs,lower_division,major_college,0,3eb65d7d9dc99ff1d6e9197ec6dbb88346406d39df3da1893c983490cc444474
+cfbd,34616,1958,regular,7,1958-10-25,Colorado,Nebraska,27,16,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,51a78ab8cbdedcaf3c8ec513f55c58a0fa35d10e1725ffda77ba76c26cb8406b
+cfbd,34617,1958,regular,7,1958-10-25,Cornell,Princeton,34,8,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,5c310cd62111e88fc9450082bc1f0f5be48c4e6b49db528cde9c17715395379f
+cfbd,34618,1958,regular,7,1958-10-25,Drake,Bradley,14,12,0,,FBS Independents,,fbs,,major_college,unknown,0,fe50d7e6553c6991e910f837db41ace5e973856bde05b415a25e0eef29861c4b
+cfbd,34619,1958,regular,7,1958-10-25,Duke,NC State,20,13,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,4c7147c10ae05e3628d948b0f660c1f9e7522ab625d46112b7ca391a8cc6ea44
+cfbd,34620,1958,regular,7,1958-10-25,Tennessee,Florida State,0,10,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,6f83d995a421037a03a8471ebb7be0af8961a90b4c1751f3c1a9f3c0f8cc5498
+cfbd,34621,1958,regular,7,1958-10-25,Georgia,Kentucky,28,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,89f8138e7f6279bc922ae2294ba7659a8e67aa30d34e61b1c9a6e1dfcd3436b8
+cfbd,34622,1958,regular,7,1958-10-25,Hardin Simmons,Wichita State,13,6,0,,Border,Missouri Valley,fbs,fbs,major_college,major_college,1,2ab973c898f20cab6a05221e0f5281e4662c912ebedb6f6dcfea8033d548c9d5
+cfbd,34623,1958,regular,7,1958-10-25,Harvard,Dartmouth,16,8,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,fcbfbc8551dc98e28264adec7a169a7491e1834ce14913e60a35f480d1e5ae3a
+cfbd,34624,1958,regular,7,1958-10-25,Holy Cross,Boston University,16,8,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,e6e35bcc92c371d364044919ac95ca5009d806b4092aedc134cdd68ec0549048
+cfbd,34625,1958,regular,7,1958-10-25,Arizona,Idaho,16,24,0,,Border,Pacific,fbs,fbs,major_college,major_college,1,5b25a6af54c35e7efeea29f59e02182c5ae4a7a3e83bb367936519225eafc635
+cfbd,34626,1958,regular,7,1958-10-25,Illinois,Michigan State,16,0,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,72b6b520461f80ae35ea801c6f71efd16cfdcd57dfa9f4f8fc63d1e5bd16e38a
+cfbd,34627,1958,regular,7,1958-10-25,Indiana,Miami (OH),12,7,0,,Big Ten,Mid-American,fbs,fbs,major_college,major_college,1,7e4d847b50b635871fe481f47013d3bff77659292972a00502ce5471c1625c37
+cfbd,34628,1958,regular,7,1958-10-25,Iowa,Northwestern,26,20,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,e7c2acdc15fdab64fc171fa65027a708a2c78b83082dc63e03d57f8ca2296a01
+cfbd,34629,1958,regular,7,1958-10-25,Kansas,Tulane,14,9,0,,Big 8,SEC,fbs,fbs,major_college,major_college,1,e0bb7d92c617fc382377cde801e8a5d87002c9de8b07abbb5697100ac4c1c45d
+cfbd,34630,1958,regular,7,1958-10-25,LSU,Florida,10,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,8e99c468068ad6a2a6fe011ff9bb3abba2f9835a7c253b805a5e0792537003c8
+cfbd,34631,1958,regular,7,1958-10-25,Marquette,Pacific,28,18,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,4a95d5ef1def2accc82c163a87c6df4f4411f3f0b74dc3b064364bff40583cd3
+cfbd,34632,1958,regular,7,1958-10-25,Michigan,Minnesota,20,19,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,a6d27d8c53d9f83a0845ff31b7a8df3c417e12fe86d5e57fe7410d4c68e2bf33
+cfbd,34633,1958,regular,7,1958-10-25,Arkansas,Ole Miss,12,14,0,,Southwest,SEC,fbs,fbs,major_college,major_college,1,bf641e76195ad66faf9337869205808e8c75ca429d7579145ea8ac3bb7647bec
+cfbd,34634,1958,regular,7,1958-10-25,Missouri,Iowa State,14,6,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,d79df3a1e00fe0a50c85b925b4653e6c14f04835b4e6cf9bb0bd162a54df0af6
+cfbd,34635,1958,regular,7,1958-10-25,Pennsylvania,Navy,8,50,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,8d78f574e541c66a1e585243b585e862f10a5237528cb6d906061ffa018a1308
+cfbd,34636,1958,regular,7,1958-10-25,Wyoming,New Mexico,12,13,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,31a4826e7ca5fcb52cc8ed838ccf37514e5e13a6234eadcefc61fda0d5f1ed7d
+cfbd,34637,1958,regular,7,1958-10-25,New Mexico State,UTEP,17,16,0,,Border,Border,fbs,fbs,major_college,major_college,1,0e75ae9fbce9c4e8c2fdf382cb504d324b1115606df09ded008149d1f2a36391
+cfbd,34638,1958,regular,7,1958-10-25,North Carolina,Wake Forest,26,7,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,02cdfe44ba81ced99044a1cb7a59b8cbdd704578d60b87ac97baf691946d1d4a
+cfbd,34639,1958,regular,7,1958-10-25,North Texas,Tulsa,8,7,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,64ee1f8fab1f19aa01c7117014549b4d2b63c40c7f75e12dd12f644ec277ca52
+cfbd,34640,1958,regular,7,1958-10-25,Oklahoma,Kansas State,40,6,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,8779180749e2c4b29d62e3f4520c9494ee767bb26dded6ef8b912316e1048562
+cfbd,34641,1958,regular,7,1958-10-25,Cincinnati,Oklahoma State,14,19,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,98628f8720cc36536a343a7c52ac7eff2aa5bf64b09760ad1122c7c5662e0b9e
+cfbd,34642,1958,regular,7,1958-10-25,Oregon State,Washington,14,12,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,efd2261d0bae0f76ea2d0a77d080e32d59ef44ec7c57f60ed5830c64845854c1
+cfbd,34643,1958,regular,7,1958-10-25,Notre Dame,Purdue,22,29,0,,FBS Independents,Big Ten,fbs,fbs,major_college,major_college,1,6dcaa91040d7619f8d41e37e424c615529c75b77d24a4917bf50e78aee274320
+cfbd,34644,1958,regular,7,1958-10-25,Rice,Texas,34,7,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,72d8bc3ba60d06246fb75e28ee78c8ed18ff7bc0aac5253ce095c0fb95ea2dca
+cfbd,34645,1958,regular,7,1958-10-25,Lehigh,Rutgers,13,44,0,,Middle Atlantic University,Middle Atlantic University,ii/iii,fbs,lower_division,major_college,0,d9cc04765c3b682d469c75eb23f08058b588743eb732f862440b34ff5e9eb7c6
+cfbd,34646,1958,regular,7,1958-10-25,San José State,Denver,27,7,0,,FBS Independents,Skyline,fbs,fbs,major_college,major_college,1,73244a720665faa22e6feebf6b18f0888e99b96aef995106b2c5408523d14f3d
+cfbd,34647,1958,regular,7,1958-10-25,Washington State,USC,6,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,1b764f8a3edb7955ccd6f2eeffe059e11b731c0a4e3a52c0d430d1efa7957008
+cfbd,34648,1958,regular,7,1958-10-25,SMU,Georgia Tech,20,0,0,,Southwest,SEC,fbs,fbs,major_college,major_college,1,0eb2a07ddceb059ba9923d50f033918a9e3cf04822f0bb4a81070b8670bc4bab
+cfbd,34649,1958,regular,7,1958-10-25,Southern Miss,West Texas,15,0,0,,FBS Independents,Border,fbs,fbs,major_college,major_college,1,dcf56fb8839ae4624c86b3966694daec35ce07d4cabf351604d09ae6ded16bbc
+cfbd,34650,1958,regular,7,1958-10-25,UCLA,Stanford,19,21,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,4e1479476fa12b232398f84579c1ebe20d9b3a201f16b8cfe8e3e9c9204041ef
+cfbd,34651,1958,regular,7,1958-10-25,Penn State,Syracuse,6,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a470f48671404cf90c8412aab38273b1b269a41867ba9c893ab79a75c28f8da0
+cfbd,34652,1958,regular,7,1958-10-25,Baylor,Texas A&M,27,33,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,6207e2fe0e6a3705fcccc5be01b9fc16e777b33f64913cd185ad4af7642a7ca0
+cfbd,34653,1958,regular,7,1958-10-25,Utah State,Colorado State,15,0,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,a99fdbc827910f5b677eec90311a3b61985b58036b802415152ce223455663db
+cfbd,34654,1958,regular,7,1958-10-25,Vanderbilt,Virginia,39,6,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,25e5dbc355ea8f7d5da1ec9a9327214ca51a7e88ed8c5e75a3e50113b76eba98
+cfbd,34655,1958,regular,7,1958-10-25,Villanova,Richmond,13,6,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,fe4eb3a93df9480181375d241188947d8c4ee83bef7459649a3a64da1b9c23e6
+cfbd,34656,1958,regular,7,1958-10-25,Davidson,VMI,7,42,0,,Southern,Southern,ii/iii,fbs,lower_division,major_college,0,f15db541a111f513a4aa194fca619965d4c90efc8710fa0a5ec1e0b960c624a3
+cfbd,34657,1958,regular,7,1958-10-25,Virginia Tech,West Virginia,20,21,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,9f757d5ba9dfb39cfe2e44b3fb8ddb8d8f76892c4c629156cfa81b471b46faf3
+cfbd,34658,1958,regular,7,1958-10-25,Wisconsin,Ohio State,7,7,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,ddce778f2daca0b9ec8a6bbd2945d22e3595c5f80d383cbafa04b1501ffd0fb9
+cfbd,34659,1958,regular,7,1958-10-25,Xavier,Dayton,16,0,0,,,FBS Independents,,fbs,unknown,major_college,0,e6e4992e92939caeb50cfd826ced33fff0c6351f1d4a7dd760c39a20858d0d53
+cfbd,34660,1958,regular,7,1958-10-25,Yale,Colgate,14,7,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,9e48384393d34a2a65e3d9fae972024fc428c2d92d4d75390b8771511aee0509
+cfbd,34661,1958,regular,8,1958-10-31,Denver,New Mexico,15,21,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,074d8869e0cd2d76a56d74263ee1f64a8577e8e351d1612e37bd37805feeacdd
+cfbd,34662,1958,regular,8,1958-10-31,Tulane,Texas Tech,27,0,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,887e6f2b8e3212a369ff5f6175422e8e061856a601eff82ffed86b016045befc
+cfbd,34663,1958,regular,8,1958-10-31,Miami,Vanderbilt,15,28,0,,FBS Independents,SEC,fbs,fbs,major_college,major_college,1,1cb939e4d9d4b55cacab8dd46ce60d6460e1315714c93f7fe3de9dcc14a427b0
+cfbd,34664,1958,regular,8,1958-11-01,Oklahoma State,Air Force,29,33,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,65f7e423df818d7c4cfb914fd79440bc24ee7d99025d09ec4f0aaf72e545dfe5
+cfbd,34665,1958,regular,8,1958-11-01,Alabama,Georgia,12,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,f020baabc8e593669624b040391e7c86180130073e009443314391ecd92f99c0
+cfbd,34666,1958,regular,8,1958-11-01,Arizona,West Texas,15,8,0,,Border,Border,fbs,fbs,major_college,major_college,1,77635ee27c81c4a69163ae68bfbf116eb317adbed755008de7e3ac6d51d84073
+cfbd,34667,1958,regular,8,1958-11-01,Arizona State,New Mexico State,23,19,0,,Border,Border,fbs,fbs,major_college,major_college,1,6e887891fc26e92bd6de963eed8f137f7d548790a0e1b532d4f6300e522b4e01
+cfbd,34668,1958,regular,8,1958-11-01,Texas A&M,Arkansas,8,21,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,2c0dd780f6a7959526f6abf665dd4674116b79c55d4bbb3603cf1ffa94e30208
+cfbd,34669,1958,regular,8,1958-11-01,Army,Colgate,68,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,23580822d0acd1314751f975e46f2110a1b55e54db47d86fbdaa9e6787366c27
+cfbd,34670,1958,regular,8,1958-11-01,Florida,Auburn,5,6,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,63a2c6ed79e234cc05556a016fae282652c7921ccd51780aa9b2368ef5e21bfb
+cfbd,34671,1958,regular,8,1958-11-01,Boston College,Pacific,25,12,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,cc254517b6099710d472746a4d1982cad74fcbd7e4dc070f3db50d4dd6a710e9
+cfbd,34672,1958,regular,8,1958-11-01,Boston University,William & Mary,33,7,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,91cc4514e4112b0275447b5a9080bde0a70385721fb65a095b25aa34451646bb
+cfbd,34673,1958,regular,8,1958-11-01,Utah State,BYU,6,13,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,a6a6a0f8fe0a4bf194503621f151a00db27d3087243dd2c36ff0d72817d13a2e
+cfbd,34674,1958,regular,8,1958-11-01,Cincinnati,North Texas,8,8,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,6350c8283bc80afab128b80e6d08f5aeabc3831d3ecdfc9d133518bca5c4e673
+cfbd,34675,1958,regular,8,1958-11-01,Clemson,Wake Forest,14,12,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,26046abc8024c7d81fdec07d1ad2fd7cc95e421d7dceb0741859a0c8ec3ff7f1
+cfbd,34676,1958,regular,8,1958-11-01,Colorado State,Montana,57,7,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,f249f43b84e1c1899c34f5fa28639b4a5ba30e6d7082b76145fb2071a1d99083
+cfbd,34677,1958,regular,8,1958-11-01,Columbia,Cornell,0,25,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,6f03814f9f357d8b4fc3d4c22e5d6d74413783b74a28fa29c013204a101abe08
+cfbd,34678,1958,regular,8,1958-11-01,Yale,Dartmouth,14,22,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,7a66db4c8e74cb8219d2cb8d171811ca08d3f12aceee4ae88ac200d74b6350a6
+cfbd,34679,1958,regular,8,1958-11-01,Wofford,Davidson,20,21,0,,,Southern,,ii/iii,unknown,lower_division,0,f06a530772d810a114495ed5510e5e4160d913af6fb5b27577b7b3487c2380e8
+cfbd,34680,1958,regular,8,1958-11-01,Florida State,Tampa,43,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b6a0a83eebd2974c937d14a4a3380fbc85dfe7d4d0908f3decb06fb24bfac529
+cfbd,34681,1958,regular,8,1958-11-01,Duke,Georgia Tech,8,10,0,,ACC,SEC,fbs,fbs,major_college,major_college,1,77108730f23f1358be6b45c39d6ffd8fdfb4131808b775b0317d0c825a16af7f
+cfbd,34682,1958,regular,8,1958-11-01,UTEP,Hardin Simmons,6,14,0,,Border,Border,fbs,fbs,major_college,major_college,1,b737b7a9d2d7cc9e614ab64f697121e1e09faf50069aa8fec48bb5fd6b32ef54
+cfbd,34683,1958,regular,8,1958-11-01,Holy Cross,Dayton,26,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,772347dc739e80996836eeed41acb0b8e62da45595e6a65992fe0b49960e8bac
+cfbd,34684,1958,regular,8,1958-11-01,Indiana,Minnesota,6,0,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,71ad1ca4bfb9d2ea9a7fceb471388859e920458c5ac9b8340fa6df061d2686f9
+cfbd,34685,1958,regular,8,1958-11-01,Michigan,Iowa,14,37,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,251fc0e086e619a42e70da2b8dbcddf2e7c012e4f9a68db33c650db99e83d5a1
+cfbd,34686,1958,regular,8,1958-11-01,Iowa State,South Dakota,53,0,0,,Big 8,North Central,fbs,ii/iii,major_college,lower_division,0,0b713d5956a02f35f1decbe91162b1223c1dc3e0e3a880e5ac7ff81ade8d9b08
+cfbd,34687,1958,regular,8,1958-11-01,Kansas State,Kansas,12,21,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,d3142baad0fe0b29c4a26ca8ac87325da2af1c2bada7a7bbaf6e153784487349
+cfbd,34688,1958,regular,8,1958-11-01,Kentucky,Mississippi State,33,12,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,f82f735656b71360abff847707f34de0268356d72f95a33e3bddda3a57d4015d
+cfbd,34689,1958,regular,8,1958-11-01,LSU,Ole Miss,14,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,220e8b279c06c4ae24dff673899dabfdc8cd454f5c2d265d8dc0a025318ce791
+cfbd,34690,1958,regular,8,1958-11-01,Marquette,Detroit Mercy,14,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,0ffa981223d0c1cbc4e2318613805c345e3e78d9ff197ba8b16852a95e0cd70d
+cfbd,34691,1958,regular,8,1958-11-01,Maryland,South Carolina,10,6,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,1ac5faf19efe24ec86b12334446e6fe1d7742db91ac256370b2009b94dfe26d7
+cfbd,34692,1958,regular,8,1958-11-01,Nebraska,Missouri,0,31,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,2d4d20dabe1b7c7270d68f76789d11af3ebf4aaf8656b113913f743778aab912
+cfbd,34693,1958,regular,8,1958-11-01,Tennessee,North Carolina,7,21,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,e95d907795fb36e83a86e1330510c53d9ce97a17added0466e89f9bdeb1e86f1
+cfbd,34694,1958,regular,8,1958-11-01,Northwestern,Ohio State,21,0,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,98258a0781398d5248def467c57a616a11a50059a3e6313ff65d1514b4bd7259
+cfbd,34695,1958,regular,8,1958-11-01,Navy,Notre Dame,20,40,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b73543d5776c824e35c5ae6793a0c250c7e0d2d0c66f54aa80b700e255cffdd1
+cfbd,34696,1958,regular,8,1958-11-01,Colorado,Oklahoma,7,23,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,9b7ab0f3884bbab9cf85c6f01a9892a9f581b6a658c963ffa56540bfd2f9b824
+cfbd,34697,1958,regular,8,1958-11-01,Oregon State,California,14,8,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,8bef60c4cb7943902558325011963e491cd2307ee3d94d20fe97167e7ed60bf4
+cfbd,34698,1958,regular,8,1958-11-01,Penn State,Furman,36,0,0,,FBS Independents,Southern,fbs,ii/iii,major_college,lower_division,0,6cb87e89bb872157953cb838dfc93026398228c83524789fe4c5c5528483b1ad
+cfbd,34699,1958,regular,8,1958-11-01,Harvard,Pennsylvania,6,19,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,dc580dd1f4d986e132460fca72f4488a94c0bea81baa63a9aab6129d206e2b64
+cfbd,34700,1958,regular,8,1958-11-01,Princeton,Brown,28,18,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,06deb657ecba099c01518b45f854ff110c839774a54423ea98fe35e9aafebb65
+cfbd,34701,1958,regular,8,1958-11-01,Purdue,Illinois,31,8,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,c7c563e1f252f2d9de43341259e9293ea25e13c0973c4ee2dc009dc1989d9b5d
+cfbd,34702,1958,regular,8,1958-11-01,Richmond,The Citadel,20,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1a4c35dc4b207be2c751f1e3eeb8230e5d23790369b9e9b094445f6a75b1943d
+cfbd,34703,1958,regular,8,1958-11-01,Delaware,Rutgers,20,37,0,,Mid Atlantic,Middle Atlantic University,iii,fbs,lower_division,major_college,0,9312a6c10f5694868efb14cc365955bdb542e9b5e104b2728bbbd24bba6361fe
+cfbd,34704,1958,regular,8,1958-11-01,Idaho,San José State,6,41,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,6b3c8df9487cfb8d7632a2ee6d5c5af620bb333773155b276fdefe4f7746218a
+cfbd,34705,1958,regular,8,1958-11-01,Stanford,USC,6,29,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,6ca3f4f4440af633049028369d65f742f1bd4f58115a60680767b8533de85d4a
+cfbd,34706,1958,regular,8,1958-11-01,Texas,SMU,10,26,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,c35db8a65393b204421f46b378e2f0c7ce9b92299d1862b8cb3ebd7d95eac3d6
+cfbd,34707,1958,regular,8,1958-11-01,Syracuse,Pittsburgh,16,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,32bcb6ac7977cd632c19485a44cb22841232c0b788d9cd3955cdfa91bea59e86
+cfbd,34708,1958,regular,8,1958-11-01,TCU,Baylor,22,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,22a968cb27a19787bd1d78f078b3dd5142ee512f2da0f70787cd501804544df7
+cfbd,34709,1958,regular,8,1958-11-01,Houston,Tulsa,20,25,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,548f32b37257b28d3d79e17116f70fc11721300357be834704c373bb3f689567
+cfbd,34710,1958,regular,8,1958-11-01,VMI,Virginia,33,0,0,,Southern,ACC,fbs,fbs,major_college,major_college,1,7017c6ca3aa213517c1ed47479826bcac1a0a7b330230c9ed3e632ecb6b27c31
+cfbd,34711,1958,regular,8,1958-11-01,Virginia Tech,NC State,14,14,0,,Southern,ACC,fbs,fbs,major_college,major_college,1,4ea058d31718ce81b04f36d100f8e20a7df00396390927caa57cd428c5991543
+cfbd,34712,1958,regular,8,1958-11-01,Washington,Oregon,6,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,6e3c69959a869262d1a9bcdff5528301ea4e585402cd4b9a86c7356a77e164e2
+cfbd,34713,1958,regular,8,1958-11-01,UCLA,Washington State,20,38,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,1f4b6451dbd961fe57cf7b055228eba790a0e7b4b4c91b95632c9a8dcbb2ea1a
+cfbd,34714,1958,regular,8,1958-11-01,West Virginia,George Washington,35,12,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1086bacb9abbeab3d36374b15c5d1aa6d1a1fcdfe280cdc6c6f51f300bbd6692
+cfbd,34715,1958,regular,8,1958-11-01,Wichita State,Villanova,21,6,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,c2e8db027637d3c2197cf3ad8fbb080b7d4d156cb159a28aa89aa0fa1743d4fe
+cfbd,34716,1958,regular,8,1958-11-01,Michigan State,Wisconsin,7,9,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,1afd62e854d480b51a192d9ccbd76c3983f5af15b56e48f0d0cc90a6bd567dc1
+cfbd,34717,1958,regular,8,1958-11-01,Wyoming,Utah,25,20,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,c58d8556ff9367ce4577c58ff64800ab7a4bc5707a9965e2e38f994b5491769f
+cfbd,34718,1958,regular,9,1958-11-07,Miami,Florida State,6,17,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,8190b84303cdb7075e7493ef77992e7a7cc57502625ba06a11653017a8e7f375
+cfbd,34719,1958,regular,9,1958-11-07,Boston University,Syracuse,0,42,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,ff083d1d5a0c6a5a8b60268782c0eeafa5b00f147cb4d54063c45b02f8f57e3d
+cfbd,34720,1958,regular,9,1958-11-07,Tulane,Alabama,13,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,f3f325803c82cd35d9372d040a5134a371f9cbbec8f3251296038e64bf7d7d91
+cfbd,34721,1958,regular,9,1958-11-08,West Texas,Abilene Christian,21,28,0,,Border,College Division Independents,fbs,ii/iii,major_college,lower_division,0,5aa35a5831b05774177b48844601a272e608a0df64e903b916d4bcbe2f463a73
+cfbd,34722,1958,regular,9,1958-11-08,Denver,Air Force,7,10,0,,Skyline,FBS Independents,fbs,fbs,major_college,major_college,1,a9a711e4bd4b057bdf82e7fa27d96ccb6a38cddedd13b9e7380b061b38718606
+cfbd,34723,1958,regular,9,1958-11-08,Arizona State,UTEP,27,0,0,,Border,Border,fbs,fbs,major_college,major_college,1,941ca3e9144fba25b181ea730bd0ef0fa64200913656e60d1604bbf20046d5a4
+cfbd,34724,1958,regular,9,1958-11-08,Arkansas,Hardin Simmons,60,15,0,,Southwest,Border,fbs,fbs,major_college,major_college,1,aa707497abc655860a4c98eb764ff2ec4500e35bcd0209702a75711a9677775d
+cfbd,34725,1958,regular,9,1958-11-08,Rice,Army,7,14,0,,Southwest,FBS Independents,fbs,fbs,major_college,major_college,1,cf9f5e967d0ce189f6d8f24062238c2bb647f4d0b2fc2e89e296f165c4e90663
+cfbd,34726,1958,regular,9,1958-11-08,Auburn,Mississippi State,33,14,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,6d3279142eae9dc446ecc0f1232ffdc6a4680bcbf55a74177396c518d925502e
+cfbd,34727,1958,regular,9,1958-11-08,Boston College,Detroit Mercy,40,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b1102238d0a9ae3826e86bc79749140aea89cb7550d7b084852d9b29482eeb98
+cfbd,34728,1958,regular,9,1958-11-08,BYU,New Mexico,36,19,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,96fbea1763014f66eafd40dbd2c3f98c356ca6003c35cf1e76e49dc6d8fb200b
+cfbd,34729,1958,regular,9,1958-11-08,Brown,Cornell,12,8,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,c0b992e061362353fad6e0ececdc18c30f7ebd2d50f58bf036203c53523697d8
+cfbd,34730,1958,regular,9,1958-11-08,California,UCLA,20,17,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,f5a7694c75bb3df4d7da537c257da0366f208173eae057edbfd9dfdcdc2d04b1
+cfbd,34731,1958,regular,9,1958-11-08,Tennessee,Chattanooga,6,14,0,,SEC,College Division Independents,fbs,ii/iii,major_college,lower_division,0,0df52af8bee67a1e1e1b147996dbaeb7f944adcfc67ea32c201aa91e167c08c2
+cfbd,34732,1958,regular,9,1958-11-08,Cincinnati,Tulsa,15,6,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,e42a0e416c194df749ee6770f14a77aee580beb10466b36dc2198352958b89ff
+cfbd,34733,1958,regular,9,1958-11-08,The Citadel,Presbyterian,38,0,0,,Southern,,fbs,,major_college,unknown,0,7898ae0025178f7c075d757848e9e13cd37907c2a0879be9173dde60d5ac7421
+cfbd,34734,1958,regular,9,1958-11-08,Colorado State,Utah,20,0,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,184eaeab94f6941c5057d32b2916df124a0e2f21a4e68f29a1496979dac06dc2
+cfbd,34735,1958,regular,9,1958-11-08,Dartmouth,Columbia,38,0,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,e6472ed62a3867ac5fa22a705817f1e0064fc2af700f5fafdccd84026c534a83
+cfbd,34736,1958,regular,9,1958-11-08,William & Mary,Davidson,7,16,0,,Southern,Southern,fbs,ii/iii,major_college,lower_division,0,1af0604ec583a12b5d10954610b39b0bd3ded98a0ac8b5142a6090513931adc2
+cfbd,34737,1958,regular,9,1958-11-08,Washington St. Louis,Drake,21,28,0,,,FBS Independents,,fbs,unknown,major_college,0,6d0c6027115e77d61423feb4523339fdf8de20836b67a45c86cf41763c234d0d
+cfbd,34738,1958,regular,9,1958-11-08,Florida,Georgia,7,6,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,533b43264a923527fa2962164b8ed21736b8cc95b028ac1f777bccde771d888a
+cfbd,34739,1958,regular,9,1958-11-08,Georgia Tech,Clemson,13,0,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,b35b7ddaea668f8e0db5de6a42fddc2845a70737716b07c693bf3a71b256be68
+cfbd,34740,1958,regular,9,1958-11-08,Colgate,Holy Cross,0,20,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a3d5ef7903eae5a13dcd5a2fc6759a20f693b459b2ce1cf4e70e2a2b95873c43
+cfbd,34741,1958,regular,9,1958-11-08,Montana,Idaho,6,14,0,,Skyline,Pacific,fbs,fbs,major_college,major_college,1,1861b1944b3a2b707b8755a984bdb1d003f79aee6a7f366b8b85ea76886a0838
+cfbd,34742,1958,regular,9,1958-11-08,Michigan,Illinois,8,21,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,d905d653320b7b67579a0d1a52342ce028f18b3c554b8bb2fa5d0723fcd39984
+cfbd,34743,1958,regular,9,1958-11-08,Indiana,Michigan State,6,0,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,2e7d8871c5da70140b1b2a9dafa5224c9d0c75658050c05a12c3a27f04f27edb
+cfbd,34744,1958,regular,9,1958-11-08,Minnesota,Iowa,6,28,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,7144e8ab2b95a61b8e584cc6bb9956e4ee316da06f493d2f27beeed29a92ff98
+cfbd,34745,1958,regular,9,1958-11-08,Kansas,Nebraska,29,7,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,3ade0addc2629dff0bc5a2b54e71d3edbbd0e86aea1e25e755b573d77fe52dc4
+cfbd,34746,1958,regular,9,1958-11-08,Lehigh,VMI,7,7,0,,Middle Atlantic University,Southern,ii/iii,fbs,lower_division,major_college,0,2065556b7b1542d7c8d8e323063f040e6d78804bce1f454ef27d87cfa4508f4c
+cfbd,34747,1958,regular,9,1958-11-08,LSU,Duke,50,18,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,e15ea5c86cc5e6201a2aed0aefbd634ae173964e298a3c9ed09107f2a70af755
+cfbd,34748,1958,regular,9,1958-11-08,Ole Miss,Houston,56,7,0,,SEC,Missouri Valley,fbs,fbs,major_college,major_college,1,4e31b87f306d5858c68bc03b0c933da692ea5d6e77429caf3ab96c336938ca39
+cfbd,34749,1958,regular,9,1958-11-08,Missouri,Colorado,33,9,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,bbe0eb35cdf287d000b8958aab6f9ca214d1d2d84f356565292f2b9bf39642e6
+cfbd,34750,1958,regular,9,1958-11-08,Navy,Maryland,40,14,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,1f02c10c1691dcd448c0b3d676a873f38a0081afdc13470dc189a2db3e62fb3d
+cfbd,34751,1958,regular,9,1958-11-08,New Mexico State,McMurry,10,7,0,,Border,,fbs,,major_college,unknown,0,4592a1211a8f502fe53d6fc3436fb145805ed6d6e912d13e6d55289b632afa7f
+cfbd,34752,1958,regular,9,1958-11-08,Virginia,North Carolina,0,42,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,a61b6778d204efeb07eeea04a5bf957eaca5cee2866c14507e63824b37bbebe2
+cfbd,34753,1958,regular,9,1958-11-08,Iowa State,Oklahoma,0,20,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,5f083b1fef830d041f317a536f5b03f86a09dba951f12a62338bb397383072fe
+cfbd,34754,1958,regular,9,1958-11-08,Oklahoma State,Kansas State,14,7,0,,FBS Independents,Big 8,fbs,fbs,major_college,major_college,1,f6258c16126590efdfc2b60c65627a7f64748c76c3d64539478ef2b4cd104df7
+cfbd,34755,1958,regular,9,1958-11-08,Oregon,Stanford,12,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,69bf41f95b15111c1c05e4a6290555b95b8750a3aa114384d6e278c21a8d9356
+cfbd,34756,1958,regular,9,1958-11-08,Pacific,San José State,26,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,7ea9ff69f90dce33c3359d51a94025ccafde1234e3761c179dfb59b52b4ebaa9
+cfbd,34757,1958,regular,9,1958-11-08,Penn State,West Virginia,14,14,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,f77459f064ec7a1b5561c0c9f2e5b944b3c558ac8ef6507b067a41d70b90798c
+cfbd,34758,1958,regular,9,1958-11-08,Yale,Pennsylvania,6,30,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,86c93fb5dec8e52ac356e3be342fe4e691d1b18c779e6a8d0b90d47c92bc25bb
+cfbd,34759,1958,regular,9,1958-11-08,Pittsburgh,Notre Dame,29,26,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,48ad28cb69f536c5b42a1582e1d0a45b848fa2517b90837f491751ecd1cb86a3
+cfbd,34760,1958,regular,9,1958-11-08,Princeton,Harvard,16,14,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,37687f0e888a7bbcdecf4e71e77013258ec4863cf995c81fcb8d65ccee9c139a
+cfbd,34761,1958,regular,9,1958-11-08,Purdue,Ohio State,14,14,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,7ccf51d81fb08ed52b82de72c5c0e0a81982b18b64f7ca8e7b76416549e28b42
+cfbd,34762,1958,regular,9,1958-11-08,Rutgers,Lafayette,18,0,0,,Middle Atlantic University,College Division Independents,fbs,ii/iii,major_college,lower_division,0,cd10e404e0f3582cdffa6e8399723cc21d65f40be7c49958b2e7deb55efd2848
+cfbd,34763,1958,regular,9,1958-11-08,Furman,South Carolina,7,32,0,,Southern,ACC,ii/iii,fbs,lower_division,major_college,0,08b75e5a6486ee5412d5007e08745977031fbf64655310aa31fbbd1b89ba20cf
+cfbd,34764,1958,regular,9,1958-11-08,USC,Washington,21,6,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,dd340bd6f34fb6033a1733a8a51d58b3e631fffa8daf463e00381e1e7cc9a4cb
+cfbd,34765,1958,regular,9,1958-11-08,SMU,Texas A&M,33,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,a546c14a41ee38c8b116e349466e05d489315e27a0415e051f18a385f7307538
+cfbd,34766,1958,regular,9,1958-11-08,Southern Miss,NC State,26,14,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,b160b34261d7b4d93bb6d7d90486966bc35ce83b83a538e5ad472e5d39289d25
+cfbd,34767,1958,regular,9,1958-11-08,Baylor,Texas,15,20,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,988ce4e4e77fbf517e762a0acb791b427f65cb426fc1b70a7620e2dda1e4db8e
+cfbd,34768,1958,regular,9,1958-11-08,TCU,Marquette,36,8,0,,Southwest,FBS Independents,fbs,fbs,major_college,major_college,1,8c08cde751f9b506cc1af5684c17ef1d00ce038ee5588628e953183e14ae3ada
+cfbd,34769,1958,regular,9,1958-11-08,Texas Tech,Arizona,33,6,0,,FBS Independents,Border,fbs,fbs,major_college,major_college,1,95445a4f28e7c85c731bca84bbab20ac9f056fa1ff303132809347981f8720da
+cfbd,34770,1958,regular,9,1958-11-08,Vanderbilt,Kentucky,0,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,aa4f9f4b1ca8afef9b9bcc6e37e28e4349c1210826e1efcdb8524f3ea1ccc2f9
+cfbd,34771,1958,regular,9,1958-11-08,Dayton,Villanova,6,9,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,4446ba53e0c4fbb40f0e12e15d08eb19a1eb3bfef0a2e16f988fe53fc454511c
+cfbd,34772,1958,regular,9,1958-11-08,Virginia Tech,Richmond,27,23,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,704fd6dde8bf8f2437014aaa24dca15f77afb57d3c294a36bdb4b75972e79f58
+cfbd,34773,1958,regular,9,1958-11-08,Washington State,Oregon State,7,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,86fc86aed6a9b8fa086fb6b5024fbdc481364a16bb345e66ea5967bdb2203130
+cfbd,34774,1958,regular,9,1958-11-08,Wichita State,North Texas,15,13,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,40fd407678f0e14ca9f51eb1a4c7296a07f7254c9f2ae00f9c946447ba8c1235
+cfbd,34775,1958,regular,9,1958-11-08,Wisconsin,Northwestern,17,13,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,b30d3fd40b195f141e95ef6b2bc6cbb49f7257e36ae4c16805c38721aaea3693
+cfbd,34776,1958,regular,9,1958-11-08,Utah State,Wyoming,13,41,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,15ed20f034eabef0d41bd75873f849145eeafab2f6a9c61cbf9f4333590e9e72
+cfbd,34777,1958,regular,10,1958-11-14,Miami,Maryland,14,26,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,36740a5b3089402be3251d9468368f882e2438518096a3582243b88942ac5bee
+cfbd,34778,1958,regular,10,1958-11-15,Air Force,Wyoming,21,6,0,,FBS Independents,Skyline,fbs,fbs,major_college,major_college,1,55507fa5e6735637895ede61ccfc3ef034ef53c7dbc182c31ae33551189b3b47
+cfbd,34779,1958,regular,10,1958-11-15,Georgia Tech,Alabama,8,17,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,dbec449df8cb58596f518c9f203343e83e1faec783c9ddffae57c0665810cd5e
+cfbd,34780,1958,regular,10,1958-11-15,UTEP,Arizona,12,14,0,,Border,Border,fbs,fbs,major_college,major_college,1,106d68611548437378b2081cb6eef970e42c2cf4f0ef748fc9bdc893f63a3628
+cfbd,34781,1958,regular,10,1958-11-15,Arkansas,SMU,13,6,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,d42d4be93ee36bcf1dc70111c09644d675e7cb3e26c89fb3bdbe696545061970
+cfbd,34782,1958,regular,10,1958-11-15,Army,Villanova,26,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,7d590505f84ae50341794b89faa8bde2f454ff30ab3dfb229af0577bf8382cb0
+cfbd,34783,1958,regular,10,1958-11-15,Auburn,Georgia,21,6,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,98bc162f255ec7456bb0a6a292f00f0d380f01091d2cb7039efaefbdb2592cfc
+cfbd,34784,1958,regular,10,1958-11-15,Boston College,Boston University,18,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,4f02c4a5f30534a4acfd5fc5aab2daab501983c7cb3e4b4b3f85a6455c0561b2
+cfbd,34785,1958,regular,10,1958-11-15,Denver,BYU,7,22,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,c9c3c32337afd70a747bd8dee5fdf663243704c93d52b14cf214fe0241e93ee1
+cfbd,34786,1958,regular,10,1958-11-15,Harvard,Brown,22,29,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,668f38f3375de68198a37da1192a20959261501c90ae1e874149b9fae6044b93
+cfbd,34787,1958,regular,10,1958-11-15,Washington,California,7,12,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,27c83d11cc9e2db3804fdef48c864adc4d45a3cc6fd86d888ecf8a02c0584dd5
+cfbd,34788,1958,regular,10,1958-11-15,Marquette,Cincinnati,0,15,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,83bde762824e4293400c64c9a99de23a65b5f331fec47d74162e22d9ddff27fb
+cfbd,34789,1958,regular,10,1958-11-15,The Citadel,VMI,14,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,980e97c53a7e4327e93d30f9d5fdf4e480028cfeb88a2113a4ef18d1ac0778f5
+cfbd,34790,1958,regular,10,1958-11-15,NC State,Clemson,6,13,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,a43de39630090df8a5cf8beeb2a939a0c8f5df182820ddc0588e5db06c55408d
+cfbd,34791,1958,regular,10,1958-11-15,Utah,Colorado,0,7,0,,Skyline,Big 8,fbs,fbs,major_college,major_college,1,bcc8f3bfbd7329bc1922be02390b9fb16f51cdd8f3528acc0a8cdd4e7adf9d5c
+cfbd,34792,1958,regular,10,1958-11-15,Cornell,Dartmouth,15,32,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,8cdb43e2a108d07a55701307d6fbed27a2a972b94e7bf7582a66288274582f4a
+cfbd,34793,1958,regular,10,1958-11-15,Wake Forest,Duke,0,29,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,f24652816c286a81993d064ec86bd643670f7969db7c6fa89e4ff75bdbcf8f6e
+cfbd,34794,1958,regular,10,1958-11-15,Florida,Arkansas State,51,7,0,,SEC,Independent DII,fbs,ii,major_college,lower_division,0,b00f7de6b278d89f798c3e9d9a305cb0d1689acd0709f38fef2289ec56c0e584
+cfbd,34795,1958,regular,10,1958-11-15,Hardin Simmons,West Texas,26,6,0,,Border,Border,fbs,fbs,major_college,major_college,1,091b057e6800d6084635f8591ff1360d8dcc68061ea672c9af4de7e17e3123c9
+cfbd,34796,1958,regular,10,1958-11-15,Idaho,Utah State,34,7,0,,Pacific,Skyline,fbs,fbs,major_college,major_college,1,a16d88d44e9867c320f740a5f7e19e2af0c558016f7c7a96af4502fb510eb44a
+cfbd,34797,1958,regular,10,1958-11-15,Michigan,Indiana,6,8,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,a56d30235bb1f1669515d457e1c8adff1c0fafdae3c2d706fac849b8027e787a
+cfbd,34798,1958,regular,10,1958-11-15,Kansas State,Iowa State,14,6,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,6bf089be2d1da3b046b4a8e40f4adf0a37602a0a8aa70b875cfb51e0e846a372
+cfbd,34799,1958,regular,10,1958-11-15,Kentucky,Xavier,20,6,0,,SEC,,fbs,,major_college,unknown,0,9a565072ba8e6a091fb87d79ea3df9b8a7b3ae5d9aa01f0e21b106c017ee8fab
+cfbd,34800,1958,regular,10,1958-11-15,Mississippi State,LSU,6,7,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,43a546a62d1ae24eb21e0276b1c05c7d78b678252da4c3a15f269cd263683b4d
+cfbd,34801,1958,regular,10,1958-11-15,Miami (OH),Dayton,34,0,0,,Mid-American,FBS Independents,fbs,fbs,major_college,major_college,1,21667f58ffa5b9067589aee92b08e7e57812b5ce075cdc6af896d11dd40236be
+cfbd,34802,1958,regular,10,1958-11-15,Minnesota,Michigan State,39,12,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,342d587cf0cc888976fddf1b67221389626db8ee6f5d67052e39d6ac78ee7db9
+cfbd,34803,1958,regular,10,1958-11-15,Montana,Montana State,6,20,0,,Skyline,College Division Independents,fbs,ii/iii,major_college,lower_division,0,e82de2fb117f08f4032d36c101045f4dd43d58dcf70ac67a4b1815966a04209c
+cfbd,34804,1958,regular,10,1958-11-15,George Washington,Navy,8,28,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,072e59de64fc8676574299e48d8841d8c87481df7bd0ec31fb1a2ee3cc7e3621
+cfbd,34805,1958,regular,10,1958-11-15,Nebraska,Pittsburgh,14,6,0,,Big 8,FBS Independents,fbs,fbs,major_college,major_college,1,482659a27ddcb9b83998778e13a0b37915a1170b5127731e2a299908736abefd
+cfbd,34806,1958,regular,10,1958-11-15,New Mexico,Colorado State,17,12,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,616aa71855010c0eb2c4d46b5a33764609ab50e238565b733022c00cda523c8c
+cfbd,34807,1958,regular,10,1958-11-15,North Texas,Houston,10,6,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,cac6e71d78d231581542d1fdcada25b56186097561e5017bd952e9160b8be9d2
+cfbd,34808,1958,regular,10,1958-11-15,Notre Dame,North Carolina,34,24,0,,FBS Independents,ACC,fbs,fbs,major_college,major_college,1,ec33afc55b83d7841d2c26202d88bb91f78ce83577b13f9fdc453a53f3d7f6f6
+cfbd,34809,1958,regular,10,1958-11-15,Iowa,Ohio State,28,38,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,6d393e0c66587a70bf39d1db3409a4426dce256468d2c5cf12dad53261663016
+cfbd,34810,1958,regular,10,1958-11-15,Oklahoma,Missouri,39,0,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,424e4a14b45a1fe4dbb41bb080b3aeac99788a6c0901719abaaeff6470501821
+cfbd,34811,1958,regular,10,1958-11-15,Oklahoma State,Kansas,6,3,0,,FBS Independents,Big 8,fbs,fbs,major_college,major_college,1,95de57683f1f28866b5ce02bc3b36fd427bb855759fa48a5a7636a1f92d51272
+cfbd,34812,1958,regular,10,1958-11-15,Stanford,Oregon State,16,24,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,0e91b987670f2a14e36d834465462e51019ff49bb42e3d0a0801c4199fe04e64
+cfbd,34813,1958,regular,10,1958-11-15,Penn State,Holy Cross,32,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,85a99ac2b1587b4dda2a123cb5db65c3d5967924f25d417bc6533e595388c13f
+cfbd,34814,1958,regular,10,1958-11-15,Pennsylvania,Columbia,42,0,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,98b52b4e00ed516119c58c2253bcd70110f8e7b9fdb5a017130a3116796b6ffa
+cfbd,34815,1958,regular,10,1958-11-15,Yale,Princeton,14,50,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,44bceea4c68c27a8d09391ecd6700a64cd678d45538428d8b295004cf0507177
+cfbd,34816,1958,regular,10,1958-11-15,Northwestern,Purdue,6,23,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,7fb074943fb1efe67c5adfca3a33eb323aec3efa1d2daa8aea7eed44993280fb
+cfbd,34817,1958,regular,10,1958-11-15,Rutgers,Quantico Marines,12,13,0,,Middle Atlantic University,,fbs,,major_college,unknown,0,14ec9f4f8fbcac5440fbde65f264c0b029ad3a56234f59d2f0953a6d4d5faa81
+cfbd,34818,1958,regular,10,1958-11-15,Davidson,Richmond,22,27,0,,Southern,Southern,ii/iii,fbs,lower_division,major_college,0,b701d6a0d33339a24e7ad6ea229491f8785fa5c340737daaafeadd861157d448
+cfbd,34819,1958,regular,10,1958-11-15,San José State,Fresno State,48,6,0,,FBS Independents,California Collegiate Athletic,fbs,ii,major_college,lower_division,0,aff202f8d61267b4ce1e61cc25678f0e1e77a3632a28a4fe4fd042ccfbd9e9f2
+cfbd,34820,1958,regular,10,1958-11-15,South Carolina,Virginia,28,14,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,e650beb2758427a60d73d8c54c70828baab457ee33d7b3cc17337ef491a3c816
+cfbd,34821,1958,regular,10,1958-11-15,Southern Miss,Virginia Tech,41,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,b8019c1f52b8cfec195a0b5a06b886bc9ec66b1e99bff6e84abd91f28ade50a1
+cfbd,34822,1958,regular,10,1958-11-15,Syracuse,Colgate,47,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,c40acb19e74b89a7b0d4b6e4105bdc6b5cc888ac398be4ded842a235208d8a71
+cfbd,34823,1958,regular,10,1958-11-15,Tennessee,Ole Miss,18,16,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,96175300d3d260a1cbd8689232640531245cfd26e851e63d944cd21f92f404d8
+cfbd,34824,1958,regular,10,1958-11-15,Rice,Texas A&M,21,28,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,2e8839738f29b53c9a10d579394e1358e1ef11fc9e6faba271b485460e6d5afc
+cfbd,34825,1958,regular,10,1958-11-15,TCU,Texas,22,8,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,9b478d56284d20f65e48104127d6b9d10e5c13c04d91464f4a5113d6570036cf
+cfbd,34826,1958,regular,10,1958-11-15,Tulsa,Texas Tech,9,7,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,82c2b81c9d4e29cd86fa4092e38b7d14f17337f8635d1a56eadb590ff9483212
+cfbd,34827,1958,regular,10,1958-11-15,UCLA,Oregon,7,3,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,4b7dec2f127c4cbf176076073533d65894b7d6faa2b4696c687b6759130ddfa0
+cfbd,34828,1958,regular,10,1958-11-15,Vanderbilt,Tulane,12,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,23766e604eb5ad7ef77ffb4bf7871625e9f8416ddac7289c8894c5a7931b1189
+cfbd,34829,1958,regular,10,1958-11-15,Pacific,Washington State,0,34,0,,FBS Independents,Pacific,fbs,fbs,major_college,major_college,1,f0d7b93fc7d1d6a76a2b3064e12997aa396e334d79c892349d58fdbc857db922
+cfbd,34830,1958,regular,10,1958-11-15,William & Mary,West Virginia,6,56,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,9973fd68b1dfc1052f494244c55226cb014d88c2dcaf014bca4f04a49da92f5d
+cfbd,34831,1958,regular,10,1958-11-15,Drake,Wichita State,8,32,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,11a25f95c9a9a991ef1f2d0c69af8323f6a07bbeb6066e60530185f47229cb3f
+cfbd,34832,1958,regular,10,1958-11-15,Illinois,Wisconsin,12,31,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,04a6c52caf6bca26c27b250c7ea6a5f67abb5664ee88c1fb6f6e893109099ff9
+cfbd,34833,1958,regular,11,1958-11-21,Miami,Houston,26,37,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,d38c48f7f31d50343e0199427d82f6184f873768abb9ab9cbba2c412ed7d6dda
+cfbd,34834,1958,regular,11,1958-11-21,San José State,Iowa State,6,9,0,,FBS Independents,Big 8,fbs,fbs,major_college,major_college,1,7d60d49a64c3eaf510df6e5fb154bb7f2cd701af309a1808050eed82b3bedcb4
+cfbd,34835,1958,regular,11,1958-11-22,New Mexico,Air Force,7,45,0,,Skyline,FBS Independents,fbs,fbs,major_college,major_college,1,8b2d972ede718d52fbaf6345f2d63ab4f252fca5989d473118c98260f546a6ed
+cfbd,34836,1958,regular,11,1958-11-22,Alabama,Memphis,14,0,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,c719e5b29def36028ec99935b5f9aee0f2dfd8668f4a2d5cac295b4f19007cfd
+cfbd,34837,1958,regular,11,1958-11-22,Arizona,Arizona State,0,47,0,,Border,Border,fbs,fbs,major_college,major_college,1,08224f901c6649eeb0ebd29057e795aad5bca26432a72d7e62174a9157cf1f8d
+cfbd,34838,1958,regular,11,1958-11-22,Texas Tech,Arkansas,8,14,0,,FBS Independents,Southwest,fbs,fbs,major_college,major_college,1,b928c082ce6a35ceb0a5d39878f32bbdbfb0e25b0c792f6b636106ad20a75e47
+cfbd,34839,1958,regular,11,1958-11-22,Auburn,Wake Forest,21,7,0,,SEC,ACC,fbs,fbs,major_college,major_college,1,06bbba25caae2a4b2bc87dacae6765dd600af907fb7de4b3a849e6966947c1ca
+cfbd,34840,1958,regular,11,1958-11-22,UConn,Boston University,22,36,0,,Yankee,FBS Independents,fcs,fbs,lower_division,major_college,0,19189bffda9359788f7cb0745aa08b2ea8fe5ffb5ed34556112b74ad56d054c2
+cfbd,34841,1958,regular,11,1958-11-22,California,Stanford,16,15,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,dd702c50a8ff4831d829ed07a6608e4b5cf86d6aacf19e7ca8946bc42d9a8c18
+cfbd,34842,1958,regular,11,1958-11-22,Clemson,Boston College,34,12,0,,ACC,FBS Independents,fbs,fbs,major_college,major_college,1,75895956bffccd82a8dea100c470e6527ee0f33919bd7861b10c874fa92969e9
+cfbd,34843,1958,regular,11,1958-11-22,Colorado,Colorado State,14,15,0,,Big 8,Skyline,fbs,fbs,major_college,major_college,1,a179fbc74146b80a952b10bb1df1861a0a95207748ca09f1d01ab38692b63f58
+cfbd,34844,1958,regular,11,1958-11-22,Princeton,Dartmouth,12,21,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,7c33316ab45f8ee04dbcedea27709a73ee1cad0f2bc8a747c7034ef05517ffd1
+cfbd,34845,1958,regular,11,1958-11-22,Detroit Mercy,Dayton,27,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,77b22af6691291d911748c4395cc285abb36812d55df0075152bcff40a36eada
+cfbd,34846,1958,regular,11,1958-11-22,North Carolina,Duke,6,7,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,4b3ec64e95d20e1a9e62581f8a6073afae68b98d433b2dd763165352227852f4
+cfbd,34847,1958,regular,11,1958-11-22,Florida,Florida State,21,7,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,f5ff1007053a43078905b79cb8904d0ed2e685d88ee0aec17047a087486f728b
+cfbd,34848,1958,regular,11,1958-11-22,Furman,Davidson,22,20,0,,Southern,Southern,ii/iii,ii/iii,lower_division,lower_division,0,2d1a6c2b9da8f76af244c12fb7815282312eb7358e1b7931e441935227f56692
+cfbd,34849,1958,regular,11,1958-11-22,Georgia,The Citadel,76,0,0,,SEC,Southern,fbs,fbs,major_college,major_college,1,70f2c71618c039e44c148773976f989c09eb2db0141a5dd68845d1f7f9426a6c
+cfbd,34850,1958,regular,11,1958-11-22,Harvard,Yale,28,0,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,568c406c86e46861ff3c377df0f2223a075f9bba0077374f96593ae90f291021
+cfbd,34851,1958,regular,11,1958-11-22,Holy Cross,Marquette,14,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,e3ef0f649b0161b8ac2582e68bf1f9e0e1d9104deea4aeb4a8a8b80be4f2f91f
+cfbd,34852,1958,regular,11,1958-11-22,Illinois,Northwestern,27,20,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,78deb46ad499e764c94cee41ed91f2988282488a8e989d9bf51189e01ed95ecc
+cfbd,34853,1958,regular,11,1958-11-22,Indiana,Purdue,15,15,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,64be7148cd8668eab572954f74dcca8b8ffd1ca293a1b6779f8dfa1e36e8b5c7
+cfbd,34854,1958,regular,11,1958-11-22,Iowa,Notre Dame,31,21,0,,Big Ten,FBS Independents,fbs,fbs,major_college,major_college,1,083121402a402f0f3483e955ba55a554cebda6450edb5e140cf9f18bf69fb114
+cfbd,34855,1958,regular,11,1958-11-22,Kansas,Missouri,13,13,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,4abd599136327bfaad8cee8b8b918ef7c393a65cbb648d49f12e26a147e2a6d0
+cfbd,34856,1958,regular,11,1958-11-22,Tennessee,Kentucky,2,6,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,ae03179151e256a49c66a07b4710614f703d991fb002aadf13ec221f064fbb17
+cfbd,34857,1958,regular,11,1958-11-22,Tulane,LSU,0,62,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,23a21dad5651191b3e3bb1661d59f34e9ee7c4289132aa669559c4598519d0ee
+cfbd,34858,1958,regular,11,1958-11-22,Virginia,Maryland,6,44,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,fb9f22601e22284d7ea5501eb923aec1b5b22491a8b9abab5c7ea9af0d4a177e
+cfbd,34859,1958,regular,11,1958-11-22,Michigan State,Kansas State,26,7,0,,Big Ten,Big 8,fbs,fbs,major_college,major_college,1,e8f7a297621fc949be6eb720acb2850b79e7f9de446cacf86ea2331465144f60
+cfbd,34860,1958,regular,11,1958-11-22,Louisville,North Texas,10,21,0,,FBS Independents,Missouri Valley,fbs,fbs,major_college,major_college,1,e5263104e2e75e39beab96503149d10be3a6f5924d965aece5e64a0e44010cae
+cfbd,34861,1958,regular,11,1958-11-22,Ohio State,Michigan,20,14,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,a17ca6f00c7a3096bedc36c02315eede289e3f367aed1c13a9acf416c17294f1
+cfbd,34862,1958,regular,11,1958-11-22,Oklahoma,Nebraska,40,7,0,,Big 8,Big 8,fbs,fbs,major_college,major_college,1,b4ace92577f4a612984023c96a054f233a2e2da982491079408640695bdbfbd8
+cfbd,34863,1958,regular,11,1958-11-22,Oregon State,Oregon,0,20,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,be7ea7f38a62ae004ff39bfe37bf886966d087e7e28d84509aaafbaae7788f5f
+cfbd,34864,1958,regular,11,1958-11-22,San Diego State,Pacific,17,68,0,,California Collegiate Athletic,FBS Independents,ii,fbs,lower_division,major_college,0,7cf4f8f94311cf1266feda9ebce98e78edef7cc1ef4a78b68c084211aea6b755
+cfbd,34865,1958,regular,11,1958-11-22,Villanova,Quantico Marines,13,19,0,,FBS Independents,,fbs,,major_college,unknown,0,641bc4721574f8c860ce895ac47c5fad2322e7d83c62e5b49bd312cecc800546
+cfbd,34866,1958,regular,11,1958-11-22,Rutgers,Columbia,61,0,0,,Middle Atlantic University,Ivy,fbs,fbs,major_college,major_college,1,6fde7a1ddd2e72e0c6c39b4e453a7285f244c53dc91630ca545bfa1334d84726
+cfbd,34867,1958,regular,11,1958-11-22,San Diego,Montana,24,13,0,,,Skyline,,fbs,unknown,major_college,0,147f42256703efc7beb62e8b61543515d74501d12300899dea7eddc93f1778ec
+cfbd,34868,1958,regular,11,1958-11-22,South Carolina,NC State,12,7,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,05d9a4399a1f3d655321b012c47e5f603a42d9e1dba63baef16741ecc6147e65
+cfbd,34869,1958,regular,11,1958-11-22,USC,UCLA,15,15,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,7ded40b46d7f4323f063a5df93cdb40bd0fe9c8cf223c41f08afde7d01f18d4c
+cfbd,34870,1958,regular,11,1958-11-22,SMU,Baylor,33,29,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,669a5a34bc9ee2b61de69284bd86a89aac9e7b94f709f4c523b97ca27298611d
+cfbd,34871,1958,regular,11,1958-11-22,West Virginia,Syracuse,12,15,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,41f6a5d0cfac0a55a6b5ea64bcc013ba27527ae59254d3849146a68380779427
+cfbd,34872,1958,regular,11,1958-11-22,Rice,TCU,10,21,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,7e86ad7fb894859229e2a06a3a89bdffb5712008a8cf1427db38d633edffc611
+cfbd,34873,1958,regular,11,1958-11-22,UTEP,Trinity (Texas),0,49,0,,Border,,fbs,,major_college,unknown,0,88b806d1be5c4547147ec5a2b3b1fbe09ec48c115fdef12e617bdfa4d37111d2
+cfbd,34874,1958,regular,11,1958-11-22,Washington State,Washington,18,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,c5c45cc35c4a51193666b99802076ad61c2e4a8dd4b99b162540b310e4fa9a2b
+cfbd,34875,1958,regular,11,1958-11-22,West Texas,New Mexico State,39,32,0,,Border,Border,fbs,fbs,major_college,major_college,1,406ff02f5b3530419748f5529ad6727db3fa32a58e7216a9468ab9a066c411ae
+cfbd,34876,1958,regular,11,1958-11-22,Wichita State,George Washington,26,12,0,,Missouri Valley,Southern,fbs,fbs,major_college,major_college,1,3dda018e8108b99db6e86f35cbde975408bdb9d7fe44af101f8ca55acb2ddfbc
+cfbd,34877,1958,regular,11,1958-11-22,Wisconsin,Minnesota,27,12,0,,Big Ten,Big Ten,fbs,fbs,major_college,major_college,1,1a82fc1497f74e9dbc16ba5f29dc19ab5f8dd478a8454337f73efb30b66395d2
+cfbd,34878,1958,regular,11,1958-11-22,BYU,Wyoming,14,22,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,25ccd3dae02665450140650fbc67aa074bb6dd8e84811362f2d77debc2398ae6
+cfbd,34879,1958,regular,12,1958-11-27,Brown,Colgate,28,6,0,,Ivy,FBS Independents,fbs,fbs,major_college,major_college,1,44fb20a6a7d5999eae05ba840f645bffecdf0631c9bfd2edefb676a73cfa63d4
+cfbd,34880,1958,regular,12,1958-11-27,Cincinnati,Miami (OH),18,7,0,,Missouri Valley,Mid-American,fbs,fbs,major_college,major_college,1,039aae5732098432f34dfefca5068b20faef1cac3b2254b3dd8ad285ab6952ef
+cfbd,34881,1958,regular,12,1958-11-27,Denver,Colorado State,8,9,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,0bb788f38b670fb308f3c67619a82850702ed3f987e1b323394995d8fc405a9e
+cfbd,34882,1958,regular,12,1958-11-27,Pennsylvania,Cornell,7,19,0,,Ivy,Ivy,fbs,fbs,major_college,major_college,1,3066bb35c75d67d3e4b87f9a7dce3fb21daca2378263074d282279694cdd90b5
+cfbd,34883,1958,regular,12,1958-11-27,Fresno State,Pacific,6,52,0,,California Collegiate Athletic,FBS Independents,ii,fbs,lower_division,major_college,0,a440d9463f7c5c6fbbcb3f0006e6b111c68a6176f99bb2270a1d3ae7ff91ff9d
+cfbd,34884,1958,regular,12,1958-11-27,Pittsburgh,Penn State,21,25,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,6bdadc8407fac355a30b2ffecaf1d1c5ca8e7405134aa8045b02e3ffb4a73223
+cfbd,34885,1958,regular,12,1958-11-27,South Carolina,Wake Forest,24,7,0,,ACC,ACC,fbs,fbs,major_college,major_college,1,5e1746a44c8b122c5ba6ad35438485b71a285bc4544826423151c7d89483f242
+cfbd,34886,1958,regular,12,1958-11-27,Texas,Texas A&M,27,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,bef6abc12a55ad0483e3fd4654249c44ccd6851ac5ad7c060ecd3078fc4760df
+cfbd,34887,1958,regular,12,1958-11-27,Tulsa,Wichita State,25,6,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,e3f69a5482002479e8f6ae59ce1de05bef52ac58c7944f7a5f260fef0aad4295
+cfbd,34888,1958,regular,12,1958-11-27,Utah,Utah State,12,7,0,,Skyline,Skyline,fbs,fbs,major_college,major_college,1,63e5564b50681a45fe0bdca083035a90a1bc86bb3ca664c7ff012f6c4ce80d4a
+cfbd,34889,1958,regular,12,1958-11-27,Virginia Tech,VMI,21,16,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,8a61bda4d92e5e9348241a0535eabf1c88bbfd5d4bcf0b8929505ce9f0d6e536
+cfbd,34890,1958,regular,12,1958-11-27,Richmond,William & Mary,15,18,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,6a8fe8e177aa8cd4b494b7855de014243535b5392e24a37b6ac0db1a13ee7cfd
+cfbd,34891,1958,regular,12,1958-11-28,Hardin Simmons,New Mexico State,26,20,0,,Border,Border,fbs,fbs,major_college,major_college,1,c08879687ca2005809075265451920dfe1bbb7b10c35ddbe7b574a7773f51632
+cfbd,34892,1958,regular,12,1958-11-29,Colorado,Air Force,14,20,0,,Big 8,FBS Independents,fbs,fbs,major_college,major_college,1,862f372e47f29d7723322da811f476a1976cb02e136798b637ae0d06b9757f7f
+cfbd,34893,1958,regular,12,1958-11-29,Arizona State,Marquette,42,18,0,,Border,FBS Independents,fbs,fbs,major_college,major_college,1,fed8a354a5bfd9748b611a0fac38cdc8dadb4c25ca67fc367dff13388a0fe8ea
+cfbd,34894,1958,regular,12,1958-11-29,Army,Navy,22,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,825b46084da1779a61e98efa647b6a5b9c2beb67cda8a4db8638594d8d368820
+cfbd,34895,1958,regular,12,1958-11-29,Auburn,Alabama,14,8,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,62ff6def0f0783a328d3d3545b7ebb5742b59334dd9d3a9fd7a37dd68dda6f5b
+cfbd,34896,1958,regular,12,1958-11-29,Clemson,Furman,36,19,0,,ACC,Southern,fbs,ii/iii,major_college,lower_division,0,f22c503b5fa26b93185c3218f95e50ec81c4dc49ede2a88300a5cb40e538c3f4
+cfbd,34897,1958,regular,12,1958-11-29,Florida,Miami,12,9,0,,SEC,FBS Independents,fbs,fbs,major_college,major_college,1,b9b240530532e8dc26882488895b03ba92cceeadea7a2ee0bc5032c929550f71
+cfbd,34898,1958,regular,12,1958-11-29,The Citadel,George Washington,14,20,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,cec94ef582d03419d0c0a9ad25aeb59901a1a468b669331640714ff15440dd70
+cfbd,34899,1958,regular,12,1958-11-29,Georgia,Georgia Tech,16,3,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,af4f94d0eef2afbe2b350e812666dac08aba67bfa33a2f9aef846e2456abfac9
+cfbd,34900,1958,regular,12,1958-11-29,Houston,Texas Tech,22,17,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,f5b37bab00e78277a1d1442fdbb2418658808389fc56ee7cbf74e91edde8a79a
+cfbd,34901,1958,regular,12,1958-11-29,Ole Miss,Mississippi State,21,0,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,d5c0bcb7ed69c2119d2923e3fb494e71bd50f24ac7349cc3d6bd5a64168f4fd5
+cfbd,34902,1958,regular,12,1958-11-29,USC,Notre Dame,13,20,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,394c55740e49a7b1b9f7e49ba5f95205e64935af864101b9df5d932160c64c52
+cfbd,34903,1958,regular,12,1958-11-29,Oklahoma State,Oklahoma,0,7,0,,FBS Independents,Big 8,fbs,fbs,major_college,major_college,1,a8a54db2c3437080cd6a934e23a5649f5a1dc6b231f2256d1d1a8991c2af1d9d
+cfbd,34904,1958,regular,12,1958-11-29,Baylor,Rice,21,33,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,cea4928eec6cbb05557a6d590cdf809d4511d24d92c9fe020f4c9d2622c9b53c
+cfbd,34905,1958,regular,12,1958-11-29,SMU,TCU,20,13,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,93b8d8eb121640551dfd9c3a113e8919063d18038e7c115f24bccc10ebc714d7
+cfbd,34906,1958,regular,12,1958-11-29,Vanderbilt,Tennessee,6,10,0,,SEC,SEC,fbs,fbs,major_college,major_college,1,0e4736cc2cd899d4dc3e12046ca08a3fe26d692a7877059785d1377bb086ae55
+cfbd,34907,1958,regular,13,1958-12-06,Boston College,Holy Cross,26,8,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b0256cedab5554779a06d964cc3ad6d3c8b71a7e8ec512177d352d7659523947
+cfbd,34908,1958,regular,13,1958-12-06,Miami,Oregon,2,0,0,,FBS Independents,Pacific,fbs,fbs,major_college,major_college,1,8322397e1db58760aa011c355aa6a30e8532388c8e7a371482e30f2f63192514
+cfbd,34909,1958,regular,13,1958-12-06,Hawai'i,Utah,20,47,0,,Independent DII,Skyline,ii,fbs,lower_division,major_college,0,f665935683584f022d2470418bc7956e01214f164e2e509427e735e727ea42ff
+cfbd,34910,1958,postseason,1,1958-12-13,Oklahoma State,Florida State,15,6,1,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,24064d49a0ae22d96357ff2be6a13b4e171bcc6397f147f4bd3442b879874150
+cfbd,34911,1958,postseason,1,1958-12-27,Ole Miss,Florida,7,3,1,,SEC,SEC,fbs,fbs,major_college,major_college,1,ada101e08ce96dc8622437a3f9b21c6770892c1b26d138a115aa3ff91fb1e842
+cfbd,34912,1958,postseason,1,1958-12-27,East Texas A&M,Missouri Valley,26,7,1,,,,,,unknown,unknown,0,d9c2508a12af31ce06e0587c328e06bdbe27739fec9efee6c82d338b8846db10
+cfbd,34913,1958,postseason,1,1958-12-31,Wyoming,Hardin Simmons,14,6,1,,Skyline,Border,fbs,fbs,major_college,major_college,1,50cc03f4d3413ca3e8cc3e3d255028626a260508cde3e0d0046511e81a557735
+cfbd,34914,1958,postseason,1,1959-01-01,Air Force,TCU,0,0,1,,FBS Independents,Southwest,fbs,fbs,major_college,major_college,1,1e885dd14a856709dcdd796b81d8f49ac757492b6ef079cd880e6cc2d93b7519
+cfbd,34915,1958,postseason,1,1959-01-01,Iowa,California,38,12,1,,Big Ten,Pacific,fbs,fbs,major_college,major_college,1,e300ce65c1e3249ecb9ebae2340bf3bcb35117c760d7aa8bcd01057eceeae22a
+cfbd,34916,1958,postseason,1,1959-01-01,LSU,Clemson,7,0,1,,SEC,ACC,fbs,fbs,major_college,major_college,1,537e5b5ec1e6dbc24d5b022e74313ce792102a95850f6878c5b771aa03cee0f5
+cfbd,34917,1958,postseason,1,1959-01-01,Oklahoma,Syracuse,21,6,1,,Big 8,FBS Independents,fbs,fbs,major_college,major_college,1,f208bc7c1856bc9dfeb802d9b4d59e6922e7b05cf521e981d08c92bc6eb26133
