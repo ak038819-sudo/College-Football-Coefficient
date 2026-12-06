@@ -10,26 +10,33 @@ season enters it rather than the eight ESPN carries. Run 47643533523 on
 `research/nba-grand-master-v1`, against the archive that run built, with
 no certification issued and nothing written.
 
-## Finding 1: there is not one estimated PLAYOFF grade in the archive
+## Finding 1: there is not one PLAYOFF grade in the table, in any season
 
-`src/nba/player_impact.py` filters its appearances to
-`pg.season_type = 'regular'`. Every grade it has ever written is a
-regular-season grade. ESPN's measured grades do include the postseason,
-so the archive holds playoff grades for 2018-19 onward and for no season
-before it.
+**CORRECTED 2026-12-06** by the measurement in
+[docs/nba-postseason-impact-measurement.md](../../../docs/nba-postseason-impact-measurement.md).
+The first version of this section said the archive holds playoff grades
+for 2018-19 onward and for no season before it, and that the published
+rating therefore counts the postseason for a modern career and not for a
+historical one. **The second half of that was wrong.**
 
-**Conqueror cannot be calibrated before 2018-19 by any change to the
-pilot.** It asks what share of a playoff run a man was elite in, and
-there is no graded playoff game to count. Neither can EAN's elite-game
+`player_net_points` holds no playoff grade in any season. Two filters put
+it there. `src/nba/player_impact.py` estimates
+`pg.season_type = 'regular'` only, so no playoff game is estimated; and
+`net_points.crosswalk_games` places regular-season games only, so ESPN's
+measured playoff grades are never imported either. `season_rows` has no
+season-type filter, which is what the earlier claim rested on, but there
+is nothing of that stage in the table for it to walk.
+
+So the published rating is SYMMETRIC: no career's postseason counts, in
+any era. There is no defect to repair in it, and the ratings do not have
+to move.
+
+**Conqueror cannot be calibrated from the database path in any season.**
+It asks what share of a playoff run a man was elite in, and
+`impact_source` reads `player_net_points`, which has no graded playoff
+game to count. The earlier Parquet runs could evaluate playoff runs
+because they read ESPN's archive directly. Neither can EAN's elite-game
 component reach further back than the rankings do.
-
-**And it is a defect in the PUBLISHED rating, not only in this
-research.** `net_points.season_rows` has no season-type filter, so the
-player rating walks measured playoff appearances as evidence. A career
-rated from 2018-19 on therefore includes its postseason and a career
-rated from 2001-02 to 2017-18 does not. Nobody had noticed, and fixing it
-moves every historical player rating, so it is not a change to make
-quietly.
 
 ## Finding 2: sixteen of twenty-four seasons are short of their own schedule
 

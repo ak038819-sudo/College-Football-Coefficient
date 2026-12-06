@@ -464,18 +464,20 @@ jobs:
       - name: Measure what estimating the postseason would do
         if: ${{ inputs.postseason_measure }}
         run: |
-          # THE ARCHIVE HOLDS NOT ONE ESTIMATED PLAYOFF GRADE.
-          # `src/nba/player_impact.py` reads regular-season appearances
-          # only, so a career rated from 2018-19 has its postseason counted
-          # as evidence and one rated 2001-02 to 2017-18 does not, and
-          # Conqueror -- what share of a playoff run a man was elite in --
-          # cannot be calibrated before 2018-19 by any change to the pilot.
+          # `player_net_points` HOLDS NOT ONE PLAYOFF GRADE, IN ANY
+          # SEASON. `src/nba/player_impact.py` estimates regular-season
+          # appearances only and `net_points.crosswalk_games` imports
+          # regular-season games only, so no career's postseason counts in
+          # any era, and Conqueror -- what share of a playoff run a man was
+          # elite in -- cannot be calibrated from the table at all.
           #
           # Austin's ruling on 2026-12-06 was MEASURE IT FIRST, CHANGE
           # NOTHING. This step is that measurement and nothing else: it
           # opens db/nba.db READ-ONLY, estimates the postseason in memory,
-          # and reports whether the estimate holds there, how much evidence
-          # it would add, and how far published ratings would move.
+          # checks the estimate against ESPN's own playoff grades in the
+          # Parquet archive -- the only measured ones reachable -- and
+          # reports how much evidence it would add and how far published
+          # ratings would move.
           #
           # AFTER the replay, so the published rating it measures against is
           # the one this run built.

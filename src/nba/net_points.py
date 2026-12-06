@@ -132,6 +132,13 @@ ESPN_TEAM_OF_NBA = {
 # it counts for neither side of the regular season.
 REGULAR_SEASON = 'regular_season'
 
+# The same column's value for a playoff game. The import stores the
+# regular season alone, so nothing that writes reads this: it exists so
+# that `scripts/measure_nba_postseason_impact.py` can check an estimate of
+# the postseason against ESPN's own playoff grades, which are in the
+# archive and in no table of ours.
+PLAYOFFS = 'playoffs'
+
 # The first season ESPN publishes these grades for, which is the archive's
 # own floor: `nba/espn/player_box/season=2018` does not exist (the bucket
 # answers 403, there being no such object), while every season from 2019 on
@@ -326,18 +333,24 @@ def by_the_day_either_side(source_id, date, home, away, by_side, scored,
     return found[0] if len(found) == 1 else None
 
 
-def crosswalk_games(games, grades, by_side, by_pair):
-    """source game id -> our game, for the regular season only.
+def crosswalk_games(games, grades, by_side, by_pair, *,
+                    stage=REGULAR_SEASON):
+    """source game id -> our game, for one stage of the archive.
 
-    Returns (resolved, unresolved). `unresolved` names every regular-season
-    game of the archive that this did not place, with the reason.
+    Returns (resolved, unresolved). `unresolved` names every game of that
+    stage that this did not place, with the reason.
+
+    `stage` DEFAULTS TO THE REGULAR SEASON, which is the only stage this
+    layer stores: `ingest_season` passes nothing, so the import cannot
+    reach another stage by accident. A measurement asks for `PLAYOFFS` to
+    compare an estimate against ESPN's own playoff grades.
     """
     sides = sides_of(grades)
     scored = points_of(grades)
     resolved, unresolved = {}, []
     claimed = set()
     for row in games:
-        if _text(row.get('game_type')) != REGULAR_SEASON:
+        if _text(row.get('game_type')) != stage:
             continue
         source_id = _text(row.get('game_id'))
         if source_id is None:

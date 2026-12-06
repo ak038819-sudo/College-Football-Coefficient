@@ -84,7 +84,7 @@ def archive(tmp_path, *, season=2004, grades=()):
             ' defense_team_possessions, resolved_by, evidence)'
             ' VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 2160, ?, ?, ?, ?, ?, ?)',
             (PLAYER, identity.game_key(grade['game']), season, HOME,
-             '1', '1', '1', grade['offense'], grade['defense'],
+             '1966', '1', '1', grade['offense'], grade['defense'],
              grade['own_possessions'], grade['foe_possessions'],
              'the feed', player_impact.MEASURED))
     connection.commit()
@@ -281,3 +281,127 @@ def test_main_runs_end_to_end_and_leaves_the_archive_byte_for_byte(tmp_path):
     # to validate the estimate against and the file is empty, not wrong.
     assert (out / 'validation.csv').read_text() == ''
     assert json.loads((out / 'summary.json').read_text()) == summary
+
+
+# --- checking the estimate against ESPN's own playoff grades -------------
+
+HOME_NBA, AWAY_NBA = '1610612737', '1610612738'
+
+
+def archive_rows(season, *, stage='playoffs', offense=6.0, defense=2.0):
+    """The two archive files' rows, in the shape `net_points.read` returns."""
+    games = [dict(game_id='0042000101', game_type=stage,
+                  game_date=f'{season}-05-20', home_team_id=HOME_NBA,
+                  away_team_id=AWAY_NBA),
+             dict(game_id='0022000101', game_type='regular_season',
+                  game_date=f'{season}-01-20', home_team_id=HOME_NBA,
+                  away_team_id=AWAY_NBA)]
+    grades = [dict(game_id='0042000101', player_id='1966',
+                   team_id=HOME_NBA, home=True, starter=True, played=True,
+                   seconds_played=2160, o_net_pts=offense,
+                   d_net_pts=defense, o_team_poss=100.0, d_team_poss=100.0)]
+    return games, grades
+
+
+def test_the_import_cannot_reach_another_stage_by_accident():
+    """The default is the regular season, and the import passes nothing."""
+    import inspect
+    from src.nba import net_points
+    signature = inspect.signature(net_points.crosswalk_games)
+    assert signature.parameters['stage'].default == 'regular_season'
+    assert net_points.PLAYOFFS == 'playoffs'
+    source = inspect.getsource(net_points.ingest_season)
+    assert 'stage=' not in source
+
+
+def test_our_people_reuses_the_import_s_own_resolution(tmp_path):
+    archive(tmp_path, season=2020,
+            grades=[dict(game=REGULAR_GAME, offense=4.0, defense=1.0,
+                         own_possessions=100.0,
+                         foe_possessions=100.0)]).close()
+    connection = measure.open_read_only(tmp_path / 'nba.db')
+    assert measure.our_people(connection, 2020) == {
+        '1966': (PLAYER, 'the feed')}
+    # Another season's import says nothing about this one.
+    assert measure.our_people(connection, 2019) == {}
+
+
+def test_espn_s_playoff_grades_come_back_on_our_ids(tmp_path):
+    archive(tmp_path, season=2020,
+            grades=[dict(game=REGULAR_GAME, offense=4.0, defense=1.0,
+                         own_possessions=100.0,
+                         foe_possessions=100.0)]).close()
+    connection = measure.open_read_only(tmp_path / 'nba.db')
+    games, grades = archive_rows(2020)
+    rows, notes = measure.espn_playoff_grades(connection, 2020, games, grades)
+    assert len(rows) == 1
+    assert rows[0]['person_key'] == PLAYER
+    assert rows[0]['game_key'] == identity.game_key(PLAYOFF_GAME)
+    # 6.0 net points on 100 possessions is 6.0 per 100, which is what the
+    # estimate has to reproduce.
+    assert rows[0]['offense_net_points'] == 6.0
+    assert notes['unresolved_games'] == 0
+
+
+def test_a_regular_season_row_is_not_taken_for_a_playoff_grade(tmp_path):
+    archive(tmp_path, season=2020).close()
+    connection = measure.open_read_only(tmp_path / 'nba.db')
+    games, grades = archive_rows(2020, stage='regular_season')
+    rows, _ = measure.espn_playoff_grades(connection, 2020, games, grades)
+    assert rows == []
+
+
+def test_validation_scores_both_stages_against_what_measures_them(tmp_path):
+    archive(tmp_path, season=2020,
+            grades=[dict(game=REGULAR_GAME, offense=4.0, defense=1.0,
+                         own_possessions=100.0,
+                         foe_possessions=100.0)]).close()
+    connection = measure.open_read_only(tmp_path / 'nba.db')
+    rows = measure.validation(
+        connection, config(), [2020],
+        archive=lambda season, root: archive_rows(season))
+    stages = {(row['stage'], row['model']): row for row in rows}
+    # One appearance a stage, so a correlation needs two points and is
+    # None, while the RMSE is the distance to that one grade. The estimate
+    # is 2.0 + 0.5 x 24 points per 36 = 14.0 against a measured 6.0.
+    playoff = stages['postseason', 'estimated-box-and-plus-minus']
+    assert playoff['appearances'] == 1
+    assert playoff['offense_rmse_per_100'] == 8.0
+    assert playoff['offense_correlation'] is None
+    # And the regular season of the same year is the control.
+    assert ('regular_season',
+            'estimated-box-and-plus-minus') in stages
+    assert stages['regular_season',
+                  'estimated-box-and-plus-minus']['appearances'] == 1
+
+
+def test_an_unreadable_archive_is_reported_and_does_not_stop_the_run(tmp_path):
+    archive(tmp_path, season=2020).close()
+    connection = measure.open_read_only(tmp_path / 'nba.db')
+
+    def broken(season, root):
+        raise OSError('no such season in the bucket')
+
+    rows = measure.validation(connection, config(), [2020], archive=broken)
+    assert len(rows) == 1
+    assert rows[0]['appearances'] == 0
+    assert 'no such season in the bucket' in rows[0]['note']
+
+
+def test_a_playoff_row_that_is_not_a_grade_is_not_counted_as_one(tmp_path):
+    """A did-not-play and a side with no possessions are not evidence."""
+    archive(tmp_path, season=2020,
+            grades=[dict(game=REGULAR_GAME, offense=4.0, defense=1.0,
+                         own_possessions=100.0,
+                         foe_possessions=100.0)]).close()
+    connection = measure.open_read_only(tmp_path / 'nba.db')
+    games, grades = archive_rows(2020)
+    benched = [dict(grades[0], played=False)]
+    rows, notes = measure.espn_playoff_grades(connection, 2020, games,
+                                              benched)
+    assert rows == []
+    assert notes['ungradeable'] == 1
+    empty = [dict(grades[0], o_team_poss=0.0)]
+    rows, notes = measure.espn_playoff_grades(connection, 2020, games, empty)
+    assert rows == []
+    assert notes['ungradeable'] == 1

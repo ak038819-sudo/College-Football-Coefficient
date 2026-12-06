@@ -99,13 +99,76 @@ def accuracy(pairs):
     return out
 
 
-def validation(connection, config, seasons):
-    """Check the estimate where the postseason is measured."""
+def our_people(connection, season):
+    """ESPN's player id -> our person, as the import itself resolved it.
+
+    Not a second crosswalk. The stored regular-season rows already carry
+    both ids, so this reuses the import's own decisions rather than
+    re-deciding them for the playoffs.
+    """
+    rows = connection.execute(
+        'SELECT DISTINCT source_player_id, person_key, resolved_by '
+        'FROM player_net_points WHERE season = ? AND evidence = ?',
+        (int(season), player_impact.MEASURED))
+    return {row['source_player_id']: (row['person_key'], row['resolved_by'])
+            for row in rows if row['source_player_id']}
+
+
+def espn_playoff_grades(connection, season, games, grades):
+    """ESPN's own playoff grades, on our ids.
+
+    THE ONLY MEASURED PLAYOFF GRADES ANYWHERE REACHABLE. The import keeps
+    the regular season alone -- `crosswalk_games` drops every other stage
+    -- so `player_net_points` holds no playoff grade in any season, and
+    the archive is where an estimate of the postseason has to be checked.
+    """
+    by_side, by_pair = net_points.archive_games(connection, season)
+    resolved, unresolved = net_points.crosswalk_games(
+        games, grades, by_side, by_pair, stage=net_points.PLAYOFFS)
+    rows, dropped = net_points.rows_for(season, grades, resolved,
+                                        our_people(connection, season))
+    kept = [row for row in rows if net_points.gradeable(row)]
+    return kept, dict(dropped, unresolved_games=len(unresolved),
+                      ungradeable=len(rows) - len(kept))
+
+
+def read_archive(season, root=None):
+    """The two archive files for a season, read off disk or fetched."""
+    out = []
+    for dataset in ('games', 'grades'):
+        path, _ = net_points.load_asset(dataset, season, root=root,
+                                        reuse_cache=True)
+        out.append(net_points.read(path))
+    return out
+
+
+def validation(connection, config, seasons, *, archive=None, root=None):
+    """Check the estimate against the grades it is trying to reproduce.
+
+    The postseason is the question; the same seasons' regular games are
+    the control, so a postseason that is harder shows as a difference
+    rather than as a number with nothing to compare it to. Both models
+    are reported for both stages, because 2001-02 to 2008-09 carries no
+    `plus_minus` and can only ever use the box-only one.
+    """
+    reader = archive if archive is not None else read_archive
     out = []
     for season in seasons:
-        truth = measured_postseason(connection, season)
-        if not truth:
+        try:
+            games, grades = reader(season, root)
+        except Exception as problem:            # noqa: BLE001 - reported
+            out.append(dict(season=int(season), stage='postseason',
+                            model=None, appearances=0,
+                            offense_correlation=None,
+                            offense_rmse_per_100=None,
+                            defense_correlation=None,
+                            defense_rmse_per_100=None,
+                            note=f'archive unreadable: {problem}'))
             continue
+        playoffs, notes = espn_playoff_grades(connection, season, games,
+                                              grades)
+        truth = {'postseason': playoffs,
+                 'regular_season': measured_regular(connection, season)}
         for stage, label in ((player_impact.POSTSEASON, 'postseason'),
                              (player_impact.REGULAR, 'regular_season')):
             for evidence in (player_impact.ESTIMATED_WITH_PLUS_MINUS,
@@ -113,13 +176,13 @@ def validation(connection, config, seasons):
                 guess, _ = player_impact.estimate_season(
                     connection, season, config, season_type=stage,
                     evidence=evidence)
-                against = (truth if stage == player_impact.POSTSEASON
-                           else measured_regular(connection, season))
-                row = accuracy(paired(guess, against))
+                row = accuracy(paired(guess, truth[label]))
                 if not row['appearances']:
                     continue
                 out.append(dict(season=int(season), stage=label,
-                                model=evidence, **row))
+                                model=evidence, **row,
+                                note='' if label == 'regular_season'
+                                else json.dumps(notes, sort_keys=True)))
     return out
 
 
@@ -287,6 +350,11 @@ def main(argv=None):
         appearances_added=sum(row['estimated_appearances'] for row in rows),
         games_added=sum(row['estimated_games'] for row in rows),
         people_touched=len({row['person_key'] for row in movers}),
+        # THE GAP ITSELF. The import keeps the regular season alone, so
+        # this is zero for every season, measured and estimated alike --
+        # nobody's postseason counts, in any era.
+        playoff_grades_stored_anywhere=sum(
+            len(measured_postseason(connection, one)) for one in seasons),
         **shift)
     (args.output / 'summary.json').write_text(
         json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
