@@ -36,6 +36,33 @@ defensive half lower still, and it is a cumulative volume measure, so a
 rate per 100 possessions cannot read it without inventing the
 denominator. **1974 is the source's floor, not a choice.**
 
+## The fit, as it actually came out
+
+Run 47618661223, on the real archive, 1,615 player-seasons joined over
+the four overlapping seasons. Nothing was dropped for an ambiguous name:
+2,022 measured rows are from seasons past the archive's end and 60 are
+men it does not carry.
+
+| side | line | held out 2019 | 2020 | 2021 | 2022 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| offence | `+0.6839 * obpm - 0.0185` | 0.908 | 0.918 | 0.926 | 0.904 |
+| defence | `+0.5911 * dbpm + 0.0335` | 0.686 | 0.665 | 0.673 | 0.719 |
+
+The slopes confirm the scale: BPM is about 1.5 times wider than ESPN's
+grades, and a straight copy would have overstated every extreme in fifty
+years of history.
+
+## 500 minutes, or it is not evidence
+
+BPM over a handful of minutes is not a small number, it is a wild one.
+Ungated, the 9,736 graded player-seasons from 1974 to 2001 run from
+**-60.8 to +61.1**, and every extreme of that comes from under 100
+minutes played. At the 500-minute floor the replay already uses to decide
+whether a man may be ranked, 7,274 remain, with a spread of 1.73 and a
+range of -6.0 to +8.5 — beside ESPN's measured spread of 1.97 and maxima
+of 8 to 9.5. That is the check that the rescaled grades land on the right
+scale, and it is the reason the floor is not optional.
+
 ## A season is one step of the replay
 
 A season-level grade is one step, with the season's possessions as its

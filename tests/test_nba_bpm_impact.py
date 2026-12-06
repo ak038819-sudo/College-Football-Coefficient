@@ -312,3 +312,40 @@ class TestTheWorkflowThatRunsTheFit:
                     if name == "Replay the player rating"]
         assert imported and fitted and replayed
         assert max(imported) < fitted[0] < replayed[0]
+
+
+class TestWhatCountsAsEvidence:
+    def test_a_season_of_a_few_minutes_is_not_evidence(self):
+        entries = [
+            dict(minutes=bpm_impact.ELIGIBLE_MINUTES, player="Enough"),
+            dict(minutes=bpm_impact.ELIGIBLE_MINUTES - 1, player="Too thin"),
+        ]
+        assert [entry["player"] for entry in bpm_impact.qualified(entries)] == ["Enough"]
+
+    def test_a_season_with_no_minutes_recorded_is_not_admitted_as_a_zero(self):
+        entries = [dict(minutes=None, player="Unknown")]
+        assert bpm_impact.qualified(entries) == []
+
+    def test_the_floor_is_the_one_the_replay_ranks_on(self):
+        from src.nba import player_elo
+        # 500 minutes, written out rather than compared to itself: the two
+        # constants must agree, and the number is what the measurement in
+        # bpm_impact's own comment was taken at.
+        assert bpm_impact.ELIGIBLE_MINUTES == 500.0
+        assert player_elo.ELIGIBLE_MINUTES == bpm_impact.ELIGIBLE_MINUTES
+
+    def test_the_floor_brings_the_real_archive_onto_the_measured_scale(self):
+        import statistics
+        config = bpm_impact.load()
+        entries = bpm_impact.read_archive(ARCHIVE)
+        graded = [bpm_impact.grade(entry, config) for entry in entries]
+        ungated = [row["offense"] + row["defense"] for row in graded if row]
+        # Ungated, BPM over a few minutes is wild rather than small.
+        assert max(abs(value) for value in ungated) > 50
+        kept = bpm_impact.qualified(entries)
+        values = [bpm_impact.grade(entry, config) for entry in kept]
+        totals = [row["offense"] + row["defense"] for row in values if row]
+        assert len(totals) > 7000
+        # ESPN's measured grades have a spread near 2 and maxima near 9.
+        assert statistics.stdev(totals) < 2.5
+        assert max(abs(value) for value in totals) < 10

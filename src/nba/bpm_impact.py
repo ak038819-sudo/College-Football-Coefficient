@@ -64,6 +64,17 @@ LEAGUES = ('NBA', 'BAA')
 # estimated from its box scores, or measured, and never from BPM.
 OUR_FIRST_SEASON = 2002
 
+# The least a season must carry before its grade is evidence. BPM over a
+# handful of minutes is not a small number, it is a wild one: ungated,
+# these 9,736 player-seasons run from -60.8 to +61.1, and every extreme
+# of that comes from under 100 minutes. At this floor 7,274 remain, with
+# a spread of 1.73 and a range of -6.0 to +8.5 -- beside ESPN's measured
+# spread of 1.97 and maxima of 8 to 9.5, which is the scale the replay
+# expects. It is the same 500 minutes `player_elo.ELIGIBLE_MINUTES` uses
+# to decide whether a man may be ranked, kept here as its own constant so
+# that this module does not import the replay it feeds.
+ELIGIBLE_MINUTES = 500.0
+
 SIDES = {'offense': 'obpm', 'defense': 'dbpm'}
 TOTAL = 'bpm'
 # A season total row is printed once per club and once combined.
@@ -164,6 +175,17 @@ def grade(entry, config):
         fitted = model[side]
         values[side] = fitted['slope'] * measured + fitted['intercept']
     return values
+
+
+def qualified(entries, *, minimum=ELIGIBLE_MINUTES):
+    """The seasons whose grade is evidence rather than noise.
+
+    A season with no minutes recorded at all is not admitted on the
+    strength of the missing figure: the archive carries minutes for every
+    season BPM exists in, so an absent one is a defect and not a zero.
+    """
+    return [entry for entry in entries
+            if entry['minutes'] is not None and entry['minutes'] >= minimum]
 
 
 def seasons(entries):

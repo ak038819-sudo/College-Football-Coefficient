@@ -1,0 +1,122 @@
+{
+  "evidence": "estimated-season-bpm",
+  "first_measured_season": 2019,
+  "first_season": 1974,
+  "fitted_at": "2026-12-06T06:43:34.747462+00:00",
+  "minimum_possessions_a_side": 500.0,
+  "model": {
+    "defense": {
+      "feature": "dbpm",
+      "intercept": 0.03353441412243524,
+      "player_seasons": 1615,
+      "slope": 0.5910907647464635
+    },
+    "offense": {
+      "feature": "obpm",
+      "intercept": -0.01854259047909662,
+      "player_seasons": 1615,
+      "slope": 0.6839172699540764
+    }
+  },
+  "overlap_player_seasons": 1615,
+  "overlap_seasons": [
+    2019,
+    2020,
+    2021,
+    2022
+  ],
+  "source": "basketball-reference-box-plus-minus",
+  "target": "espn-analytics-net-points-season-grade",
+  "through_season": 2001,
+  "unjoined_measured_seasons": {
+    "absent_from_archive": 60,
+    "ambiguous_name": 0,
+    "outside_archive_seasons": 2022
+  },
+  "validation": {
+    "defense": [
+      {
+        "correlation": 0.6859935148680292,
+        "intercept": 0.026271250900551595,
+        "median_absolute_error": 0.454229811976708,
+        "rmse": 0.7500200374341155,
+        "rows": 398,
+        "season": 2019,
+        "slope": 0.5922309970980844,
+        "target_spread": 1.0312379999383454
+      },
+      {
+        "correlation": 0.6648029203155809,
+        "intercept": 0.04996635461294796,
+        "median_absolute_error": 0.4702846364983614,
+        "rmse": 0.815268493758558,
+        "rows": 391,
+        "season": 2020,
+        "slope": 0.5919112131651859,
+        "target_spread": 1.0890005323300733
+      },
+      {
+        "correlation": 0.673344329701188,
+        "intercept": -0.0030134504101328626,
+        "median_absolute_error": 0.4607539681291972,
+        "rmse": 0.7496840986653113,
+        "rows": 404,
+        "season": 2021,
+        "slope": 0.5966066587920444,
+        "target_spread": 0.9952336100643968
+      },
+      {
+        "correlation": 0.7188759024626327,
+        "intercept": 0.060994154483893594,
+        "median_absolute_error": 0.4728052682027292,
+        "rmse": 0.7280337603360352,
+        "rows": 422,
+        "season": 2022,
+        "slope": 0.5850691107044488,
+        "target_spread": 1.0362608037789667
+      }
+    ],
+    "offense": [
+      {
+        "correlation": 0.9076514659020569,
+        "intercept": 0.011383735592316757,
+        "median_absolute_error": 0.4502100601878358,
+        "rmse": 0.7201353203399149,
+        "rows": 398,
+        "season": 2019,
+        "slope": 0.6952308746096757,
+        "target_spread": 1.6806611477872453
+      },
+      {
+        "correlation": 0.9183655148970269,
+        "intercept": -0.020485979212136962,
+        "median_absolute_error": 0.48166628251587973,
+        "rmse": 0.7660871499652592,
+        "rows": 391,
+        "season": 2020,
+        "slope": 0.6755712137607964,
+        "target_spread": 1.926519787723026
+      },
+      {
+        "correlation": 0.9258557469758874,
+        "intercept": -0.03334931465737706,
+        "median_absolute_error": 0.4559565328676178,
+        "rmse": 0.751767246471713,
+        "rows": 404,
+        "season": 2021,
+        "slope": 0.6762665494858957,
+        "target_spread": 1.9800932897808143
+      },
+      {
+        "correlation": 0.9040662016751984,
+        "intercept": -0.03249204216629675,
+        "median_absolute_error": 0.4812970126980074,
+        "rmse": 0.7515291668751902,
+        "rows": 422,
+        "season": 2022,
+        "slope": 0.687958045571361,
+        "target_spread": 1.7519246037455323
+      }
+    ]
+  }
+}
