@@ -1,0 +1,1 @@
+(window.__TEAM_PAGES_TEAM__=window.__TEAM_PAGES_TEAM__||{})["225"]={"games":[],"elo":[],"team_seasons":[],"non_fbs":[[312512635,2011,"2011-09-09",2,225,"Tennessee Tech",7,56,0,0,0,0,"fcs"],[401809184,2025,"2025-09-27",5,225,"Pikeville",34,30,1,0,0,0,null]],"team_id":225,"non_fbs_records":{"225|2011":[0,1,0],"225|2025":[1,0,0]}};

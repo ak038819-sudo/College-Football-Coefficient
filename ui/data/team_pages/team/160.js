@@ -1,0 +1,1 @@
+(window.__TEAM_PAGES_TEAM__=window.__TEAM_PAGES_TEAM__||{})["160"]={"games":[],"elo":[],"team_seasons":[],"non_fbs":[[401908328,2026,"2026-09-26",4,160,"Schreiner",7,14,1,0,0,0,null]],"team_id":160,"non_fbs_records":{"160|2026":[0,1,0]}};

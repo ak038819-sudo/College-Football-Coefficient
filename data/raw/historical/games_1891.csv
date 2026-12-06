@@ -1,0 +1,161 @@
+source,source_game_id,season,season_type,week,date,home_name_raw,away_name_raw,home_score,away_score,neutral_site,venue,home_conference,away_conference,home_classification,away_classification,home_eligibility,away_eligibility,rateable,payload_sha256
+cfbd,801,1891,regular,1,1891-09-23,Springfield,Connecticut Literary,46,0,0,,,,,,unknown,unknown,0,fea90e043268ef8b418682dc12a5331d3eb18d135f8f0c01f7d4d92994e2220b
+cfbd,802,1891,regular,1,1891-09-25,Lafayette,Bucknell,10,16,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,0cd744ac10b89e34189ada1ff5cf3c8d1e5e06bb46350396c493589b8e4cac54
+cfbd,803,1891,regular,1,1891-09-27,Andover,Springfield,18,30,0,,,,,,unknown,unknown,0,f80294e03afa7c732aae4425eccf7815705026d0710293b8816c0a7bd5bd43ac
+cfbd,804,1891,regular,2,1891-09-29,Lehigh,Bucknell,62,4,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,14532ef315ce4a47323dd19d95f95bdf699417031e6469b22ed0f5cb67e919fc
+cfbd,805,1891,regular,2,1891-09-30,MIT,Brown,4,6,0,,,FBS Independents,,fbs,unknown,major_college,0,4599a9b22af79410ee9172be15138e5643ce1f4da6161105d8ef69ba7b7ffcce
+cfbd,806,1891,regular,2,1891-09-30,Springfield,Trinity (CT),14,16,0,,,,,,unknown,unknown,0,8be33e45367da7168c4e49302375f11eafb99c889e2601874a5d046025bbe61a
+cfbd,807,1891,regular,2,1891-09-30,Yale,Wesleyan (CT),28,0,0,,FBS Independents,,fbs,,major_college,unknown,0,4d57d784d3db214eb175bcd155d7b38c50987acef992e41732bab95d13f6f66a
+cfbd,808,1891,regular,2,1891-10-02,Lafayette,Penn State,4,14,0,,FBS Independents,Pennsylvania Intercollegiate Football,fbs,fbs,major_college,major_college,1,38d80bfd73c187d366115d5457c778fd852710b02af58f7d3d21e53c64070db4
+cfbd,809,1891,regular,2,1891-10-03,Bucknell,Wyoming Seminary,32,0,0,,FBS Independents,,fbs,,major_college,unknown,0,202f029a94d0cf7cfcd304c69a0a07f5d3f3a6607a05c45c9c255db7031232e9
+cfbd,810,1891,regular,2,1891-10-03,Cornell,Syracuse,68,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,166c8a06bb8969e40a478b29c2bdc272b7b1fd36dc0f3d8be7077559a41b719b
+cfbd,811,1891,regular,2,1891-10-03,Harvard,Dartmouth,16,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,bb97d8fb6f8ba3771769d55aefd653df711ab546a56f51489d0dc6d90ee0149e
+cfbd,812,1891,regular,2,1891-10-03,Lehigh,Penn State,24,2,0,,Pre-classification Independents,Pennsylvania Intercollegiate Football,ii/iii,fbs,lower_division,major_college,0,cc066af475617d6c53d57c9ab85cdec14263d7e21da5c995ba4873b8be3e3c08
+cfbd,813,1891,regular,2,1891-10-03,Pennsylvania,Philadelphia All-Stars,4,0,0,,FBS Independents,,fbs,,major_college,unknown,0,ecdb277fc9937bb5a744871766bd9dadf71acaf5846abd3c8b5349660a33771f
+cfbd,814,1891,regular,2,1891-10-03,Princeton,Rutgers,12,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,8a8b35e8e26da57745c0ecb2e0794c8d6b9b419853baa415a0f0f258c4d6951d
+cfbd,815,1891,regular,2,1891-10-03,Springfield,Orange A.C.,16,0,0,,,,,,unknown,unknown,0,c1a927fd4879a583d058222b473c111190d573de5387389799508cb0cc813ef4
+cfbd,816,1891,regular,2,1891-10-03,Stevens,New York A.C.,6,5,0,,,,,,unknown,unknown,0,2d7e69d30e33f888e73c47b24cff8164b26349f8fce59560ad8d06cc96458bbe
+cfbd,817,1891,regular,2,1891-10-03,Brown,Trinity (CT),0,8,0,,FBS Independents,,fbs,,major_college,unknown,0,fcff8cb63d599a727ebb32222fd21e8077a1e792afe9557ce681d63f58623d2a
+cfbd,818,1891,regular,2,1891-10-03,Williams,Amherst,0,0,0,,,,,,unknown,unknown,0,c04087aacdfb543b30f9cc4db081e6409eee40a1ca7f399c1d367054ba962a25
+cfbd,819,1891,regular,2,1891-10-03,Crescent A.C.,Yale,0,26,0,,,FBS Independents,,fbs,unknown,major_college,0,1381d79eff3780a3a4f73d7b104cd12496c2e75e9cda48bfcfeaab5bc3e46780
+cfbd,820,1891,regular,3,1891-10-07,Andover,Amherst,4,22,0,,,,,,unknown,unknown,0,b10d8a23f44c466cab15741bb297a45b2158dac95d0f09b9910d67c539b0adbb
+cfbd,821,1891,regular,3,1891-10-07,Harvard,Exeter,17,0,0,,FBS Independents,,fbs,,major_college,unknown,0,bd1f7291e5261f1657d3d7cfe4d62283d5e6e28d0eeb0fa8c4b12728f7747b15
+cfbd,822,1891,regular,3,1891-10-07,Lehigh,Princeton,0,18,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,7e723c485955ece750b88ee7830bd9a12e645f77a5cbf6d98094aaab711d899f
+cfbd,823,1891,regular,3,1891-10-07,Troy Laureates,Williams,0,42,0,,,,,,unknown,unknown,0,19385cace765ec8e189a73a2e63b233fa5bb7c7c7a66809a9075738bfe02d263
+cfbd,824,1891,regular,3,1891-10-07,Trinity (CT),Yale,0,36,0,,,FBS Independents,,fbs,unknown,major_college,0,2c8ffcb7098e000c7171264e81beea916bc284ab1955a8765c0a7d0cbf7da2e6
+cfbd,825,1891,regular,3,1891-10-08,Pennsylvania,Schuylkill Navy,24,0,0,,FBS Independents,,fbs,,major_college,unknown,0,49d33da8f33c76c934c623cd12f6840e14ae4a839e04fc34c8d46135471ac855
+cfbd,826,1891,regular,3,1891-10-10,Fall River,Brown,4,18,0,,,FBS Independents,,fbs,unknown,major_college,0,ef519e8925c8a84fc8edb03cf7dfc637aa89074704e1147755713c41165340f0
+cfbd,827,1891,regular,3,1891-10-10,Cornell,Bucknell,0,4,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a45008ce1dc0f9472b0cb0bb6c27c4dc42ab7c1dab87064551db1554b0d7546d
+cfbd,828,1891,regular,3,1891-10-10,Columbia,Berkeley A.C.,32,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5d10d23ef6c7727807d13f9931328c015993de45d79d62a368e79d406713ee8b
+cfbd,829,1891,regular,3,1891-10-10,Harvard,Amherst,18,0,0,,FBS Independents,,fbs,,major_college,unknown,0,33bed53799cb12287a45baa2ea63eb404a7b96d6535afd2f0c59b48b1eed1d6e
+cfbd,830,1891,regular,3,1891-10-10,Lehigh,Franklin & Marshall,22,0,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,73ee2d37929ec05c7a8863cf743787b97b5b044901a5b5eff32828f9e2474af0
+cfbd,831,1891,regular,3,1891-10-10,Orange A.C.,Rutgers,10,6,0,,,FBS Independents,,fbs,unknown,major_college,0,ff086d7041b365b25b491a57c731d7fc485a8b2b4954f5e8417fdb8b642cfb75
+cfbd,832,1891,regular,3,1891-10-10,Pennsylvania,Haverford,34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,e66f0f34ba18816d68ef81deadd5e878df0980d717486775f63fcca44a1fd910
+cfbd,833,1891,regular,3,1891-10-10,Crescent A.C.,Princeton,0,28,0,,,FBS Independents,,fbs,unknown,major_college,0,e6fb5c821930eea5169e620796ef70d337303e10e6030ffc7fae8166cb8bdc7e
+cfbd,834,1891,regular,3,1891-10-10,Wesleyan (CT),Springfield,12,8,0,,,,,,unknown,unknown,0,131a8ad8b73c5100ab5893b0a68f5286854f4f8866b1da8186edde8707e8a11e
+cfbd,835,1891,regular,3,1891-10-10,Yale,Williams,46,0,0,,FBS Independents,,fbs,,major_college,unknown,0,6f2d6e70ea2be0116c692e21038c7c5bb859a4e2cfe5605137ef289613ea50ea
+cfbd,836,1891,regular,4,1891-10-13,Schuylkill Navy,Rutgers,0,24,0,,,FBS Independents,,fbs,unknown,major_college,0,62a675b55fe6ba9a2702cddeed247406aa43a1cb150aa6e5124b6cb0ec38b9b7
+cfbd,837,1891,regular,4,1891-10-14,Amherst,Dartmouth,14,14,0,,,FBS Independents,,fbs,unknown,major_college,0,1f773559c327cabb6ac07339041534d6cd1b12cce8f53681c40e9e76cd5c0c1e
+cfbd,838,1891,regular,4,1891-10-14,Harvard,MIT,26,0,0,,FBS Independents,,fbs,,major_college,unknown,0,79cccbfd727420914eeadfa1a63b71f4dd0040d0045f04c826617f091e986382
+cfbd,839,1891,regular,4,1891-10-14,Haverford,Lafayette,0,38,0,,,FBS Independents,,fbs,unknown,major_college,0,8dad30dfe6e849a3560bf104d4ff35f888f4f08d9653180fe7ce2fb0c52116dd
+cfbd,840,1891,regular,4,1891-10-14,Columbia,Manhattan A.C.,0,28,0,,FBS Independents,,fbs,,major_college,unknown,0,b63e811e2d8c15dc518cd86cc37b671cc9e2e293d211c57f8d3f9716f28a7ada
+cfbd,841,1891,regular,4,1891-10-14,Princeton,Lehigh,30,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,9e034e211aba55378f4180611812c9fed918536b5110db0b8158536eebd7b314
+cfbd,842,1891,regular,4,1891-10-14,Stevens,New York University,38,0,0,,,,,,unknown,unknown,0,564c3988c145ef30726f22b2e645d6ea2afcfe44c99f1536f5c8eb1222cd3783
+cfbd,843,1891,regular,4,1891-10-14,Trinity (CT),Massachusetts,16,0,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,0d2c14f5bc1c0d83ac2f8022e42e9eb079d9685d09fe30545c642077ea0b8a07
+cfbd,844,1891,regular,4,1891-10-14,Williams,Troy Laureates,46,0,0,,,,,,unknown,unknown,0,bc22f35d99b442590093f2cdf75f2b98100aa097d4b989a6ae14ca463c9cd3b9
+cfbd,845,1891,regular,4,1891-10-14,Yale,Springfield,28,0,0,,FBS Independents,,fbs,,major_college,unknown,0,40992d42f075b04c491a84b878c1a7773d4096e82237a877a0e0cefd70bba89a
+cfbd,846,1891,regular,4,1891-10-17,Andover,Brown,26,0,0,,,FBS Independents,,fbs,unknown,major_college,0,21c368cb494e056f79f16d9897b68d23d3ef12f0f0aca850f2014f4d66c9af82
+cfbd,847,1891,regular,4,1891-10-17,Cornell,Stevens,72,0,0,,FBS Independents,,fbs,,major_college,unknown,0,e226407a3d6cd714a22f711fd89065e82ab120e4200a39e1be682f62992dbbd2
+cfbd,848,1891,regular,4,1891-10-17,Crescent A.C.,Columbia,42,0,0,,,FBS Independents,,fbs,unknown,major_college,0,d5e5b03af69c9f5947d2c20c8fcb7f814369a92e0aec77316d11edfc0f466639
+cfbd,849,1891,regular,4,1891-10-17,Harvard,Williams,26,0,0,,FBS Independents,,fbs,,major_college,unknown,0,233a2dd43fccd53b36d2e6e106604de84cfbc3ece7a6963e626607695063dc32
+cfbd,850,1891,regular,4,1891-10-17,Lehigh,Rutgers,22,0,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,135efc634e1327b505e0f649e5722089c332e0ca5a14520829dced7d308866ee
+cfbd,851,1891,regular,4,1891-10-17,Swarthmore,Penn State,0,44,0,,,Pennsylvania Intercollegiate Football,,fbs,unknown,major_college,0,cfd7994bb997c928259551d18c65c30ae40aafbadf5aaf1470056230344d37b9
+cfbd,852,1891,regular,4,1891-10-17,Orange A.C.,Pennsylvania,0,26,0,,,FBS Independents,,fbs,unknown,major_college,0,b0891bd6cea34ede498c5fe9b53a5a79c6dbed0adedd27b823df8f8098232936
+cfbd,853,1891,regular,4,1891-10-17,Franklin & Marshall,Princeton,0,44,0,,,FBS Independents,,fbs,unknown,major_college,0,5fcedf47dfb7ef3edd37977d0d2695634e700f3f7143fcd1e28e731917962d5d
+cfbd,854,1891,regular,4,1891-10-17,Springfield,Amherst,18,4,0,,,,,,unknown,unknown,0,5e9b4da1d2e414c33fed7716344ad7b10e9860401ee8df77f698064fec32a83e
+cfbd,855,1891,regular,4,1891-10-17,Trinity (CT),Wesleyan (CT),4,0,0,,,,,,unknown,unknown,0,4a2129a1a2a8098e9ab777d1088d0d4fead2ee1902c9a2d9f69b1989488762f2
+cfbd,856,1891,regular,5,1891-10-20,Lafayette,Princeton,0,24,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,58360bedf2696723426618370debc27a16806477a9661fbaa4692f85346189d6
+cfbd,857,1891,regular,5,1891-10-21,Amherst,Massachusetts,44,0,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,5295bd9df15baf260be3c076b60515d9468463cfb398b68454f4cdc0b9c1ec96
+cfbd,858,1891,regular,5,1891-10-21,Andover,Harvard,0,76,0,,,FBS Independents,,fbs,unknown,major_college,0,783fad7fdd9398b423a15ab599349caa87275e6f9c606ceb6a1dd0204c2ca570
+cfbd,859,1891,regular,5,1891-10-21,Pennsylvania,Rutgers,32,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,97925351c8db9b59bf1a1fb5e832212df309efebf5fbe1d2ae33076a184c6f33
+cfbd,860,1891,regular,5,1891-10-21,Stevens,Columbia,52,0,0,,,FBS Independents,,fbs,unknown,major_college,0,859a5384e9a503ce2cf24eb1641f4cfab1f6d47a41690761e4edadd35fb0019d
+cfbd,861,1891,regular,5,1891-10-21,MIT,Trinity (CT),0,22,0,,,,,,unknown,unknown,0,3416e8f72aa0141ccb1ab7fb6d7f3493fc82e8a409dd29d20dcd5feb5089e8a1
+cfbd,862,1891,regular,5,1891-10-24,Army,Fordham,10,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,90d599e16a11e87b6ba121c84c3c1963362d414bb357a75c5057280235329c0b
+cfbd,863,1891,regular,5,1891-10-24,Bowdoin,Brown,22,18,0,,,FBS Independents,,fbs,unknown,major_college,0,06aa1f9070edff70045311b1f11874919e83d678e348ceea76958680b64c4b11
+cfbd,864,1891,regular,5,1891-10-24,Bucknell,Swarthmore,32,12,0,,FBS Independents,,fbs,,major_college,unknown,0,3805280aa234c3c889625a4905b1eff4e7305c5d4e21d0f4a7c4dc965a1333ca
+cfbd,865,1891,regular,5,1891-10-24,Cornell,Lafayette,30,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,fe6aa2f5a6fa7ab897cbe71a06879e7b0036d2bc7cfb3dd3d4217452f1d281f3
+cfbd,866,1891,regular,5,1891-10-24,Crescent A.C.,Wesleyan (CT),36,6,0,,,,,,unknown,unknown,0,45b85312a8a6b7bbd894351584f795c0064f3d1e95e620b539acdff2d3a0cf50
+cfbd,867,1891,regular,5,1891-10-24,Dickinson,Johns Hopkins,52,0,0,,,,,,unknown,unknown,0,9cf5b294567643d4d32a6cc7750b9645c3280ff5bba3eedb7436c968d690ce09
+cfbd,868,1891,regular,5,1891-10-24,Harvard,Amherst,39,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b69fab342051b136e228f2f42546f8a5d521b9b828d524da809946b67b4d72d0
+cfbd,869,1891,regular,5,1891-10-24,Navy,St. John's (Maryland),28,6,0,,FBS Independents,,fbs,,major_college,unknown,0,2045990b5ebcb0ddff355d593b634e7568653357f73f362e45a9b8147a87a021
+cfbd,870,1891,regular,5,1891-10-24,Franklin & Marshall,Penn State,6,26,0,,,Pennsylvania Intercollegiate Football,,fbs,unknown,major_college,0,fc4d21cbf65f78698abefdfe696dc6f35472e4d2e1e4c0fe009d908bfc96f9fb
+cfbd,871,1891,regular,5,1891-10-24,Lehigh,Pennsylvania,0,42,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,11480a55d31415ffa1079a395edfd1ef7794f594c00cef4bdf6bf338b557f94e
+cfbd,872,1891,regular,5,1891-10-24,Princeton,New York A.C.,28,0,0,,FBS Independents,,fbs,,major_college,unknown,0,50d17d89356ad9fa8b1658b838cc761383a0e9cc8d55800cf48cb55a5647405a
+cfbd,873,1891,regular,5,1891-10-24,Rutgers,Stevens,12,10,0,,FBS Independents,,fbs,,major_college,unknown,0,46fb0b1c016dcfc281c80b99242291feada7564193a3eb030100b49dc93b5a10
+cfbd,874,1891,regular,5,1891-10-24,Massachusetts,Springfield,0,30,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,1f87fdade3f27ac9847301fe75a8db8ca5ae258b406105d45fd4fed8ecdf262d
+cfbd,875,1891,regular,5,1891-10-24,Columbia,Trinity (CT),0,54,0,,FBS Independents,,fbs,,major_college,unknown,0,52f988bb1ef9e80cd9cd302b15571bd562221bfc3e0644a9b2d037384bd248d2
+cfbd,876,1891,regular,5,1891-10-24,Williams,Dartmouth,14,6,0,,,FBS Independents,,fbs,unknown,major_college,0,c2e4b46375509b6665acfba3c85e88012560a61390cc2af6a2d4f20aaddedd47
+cfbd,877,1891,regular,5,1891-10-24,Yale,Orange A.C.,36,0,0,,FBS Independents,,fbs,,major_college,unknown,0,97b8fbbf1e8cde78fb514a932bd0a4312dba15b056e12683f7a7365de9726ea8
+cfbd,878,1891,regular,6,1891-10-27,Gettysburg,Penn State,0,18,0,,,Pennsylvania Intercollegiate Football,,fbs,unknown,major_college,0,bff4f6d4dce6fa156fdcf534cb3b0afd4eeeb2336bf259d3ec514e4afa5bbc0f
+cfbd,879,1891,regular,6,1891-10-28,Amherst,Springfield,12,12,0,,,,,,unknown,unknown,0,45380707efafe37b00b2827480747adc3629fd3554f6b13becc7982e561dd478
+cfbd,880,1891,regular,6,1891-10-28,Harvard,Bowdoin,79,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b26aa28f9894740c17ada16f3310f1272cd05b2bde89e2fb73a362225df2c6ce
+cfbd,881,1891,regular,6,1891-10-28,Pennsylvania,Lafayette,15,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,4e9f11628dd3653e44c2d41ecb8f7c33f92e5735e8722353f81b60e9fc8c2219
+cfbd,882,1891,regular,6,1891-10-28,Princeton,Manhattan A.C.,78,0,0,,FBS Independents,,fbs,,major_college,unknown,0,28eb2a06c9f65398821c3ebf1d2fa25a77995d21dbb42655d8dcc889f5c18cab
+cfbd,883,1891,regular,6,1891-10-28,Rutgers,Columbia,44,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,108f67d8e8af4628fe07d5da3cd60f3980c56a1fc25c8f7870090af9f21d1884
+cfbd,884,1891,regular,6,1891-10-31,Amherst,Massachusetts,20,4,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,e8f2728af77a7ebab6284b91cec33e770f61a177674a411bda296146ba900450
+cfbd,885,1891,regular,6,1891-10-31,Dickinson,Haverford,22,4,0,,,,,,unknown,unknown,0,37fff77475ce7abdebd8949acec98c7ec1aa1f3c46fdd2f0e7db1e41e5d94a3a
+cfbd,886,1891,regular,6,1891-10-31,Harvard,Springfield,34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,7e1390e26bb3194cecf712f5e0418d812a3765430809698d83cc31464502107d
+cfbd,887,1891,regular,6,1891-10-31,Brown,MIT,6,14,0,,FBS Independents,,fbs,,major_college,unknown,0,a586b400de5afd7e620cfdcc6ca787d4c75f9344d770a7666d13ac32982dd34d
+cfbd,888,1891,regular,6,1891-10-31,Navy,Rutgers,21,12,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,34b489c0933813d0297cb27c226200877da5e89afde6cfceeee0cf28abfef5e9
+cfbd,889,1891,regular,6,1891-10-31,Pennsylvania,Trinity (CT),28,5,0,,FBS Independents,,fbs,,major_college,unknown,0,9bcf24ec360306c98fa38de888a436a106741314c5dc60244cfac2d256f9b76e
+cfbd,890,1891,regular,6,1891-10-31,Princeton,Wesleyan (CT),73,0,0,,FBS Independents,,fbs,,major_college,unknown,0,79fffb2b672a2649c6fa6f2a29be0c3598b556a52ff63c8d2036f301493cfdc1
+cfbd,891,1891,regular,6,1891-10-31,Princeton A.C.,Army,12,12,0,,,FBS Independents,,fbs,unknown,major_college,0,f7ebf423ec54fec0424c2c6bc0e2be4f8c9fcd6127037002f465801ca2cd2f92
+cfbd,892,1891,regular,6,1891-10-31,Williams,Stevens,60,0,0,,,,,,unknown,unknown,0,41be529db403a47608f251596676b3b557f700002f4451118753724c161734c3
+cfbd,893,1891,regular,6,1891-10-31,Yale,Lehigh,38,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,9d14c63f76a0dc7982a15b502daf90ffd0ad58a178d30b9a24223a8ba75dc7d3
+cfbd,894,1891,regular,6,1891-11-02,Columbia A.C.,Rutgers,0,4,0,,,FBS Independents,,fbs,unknown,major_college,0,d6066a48b4e88e0693fbcaf550a4f76809cfa2ffb2b1059473f35cebdf0e47be
+cfbd,895,1891,regular,7,1891-11-03,New York A.C.,Rutgers,21,12,0,,,FBS Independents,,fbs,unknown,major_college,0,268efd481f30d8198fee39830139eb654c1743e5fdcc3660b38a2ba3e30a5c9d
+cfbd,896,1891,regular,7,1891-11-03,Montclair A.C.,Stevens,6,10,0,,,,,,unknown,unknown,0,7a2abf3784d182d85f12e2a278f43b9497be25c8bea93d984cd85b0e377d8cf2
+cfbd,897,1891,regular,7,1891-11-03,Crescent A.C.,Yale,0,70,0,,,FBS Independents,,fbs,unknown,major_college,0,da93ac01041c9f8ad437721d8dbb55d48c79ea3d1c47ea399cd3f1aa117d7948
+cfbd,898,1891,regular,7,1891-11-04,Amherst,Springfield,24,4,0,,,,,,unknown,unknown,0,bf9f7b7703474ebd76440f6eb6a66ac0c915a8a9b1187387761eca47ef6a0630
+cfbd,899,1891,regular,7,1891-11-04,Stevens,Dartmouth,12,32,0,,,FBS Independents,,fbs,unknown,major_college,0,fb08cb457fe99d54199df48940ebe47e769efe2b42c6078d4cb0e7b29cd242fa
+cfbd,900,1891,regular,7,1891-11-04,Harvard,Wesleyan (CT),124,0,0,,FBS Independents,,fbs,,major_college,unknown,0,649092167e382cc3b23fbbf07a489025e97782c588bcc7ccdd424b24d46fe294
+cfbd,901,1891,regular,7,1891-11-04,Lehigh,Lafayette,22,4,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,2590cbd0e2be2ff2b63aff804e9810f6826e600db237c220965c199cc5a00a2a
+cfbd,902,1891,regular,7,1891-11-04,Orange A.C.,Princeton,0,26,0,,,FBS Independents,,fbs,unknown,major_college,0,79dcc44c3f3c30eb69d1a374eca36acd49bc77af5c0db8845ce1cc9455e7445b
+cfbd,903,1891,regular,7,1891-11-07,Amherst,MIT,24,14,0,,,,,,unknown,unknown,0,595f505cc6d7d9afaef28a7069bf1cc7bcecf0c3778cb726d68afc48509add01
+cfbd,904,1891,regular,7,1891-11-07,Army,Stevens,14,12,0,,FBS Independents,,fbs,,major_college,unknown,0,6fec10e8e06bd0f2d2f33ce4c93f5f9cc2f882dcf0f0cf3abd46d972c93cf703
+cfbd,905,1891,regular,7,1891-11-07,Brown,Bowdoin,18,0,0,,FBS Independents,,fbs,,major_college,unknown,0,4024745fdf0e048a63b692eb8e858b3dfcaccce5328550ad4c5ba39fdb2a20d9
+cfbd,906,1891,regular,7,1891-11-07,Bucknell,Penn State,12,10,0,,FBS Independents,Pennsylvania Intercollegiate Football,fbs,fbs,major_college,major_college,1,8c2aff4d79bac82ddc86e92ec4b14eefcfbc6be16850a454f7e8b7f615b6b02b
+cfbd,907,1891,regular,7,1891-11-07,Cornell,Lehigh,24,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,654b536b67ee40270f6154d044d83cba138e19bcbaa2cd476b0d950a3e3dfb2e
+cfbd,908,1891,regular,7,1891-11-07,Haverford,Franklin & Marshall,4,23,0,,,,,,unknown,unknown,0,ba3faf4fdf2e9849dbeab719a77f730ea7ae3bd1fa11fb1a0df424e59d919b45
+cfbd,909,1891,regular,7,1891-11-07,Harvard,Springfield,44,4,0,,FBS Independents,,fbs,,major_college,unknown,0,c0a16b0bb82a62a94911baccde9943e7c674a0fc36920cc5ef3a8f54b0a20de7
+cfbd,910,1891,regular,7,1891-11-07,Massachusetts,WPI,36,10,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,84fcaf55a020c2f1ac8de60812fd3918a213aa5d8b4827064233dcb2fb545a8a
+cfbd,911,1891,regular,7,1891-11-07,Navy,Gallaudet,6,0,0,,FBS Independents,,fbs,,major_college,unknown,0,fd017619111d5c0546931af2cedeeeff86ab1a3e76244dc5870fd07c2f0eb157
+cfbd,912,1891,regular,7,1891-11-07,Pennsylvania,Princeton,0,24,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,bbcf4d2ba9f627bf3afe83c0ba49acb587a6416160211837df622f2e9cbcdf19
+cfbd,913,1891,regular,7,1891-11-07,Rutgers,New York University,70,4,0,,FBS Independents,,fbs,,major_college,unknown,0,819e7e753fa86b81db10a18e5416e0a236e6b63af091a4d35c09299da9070da6
+cfbd,914,1891,regular,7,1891-11-07,Swarthmore,Dickinson,46,0,0,,,,,,unknown,unknown,0,27112d911b754a62b50c6d55cf13d2bb5af20caab62b02323f626c9f8f6113f6
+cfbd,915,1891,regular,7,1891-11-07,Fordham,Williams,0,40,0,,FBS Independents,,fbs,,major_college,unknown,0,b641b77d0d6315288a4ac44557a71f207f49eb8eee7defd98ed1b107431e70ca
+cfbd,916,1891,regular,7,1891-11-07,Yale,Wesleyan (CT),76,0,0,,FBS Independents,,fbs,,major_college,unknown,0,fbfb097240999bed06f0bfd742779bfffb10ef58d16da76d50d7408df6e55942
+cfbd,917,1891,regular,8,1891-11-11,Trinity (CT),Harvard,0,38,0,,,FBS Independents,,fbs,unknown,major_college,0,9c264f993e7b210991cd0f612bdec96e9755b1974edab01ade1fcde7068a4544
+cfbd,918,1891,regular,8,1891-11-11,Lafayette,Lehigh,2,6,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,811f767bdbebefa05c69a76dc50a40d2e0d1a1919bce2bbbcfa62b9b49eaf2c9
+cfbd,919,1891,regular,8,1891-11-11,Navy,Georgetown,16,4,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,e5f03c83b94ea50ba0103f0e4408c9cc685f194c225ff16e7cc939436a89ca77
+cfbd,920,1891,regular,8,1891-11-11,Yale,Amherst,27,0,0,,FBS Independents,,fbs,,major_college,unknown,0,8ab540b5b6ca98aed58f06dd81c4209221601764b73ab3bd5b64ca2e8c4c73cd
+cfbd,921,1891,regular,8,1891-11-14,Amherst,Stevens,38,0,0,,,,,,unknown,unknown,0,46351e6e45b35fe363b8ea3cf41b22e98ae60e261b0a6295b19952ccd0fd3339
+cfbd,922,1891,regular,8,1891-11-14,Haverford,Bucknell,0,70,0,,,FBS Independents,,fbs,unknown,major_college,0,23104fa023c58425c34f31861620830737c90506ed29014775798545c9f04a03
+cfbd,923,1891,regular,8,1891-11-14,MIT,Dartmouth,6,8,0,,,FBS Independents,,fbs,unknown,major_college,0,97051d0ef5af91532f1587d55040fdceb6d2f889ef0c01d163294a8b906fdecc
+cfbd,924,1891,regular,8,1891-11-14,Harvard,Boston A.C.,51,12,0,,FBS Independents,,fbs,,major_college,unknown,0,1a72b8caabe2e937c148fe79d45aba2eafa09b944394761d64c86b11820e409f
+cfbd,925,1891,regular,8,1891-11-14,Navy,Dickinson,34,4,0,,FBS Independents,,fbs,,major_college,unknown,0,a70150c1e081fa781bbc7a4140eb03fe914dbc385be68069a48be5ce7f155d47
+cfbd,926,1891,regular,8,1891-11-14,Princeton,Cornell,6,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,5996eb002195251ea5444bfa04dae0727bb151e976a07ddc83ff5b0a23a0eec7
+cfbd,927,1891,regular,8,1891-11-14,Army,Rutgers,6,27,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,3066a68f51dfc83c83c8bdd1fb8cbb31d02a3e80f033bb72975316abfdd1cd5d
+cfbd,928,1891,regular,8,1891-11-14,Swarthmore,Franklin & Marshall,20,6,0,,,,,,unknown,unknown,0,0d545f86bc6ac4e1c2145b37af751996ad38caa7e5ec85bb379b3cf3995d97bb
+cfbd,929,1891,regular,8,1891-11-14,Wesleyan (CT),WPI,38,6,0,,,,,,unknown,unknown,0,62ca6eb896142fd7a5d653060e50b9698510ca4e7d7b9222e55732bd218cbdb1
+cfbd,930,1891,regular,8,1891-11-14,Williams,Brown,58,0,0,,,FBS Independents,,fbs,unknown,major_college,0,b478b8c4e5638c04b4fc4b598d68c0b4aa8cbf818d4dd55fa3d79c73730799dd
+cfbd,931,1891,regular,8,1891-11-14,Yale,Pennsylvania,48,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,0e8b2462238d89d9ac55bcc12d8b3ed262a7033211b09979d26404edac328c31
+cfbd,932,1891,regular,9,1891-11-18,Lafayette,Pennsylvania,10,12,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,7994bfa5d229959b13700bcfef8d626834c42585c935336a5cd8e3086eda411a
+cfbd,933,1891,regular,9,1891-11-18,Rutgers,New York Law,14,0,0,,FBS Independents,,fbs,,major_college,unknown,0,9f434c64079b6a0a176067a3f59af3ee13df5cd2ec600ee30ec8448a38e5abf5
+cfbd,934,1891,regular,9,1891-11-18,Springfield,Williams,6,16,0,,,,,,unknown,unknown,0,272ba56b11bdb03fda6ddd65181ac86dcbf284e7563283e9859179a579a7eca9
+cfbd,935,1891,regular,9,1891-11-20,Lafayette,Virginia,6,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,27c699409f483ae1244d75711f3d63260a6a384b2a0b1efa6ef496b82e95b3d7
+cfbd,936,1891,regular,9,1891-11-21,Massachusetts,Amherst,0,16,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,51f0e7711a862b1578280c3bcb2c6a711d00cc3ec095d335534719b9ff5aad93
+cfbd,937,1891,regular,9,1891-11-21,Army,Schuylkill Navy,6,0,0,,FBS Independents,,fbs,,major_college,unknown,0,44a3b738a0440ec05a0ff4d8f9a9d2e3d3bfa30da3b6b1884cb9ea98783c44fb
+cfbd,938,1891,regular,9,1891-11-21,Boston A.C.,Springfield,42,4,0,,,,,,unknown,unknown,0,2be0cc20f73011c9c903dd2cea2dab4e7bb9e3c74fbacaaf8ded06b64d21013b
+cfbd,939,1891,regular,9,1891-11-21,WPI,Brown,6,32,0,,,FBS Independents,,fbs,unknown,major_college,0,e53bbff0e57e5880c704489d04bb0921e3562bca6f34aba9a5fbae83efb73bf6
+cfbd,940,1891,regular,9,1891-11-21,Bucknell,Dickinson,0,0,0,,FBS Independents,,fbs,,major_college,unknown,0,ad00354612c36af5a40cc48a5f674fff94174a30e54c4d92d533ebd9f1225d0a
+cfbd,941,1891,regular,9,1891-11-21,Michigan,Cornell,12,58,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,eaf2449cb6e3b0d9a04603d83ce040cf6e4f949fbc5d3fa4ba6f6a30dc939404
+cfbd,942,1891,regular,9,1891-11-21,Navy,Lafayette,0,4,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,4fc93031cbbfc2a6a290f4612a653a2d714c3ce9e8a2d0298da59e27d94e5966
+cfbd,943,1891,regular,9,1891-11-21,Pennsylvania,Lehigh,32,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,3f99b15ae9a7749ddc4ea43c99d4e16726fe1de212e5536cf9985e6ed775db41
+cfbd,944,1891,regular,9,1891-11-21,Williams,MIT,30,0,0,,,,,,unknown,unknown,0,7e447ebfa3da9bb72df3eca58e1798ad67375d8030186e92f97aa5579af4130a
+cfbd,945,1891,regular,9,1891-11-21,Yale,Harvard,10,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a7d1ee0bbbf35aa00a542e9b32f25b141a147ce0fba89985c36c8a138170efba
+cfbd,946,1891,regular,9,1891-11-23,Detroit A.C.,Cornell,0,32,0,,,FBS Independents,,fbs,unknown,major_college,0,aedf2c44d65f625fb45fa528730165eb4ef27673faced6a5666d174f20f284eb
+cfbd,947,1891,regular,10,1891-11-24,Rutgers,Manhattan A.C.,34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,fead18861aa8df6f058e416f7b88e06e5d27d17e28ad1384e48257d97d594bd8
+cfbd,948,1891,regular,10,1891-11-25,Chicago A.C.,Cornell,12,4,0,,,FBS Independents,,fbs,unknown,major_college,0,09732cfb230a070572a039ebdc740a1d4552b43d4bdb6bebb0e60946ddd69d9b
+cfbd,949,1891,regular,10,1891-11-25,Lehigh,Lafayette,16,2,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,a3a2c5306e6e5c36ffc09636113fe3f2b226ec19f2b754d4fe9056bfbf0d3203
+cfbd,950,1891,regular,10,1891-11-25,Pennsylvania,Wesleyan (CT),18,10,0,,FBS Independents,,fbs,,major_college,unknown,0,0bf0f0b184ef53551ec34843d585c64c0866453e03714b609033288f3991d0b5
+cfbd,951,1891,regular,10,1891-11-26,Amherst,Williston,100,0,0,,,,,,unknown,unknown,0,85d3589feb47f9ed2e6b752f77cbb33f8843fd1625c91a33278456e3f5f49d02
+cfbd,952,1891,regular,10,1891-11-26,Boston A.C.,Trinity (CT),24,0,0,,,,,,unknown,unknown,0,b4da0c43e311a0c64886c717cf998d3df30df675dd7f6a9f46f5aea76358fc24
+cfbd,953,1891,regular,10,1891-11-26,Franklin & Marshall,Bucknell,12,6,0,,,FBS Independents,,fbs,unknown,major_college,0,8b4b7b419f0ae5d5c1c33fe6c9eae27bda098d705724874c88644f473a0652dc
+cfbd,954,1891,regular,10,1891-11-26,Massachusetts,Holy Cross,16,6,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,cab41394f89a1b02824a6ff80db272336ccaf0a97eb6306d115daf8ae89619c9
+cfbd,955,1891,regular,10,1891-11-26,Stevens,MIT,0,16,0,,,,,,unknown,unknown,0,ab6c3a7309de13c3d2710b29bb0978e235fb42242dbb9ffb468c899c696fe35c
+cfbd,956,1891,regular,10,1891-11-26,Brown,Tufts,12,34,0,,FBS Independents,,fbs,,major_college,unknown,0,dd2a50c9c62e9ef1575f09075c3fab584bc1559742ccad007df6d820ab1a58af
+cfbd,957,1891,regular,10,1891-11-26,Yale,Princeton,19,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,172794d7d592a44bce2a8a26af900327f346a1732efdc9ef6f8ded435b9b7735
+cfbd,958,1891,regular,10,1891-11-28,Navy,Army,16,32,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,f0f30caf20c4e79c7c307e3f71597fc7602def8873d59a26357d726e4cbde437
+cfbd,959,1891,regular,10,1891-11-28,Michigan,Cornell,0,10,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,66201141eeab7b835ad8b9f51f4c6cf94b86ed7515aebd9bf93cb0ad15d0c7a9
+cfbd,960,1891,regular,11,1891-12-05,Haverford,Penn State,0,58,0,,,Pennsylvania Intercollegiate Football,,fbs,unknown,major_college,0,bb827d1d48ccd043bef4120ae3197e8a2238e95ac10ee30c04f2b0b1e820e865
