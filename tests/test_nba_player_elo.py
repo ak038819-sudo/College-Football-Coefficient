@@ -660,13 +660,10 @@ class TestTheGate:
              'cutoff_minutes': 500.0}))
         assert reasons
 
-    def test_schema_seven_is_supported_and_is_the_current_one(self):
-        # Pinned to literals, not to the constants, so that bumping a
-        # constant cannot make this pass on its own. 7 is the `evidence`
-        # column on the grades (src/nba/player_impact.py); 6 is the career
-        # honours (src/nba/awards.py); 5, which the ratings in this file
-        # arrived with, must stay readable.
-        assert store.SCHEMA_VERSION == 7
+    def test_title_storage_migration_preserves_the_player_ratings_export_version(self):
+        # Storage 8 adds the certification ledger. The public payload keeps the
+        # version 7 shape because it carries no Grand Master evidence or badges.
+        assert store.SCHEMA_VERSION == 8
         assert publish_gate.SCHEMA_VERSION == 7
         for version in (5, 6, 7):
             assert version in publish_gate.SUPPORTED_SCHEMA_VERSIONS

@@ -1,0 +1,204 @@
+"""Measured Net Points pilot for NBA impact norms. Research only."""
+
+from collections import Counter, defaultdict
+from fractions import Fraction
+from math import ceil
+
+from src.nba import net_points
+
+from .definitions import NORMS
+from .evaluation import QUALIFIED, _counts, decision
+
+MODEL = "espn-net-points-season-reset-pilot-v1"
+
+
+def competitive_ranks(scores):
+    ranks, previous, rank = {}, None, 0
+    for position, (player, score) in enumerate(sorted(scores.items(), key=lambda item: -item[1]), 1):
+        if score != previous:
+            rank = position
+        ranks[player], previous = rank, score
+    return ranks
+
+
+def aggregate_games(rows):
+    def rate(net, possessions):
+        points = sum(Fraction(str(row[net])) for row in rows)
+        exposure = sum(Fraction(str(row[possessions])) for row in rows)
+        return 100 * points / exposure
+
+    return rate("o_net_pts", "o_team_poss"), rate("d_net_pts", "d_team_poss")
+
+
+def usable(row):
+    return net_points.gradeable({
+        "played": row["played"], "offense_net_points": row["o_net_pts"],
+        "defense_net_points": row["d_net_pts"], "offense_team_possessions": row["o_team_poss"],
+        "defense_team_possessions": row["d_team_poss"],
+    })
+
+
+def inspect_games(schedule, grades):
+    games = {row["game_id"]: row for row in schedule
+             if row["game_type"] in {"regular_season", "playoffs"}}
+    if len(games) != sum(row["game_type"] in {"regular_season", "playoffs"} for row in schedule):
+        raise ValueError("Duplicate scheduled game ID")
+    per_game = defaultdict(list)
+    seen, duplicate_games = set(), set()
+    for row in grades:
+        game, player = row["game_id"], row["player_id"]
+        if game in games and row["played"]:
+            if (game, player) in seen:
+                duplicate_games.add(game)
+            seen.add((game, player))
+            per_game[game].append(row)
+    rejected, repaired = {}, set()
+    for game, entry in games.items():
+        expected = {entry["home_team_id"], entry["away_team_id"]}
+        players = per_game[game]
+        seconds = Counter()
+        for row in players:
+            seconds[row["team_id"]] += row["seconds_played"] or 0
+        if None in expected:
+            home = {row["team_id"] for row in players if row["home"] is True}
+            away = {row["team_id"] for row in players if row["home"] is False}
+            if len(home) == len(away) == 1 and len(home | away) == 2:
+                entry = dict(entry, home_team_id=next(iter(home)), away_team_id=next(iter(away)))
+                games[game] = entry
+                expected = home | away
+                repaired.add(game)
+        if game in duplicate_games:
+            reason = "duplicate_player"
+        elif None in expected or len(expected) != 2 or seconds.keys() != expected:
+            reason = "missing_or_unexpected_team"
+        elif any(not row["player_id"] or row["seconds_played"] is None
+                 or row["seconds_played"] < 0
+                 or (row["seconds_played"] > 60 and not usable(row)) for row in players):
+            reason = "unusable_appearance"
+        else:
+            # Five players times 48 minutes, plus five times each five-minute
+            # overtime period. Allow minor rounding from integer seconds.
+            target = 14400 + 1500 * max(0, round((max(seconds.values()) - 14400) / 1500))
+            reason = "team_minutes_disagree" if any(abs(n - target) > 30 for n in seconds.values()) else None
+        if reason:
+            rejected[game] = reason
+    return games, per_game, rejected, repaired
+
+
+def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), minutes=24,
+                 elite_percentile=90, playoff_minimum=10):
+    games, rows, rejected, repaired = inspect_games(schedule, grades)
+    regular = [game for game, row in games.items() if row["game_type"] == "regular_season"]
+    playoffs = [game for game, row in games.items() if row["game_type"] == "playoffs"]
+    teams = Counter(team for game in regular for team in
+                    (games[game]["away_team_id"], games[game]["home_team_id"]))
+    known_full = {2019: 1230, 2020: 1059, 2021: 1080, 2022: 1230,
+                  2023: 1230, 2024: 1230, 2025: 1230, 2026: 1230}
+    if len(regular) != known_full.get(season) or len(teams) != 30:
+        raise ValueError(f"{season} is not a full NBA pilot schedule")
+    appearance_rows = defaultdict(list)
+    for game in regular:
+        for row in rows[game]:
+            appearance_rows[row["player_id"]].append(row)
+    review = [
+        dict(season=season, game_id=game, stage=games[game]["game_type"], problem=reason)
+        for game, reason in sorted(rejected.items())
+    ] + [
+        dict(season=season, game_id=game, stage=games[game]["game_type"], problem="teams_from_grade_home_away")
+        for game in sorted(repaired)
+    ]
+    valid_regular = not (set(regular) & rejected.keys())
+    report = dict(season=season, regular_games=len(regular), playoff_games=len(playoffs),
+                  rejected_regular_games=sum(game in rejected for game in regular),
+                  rejected_playoff_games=sum(game in rejected for game in playoffs),
+                  inferred_team_games=len(repaired),
+                  omitted_short_regular_grades=sum(not usable(row) for game in regular for row in rows[game]
+                                                   if row["seconds_played"] is not None
+                                                   and 0 <= row["seconds_played"] <= 60),
+                  rank_status="evaluated" if valid_regular else "insufficient_data")
+    if not valid_regular:
+        return [], [], report, review
+
+    scores, sample = {}, []
+    for player, appearances in appearance_rows.items():
+        schedule_length = max(teams[row["team_id"]] for row in appearances)
+        minutes_played = sum(row["seconds_played"] for row in appearances)
+        if (len(appearances) < participation * schedule_length
+                or minutes_played < 60 * minutes * len(appearances)):
+            continue
+        offense, defense = aggregate_games([row for row in appearances if usable(row)])
+        scores[player] = (offense + defense, offense, defense, len(appearances), minutes_played)
+    for appearances in appearance_rows.values():
+        for row in appearances:
+            if row["seconds_played"] >= 60 * minutes:
+                sample.append(sum(aggregate_games([row])))
+    if not scores or not sample:
+        raise ValueError(f"{season} has no eligible impact sample")
+    ranks = [competitive_ranks({player: row[index] for player, row in scores.items()})
+             for index in range(3)]
+    ranked = [
+        dict(season=season, nba_id=player, overall_rank=ranks[0][player],
+             offense_rank=ranks[1][player], defense_rank=ranks[2][player],
+             net_per_100=round(float(row[0]), 6), offense_per_100=round(float(row[1]), 6),
+             defense_per_100=round(float(row[2]), 6), games=row[3], minutes=round(row[4] / 60, 2))
+        for player, row in sorted(scores.items(), key=lambda item: (ranks[0][item[0]], item[0]))
+    ]
+    cutoff = sorted(sample)[ceil(Fraction(elite_percentile, 100) * len(sample)) - 1]
+    report.update(eligible_players=len(scores), threshold_games=len(sample),
+                  elite_grade_cutoff=round(float(cutoff), 6))
+
+    runs = []
+    team_games, team_players = defaultdict(set), defaultdict(set)
+    elite_games = Counter()
+    for game in playoffs:
+        scheduled_teams = {games[game]["home_team_id"], games[game]["away_team_id"]}
+        if None in scheduled_teams:
+            # With no known opponent the affected playoff runs cannot be bounded.
+            report["playoff_status"] = "schedule_unresolved"
+            return ranked, [], report, review
+        for team in scheduled_teams:
+            team_games[team].add(game)
+        for row in rows[game]:
+            team, player = row["team_id"], row["player_id"]
+            if team not in scheduled_teams or not player:
+                continue
+            team_players[team].add(player)
+            if (game not in rejected and row["seconds_played"] >= 60 * minutes
+                    and sum(aggregate_games([row])) >= cutoff):
+                elite_games[team, player] += 1
+    for team, games_played in sorted(team_games.items()):
+        if len(games_played) < playoff_minimum:
+            continue
+        missing = len(games_played & rejected.keys())
+        required = ceil(Fraction(865, 1000) * len(games_played))
+        for player in sorted(team_players[team]):
+            elite = elite_games[team, player]
+            status = ("insufficient_data" if missing else
+                      "qualified" if elite >= required else "below_threshold")
+            runs.append(dict(season=season, nba_id=player, team_id=team, team_games=len(games_played),
+                             elite_games=elite, required=required, unresolved_games=missing, status=status))
+    return ranked, runs, report, review
+
+
+def qualifying_impact_paths(rankings):
+    """Return positively observed impact pathways and their first observed year."""
+    by_threshold = {
+        ("ASC", "first"): ({r["season"] for r in rankings if r["overall_rank"] == 1}, 3),
+        ("ASC", "top_three"): ({r["season"] for r in rankings if r["overall_rank"] <= 3}, 7),
+        ("STD", "top_ten"): ({r["season"] for r in rankings if r["overall_rank"] <= 10}, 7),
+        ("BAS", "top_five_impact"): ({r["season"] for r in rankings if r["defense_rank"] <= 5}, 6),
+        ("CMP", "simultaneous_top_ten"): ({
+            r["season"] for r in rankings if r["offense_rank"] <= 10 and r["defense_rank"] <= 10
+        }, 5),
+    }
+    outcomes = []
+    for (code, path), (winning, count) in by_threshold.items():
+        result = decision((winning,), (winning,), NORMS[code][2][path], _counts(count))
+        if result.status == QUALIFIED:
+            outcomes.append((code, path, result.earned_season, result.observed))
+    top = by_threshold["ASC", "top_three"][0]
+    for start in sorted(top):
+        if set(range(start, start + 5)) <= top:
+            outcomes.append(("ASC", "consecutive_top_three", start + 4, tuple(range(start, start + 5))))
+            break
+    return outcomes
