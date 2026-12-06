@@ -76,6 +76,28 @@ def football_summary(*, plays=4, participants=True, drives=2,
     }
 
 
+def football_summary_with_plays_under_drives(*, drives=2, plays_each=6):
+    """The real football shape: no top-level `plays`, one list per drive.
+
+    The first real run of this probe reported that ESPN carries no
+    play-by-play for college football or the NFL, over eighteen seasons,
+    because it counted only the top-level array. It was the probe that
+    was wrong, so the shape has a test.
+    """
+    payload = football_summary()
+    payload.pop('plays')
+    payload['drives'] = {'previous': [
+        {'id': str(drive), 'plays': [
+            {'id': f'{drive}-{index}',
+             'text': PLAY_TEXT,
+             'clock': {'displayValue': '12:04'},
+             'start': {'down': 2, 'yardLine': 43},
+             'participants': [{'athlete': {'id': '4426339'}}]}
+            for index in range(plays_each)]}
+        for drive in range(drives)]}
+    return payload
+
+
 def bare_summary():
     """A season ESPN files the result of and nothing else."""
     return {
@@ -227,13 +249,30 @@ class TestWhatASummaryIsSaidToHold:
     def test_a_missing_section_counts_zero_rather_than_failing(self):
         shape = probe.describe_summary(bare_summary(), 10)
         assert shape['counts'] == {
-            'plays': 0, 'plays_with_participants': 0, 'plays_with_clock': 0,
+            'plays': 0, 'plays_top_level': 0, 'plays_under_drives': 0,
+            'plays_with_participants': 0, 'plays_with_clock': 0,
             'plays_with_coordinates': 0, 'plays_with_win_probability': 0,
+            'plays_with_field_state': 0,
             'drives': 0, 'scoring_plays': 0, 'box_player_rows': 0,
             'box_player_rows_with_athlete_id': 0, 'box_team_stat_rows': 0,
             'win_probability': 0, 'odds': 0, 'officials': 0, 'leaders': 0}
         assert shape['venue'] is False
         assert shape['attendance'] is None
+
+    def test_footballs_plays_hang_off_its_drives(self):
+        shape = probe.describe_summary(
+            football_summary_with_plays_under_drives(drives=4, plays_each=5),
+            10)
+        counts = shape['counts']
+        assert counts['plays_top_level'] == 0
+        assert counts['plays_under_drives'] == 20
+        assert counts['plays'] == 20, (
+            'football play-by-play is not a top-level array, and counting '
+            'only that reported eighteen seasons of football as having no '
+            'play-by-play at all')
+        assert counts['drives'] == 4
+        assert counts['plays_with_participants'] == 20
+        assert counts['plays_with_field_state'] == 20
 
     def test_a_basketball_summary_has_no_drives_and_that_is_not_an_error(self):
         payload = football_summary()

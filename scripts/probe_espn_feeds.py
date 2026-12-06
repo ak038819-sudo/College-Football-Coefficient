@@ -304,16 +304,31 @@ def describe_summary(data, size):
     team_stat_rows = sum(len(_rows(team.get('statistics')))
                          for team in _rows(_dig(data, 'boxscore', 'teams')))
 
+    # A FOOTBALL SUMMARY HAS NO TOP-LEVEL `plays`: every play hangs off
+    # the drive it belongs to, under `drives.previous[].plays`. Counting
+    # only the top-level array reported that ESPN has no play-by-play for
+    # college football or the NFL at all, which is false — it was the
+    # first run of this probe saying so, and the reason both shapes are
+    # now counted and reported separately.
+    nested_plays = [play for drive in drives_previous
+                    for play in _rows(drive.get('plays'))]
+    all_plays = plays + nested_plays
+
     plays_with_people = sum(
-        1 for play in plays
+        1 for play in all_plays
         if _rows(play.get('participants')) or _rows(play.get('athletesInvolved')))
-    plays_with_clock = sum(1 for play in plays
+    plays_with_clock = sum(1 for play in all_plays
                            if _dig(play, 'clock', 'displayValue'))
-    plays_with_coordinates = sum(1 for play in plays
+    plays_with_coordinates = sum(1 for play in all_plays
                                  if isinstance(play.get('coordinate'), dict))
     plays_with_probability = sum(
-        1 for play in plays
+        1 for play in all_plays
         if isinstance(play.get('homeWinPercentage'), (int, float)))
+    plays_with_start_state = sum(
+        1 for play in all_plays
+        if isinstance(play.get('start'), dict) and (
+            play['start'].get('yardLine') is not None
+            or play['start'].get('down') is not None))
 
     return {
         'bytes': size,
@@ -330,7 +345,10 @@ def describe_summary(data, size):
         'neutral_site': competition.get('neutralSite'),
         'top_level_keys': sorted(data.keys()) if isinstance(data, dict) else [],
         'counts': {
-            'plays': len(plays),
+            'plays': len(all_plays),
+            'plays_top_level': len(plays),
+            'plays_under_drives': len(nested_plays),
+            'plays_with_field_state': plays_with_start_state,
             'plays_with_participants': plays_with_people,
             'plays_with_clock': plays_with_clock,
             'plays_with_coordinates': plays_with_coordinates,
@@ -847,7 +865,8 @@ def main(argv=None):
         # seasons from before ESPN was on the web at all -- the point of
         # the old ones is to find the floor, not to sample it.
         seasons = [2026, 2025, 2024, 2022, 2020, 2018, 2016, 2014, 2012,
-                   2010, 2008, 2006, 2004, 2002, 2000, 1995, 1990, 1980]
+                   2010, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001,
+                   2000, 1998, 1995, 1990, 1980]
     days = [value.strip() for value in args.scoreboard_days.split(',')
             if value.strip()]
 
