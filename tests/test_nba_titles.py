@@ -308,3 +308,38 @@ def test_reviewed_names_are_season_scoped_and_traceable():
     assert known[0]["person_key"] == "nba:nba:player:7"
     assert known[0]["identity_source"].endswith("/7")
     assert missing[0]["year"] == 2010
+
+
+def test_guide_rank_cutoff_keeps_exact_ties_and_combined_seasons_are_distinct():
+    from src.nba.titles.statistical_sources import SCORING, guide_leaderboards
+
+    text = """1969-70 Review: Regular Season
+INDIVIDUAL LEADERS
+Champion, Team 80 1000 400 2400 30.0
+Second, Team 80 900 400 2200 27.5
+Third, Team 80 800 400 2000 25.0
+Fourth, Team 80 700 400 1800 22.5
+Fifth, Team 80 600 400 1600 20.0
+Tied, Team 75 575 350 1500 20.0
+Seventh, Team 80 500 400 1400 17.5
+"""
+    champion = dict(year=1970, award=SCORING, basis="per_game", statistic="30.0", name="Champion")
+    rows, coverage = guide_leaderboards(text, [champion])
+    assert coverage[0]["status"] == "verified"
+    assert [row["rank"] for row in rows] == [1, 2, 3, 4, 5, 5]
+    rows, coverage = guide_leaderboards(text.rsplit("Seventh", 1)[0], [champion])
+    assert not rows
+    assert coverage[0]["status"] == "cutoff_unverified"
+
+    career = set(range(1980, 1988))
+    title_years = {1980, 1981}
+    finishes = {season: 3 for season in range(1980, 1986)}
+    arguments = dict(championships={"SCR": (title_years, career)})
+    paths = ev.evaluate_player([], career, {}, **arguments,
+                               statistical_ranks={"SCR": (finishes, career)})
+    assert paths["SCR", "titles_and_top_five"].status == ev.NOT_QUALIFIED
+    finishes[1986] = 5
+    paths = ev.evaluate_player([], career, {}, **arguments,
+                               statistical_ranks={"SCR": (finishes, career)})
+    assert paths["SCR", "titles_and_top_five"].earned_season == 1986
+    assert paths["SCR", "top_three"].status == ev.NOT_QUALIFIED

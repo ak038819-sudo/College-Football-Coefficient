@@ -117,7 +117,7 @@ def award_pathways(rows, career, covered, *, voting=None):
     }
 
 
-def evaluate_player(rows, career, covered, *, voting=None, championships=None):
+def evaluate_player(rows, career, covered, *, voting=None, championships=None, statistical_ranks=None):
     results = award_pathways(rows, career, covered, voting=voting)
     for code, path, minimum in (("SCR", "three_titles", 3), ("ARC", "two_titles", 2)):
         if championships and code in championships:
@@ -125,6 +125,32 @@ def evaluate_player(rows, career, covered, *, voting=None, championships=None):
             results[code, path] = decision(
                 (earned,), (earned | (set(career) - complete),),
                 NORMS[code][2][path], _counts(minimum),
+            )
+    for code, (ranks, complete) in (statistical_ranks or {}).items():
+        titles, title_coverage = (championships or {}).get(code, (set(), set()))
+        top_three = {season for season, rank in ranks.items() if rank <= 3} | titles
+        unknown = set(career) - complete
+        results[code, "top_three"] = decision(
+            (top_three,), (top_three | unknown,), NORMS[code][2]["top_three"],
+            _counts(8 if code == "SCR" else 6),
+        )
+        if code == "SCR":
+            additional = set(ranks) - titles
+
+            def combined(wins, finishes):
+                # One season can fill only one of the seven required slots.
+                for season in sorted(wins | finishes):
+                    eligible_wins = {year for year in wins if year <= season}
+                    eligible_finishes = {year for year in finishes if year <= season}
+                    if (len(eligible_wins) >= 2 and len(eligible_finishes) >= 5
+                            and len(eligible_wins | eligible_finishes) >= 7):
+                        return season
+                return None
+
+            results[code, "titles_and_top_five"] = decision(
+                (titles, additional),
+                (titles | (set(career) - title_coverage), additional | (unknown - titles)),
+                NORMS[code][2]["titles_and_top_five"], combined,
             )
     return {
         (code, pathway): results.get(

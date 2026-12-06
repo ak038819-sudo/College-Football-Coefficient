@@ -194,6 +194,10 @@ def run(people, body, through, source_reference, output, ledger, *,
     stat_evidence = defaultdict(list)
     stat_complete = {}
     championship_rows, stat_unresolved = [], []
+    leaderboard_rows, leaderboard_missing, leaderboard_audit = [], [], []
+    rank_by_player = defaultdict(lambda: defaultdict(dict))
+    rank_evidence = defaultdict(list)
+    rank_complete = {}
     if guide_text is not None:
         source_reference["nba_guide_text_sha256"] = hashlib.sha256(guide_text).hexdigest()
         guide_rows = statistical_sources.guide_champions(guide_text.decode(), through)
@@ -204,6 +208,38 @@ def run(people, body, through, source_reference, output, ledger, *,
                 if row["award"] == award:
                     stat_earnings[row["person_key"]][code].add(row["season"])
                     stat_evidence[row["person_key"]].append(row)
+        extracted, leaderboard_audit = statistical_sources.guide_leaderboards(guide_text.decode(), guide_rows)
+        leaderboard_rows, leaderboard_missing = resolve_source(people, extracted)
+        code_by_award = {statistical_sources.SCORING: "SCR", statistical_sources.ASSISTS: "ARC"}
+        missing_slots = {(row["award"], row["year"]) for row in leaderboard_missing}
+        slot_keys = defaultdict(list)
+        for row in leaderboard_rows:
+            slot_keys[row["award"], row["year"]].append(row["person_key"])
+        collisions = {slot for slot, keys in slot_keys.items() if len(keys) != len(set(keys))}
+        title_keys = {(row["award"], row["year"]): row["person_key"] for row in championship_rows}
+        first_keys = {(row["award"], row["year"]): row["person_key"] for row in leaderboard_rows
+                      if row["source_row"].endswith(":row-1")}
+        winner_mismatches = set(slot_keys) - {
+            slot for slot, key in first_keys.items() if title_keys.get(slot) == key
+        }
+        rejected = collisions | winner_mismatches
+        for row in leaderboard_audit:
+            slot = row["award"], row["season"]
+            if slot in collisions:
+                row["status"] = "duplicate_resolved_identity"
+            elif slot in winner_mismatches:
+                row["status"] = "champion_identity_unverified"
+            elif slot in missing_slots:
+                row["status"] = "partial_identity"
+        leaderboard_rows = [row for row in leaderboard_rows
+                            if (row["award"], row["year"]) not in rejected]
+        for award, code in code_by_award.items():
+            rank_complete[code] = {row["season"] for row in leaderboard_audit
+                                   if row["award"] == award and row["status"] == "verified"}
+        for row in leaderboard_rows:
+            key, code = row["person_key"], code_by_award[row["award"]]
+            rank_by_player[key][code][row["season"]] = row["rank"]
+            rank_evidence[key].append(row)
     source_reference = dict(source_reference, award_sha256=hashlib.sha256(body).hexdigest(),
                             through_season=through, model_version=MODEL)
     identities = sorted(people, key=lambda person: person["person_key"])
@@ -232,7 +268,8 @@ def run(people, body, through, source_reference, output, ledger, *,
         ranked = ranks.get(key, {})
         titles = stat_earnings.get(key, {})
         observed = seasons | {row["season"] for row in evidence} | ranked.keys()
-        observed |= set().union(*titles.values())
+        player_ranks = rank_by_player.get(key, {})
+        observed |= set().union(*titles.values(), *player_ranks.values())
         # The archive's first season is not necessarily a debut. Preserve the
         # historical uncertainty, including players with a bio but no games.
         if not seasons or min(observed) <= ARCHIVE_START:
@@ -246,6 +283,8 @@ def run(people, body, through, source_reference, output, ledger, *,
             evidence, possible, covered, voting=voting,
             championships={code: (titles.get(code, set()), complete)
                            for code, complete in stat_complete.items()},
+            statistical_ranks={code: (player_ranks.get(code, {}), complete)
+                               for code, complete in rank_complete.items()},
         )
         norms = {}
         qualified = []
@@ -276,6 +315,7 @@ def run(people, body, through, source_reference, output, ledger, *,
             if code in stat_complete:
                 reference["nba_guide_text_sha256"] = source_reference["nba_guide_text_sha256"]
                 reference["statistical_championships"] = stat_evidence.get(key, [])
+                reference["statistical_leaderboards"] = rank_evidence.get(key, [])
             ref = json.dumps(reference)
             coverage_state = (
                 "UNRESOLVED" if row.status == evaluation.INSUFFICIENT_DATA else "DECISIVE"
@@ -310,6 +350,9 @@ def run(people, body, through, source_reference, output, ledger, *,
     summary = dict(
         run_id=run_id, rules=definitions.VERSION, source=source_reference,
         canonical_profiles=len(people), archive_profiles=archive_count,
+        leaderboard_complete_seasons={code: len(years) for code, years in rank_complete.items()},
+        leaderboard_rows_resolved=len(leaderboard_rows),
+        leaderboard_rows_unresolved=len(leaderboard_missing),
         championship_rows_resolved=len(championship_rows),
         championship_rows_unresolved=len(stat_unresolved),
         nba_roster_status=dict(sorted(Counter(row["status"] for row in crosswalk).items())),
@@ -345,6 +388,9 @@ def run(people, body, through, source_reference, output, ledger, *,
         ("mvp_ballot_coverage.csv", ballot_audit),
         ("reviewed_award_matches.csv", [row for row in stored if "identity_source" in row]),
         ("statistical_champions.csv", championship_rows),
+        ("statistical_leaderboards.csv", leaderboard_rows),
+        ("statistical_leaderboard_coverage.csv", leaderboard_audit),
+        ("unresolved_statistical_leaderboards.csv", leaderboard_missing),
         ("unresolved_statistical_champions.csv", stat_unresolved),
         ("player_qualification.csv", [
             dict(person_key=p["person_key"], player=p["player"],
