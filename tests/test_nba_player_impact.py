@@ -629,8 +629,14 @@ class TestWhatTheFitIsAllowedToSee:
 # --- what the rating says about itself -----------------------------------
 
 class TestWhatTheRatingSaysAboutItself:
-    def test_the_replay_now_starts_at_the_archives_first_season(self):
-        assert player_elo.FIRST_SEASON == 2002
+    def test_the_box_estimate_still_stops_where_our_box_scores_do(self):
+        # This module cannot reach further back: it reads a box-score line
+        # per appearance and there is none before 2001-02. The REPLAY now
+        # starts earlier still, on season-level grades
+        # (src/nba/season_impact.py), which is a different tier.
+        assert player_impact.FIRST_SEASON == 2002
+        assert player_elo.APPEARANCE_FIRST_SEASON == 2002
+        assert player_elo.FIRST_SEASON == 1974
 
     def test_the_accuracy_published_is_the_median_held_out_season(self):
         # Not the best of them: a page that quotes its best season is
