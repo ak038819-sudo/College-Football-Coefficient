@@ -29,7 +29,15 @@ CACHE_NAME = 'games.csv.gz'
 ATTEMPTS = 5
 BACKOFF_SECONDS = 2.0
 TIMEOUT_SECONDS = 120
-RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
+# A STATUS THAT WILL ANSWER THE SAME WAY HOWEVER OFTEN IT IS ASKED; everything
+# else backs off and tries again. This was an allow-list of retryable statuses
+# until 2026-12-04, and the NBA fetcher -- which reads GitHub release assets as
+# `pbp_source` below does -- lost two whole runs to a status no allow-list
+# could have held: the release CDN answers **HTTP 618 `jwt:expired`** when the
+# presigned redirect token has expired, and a retry is handed a fresh redirect.
+# The entries below are the answers a sixth attempt cannot improve. A 429 is
+# deliberately absent: a rate limit is what backing off is for.
+FATAL_STATUS = frozenset({400, 401, 403, 404, 405, 410, 451})
 # The whole archive is about 2.2 MB. An order of magnitude of headroom still
 # refuses a redirect to something that is not this file.
 MAX_BYTES = 64 * 1024 * 1024
@@ -42,7 +50,11 @@ class NflSourceError(RuntimeError):
 
 def fetch_games_csv(url=GAMES_URL, *, opener=None, sleep=None,
                     attempts=ATTEMPTS):
-    """Download the archive and return it as text. Retries 5xx, not 404."""
+    """Download the archive and return it as text.
+
+    Retries anything that could answer differently next time; a 404 and the
+    other `FATAL_STATUS` answers fail at once.
+    """
     open_url = opener if opener is not None else urlopen
     wait = sleep if sleep is not None else time.sleep
     last = None
@@ -62,15 +74,18 @@ def fetch_games_csv(url=GAMES_URL, *, opener=None, sleep=None,
             return body.decode('utf-8')
         except HTTPError as error:
             last = error
-            if error.code not in RETRYABLE_STATUS:
+            if error.code in FATAL_STATUS:
                 raise NflSourceError(
                     f'Archive request failed with HTTP {error.code}') from error
         except (URLError, TimeoutError, OSError) as error:
             last = error
         if attempt < attempts:
             wait(BACKOFF_SECONDS * (2 ** (attempt - 1)))
-    raise NflSourceError(f'Archive request failed after {attempts} attempts: '
-                         f'{type(last).__name__}')
+    detail = type(last).__name__
+    if isinstance(last, HTTPError):
+        detail = f'HTTP {last.code} ({last.reason})'
+    raise NflSourceError(
+        f'Archive request failed after {attempts} attempts: {detail}')
 
 
 def cache_path(root=None):

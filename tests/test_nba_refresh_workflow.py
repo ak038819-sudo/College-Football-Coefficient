@@ -151,3 +151,83 @@ def test_a_partial_team_box_load_may_not_publish(steps):
                     if (step.get('id') or '') == 'publish')
     allowed = decision['env']['ALLOWED']
     assert 'team_box_seasons' in allowed
+
+
+def test_it_runs_at_midnight_in_the_time_zone_it_was_asked_for(workflow):
+    """Midnight America/Chicago, which GitHub's UTC cron cannot say directly.
+
+    Austin asked for a nightly run at midnight his time. There is no time
+    zone in a GitHub cron, so midnight local is two entries -- 06:00 UTC on
+    CST and 05:00 UTC on CDT -- and the months are split between them. A
+    single entry would be an hour wrong for half the year.
+    """
+    crons = [entry['cron'] for entry in workflow[True]['schedule']]
+    cst = next(c for c in crons if c.startswith('0 6 '))
+    cdt = next(c for c in crons if c.startswith('0 5 '))
+    cst_months = set(cst.split()[3].split(','))
+    cdt_months = set(cdt.split()[3].split(','))
+    assert cst_months == {'11', '12', '1', '2', '3'}
+    assert cdt_months == {'4', '5', '6', '10'}
+    # Never both: listing a month twice is two runs a night, not one.
+    assert not cst_months & cdt_months
+    # The whole October-to-June season is covered by one or the other.
+    assert cst_months | cdt_months == {'10', '11', '12', '1', '2', '3',
+                                       '4', '5', '6'}
+
+
+def test_a_run_lands_after_the_source_publishes(workflow):
+    """The midnight run cannot carry games the source has not published yet.
+
+    Measured on 2026-12-04: every 2026-27 release asset carried
+    `Last-Modified: 13:02 GMT` and the release's own `timestamp.json` said
+    `08:03:09 EST`. Midnight in Chicago is 06:00 UTC -- seven hours before
+    that build -- so without an entry after it, last night's games reach the
+    site a day late however punctual the nightly run is. The old 11:20 UTC
+    cron was ahead of the source for the same reason.
+    """
+    crons = [entry['cron'] for entry in workflow[True]['schedule']]
+    hours = []
+    for cron in crons:
+        minute, hour, _dom, _month, _dow = cron.split()
+        hours.append(int(hour) + int(minute) / 60.0)
+    assert any(hour > 13.05 for hour in hours), \
+        'no scheduled run lands after the source publishes at about 13:00 UTC'
+    assert not any(11.0 <= hour <= 13.0 for hour in hours), \
+        'a run in the hours before the source publishes rebuilds yesterday'
+
+
+def test_the_freshness_report_can_never_fail_the_run(steps):
+    """A stalled source is not a failure of this pipeline.
+
+    Failing here would light the NBA health light red over a working
+    pipeline for something no commit can mend, and a red light nobody can
+    clear is a light people stop reading.
+    """
+    step = next(s for s in steps if 'src.nba.freshness' in (s.get('run') or ''))
+    # The COMMANDS, not the comments: the comment above them says the option
+    # is deliberately absent, and reading the whole script would let a
+    # mention of it pass for a use of it.
+    commands = '\n'.join(line for line in step['run'].splitlines()
+                         if not line.strip().startswith('#'))
+    assert '--fail-when-stale' not in commands
+    assert 'if ! python -m src.nba.freshness' in commands, \
+        'its own failure must be swallowed, not end a run that has the data'
+
+
+def test_the_freshness_report_runs_after_the_ingest_and_before_the_reduction(
+        steps):
+    # After the ingest so it can say what the archive now holds; before the
+    # ninety-minute reduction so the warning is in the log even if a later
+    # step fails.
+    runs = [step.get('run') or '' for step in steps]
+    ingested = next(i for i, run in enumerate(runs) if 'src.nba.ingest' in run)
+    reported = next(i for i, run in enumerate(runs)
+                    if 'src.nba.freshness' in run)
+    reduced = next(i for i, run in enumerate(runs) if 'src.nba.plays' in run)
+    assert ingested < reported < reduced
+
+
+def test_the_freshness_tests_run_before_anything_is_published(steps):
+    validate = next(step for step in steps
+                    if (step.get('name') or '').startswith('Validate'))
+    assert 'tests/test_nba_freshness.py' in validate['run']

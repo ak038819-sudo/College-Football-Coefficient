@@ -298,13 +298,79 @@ two-season export, which the gate would pass — it checks the seasons that are
 there. The input is for rehearsing an ingest, and that guard is what keeps it
 to that.
 
-Two crons a day, not one. GitHub defers scheduled runs under load, and this
-one has been deferred by six to ten hours on every run since it was added:
-the 11:20 UTC cron has actually started between 16:52 and 21:28 UTC. One cron
-a day therefore means one CHANCE a day, and a skipped run loses a whole day
-of results. The run is idempotent — the database is rebuilt from scratch and
-the publish gate refuses an export that would roll anything back — so a
-second attempt costs eight minutes and can only move the archive forward.
+### When it runs, and why it is not one cron
+
+**Midnight where Austin is**, America/Chicago, which a GitHub cron cannot say:
+there is no time zone in one, so midnight local is two entries, `0 6` while
+Chicago is on CST and `0 5` while it is on CDT, with the months split between
+them. March rides with the CST entry and so runs at 01:00 local for its last
+fortnight; one hour of drift a fortnight a year is cheaper than listing March
+and November under both entries, which would mean two runs a night for two
+months.
+
+**And one entry at 14:30 UTC, which is the one that gains a day.** The source
+publishes once a day and its build lands around 13:00 UTC — every 2026-27
+release asset read on 2026-12-04 carried `Last-Modified: Wed, 02 Dec 2026
+13:02 GMT`, and that release's `timestamp.json` said `2026-12-02 08:03:09
+EST`. Midnight in Chicago is 06:00 UTC, SEVEN HOURS BEFORE that build, so a
+run then can only rebuild yesterday's snapshot however punctual it is. The
+cron this replaced, at 11:20 UTC, was ahead of the source for the same reason
+and had the same effect: last night's games reached the site a day late.
+
+It is a second chance as well as a later one. GitHub defers scheduled runs
+under load, by six to ten hours on some runs of this workflow, so one cron a
+day means one CHANCE a day and a deferred run can lose a whole day of
+results. The run is idempotent — the database is rebuilt from scratch and the
+publish gate refuses an export that would roll anything back — so another
+attempt costs eight minutes and can only move the archive forward.
+
+### A transient 618 used to cost a whole day
+
+A release asset is not served by github.com: that URL answers 302 to a
+presigned object URL, and when the token on it has expired the CDN answers
+**HTTP 618 `jwt:expired`**, a status outside every standard range. `source.py`
+retried an ALLOW-LIST of statuses, which could not contain it, so one expired
+redirect ended a ninety-minute run at once. It did exactly that twice inside
+24 hours — run 46542613040 on `player_box_2026`, run 46643537172 on
+`nba_schedule_2026` — and each time the day's results never reached the site,
+with nothing but a red health light to say why.
+
+The policy is now the other way round: everything backs off except the
+answers a sixth attempt cannot improve (`FATAL_STATUS`: 400, 401, 403, 404,
+405, 410, 451). A retry re-requests the github.com URL and is handed a fresh
+redirect, so retrying is the remedy rather than a hope. 429 is deliberately
+retried — a rate limit is what backing off is for. `src/nfl/source.py` and
+`src/nfl/pbp_source.py` read the same release store and carried the same
+allow-list; both were widened with it.
+
+### Whether the source itself is current
+
+`python -m src.nba.freshness` runs after the ingest and writes the run summary
+a table of each watched release's own published build time, beside the newest
+completed game the archive now holds.
+
+It exists because **a green run is not a fresh archive**. On 2026-12-04 the
+published export was stamped `2026-12-03T22:25Z` and its newest final was a
+game played on 2026-12-01: every run that week was green and the SOURCE had
+stopped publishing for two days. A refresh in that state rebuilds an identical
+archive, passes every gate, stamps a fresh as-of time over two-day-old results
+and reports success — so the one person who could act on it is the last to
+know.
+
+It REPORTS and never refuses. `--fail-when-stale` exists and the workflow
+deliberately does not pass it: a stalled upstream is not a failure of this
+pipeline and no commit here can mend it, so failing the run would light the
+NBA health light red over a working pipeline, and a red light nobody can clear
+is a light people stop reading. Its own failure is swallowed too — a report
+must never end a run that has the data in hand.
+
+Two ages are reported because they are different questions: how long since the
+source last published, which is upstream's health, and how long since the
+newest completed game in the archive, which is what a reader sees. The second
+is never fresher than the first. A `timestamp.json` is written in US Eastern
+wall time with the zone spelled out, and a zone the parser does not know is
+printed rather than guessed at — reading an EST stamp as UTC would move a late
+source five hours nearer the present and could call a stalled feed current.
 
 ## Tonight's scores
 
