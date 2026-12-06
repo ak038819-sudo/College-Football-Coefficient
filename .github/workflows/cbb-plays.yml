@@ -26,14 +26,6 @@
 name: College basketball plays (ESPN)
 
 on:
-  push:
-    branches:
-      - 'claude/**'
-    paths:
-      - 'src/ncaambb/espn_source.py'
-      - 'src/ncaambb/espn_plays.py'
-      - 'scripts/size_cbb_play_archive.py'
-      - '.github/workflows/cbb-plays.yml'
   workflow_dispatch:
     inputs:
       season:
