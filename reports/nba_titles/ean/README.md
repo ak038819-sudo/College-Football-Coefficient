@@ -27,3 +27,7 @@ python -m scripts.audit_nba_ean_inputs \
 
 - [Coverage and source fingerprints](summary.json)
 - [Named validation cases](validation_cases.csv)
+
+## Calibration status
+
+**Flagged for owner recalibration.** The definition of an elite game for EAN's sustained-excellence component materially changes how many seasons can clear the component gates. The tested 85th and 80th percentiles remain sensitivity cases. Review the benchmark across eras and set it before fitting the rarity model. EAN is held out of the [GM owner review](../review/README.md) while the benchmark and rarity model are unresolved.
