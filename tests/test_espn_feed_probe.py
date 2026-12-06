@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -326,17 +327,110 @@ class TestItDoesNotOnlyLookAtOpeningWeek:
 
 class TestWhenASeasonIsCalledComplete:
     def test_one_game_carrying_a_section_is_not_the_season_carrying_it(self):
-        table = [{'season': '2006', 'answered': 3, 'plays': 1},
-                 {'season': '2010', 'answered': 3, 'plays': 3}]
+        table = [{'season': '2006', 'sampled': 3, 'answered': 3, 'plays': 1},
+                 {'season': '2010', 'sampled': 3, 'answered': 3, 'plays': 3}]
         assert probe.first_season_with(table, 'plays') == 2010
 
     def test_a_season_nothing_answered_in_is_never_the_floor(self):
-        table = [{'season': '1980', 'answered': 0, 'plays': 0},
-                 {'season': '2010', 'answered': 2, 'plays': 2}]
+        table = [{'season': '1980', 'sampled': 3, 'answered': 0, 'plays': 0},
+                 {'season': '2010', 'sampled': 2, 'answered': 2, 'plays': 2}]
         assert probe.first_season_with(table, 'plays') == 2010
+
+    def test_a_season_whose_requests_partly_failed_is_not_the_floor(self):
+        """One game out of three is not evidence about a season."""
+        table = [{'season': '2001', 'sampled': 3, 'answered': 1, 'plays': 1},
+                 {'season': '2005', 'sampled': 3, 'answered': 3, 'plays': 3}]
+        assert probe.first_season_with(table, 'plays') == 2005
 
 
 class TestTheRateCeiling:
+    def test_the_burst_does_not_retry_away_the_refusal_it_looks_for(
+            self, monkeypatch):
+        """A 429 a retry rides out would report no rate limiting at all."""
+        attempts = []
+
+        def fake_urlopen(request, timeout=None):
+            attempts.append(request.full_url)
+            raise urllib.error.HTTPError(request.full_url, 429, 'Too Many',
+                                          {}, None)
+
+        monkeypatch.setattr(probe.urllib.request, 'urlopen', fake_urlopen)
+        monkeypatch.setattr(probe, 'BACKOFF_SECONDS', 0)
+        result = probe.burst_test(probe.Requester(pause=0, verbose=False),
+                                  'nba', ['1', '2'], 5)
+        assert result['requests'] == 1, 'it asked past the refusal'
+        assert result['first_refusal_at'] == 1
+        assert len(attempts) == 1, (
+            f'the burst made {len(attempts)} HTTP attempts for one '
+            'request, so a refusal could be retried away and reported '
+            'as no rate limiting')
+
+    def test_the_ordinary_requester_still_retries(self, monkeypatch):
+        answers = [503, 503]
+
+        class Response:
+            status = 200
+            headers = {}
+
+            def read(self, _size):
+                return b'{}'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        def fake_urlopen(request, timeout=None):
+            if answers:
+                raise urllib.error.HTTPError(request.full_url, answers.pop(0),
+                                              'Unavailable', {}, None)
+            return Response()
+
+        monkeypatch.setattr(probe.urllib.request, 'urlopen', fake_urlopen)
+        monkeypatch.setattr(probe, 'BACKOFF_SECONDS', 0)
+        requester = probe.Requester(pause=0, verbose=False)
+        assert requester.get('https://example.invalid/x').ok
+        assert requester.stats()['requests'] == 3
+
+    def test_a_retried_refusal_is_still_in_the_log(self, monkeypatch):
+        """The probe's whole headline is "no rate limiting was observed"."""
+        answers = [429, 200]
+
+        class Response:
+            status = 200
+            headers = {}
+
+            def read(self, _size):
+                return b'{"ok": true}'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        def fake_urlopen(request, timeout=None):
+            status = answers.pop(0)
+            if status == 200:
+                return Response()
+            raise urllib.error.HTTPError(request.full_url, status,
+                                          'Too Many Requests', {}, None)
+
+        monkeypatch.setattr(probe.urllib.request, 'urlopen', fake_urlopen)
+        monkeypatch.setattr(probe, 'BACKOFF_SECONDS', 0)
+        requester = probe.Requester(pause=0, verbose=False)
+        fetched = requester.get('https://example.invalid/summary')
+        assert fetched.ok, 'the retry did succeed'
+        stats = requester.stats()
+        assert stats['requests'] == 2, (
+            'a retried refusal was logged as one request')
+        assert stats['rate_limited'] == 1, (
+            'a 429 ridden out by a retry would be reported as no rate '
+            'limiting at all, which is the one thing this probe exists '
+            'to measure')
+        assert stats['statuses'] == {'200': 1, '429': 1}
+
     def test_the_burst_stops_at_the_first_refusal(self, monkeypatch):
         statuses = [200, 200, 429, 200, 200]
         calls = []
@@ -362,6 +456,57 @@ class TestTheRateCeiling:
     def test_no_event_ids_means_no_burst(self):
         result = probe.burst_test(FakeRequester({}), 'nba', [], 25)
         assert result['ran'] is False
+
+
+class TestEnumeratingASeasonThatDoesNotFitOnOnePage:
+    def test_every_page_is_followed(self):
+        """An NBA season is 1,239 events against a 1,000-event page."""
+        requester = FakeRequester({})
+        pages = {1: events_page([str(i) for i in range(1000)]),
+                 2: events_page([str(i) for i in range(1000, 1239)])}
+        for page in pages.values():
+            page['count'] = 1239
+            page['pageCount'] = 2
+        asked = []
+
+        def get(url, params=None, **kwargs):
+            page = (params or {}).get('page', 1)
+            asked.append(page)
+            fetched = probe.Fetched(url, 200, 0.01, body=pages[page])
+            fetched.size = 10
+            requester.log.append(fetched.record())
+            return fetched
+
+        requester.get = get
+        enumerated = probe.enumerate_season(requester, 'nba', 2024)
+        assert asked == [1, 2]
+        assert enumerated['ok'] is True
+        assert enumerated['returned'] == 1239
+        assert enumerated['event_ids'][-1] == '1238', (
+            'the last event of the season was never in the sample'
+        )
+
+    def test_a_page_that_failed_means_the_season_is_not_enumerated(self):
+        requester = FakeRequester({})
+        first = events_page([str(i) for i in range(1000)])
+        first['count'], first['pageCount'] = 1239, 2
+
+        def get(url, params=None, **kwargs):
+            if (params or {}).get('page', 1) == 1:
+                fetched = probe.Fetched(url, 200, 0.01, body=first)
+                fetched.size = 10
+            else:
+                fetched = probe.Fetched(url, 500, 0.01, error='HTTP 500')
+            requester.log.append(fetched.record())
+            return fetched
+
+        requester.get = get
+        enumerated = probe.enumerate_season(requester, 'nba', 2024)
+        assert enumerated['ok'] is False
+        assert enumerated['count'] is None, (
+            'a half-enumerated season must not report a game count')
+        assert enumerated['event_ids'] == []
+        assert 'page 2 of 2' in enumerated['error']
 
 
 class TestTheJoinToOurArchive:

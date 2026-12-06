@@ -159,11 +159,20 @@ class Requester:
     The log is the measurement. A summary that says "rate limiting was not
     observed" means nothing without the number of requests behind it, so
     every call lands here and the totals are reported.
+
+    EVERY ATTEMPT IS LOGGED, not every call. The first version of this
+    logged only the outcome a call ended on, which meant a 429 that a
+    retry rode out was reported as a 200 and counted zero rate limiting --
+    the probe would have hidden the one thing it exists to find. Found by
+    Codex on PR #274.
     """
 
-    def __init__(self, pause=0.4, verbose=True):
+    def __init__(self, pause=0.4, verbose=True, attempts=ATTEMPTS):
         self.pause = pause
         self.verbose = verbose
+        # A burst measuring the rate ceiling asks for ONE attempt: a retry
+        # would ride out the refusal that is the whole measurement.
+        self.attempts = attempts
         self.log = []
         self.bytes_seen = 0
         self._last = 0.0
@@ -190,16 +199,19 @@ class Requester:
             # headers; a 404 means the resource is not there whoever asks.
             if result.status not in (401, 403):
                 break
-        self.log.append(result.record())
         if self.verbose:
             mark = result.status if result.status else result.error
             print(f'  {mark}  {result.seconds:.2f}s  '
                   f'{describe or url}', flush=True)
         return result
 
+    def _record(self, fetched):
+        self.log.append(fetched.record())
+        return fetched
+
     def _attempt(self, url, headers, is_browser, pause):
         last = None
-        for attempt in range(1, ATTEMPTS + 1):
+        for attempt in range(1, self.attempts + 1):
             if pause:
                 self._wait()
             request = urllib.request.Request(url, headers=headers)
@@ -211,35 +223,39 @@ class Requester:
                     self._last = time.monotonic()
                     seconds = self._last - started
                     if len(raw) > MAX_BYTES:
-                        return Fetched(url, response.status, seconds,
-                                       error=f'over {MAX_BYTES} bytes',
-                                       used_browser_headers=is_browser)
+                        return self._record(Fetched(
+                            url, response.status, seconds,
+                            error=f'over {MAX_BYTES} bytes',
+                            used_browser_headers=is_browser))
                     self.bytes_seen += len(raw)
                     try:
                         body = json.loads(raw)
                     except ValueError as exc:
-                        return Fetched(url, response.status, seconds,
-                                       error=f'not JSON: {exc}',
-                                       used_browser_headers=is_browser)
+                        return self._record(Fetched(
+                            url, response.status, seconds,
+                            error=f'not JSON: {exc}',
+                            used_browser_headers=is_browser))
                     fetched = Fetched(url, response.status, seconds, body=body,
                                       headers=dict(response.headers),
                                       used_browser_headers=is_browser)
                     fetched.size = len(raw)
-                    return fetched
+                    return self._record(fetched)
             except urllib.error.HTTPError as exc:
                 self._last = time.monotonic()
                 last = Fetched(url, exc.code, self._last - started,
                                error=f'HTTP {exc.code}',
                                headers=dict(exc.headers or {}),
                                used_browser_headers=is_browser)
-                if exc.code not in RETRYABLE_STATUS or attempt == ATTEMPTS:
+                self._record(last)
+                if exc.code not in RETRYABLE_STATUS or attempt == self.attempts:
                     return last
             except Exception as exc:                  # noqa: BLE001
                 self._last = time.monotonic()
                 last = Fetched(url, None, self._last - started,
                                error=f'{type(exc).__name__}: {exc}',
                                used_browser_headers=is_browser)
-                if attempt == ATTEMPTS:
+                self._record(last)
+                if attempt == self.attempts:
                     return last
             time.sleep(BACKOFF_SECONDS * attempt)
         return last
@@ -251,6 +267,7 @@ class Requester:
             key = str(row.get('status') or row.get('error', 'error'))
             statuses[key] = statuses.get(key, 0) + 1
         return {
+            # Attempts, not calls: a retried refusal counts here.
             'requests': len(self.log),
             'bytes': self.bytes_seen,
             'statuses': dict(sorted(statuses.items())),
@@ -413,7 +430,25 @@ def enumerate_season(requester, league, season, season_type=2):
     page_count = data.get('pageCount') or 1
     ids = [_ref_id(item.get('$ref')) for item in _rows(data.get('items'))]
     ids = [value for value in ids if value]
+    # EVERY PAGE, OR THE SEASON IS NOT ENUMERATED. An NBA season is 1,239
+    # events against a 1,000-event page, so stopping at page one sampled
+    # the first four fifths of the season while the report claimed a
+    # season-wide sample. Found by Codex on PR #274.
+    for page in range(2, page_count + 1):
+        more = requester.get(
+            url, {'limit': 1000, 'page': page},
+            describe=f'{league} {season} events page {page}')
+        if not more.ok or more.data is None:
+            return {'ok': False, 'status': more.status,
+                    'error': (f'page {page} of {page_count} failed: '
+                              f'{more.error}'),
+                    'event_ids': [], 'count': None, 'pages': page_count,
+                    'pages_read': page - 1}
+        page_ids = [_ref_id(item.get('$ref'))
+                    for item in _rows(more.data.get('items'))]
+        ids += [value for value in page_ids if value]
     return {'ok': True, 'count': count, 'pages': page_count,
+            'pages_read': page_count,
             'returned': len(ids), 'event_ids': ids,
             'browser_headers': first.used_browser_headers}
 
@@ -484,7 +519,7 @@ def burst_test(requester, league, event_ids, requests_wanted):
         return {'ran': False, 'reason': 'no event ids to ask for'}
     spec = LEAGUES[league]
     url = f"{SITE_API}/{spec['sport']}/{spec['league']}/summary"
-    burst = Requester(pause=0.0, verbose=False)
+    burst = Requester(pause=0.0, verbose=False, attempts=1)
     statuses, times = [], []
     started = time.monotonic()
     for index in range(requests_wanted):
@@ -835,9 +870,17 @@ def coverage_table(league_report):
 
 
 def first_season_with(table, section):
-    """The earliest season sampled where every answered game carried it."""
+    """The earliest season where EVERY SAMPLED game carried the section.
+
+    Every sampled game, not every answered one: if two of three requests
+    failed, the one that came back is not evidence about the season, and
+    treating it as the floor would put a date in the headline that no
+    measurement supports. Found by Codex on PR #274.
+    """
     for row in sorted(table, key=lambda item: int(item['season'])):
-        if row['answered'] and row.get(section) == row['answered']:
+        if not row.get('sampled') or row['answered'] != row['sampled']:
+            continue
+        if row.get(section) == row['sampled']:
             return int(row['season'])
     return None
 
