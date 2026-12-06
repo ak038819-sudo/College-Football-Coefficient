@@ -35,6 +35,8 @@ GATES = {
         '.github/workflows/historical-identity.yml',
     'scripts/audit_historical_preservation.py':
         '.github/workflows/historical-preservation.yml',
+    'scripts/promote_historical_games.py':
+        '.github/workflows/promote-historical-games.yml',
 }
 
 SCRIPTS = [name for name in GATES if 'import_historical' not in name]

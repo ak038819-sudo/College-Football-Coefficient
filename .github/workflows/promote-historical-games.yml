@@ -1,0 +1,159 @@
+# The step that finally takes the 1869-1979 archive out of staging.
+#
+# WHAT IT IS FOR. The backfill staged 49,692 games into a database that
+# exists only as an Actions artifact, so nothing in the repository has ever
+# read them: every exporter builds from `data/raw/`, and `data/raw/` starts
+# at 1980. This writes the archive into `data/raw/historical/` and COMMITS
+# it, one file a season, which is the first thing that has to be true
+# before any season before 1980 can appear on the site.
+#
+# WHY A WORKFLOW. The staging artifact cannot be downloaded from the
+# containers this repository is worked in, and a re-fetch would need
+# api.collegefootballdata.com, which those containers cannot reach either.
+# A runner is the only place both are available.
+#
+# WHAT IT DOES NOT DO. It builds no rating, opens no production table and
+# touches no `ui/` file, and it commits with [skip ci] so no deploy
+# follows. Loading these files is a separate change.
+name: Promote historical games (1869-1979)
+
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First season (1869-1979)."
+        type: string
+        default: "1869"
+      end:
+        description: "Last season (1869-1979)."
+        type: string
+        default: "1979"
+      commit:
+        description: "Commit the files. Off for a dry run that only reports."
+        type: boolean
+        default: true
+
+concurrency:
+  group: promote-historical-games
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  # To download the staging and records artifacts. Neither is replaced.
+  actions: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STAGING: ${{ github.workspace }}/staging/historical_staging.db
+      RECORDS: ${{ github.workspace }}/records/historical_records.db
+      OUT: ${{ github.workspace }}/data/raw/historical
+      ARTIFACT_STAGING: historical-staging-db
+      ARTIFACT_RECORDS: historical-records-db
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # No pip install: the script is standard library only.
+
+      - name: Check the range
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          start, end = os.environ['START'], os.environ['END']
+          try:
+              first, last = int(start), int(end)
+          except ValueError:
+              sys.exit(f'::error::start and end must be years: {start}, {end}')
+          if not 1869 <= first <= last <= 1979:
+              sys.exit('::error::The historical archive is 1869-1979, and '
+                       f'start must not be after end: got {first}-{last}')
+          print(f'Promoting {first}-{last}')
+          PY
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+
+      - name: Fetch the staged archive and the collected records
+        run: |
+          set -o pipefail
+          fetch () {
+            name="$1"; target="$2"; required="$3"
+            mkdir -p "$(dirname "$target")"
+            # SORTED: the artifacts endpoint promises no order and does not
+            # give one, and taking the first row once dropped a whole
+            # backfill batch out of the chain in silence.
+            id=$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" \
+              --jq '[.artifacts[] | select(.expired == false)]
+                    | sort_by(.created_at) | reverse | .[0].id // empty')
+            if [ -z "$id" ]; then
+              if [ "$required" = "required" ]; then
+                echo "::error::No $name artifact. Run the backfill first; it expires 90 days after its run."
+                exit 1
+              fi
+              echo "No $name artifact yet; continuing without it."
+              return 0
+            fi
+            if ! gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+                 > "$RUNNER_TEMP/$name.zip"; then
+              echo "::error::$name artifact $id could not be downloaded"
+              exit 1
+            fi
+            if ! unzip -o -q "$RUNNER_TEMP/$name.zip" -d "$(dirname "$target")"; then
+              echo "::error::$name artifact $id is not a readable zip"
+              exit 1
+            fi
+            if [ ! -f "$target" ]; then
+              echo "::error::$name artifact $id holds no $(basename "$target")"
+              exit 1
+            fi
+          }
+          fetch "$ARTIFACT_STAGING" "$STAGING" required
+          fetch "$ARTIFACT_RECORDS" "$RECORDS" optional
+
+      - name: Write the archive into data/raw/historical
+        run: |
+          set -o pipefail
+          python scripts/promote_historical_games.py \
+            --staging "$STAGING" \
+            --records "$RECORDS" \
+            --out "$OUT" \
+            --start "${{ inputs.start }}" \
+            --end "${{ inputs.end }}" \
+            | tee "$RUNNER_TEMP/promotion.txt"
+          # The headline into the run summary; the school list stays in the
+          # log, which is the part that can actually be read back from the
+          # containers this repository is worked in.
+          sed -n '/^{/,/^}/p' "$RUNNER_TEMP/promotion.txt" \
+            | sed '1i ```json' | sed '$a ```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the promoted archive
+        if: ${{ inputs.commit }}
+        run: |
+          set -o pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/historical
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "Promote the 1869-1979 archive into data/raw [skip ci]"
+          # A push can lose a race with another workflow's commit; the
+          # rebase is onto files nothing else writes.
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            if ! git pull --rebase; then
+              echo "::error::rebase failed"
+              exit 1
+            fi
+          done
+          echo "::error::push failed three times"
+          exit 1

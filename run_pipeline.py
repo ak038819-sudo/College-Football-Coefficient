@@ -110,6 +110,14 @@ def main() -> None:
             if csv_path.exists():
                 run([python, "src/load_games.py", str(csv_path)], f"Load games: {year}")
 
+        # The 1869-1979 archive, which is committed rather than fetched:
+        # api.collegefootballdata.com is unreachable from the containers
+        # this repository is worked in, and the seasons do not change.
+        # Only its rateable rows reach the games table.
+        if Path("data/raw/historical").exists():
+            run([python, "src/load_historical_games.py", "--db", str(DB_PATH)],
+                "Load historical games: 1869-1979")
+
         # Games against opponents this project does not hold go to their own
         # non_fbs_games table, which no rating engine reads -- that is the
         # whole point of the separate table. Loaded after games so the
