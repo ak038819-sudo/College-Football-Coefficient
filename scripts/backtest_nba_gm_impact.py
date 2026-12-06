@@ -96,6 +96,29 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
             if any(row["season"] != season for row in [*schedule, *grades]):
                 raise ValueError(f"Unexpected source season in {season}")
             wanted = None
+        if wanted is not None:
+            # ONE THIN SEASON MUST NOT ABORT TWENTY-FOUR. `season_trial`
+            # refuses a schedule its grades do not cover, and it is right
+            # to -- a league-wide ranking taken from part of a season
+            # ranks nobody. But a season two games short of 1,230 is not a
+            # reason to throw away the other twenty-three, and the whole
+            # point of reading the database is a sample wide enough to
+            # calibrate on. So the shortfall is MEASURED AND RECORDED and
+            # the season is set aside, rather than the run ending on the
+            # first one.
+            graded = sum(row["game_type"] == impact_source.REGULAR
+                         for row in schedule)
+            clubs = {side for row in schedule
+                     if row["game_type"] == impact_source.REGULAR
+                     for side in (row["home_team_id"], row["away_team_id"])}
+            if (graded, len(clubs)) != wanted:
+                coverage.append(dict(
+                    season=season, evidence=evidence_by_season[season],
+                    rank_status="incomplete_schedule",
+                    regular_games=graded, expected_regular_games=wanted[0],
+                    missing_regular_games=wanted[0] - graded,
+                    clubs=len(clubs), expected_clubs=wanted[1]))
+                continue
         alternate = None
         if reconciliation and database is None:
             paths = {kind: reconciliation / f"{season}-{kind}.parquet" for kind in ("nba-logs", "totals")}
@@ -230,6 +253,10 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
                    crosswalk_ambiguous=ambiguous,
                    baseline_sha256=fingerprint(baseline),
                    evaluated_seasons=[row["season"] for row in coverage if row["rank_status"] in {"evaluated", "reconciled_season_totals"}],
+                   incomplete_seasons={
+                       str(row["season"]): row["missing_regular_games"]
+                       for row in coverage
+                       if row["rank_status"] == "incomplete_schedule"},
                    ranked_player_seasons=len(rankings),
                    campaign_status=dict(sorted(Counter(row["status"] for row in campaigns).items())),
                    positive_impact_paths=dict(sorted(Counter(

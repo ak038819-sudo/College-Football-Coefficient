@@ -294,3 +294,48 @@ class TestTheCrosswalkComesOutOfTheGrades:
             script.main(['--source', str(tmp_path),
                          '--output', str(tmp_path / 'out3'),
                          '--baseline', str(baseline)])
+
+
+class TestAThinSeasonIsSetAsideAndNotFatal:
+    def baseline(self, tmp_path):
+        path = tmp_path / 'baseline.csv'
+        path.write_text('person_key,norm\n', encoding='utf-8')
+        return path
+
+    def test_a_season_short_of_its_own_schedule_is_recorded(self, tmp_path):
+        # 2004-05 has two of its 1,230 games with no grade at all, and the
+        # first real run ended there. One thin season must not abort
+        # twenty-four: the whole point of reading the database is a sample
+        # wide enough to calibrate on.
+        from scripts import backtest_nba_gm_impact as script
+        connection = database(tmp_path)
+        # A scheduled game nothing graded, which is the real defect.
+        connection.execute(
+            'INSERT INTO game (game_key, provider_id, season,'
+            ' season_label, season_type, game_date, home_team_key,'
+            ' away_team_key, home_team_id, away_team_id, home_points,'
+            ' away_points, completed, rateable)'
+            " VALUES ('nba:espn:game:20059999', '20059999', 2005,"
+            " '2004-05', 'regular', '2005-01-09', ?, ?, 1, 2, 99, 98,"
+            ' 1, 1)', (HOME, AWAY))
+        connection.commit()
+        summary = script.pilot(
+            None, tmp_path / 'out', None, self.baseline(tmp_path),
+            [2005, 2020], database=connection)
+        # 2004-05 set aside WITH ITS SHORTFALL NAMED, 2019-20 measured.
+        assert summary['incomplete_seasons'] == {'2005': 1}
+        assert summary['evaluated_seasons'] == [2020]
+        rows = list(csv_rows(tmp_path / 'out' / 'season_coverage.csv'))
+        thin = next(row for row in rows if row['season'] == '2005')
+        assert thin['rank_status'] == 'incomplete_schedule'
+        assert thin['missing_regular_games'] == '1'
+        assert thin['expected_regular_games'] == '2'
+        # And the tier is still named, because an incomplete season is
+        # still a season somebody will ask about.
+        assert thin['evidence'] == 'estimated-box'
+
+
+def csv_rows(path):
+    import csv
+    with path.open(encoding='utf-8', newline='') as file:
+        return list(csv.DictReader(file))
