@@ -121,6 +121,13 @@ on:
           other seasons with no rating at all and may not publish."
         type: string
         default: ""
+      fit_bpm:
+        description: "Fit Box Plus/Minus onto the measured grades and print
+          the coefficients. Reports only: NOTHING is written to the
+          archive or committed, and the fit is read out of the log and
+          committed by hand. OFF by default."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -349,6 +356,25 @@ jobs:
           python -m src.nba.player_impact \
             ${{ inputs.impact_seasons && format('--seasons {0}',
                 inputs.impact_seasons) || '' }} \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Fit Box Plus/Minus onto the measured grades
+        if: ${{ inputs.fit_bpm }}
+        run: |
+          # The per-season measured grades live in this archive and in no
+          # committed file, so the fit can only run where the archive is.
+          # It writes NOTHING: --dry-run prints the two lines and the
+          # held-out score for each overlapping season, and a person reads
+          # them out of this log and commits them to
+          # config/nba_bpm_impact.json. A pipeline that refitted on a
+          # schedule would change what fifty years of historical ratings
+          # mean on a night nobody is watching, which is the rule the
+          # estimate above and the club model both follow.
+          #
+          # AFTER the net-points import, which is the target it fits
+          # against.
+          set -o pipefail
+          python -m src.nba.fit_bpm_impact --dry-run \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Replay the player rating

@@ -1,0 +1,88 @@
+{
+  "columns": [
+    "seas_id",
+    "season",
+    "player_id",
+    "player",
+    "birth_year",
+    "pos",
+    "age",
+    "experience",
+    "lg",
+    "tm",
+    "g",
+    "mp",
+    "per",
+    "ts_percent",
+    "x3p_ar",
+    "f_tr",
+    "orb_percent",
+    "drb_percent",
+    "trb_percent",
+    "ast_percent",
+    "stl_percent",
+    "blk_percent",
+    "tov_percent",
+    "usg_percent",
+    "ows",
+    "dws",
+    "ws",
+    "ws_48",
+    "obpm",
+    "dbpm",
+    "bpm",
+    "vorp"
+  ],
+  "committed_rows": 28821,
+  "committed_sha256": "13fe332d4348aee5a640dc1da8c172cf90b61137cbc8370bc687621ac17b180b",
+  "coverage": {
+    "bpm": [
+      1974,
+      2022,
+      49
+    ],
+    "dbpm": [
+      1974,
+      2022,
+      49
+    ],
+    "mp": [
+      1952,
+      2022,
+      71
+    ],
+    "obpm": [
+      1974,
+      2022,
+      49
+    ],
+    "per": [
+      1952,
+      2022,
+      71
+    ],
+    "vorp": [
+      1974,
+      2022,
+      49
+    ],
+    "ws": [
+      1947,
+      2022,
+      76
+    ],
+    "ws_48": [
+      1952,
+      2022,
+      71
+    ]
+  },
+  "selection": "lg in (NBA, BAA); every column kept",
+  "statistic": "player advanced season statistics",
+  "upstream_commit": "347c98168fcc5dc73b4aeefb3f31488b0fd5ea37",
+  "upstream_derived_from": "Basketball Reference advanced season statistics",
+  "upstream_repository": "sumitrodatta/nba-alt-awards",
+  "upstream_rows": 30459,
+  "upstream_sha256": "72181a911e95acd6c1b7b33a255bf8be12b2bbf0e5173e192a919cd46078c58d",
+  "upstream_url": "https://raw.githubusercontent.com/sumitrodatta/nba-alt-awards/347c98168fcc5dc73b4aeefb3f31488b0fd5ea37/Historical/Data/Advanced.csv"
+}
