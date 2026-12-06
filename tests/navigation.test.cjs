@@ -318,8 +318,43 @@ test('season, subview, status and query survive URL round trips', () => {
     '#section=rankings&view=conference-elo&season=2025',
     '#section=matchups&away=12&home=17&venue=neutral',
     '#section=playoff&view=bracket&season=2025', '#section=games&season=1980&status=completed',
-    '#section=teams&q=Texas%20A%26M']) {
+    '#section=teams&q=Texas%20A%26M', '#section=teams&all=1',
+    '#section=teams&q=Princeton&all=1']) {
     assert.deepEqual(read(hashFor(read(hash))), read(hash));
+  }
+});
+
+// The Teams directory defaults to the programs playing this season; `all=1` is
+// the shareable form of "show every program the archive holds".
+test('the Teams directory opens on the current field unless the URL says otherwise', () => {
+  assert.equal(read('#section=teams').allTeams, false);
+  assert.equal(read('#section=teams&all=1').allTeams, true);
+  assert.equal(hashFor(read('#section=teams')), '#section=teams');
+  assert.equal(hashFor(read('#section=teams&all=1')), '#section=teams&all=1');
+});
+
+test('only the Teams list carries the all-teams flag', () => {
+  // The Stadium explorer and every other section ignore it, so `all=1` can
+  // never become a parameter the canonical URL carries where it means nothing.
+  for (const hash of ['#section=teams&view=stadiums&all=1', '#section=people&all=1',
+    '#section=rankings&view=elo&all=1', '#section=home&all=1']) {
+    assert.equal(read(hash).allTeams, false, hash);
+    assert.doesNotMatch(hashFor(read(hash)), /all=1/, hash);
+  }
+});
+
+test('opening a team page drops the all-teams flag', () => {
+  // A detail page is not the directory, and carrying the flag in would put it
+  // back in the URL when the reader goes back to a list it does not describe.
+  const route = read('#section=teams&all=1&team=byu');
+  assert.equal(route.view, 'team');
+  assert.equal(route.allTeams, false);
+  assert.doesNotMatch(hashFor(route), /all=1/);
+});
+
+test('a bad all value is not the flag', () => {
+  for (const v of ['', '0', 'true', 'yes', '2', 'null']) {
+    assert.equal(read('#section=teams&all=' + v).allTeams, false, JSON.stringify(v));
   }
 });
 
