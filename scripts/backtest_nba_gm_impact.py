@@ -71,6 +71,7 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
             ranked, runs, report, review = impact.season_trial(
                 season, schedule, grades, participation=participation, minutes=minutes,
                 elite_percentile=percentile, playoff_minimum=length,
+                official_logs=alternate[0] if alternate else None,
             )
             if alternate and label in {"baseline", "lower_eligibility", "higher_eligibility"}:
                 recovered, audit = impact.season_totals_trial(
@@ -92,14 +93,18 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
                     report["eligible_players"] = len(ranked)
             by_scenario[label].extend(ranked)
             decided = [row for row in runs if row["status"] != "insufficient_data"]
-            best = max(decided, key=lambda row: Fraction(row["elite_games"], row["team_games"]), default=None)
+            best = max(runs, key=lambda row: Fraction(row["possible_elite_games"], row["team_games"]), default=None)
             sensitivity.append(dict(season=season, scenario=label, eligible_players=len(ranked),
                                     elite_playoff_cutoff=report.get("elite_grade_cutoff"),
+                                    elite_playoff_lower=report.get("elite_grade_lower"),
+                                    elite_playoff_upper=report.get("elite_grade_upper"),
                                     campaigns_evaluated=len(decided),
+                                    campaigns_unresolved=len(runs) - len(decided),
                                     conqueror_passes=sum(row["status"] == "qualified" for row in runs),
                                     best_nba_id=best["nba_id"] if best else None,
                                     best_player=identities.get(best["nba_id"], {}).get("player") if best else None,
                                     best_elite_games=best["elite_games"] if best else None,
+                                    best_possible_elite_games=best["possible_elite_games"] if best else None,
                                     best_team_games=best["team_games"] if best else None))
             if label == "baseline":
                 rankings.extend(ranked)

@@ -76,3 +76,35 @@ def test_season_totals_require_every_eligible_player_and_exclude_postseason():
     ranks, audit = season_totals_trial(2026, schedule, logs, totals, **args)
     assert not ranks
     assert audit["unresolved_nba_ids"] == "1"
+
+
+def test_percentile_bounds_cover_all_possible_missing_appearances():
+    from itertools import product
+    from math import ceil
+
+    from src.nba.titles.impact import campaign_status, percentile_bounds
+
+    sample = [2, 4, 6, 8, 10]
+    low, high = percentile_bounds(sample, 60, 2)
+    assert (low, high) == (6, 10)
+    for count in range(3):
+        for values in product(range(-2, 14), repeat=count):
+            completed = sorted([*sample, *values])
+            cutoff = completed[ceil(Fraction(3, 5) * len(completed)) - 1]
+            assert low <= cutoff <= high
+    assert percentile_bounds(sample, 90, 2) == (10, None)
+    assert percentile_bounds(sample, 90, 0) == (10, 10)
+    assert campaign_status(8, 9, 9) == "insufficient_data"
+    assert campaign_status(7, 8, 9) == "below_threshold"
+    assert campaign_status(9, 10, 9) == "qualified"
+
+
+def test_missing_sample_bound_needs_both_official_teams():
+    from src.nba.titles.impact import missing_sample_bound
+
+    game = {"g": dict(home_team_id="a", away_team_id="b")}
+    rows = [dict(game_id="g", player_id=f"{team}{p}", team_id=team, min=48)
+            for team in ("a", "b") for p in range(5)]
+    assert missing_sample_bound({"g"}, game, rows) == 10
+    assert missing_sample_bound({"g"}, game, rows[:-1]) is None
+    assert missing_sample_bound({"g"}, game, [*rows, rows[0]]) is None

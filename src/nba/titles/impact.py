@@ -85,8 +85,47 @@ def inspect_games(schedule, grades):
     return games, per_game, rejected, repaired
 
 
+def percentile_bounds(sample, percentile, unknown):
+    """Nearest-rank bounds allowing up to unknown arbitrary observations."""
+    scores = sorted(sample)
+    index = ceil(Fraction(percentile, 100) * (len(scores) + unknown))
+    low_index = index - unknown
+    lower = scores[low_index - 1] if low_index > 0 else None
+    upper = scores[index - 1] if index <= len(scores) else None
+    return lower, upper
+
+
+def missing_sample_bound(game_ids, games, logs):
+    """Use the official participation rows as a ceiling on missing grades."""
+    by_game = defaultdict(list)
+    for row in logs:
+        if row["game_id"] in game_ids and row["min"] and row["min"] > 0:
+            by_game[row["game_id"]].append(row)
+    for key in game_ids:
+        expected = {games[key]["away_team_id"], games[key]["home_team_id"]}
+        players = by_game[key]
+        minutes = Counter()
+        for row in players:
+            minutes[row["team_id"]] += round(row["min"] * 60)
+        if (None in expected or minutes.keys() != expected or len(expected) != 2
+                or len({row["player_id"] for row in players}) != len(players)):
+            return None
+        match_seconds = 14400 + 1500 * max(0, round((max(minutes.values()) - 14400) / 1500))
+        if any(abs(value - match_seconds) > 90 for value in minutes.values()):
+            return None
+    return sum(len(rows) for rows in by_game.values())
+
+
+def campaign_status(guaranteed, possible, required):
+    if guaranteed >= required:
+        return "qualified"
+    if possible < required:
+        return "below_threshold"
+    return "insufficient_data"
+
+
 def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), minutes=24,
-                 elite_percentile=90, playoff_minimum=10):
+                 elite_percentile=90, playoff_minimum=10, official_logs=None):
     games, rows, rejected, repaired = inspect_games(schedule, grades)
     regular = [game for game, row in games.items() if row["game_type"] == "regular_season"]
     playoffs = [game for game, row in games.items() if row["game_type"] == "playoffs"]
@@ -116,11 +155,16 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
                                                    if row["seconds_played"] is not None
                                                    and 0 <= row["seconds_played"] <= 60),
                   rank_status="evaluated" if valid_regular else "insufficient_data")
-    if not valid_regular:
-        return [], [], report, review
+    bad_regular = set(regular) & rejected.keys()
+    unknown_sample = 0
+    if bad_regular:
+        unknown_sample = missing_sample_bound(bad_regular, games, official_logs or ())
+        if unknown_sample is None:
+            report["playoff_status"] = "regular_sample_unbounded"
+            return [], [], report, review
 
     scores, sample = {}, []
-    for player, appearances in appearance_rows.items():
+    for player, appearances in (appearance_rows.items() if valid_regular else ()):
         schedule_length = max(teams[row["team_id"]] for row in appearances)
         minutes_played = sum(row["seconds_played"] for row in appearances)
         if (len(appearances) < participation * schedule_length
@@ -130,9 +174,9 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
         scores[player] = (offense + defense, offense, defense, len(appearances), minutes_played)
     for appearances in appearance_rows.values():
         for row in appearances:
-            if row["seconds_played"] >= 60 * minutes:
+            if row["game_id"] not in bad_regular and row["seconds_played"] >= 60 * minutes:
                 sample.append(sum(aggregate_games([row])))
-    if not scores or not sample:
+    if (valid_regular and not scores) or not sample:
         raise ValueError(f"{season} has no eligible impact sample")
     ranks = [competitive_ranks({player: row[index] for player, row in scores.items()})
              for index in range(3)]
@@ -143,13 +187,17 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
              defense_per_100=round(float(row[2]), 6), games=row[3], minutes=round(row[4] / 60, 2))
         for player, row in sorted(scores.items(), key=lambda item: (ranks[0][item[0]], item[0]))
     ]
-    cutoff = sorted(sample)[ceil(Fraction(elite_percentile, 100) * len(sample)) - 1]
+    lower, upper = percentile_bounds(sample, elite_percentile, unknown_sample)
     report.update(eligible_players=len(scores), threshold_games=len(sample),
-                  elite_grade_cutoff=round(float(cutoff), 6))
+                  unknown_threshold_games_upper_bound=unknown_sample,
+                  elite_grade_cutoff=round(float(lower), 6) if lower == upper and lower is not None else None,
+                  elite_grade_lower=round(float(lower), 6) if lower is not None else None,
+                  elite_grade_upper=round(float(upper), 6) if upper is not None else None,
+                  playoff_status="bounded" if unknown_sample else "evaluated")
 
     runs = []
     team_games, team_players = defaultdict(set), defaultdict(set)
-    elite_games = Counter()
+    guaranteed_elite, possible_elite = Counter(), Counter()
     for game in playoffs:
         scheduled_teams = {games[game]["home_team_id"], games[game]["away_team_id"]}
         if None in scheduled_teams:
@@ -163,20 +211,23 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
             if team not in scheduled_teams or not player:
                 continue
             team_players[team].add(player)
-            if (game not in rejected and row["seconds_played"] >= 60 * minutes
-                    and sum(aggregate_games([row])) >= cutoff):
-                elite_games[team, player] += 1
+            if game not in rejected and row["seconds_played"] >= 60 * minutes:
+                grade = sum(aggregate_games([row]))
+                if upper is not None and grade >= upper:
+                    guaranteed_elite[team, player] += 1
+                if lower is None or grade >= lower:
+                    possible_elite[team, player] += 1
     for team, games_played in sorted(team_games.items()):
         if len(games_played) < playoff_minimum:
             continue
         missing = len(games_played & rejected.keys())
         required = ceil(Fraction(865, 1000) * len(games_played))
         for player in sorted(team_players[team]):
-            elite = elite_games[team, player]
-            status = ("insufficient_data" if missing else
-                      "qualified" if elite >= required else "below_threshold")
+            elite = guaranteed_elite[team, player]
+            possible = possible_elite[team, player] + missing
+            status = campaign_status(elite, possible, required)
             runs.append(dict(season=season, nba_id=player, team_id=team, team_games=len(games_played),
-                             elite_games=elite, required=required, unresolved_games=missing, status=status))
+                             elite_games=elite, possible_elite_games=possible, required=required, unresolved_games=missing, status=status))
     return ranked, runs, report, review
 
 
