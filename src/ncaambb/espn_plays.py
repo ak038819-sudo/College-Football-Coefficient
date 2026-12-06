@@ -39,6 +39,13 @@ from .store import (connect, espn_event_ids, games_with_plays, record_snapshot,
                     teams_by_espn_id, upsert_plays)
 
 PLAYS_ROOT = Path('data/ncaambb/plays')
+# How often the reduced files are written during a run. THE FILES ARE THE
+# ARCHIVE, and a run that commits a game to the database but dies before the
+# files are written would mark that game as held and never store its plays on
+# disk -- so resuming is keyed on the FILES, and they are flushed as the run
+# goes rather than once at the end. At worst an interruption costs a refetch
+# of the games since the last flush. Found by Codex on PR #275.
+FLUSH_EVERY = 25
 # Politeness, not a measured requirement: the probe found no rate limiting at
 # all, at up to 15 requests a second. A quarter of a second is slow enough
 # that this never becomes the reason a free endpoint stops being free.
@@ -93,9 +100,25 @@ def read_month(path):
         return json.loads(handle.read())
 
 
+def games_in_files(season, root=None):
+    """The games already in the stored files, which are the real archive.
+
+    Resuming is keyed on these rather than on the database, because the
+    database is rebuilt from them: a game held only in the database would be
+    skipped by every later run and never reach the archive at all.
+    """
+    base = (Path(root) if root is not None else PLAYS_ROOT) / str(season)
+    if not base.exists():
+        return set()
+    held = set()
+    for path in sorted(base.glob('*.json.gz')):
+        held.update(read_month(path).get('games') or {})
+    return held
+
+
 def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
             root=None, fetcher=None, sleeper=None, refetch=False,
-            snapshot_id=None, log=print):
+            snapshot_id=None, log=print, flush_every=FLUSH_EVERY):
     """Fetch, reduce and store the plays of a season's finished games.
 
     Returns a report. Every number in it is counted, including the bytes, so
@@ -105,13 +128,14 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
     fetch = fetcher if fetcher is not None else espn_source.get_summary
     sleep = sleeper if sleeper is not None else time.sleep
     games = season_games(connection, season)
-    done = set() if refetch else games_with_plays(connection, season)
+    done = set() if refetch else (games_in_files(season, root)
+                                  & games_with_plays(connection, season))
     pending = [game for game in games if game['game_key'] not in done]
     if limit is not None:
         pending = pending[:limit]
     team_keys = teams_by_espn_id(connection)
 
-    months, faults = {}, []
+    months, faults, touched = {}, [], set()
     raw_bytes = stored_rows = 0
     counts = {'plays': 0, 'with_athlete': 0, 'with_coordinate': 0,
               'placeholder_coordinate': 0, 'scoring': 0, 'shooting': 0,
@@ -121,7 +145,11 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         key, event = game['game_key'], game['espn_event_id']
         try:
             payload, size = fetch(event)
-            reduced = espn_source.reduce_summary(payload, event_id=event)
+            # The archive selected this game BECAUSE it is final, so the
+            # summary has to be a finished one. Trusting the feed's own flag
+            # alone let an empty response pass as a game still in progress.
+            reduced = espn_source.reduce_summary(payload, event_id=event,
+                                                 expect_complete=True)
         except (espn_source.EspnError, espn_source.PlayShapeError) as exc:
             faults.append({'game_key': key, 'event_id': event,
                            'reason': str(exc)})
@@ -142,25 +170,15 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
             'plays': reduced['plays'],
             'type_names': reduced['type_names'],
         }
-        if index % 25 == 0:
-            log(f'  {index}/{len(pending)} games, {counts["plays"]} plays')
+        touched.add(month)
+        if flush_every and index % flush_every == 0:
+            written = flush(season, months, touched, root)
+            log(f'  {index}/{len(pending)} games, {counts["plays"]} plays, '
+                f'{sum(file["bytes"] for file in written) / 1e6:.2f} MB kept')
         if pause:
             sleep(pause)
 
-    written = []
-    for month, collected in sorted(months.items()):
-        existing = store_path(season, month, root)
-        merged = dict(collected)
-        if existing.exists():
-            # A month already on disk is EXTENDED, never replaced: a second
-            # run over a later week must not delete the first run's games.
-            kept = read_month(existing).get('games') or {}
-            kept.update(merged)
-            merged = kept
-        path, on_disk, uncompressed = write_month(season, month, merged, root)
-        written.append({'month': month, 'path': str(path),
-                        'games': len(merged), 'bytes': on_disk,
-                        'uncompressed_bytes': uncompressed})
+    written = flush(season, months, touched, root)
 
     return {
         'season': season,
@@ -175,6 +193,31 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         'files': written,
         'unknown_play_keys': sorted(unknown_keys),
     }
+
+
+def flush(season, months, touched, root=None):
+    """Write the months this run has added to, merging with what is on disk.
+
+    A month already on disk is EXTENDED, never replaced: a second run over a
+    later week must not delete the first run's games. Called as the run goes,
+    so an interruption cannot leave the database holding games the archive
+    does not.
+    """
+    written = []
+    for month in sorted(months):
+        if month not in touched:
+            continue
+        merged = dict(months[month])
+        existing = store_path(season, month, root)
+        if existing.exists():
+            kept = read_month(existing).get('games') or {}
+            kept.update(merged)
+            merged = kept
+        path, on_disk, uncompressed = write_month(season, month, merged, root)
+        written.append({'month': month, 'path': str(path),
+                        'games': len(merged), 'bytes': on_disk,
+                        'uncompressed_bytes': uncompressed})
+    return written
 
 
 def games_in(pending):

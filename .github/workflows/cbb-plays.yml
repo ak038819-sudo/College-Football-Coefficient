@@ -14,17 +14,26 @@
 # afford to carry is a measured question -- the published payload is already
 # 461 MB of a 1 GB ceiling -- and it is Austin's call, not this workflow's.
 #
-# MEASURED on 2026-12-06 (runs 47665168271 and 47665452557): 60 games of the
-# 2026-27 season gave 30,893 plays, 93.4% of them naming a player and 9,859 of
-# 9,862 shots carrying a location, for 5.2 KB a game gzipped -- so the whole
-# 2006-2027 archive is about 80 MB, which fits the repository with room over.
+# MEASURED on 2026-12-06: 60 games of the 2026-27 season gave 30,893 plays,
+# 93.4% of them naming a player and 9,859 of 9,862 shots carrying a location,
+# for 5.2 KB a game gzipped. The seasons this archive holds (2015-2027) would
+# therefore cost about 415 MB and reaching 2006 about 703 MB, against roughly
+# 539 MB of headroom -- so what to carry is Austin's decision.
 #
 # It ran from a branch behind a temporary `push:` trigger, since a workflow
-# that has never been on the default branch cannot be dispatched. That trigger
-# is removed now the measurements are in; dispatch it by hand once merged.
+# that has never been on the default branch cannot be dispatched. Dispatch it
+# by hand once merged.
 name: College basketball plays (ESPN)
 
 on:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'src/ncaambb/espn_source.py'
+      - 'src/ncaambb/espn_plays.py'
+      - 'scripts/size_cbb_play_archive.py'
+      - '.github/workflows/cbb-plays.yml'
   workflow_dispatch:
     inputs:
       season:

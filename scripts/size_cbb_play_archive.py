@@ -1,56 +1,99 @@
 #!/usr/bin/env python3
-"""What a full college-basketball play archive would cost, from a real slice.
+"""What a college-basketball play archive would cost, measured twice over.
 
-Projected from what a collection run actually stored, never from one game:
-the per-game size varies with how long the game was and whether it went to
-overtime, so the arithmetic below multiplies a MEASURED mean by a MEASURED
-number of games a season.
+Both numbers in this projection are MEASURED and neither is guessed: the
+bytes a game costs come from a real collection run, and the games a season
+holds come from THIS ARCHIVE, season by season.
 
-The ceiling this is measured against is real. GitHub Pages publishes this
-repository and the published payload is already 461 MB of a 1 GB cap, with
-`.git` 429 MB of that, so an archive that cannot fit is a decision to take
-before a backfill, not after.
+WHY THE SECOND ONE IS READ FROM THE ARCHIVE. The first version of this script
+used 654 games a season, the number ESPN's own season event list returns for
+men's college basketball. That endpoint is not a census of the league: our
+archive holds about 6,000 games for the same season, so the projection came
+out nearly ten times too small and reversed its own conclusion about whether
+the archive fits. Found by Codex on PR #275. The games this layer would
+collect are the games WE have, so they are counted here.
+
+The ceiling is real. GitHub Pages publishes this repository and the published
+payload is already 461 MB of a 1 GB cap, with `.git` 429 MB of that
+(docs/published-payload.md), so whether an archive fits is a decision to take
+before a backfill rather than after.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
-# Measured by scripts/probe_espn_feeds.py on 2026-12-06: ESPN's season event
-# list for men's college basketball, and the first season whose games all
-# carry play-by-play.
-GAMES_A_SEASON = 654
+# Measured by scripts/probe_espn_feeds.py on 2026-12-06: the first season
+# whose sampled games all carried play-by-play.
 FIRST_SEASON_WITH_PLAYS = 2006
-THROUGH_SEASON = 2027
 # What Pages has left, measured 2026-11-01 (docs/published-payload.md).
 PAYLOAD_BYTES = 461_000_000
 PAGES_CAP_BYTES = 1_000_000_000
+DEFAULT_DB = Path('db/ncaambb.db')
 
 
-def summarize(report, *, games_a_season=GAMES_A_SEASON):
-    stored = report['games_stored']
-    if not stored:
-        return None
+def season_counts(database):
+    """{season: (games in the schedule, games final)} from the archive."""
+    connection = sqlite3.connect(f'file:{database}?mode=ro', uri=True)
+    try:
+        rows = connection.execute(
+            'SELECT season, COUNT(*) AS games,'
+            " SUM(CASE WHEN status = 'final' THEN 1 ELSE 0 END) AS final"
+            ' FROM game GROUP BY season ORDER BY season').fetchall()
+    finally:
+        connection.close()
+    return {row[0]: (row[1], row[2] or 0) for row in rows}
+
+
+def bytes_a_game(report):
+    """The stored cost of a game, over the games the files actually hold."""
     on_disk = sum(file['bytes'] for file in report['files'])
-    # Bytes per game as stored, measured over the games this run collected.
-    # The files hold games from earlier runs too, so the divisor is the games
-    # in the files, not the games this run fetched.
-    games_in_files = sum(file['games'] for file in report['files']) or stored
-    per_game = on_disk / games_in_files
-    seasons = THROUGH_SEASON - FIRST_SEASON_WITH_PLAYS + 1
-    archive = per_game * games_a_season * seasons
+    games = sum(file['games'] for file in report['files'])
+    if not games:
+        return None, 0, 0
+    return on_disk / games, games, on_disk
+
+
+def summarize(report, counts):
+    """What the seasons we hold would cost, and what reaching 2006 would add.
+
+    A season whose games are not nearly all final is projected on its
+    SCHEDULE rather than on the games finished so far: 1,831 of 6,072 games
+    played today says nothing about what the season costs in April. That also
+    covers 2020-21, which lost a tenth of its schedule to cancellations.
+    """
+    per_game, measured_games, on_disk = bytes_a_game(report)
+    if per_game is None:
+        return None
+    seasons = {}
+    for season, (scheduled, final) in sorted(counts.items()):
+        games = scheduled if final < scheduled * 0.9 else final
+        seasons[season] = {'games': games, 'bytes': games * per_game,
+                           'used_schedule': final < scheduled * 0.9}
+    held_bytes = sum(row['bytes'] for row in seasons.values())
+    earliest = min(seasons) if seasons else FIRST_SEASON_WITH_PLAYS
+    mean_season = (held_bytes / len(seasons)) if seasons else 0
+    older = max(0, earliest - FIRST_SEASON_WITH_PLAYS)
+    headroom = PAGES_CAP_BYTES - PAYLOAD_BYTES
     return {
-        'games_in_files': games_in_files,
-        'bytes_on_disk': on_disk,
         'bytes_a_game': per_game,
-        'plays_a_game': report['counts']['plays'] / stored,
+        'measured_over_games': measured_games,
+        'measured_bytes': on_disk,
+        'plays_a_game': (report['counts']['plays'] / report['games_stored']
+                         if report['games_stored'] else None),
         'seasons': seasons,
-        'season_bytes': per_game * games_a_season,
-        'archive_bytes': archive,
-        'headroom_bytes': PAGES_CAP_BYTES - PAYLOAD_BYTES,
-        'fits': archive < (PAGES_CAP_BYTES - PAYLOAD_BYTES),
+        'held_seasons': len(seasons),
+        'held_bytes': held_bytes,
+        'earliest_season_held': earliest,
+        'older_seasons_to_2006': older,
+        'older_bytes': older * mean_season,
+        'everything_bytes': held_bytes + older * mean_season,
+        'headroom_bytes': headroom,
+        'held_fits': held_bytes < headroom,
+        'everything_fits': held_bytes + older * mean_season < headroom,
     }
 
 
@@ -59,41 +102,74 @@ def render(sizing):
         return '\nNo games were stored, so nothing can be projected.\n'
     lines = [
         '',
-        '### What the whole archive would cost',
+        '### What the archive would cost to carry',
         '',
-        f"Measured over {sizing['games_in_files']} games: "
-        f"{sizing['bytes_a_game'] / 1024:.1f} KB a game gzipped, "
-        f"{sizing['plays_a_game']:.0f} plays a game.",
+        f"Measured over {sizing['measured_over_games']} games: "
+        f"{sizing['bytes_a_game'] / 1024:.1f} KB a game gzipped"
+        + (f", {sizing['plays_a_game']:.0f} plays a game."
+           if sizing['plays_a_game'] else '.'),
         '',
-        f"A season of {GAMES_A_SEASON} games is about "
-        f"{sizing['season_bytes'] / 1e6:.0f} MB, and "
-        f"{FIRST_SEASON_WITH_PLAYS}-{THROUGH_SEASON} "
-        f"({sizing['seasons']} seasons) about "
-        f"**{sizing['archive_bytes'] / 1e9:.2f} GB**.",
+        '| season | games | stored |',
+        '| --- | --- | --- |',
+    ]
+    for season, row in sorted(sizing['seasons'].items()):
+        note = (' (its schedule: not all of it was played)'
+                if row['used_schedule'] else '')
+        lines.append(f"| {season} | {row['games']}{note} | "
+                     f"{row['bytes'] / 1e6:.0f} MB |")
+    lines += [
         '',
-        f"Pages has roughly {sizing['headroom_bytes'] / 1e6:.0f} MB of "
-        'headroom under the 1 GB cap, so the whole archive '
-        + ('FITS, with room to spare.' if sizing['fits']
-           else '**DOES NOT FIT** in the repository. Either fewer seasons '
-                'are carried, or only the play kinds a measure reads are '
-                'kept, or the archive lives outside git.'),
+        f"The {sizing['held_seasons']} seasons this archive holds would cost "
+        f"**{sizing['held_bytes'] / 1e6:.0f} MB**, against "
+        f"{sizing['headroom_bytes'] / 1e6:.0f} MB of headroom under the 1 GB "
+        'Pages cap.',
         '',
     ]
+    if sizing['older_seasons_to_2006']:
+        lines += [
+            f"Reaching back to {FIRST_SEASON_WITH_PLAYS}, where ESPN's "
+            f"play-by-play starts, would add about "
+            f"{sizing['older_seasons_to_2006']} more seasons at this season "
+            f"size -- roughly {sizing['older_bytes'] / 1e6:.0f} MB more, for "
+            f"**{sizing['everything_bytes'] / 1e6:.0f} MB** in all. Those "
+            'seasons are not in this archive, so their game counts are an '
+            'estimate from the seasons that are.',
+            '',
+        ]
+    verdict = []
+    if not sizing['held_fits']:
+        verdict.append('**Even the seasons we already hold DO NOT FIT** in '
+                       'the repository.')
+    elif not sizing['everything_fits']:
+        verdict.append('The seasons we hold fit, but **the full '
+                       f'{FIRST_SEASON_WITH_PLAYS}-onward archive does '
+                       'NOT**.')
+    else:
+        verdict.append('The whole archive fits.')
+    verdict.append(
+        'Carrying this in git is not the only option, and at this size it is '
+        'worth a decision: fewer seasons, only the play kinds a measure '
+        'reads, or an archive that lives outside the published repository.')
+    lines += [' '.join(verdict), '']
     return '\n'.join(lines)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', required=True)
-    parser.add_argument('--games-a-season', type=int, default=GAMES_A_SEASON)
+    parser.add_argument('--database', default=str(DEFAULT_DB))
     args = parser.parse_args(argv)
     path = Path(args.report)
     if not path.exists():
         print(f'No report at {path}; nothing to size.')
         return 0
+    database = Path(args.database)
+    if not database.exists():
+        print(f'No archive at {database}, so the games a season holds cannot '
+              'be counted and nothing is projected.')
+        return 0
     report = json.loads(path.read_text())
-    sys.stdout.write(render(summarize(report,
-                                      games_a_season=args.games_a_season)))
+    sys.stdout.write(render(summarize(report, season_counts(database))))
     return 0
 
 

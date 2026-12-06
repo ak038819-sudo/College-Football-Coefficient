@@ -42,9 +42,23 @@ Runs 47665168271 and 47665452557, 60 finished games of the 2026-27 season:
 | fetched | 26.0 MB of summaries |
 | **kept** | **0.32 MB gzipped, 81x smaller** |
 
-At 5.2 KB a game, a season is about 3 MB and **2006-2027 is about 80 MB** —
-it fits the repository, which has roughly 539 MB of headroom under the 1 GB
-Pages cap.
+At 5.2 KB a game a season is about **32 MB**, so the thirteen seasons this
+archive holds (2015-2027) come to **415 MB**, and reaching back to 2006 where
+ESPN's play-by-play starts would be about **703 MB** in all — against roughly
+539 MB of headroom under the 1 GB Pages cap. So the seasons we already have
+fit and the full archive does not.
+
+**That corrects a figure this document first carried.** The first projection
+said 80 MB, because it multiplied by 654 games a season — the number ESPN's
+own season event list returns for men's college basketball. That endpoint is
+not a census of the league: our archive has about 6,000 games for the same
+season, nine times as many. The projection now counts the games season by
+season out of the archive itself, which is what this layer would actually
+collect. Found by Codex on PR #275.
+
+So **where the archive lives is a real decision**, not a formality: fewer
+seasons, or only the play kinds a measure reads, or an archive kept outside
+the published repository.
 
 ## What is stored, and what is thrown away
 
@@ -87,6 +101,15 @@ separately. Measured after the fix: the placeholder appears on **13 of 30,893
 plays**, so the feed really does locate nearly everything, and the first run's
 number was broadly right for the wrong reason. The share is now reported
 against the shots, where it means something.
+
+## A note on ESPN's season event list
+
+The probe used `sports.core.api.espn.com/.../seasons/<y>/types/2/events` to
+enumerate a season, and for men's college basketball it returns about 700
+events for a season our own archive holds 6,000 games of. Whatever that list
+is, it is not the league. Nothing here reads it — games come from our archive
+— but the basketball game counts in `docs/espn-feed-probe.md` are built on it
+and are low by roughly a factor of nine for that reason.
 
 ## What is deliberately NOT done yet
 

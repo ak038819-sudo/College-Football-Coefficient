@@ -667,6 +667,12 @@ def upsert_plays(connection, game_key, reduced, *, snapshot_id=None,
     keys = team_keys if team_keys is not None else teams_by_espn_id(connection)
     names = {int(key): value for key, value in (reduced.get('type_names')
                                                 or {}).items()}
+    # THE GAME'S OWN ROWS ARE REPLACED, not merged into. An upsert alone
+    # leaves behind any play the new response no longer has, so a corrected
+    # or renumbered play-by-play would store four plays where the feed now
+    # sends two -- and the file on disk and the database would disagree about
+    # which is the game. Found by Codex on PR #275.
+    connection.execute('DELETE FROM game_play WHERE game_key = ?', (game_key,))
     rows = 0
     for play in reduced['plays']:
         (sequence, period, clock, team_id, athletes, type_id, scoring,

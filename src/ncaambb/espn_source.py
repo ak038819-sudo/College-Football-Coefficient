@@ -235,7 +235,7 @@ def play_type_names(plays):
     return names
 
 
-def reduce_summary(payload, *, event_id=None):
+def reduce_summary(payload, *, event_id=None, expect_complete=False):
     """A game summary reduced to what we would compute from.
 
     Returns a dict with the rows, the play-kind names, the unknown keys the
@@ -258,11 +258,22 @@ def reduce_summary(payload, *, event_id=None):
     state = kind.get('state')
     completed = kind.get('completed') is True
 
-    if completed and not plays:
+    # `expect_complete` is what the ARCHIVE says, and it outranks the feed's
+    # own flag. A summary that carries no completion metadata at all -- an
+    # empty object, or a response that lost its header -- would otherwise
+    # pass the check below as "a game that has not finished", be stored with
+    # no plays, and then be skipped by every later run. Found by Codex on
+    # PR #275.
+    if (completed or expect_complete) and not plays:
         raise PlayShapeError(
-            f'Event {event_id} is final and carries no plays; an empty '
+            f'Event {event_id} is finished and carries no plays; an empty '
             'play-by-play on a finished game is a feed fault, not a game '
             'without possessions')
+    if expect_complete and not completed:
+        raise PlayShapeError(
+            f'Event {event_id} is final in our archive but ESPN does not '
+            f'call it completed (state {state!r}); a partial play-by-play '
+            'stored now would never be collected again')
 
     unknown = sorted({key for play in plays for key in play}
                      - KNOWN_PLAY_KEYS)

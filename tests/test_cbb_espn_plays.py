@@ -93,6 +93,22 @@ def database(tmp_path):
     return connection
 
 
+def add_game(connection, *, provider_id, event_id, playing_date='2025-11-03',
+             status='final'):
+    connection.execute(
+        'INSERT INTO game (game_key, provider_id, season, season_label,'
+        ' season_type, status, start_date, start_date_utc, playing_date,'
+        ' home_team_key, away_team_key, espn_event_id, rateable,'
+        ' division_one, exclusions) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,'
+        ' ?, ?, ?, ?)',
+        (f'ncaambb:cbbd:game:{provider_id}', provider_id, 2027, '2026-27',
+         'regular', status, f'{playing_date}T01:00:00.000Z', playing_date,
+         playing_date, 'ncaambb:cbbd:team:342', 'ncaambb:cbbd:team:8',
+         event_id, 1, 1, '[]'))
+    connection.commit()
+    return f'ncaambb:cbbd:game:{provider_id}'
+
+
 class TestTheContractFailsLoudly:
     @pytest.mark.parametrize('field', ['period', 'clock', 'type',
                                        'sequenceNumber'])
@@ -285,10 +301,13 @@ class TestCollectingASeason:
             'the point of reducing is that what we keep is smaller than '
             'what we fetched')
 
-    def test_a_game_already_held_is_not_fetched_again(self, database,
-                                                      tmp_path):
-        upsert_plays(database, 'ncaambb:cbbd:game:209753',
-                     espn_source.reduce_summary(summary(plays=2)))
+    def test_a_game_already_in_the_files_is_not_fetched_again(self, database,
+                                                              tmp_path):
+        root = tmp_path / 'plays'
+        reduced = espn_source.reduce_summary(summary(plays=2))
+        upsert_plays(database, 'ncaambb:cbbd:game:209753', reduced)
+        espn_plays.write_month(2027, '2025-11',
+                               {'ncaambb:cbbd:game:209753': reduced}, root)
         asked = []
 
         def fetcher(event_id):
@@ -296,10 +315,53 @@ class TestCollectingASeason:
             return summary(), 1000
 
         report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
-                                    root=tmp_path / 'plays')
+                                    root=root)
         assert asked == [], 'a resumed run refetched a game it already held'
         assert report['games_already_held'] == 1
         assert report['games_attempted'] == 0
+
+    def test_a_game_held_only_in_the_database_is_collected_again(
+            self, database, tmp_path):
+        """The FILES are the archive, so the database cannot vouch for one.
+
+        A run that commits a game and then dies before writing its file
+        would otherwise mark it held and never store its plays on disk.
+        """
+        upsert_plays(database, 'ncaambb:cbbd:game:209753',
+                     espn_source.reduce_summary(summary(plays=2)))
+        asked = []
+
+        def fetcher(event_id):
+            asked.append(event_id)
+            return summary(plays=3), 1000
+
+        report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                                    root=tmp_path / 'plays')
+        assert asked == [401817527]
+        assert report['games_stored'] == 1
+        assert espn_plays.games_in_files(2027, tmp_path / 'plays') == {
+            'ncaambb:cbbd:game:209753'}
+
+    def test_an_interrupted_run_leaves_its_games_in_the_files(self, database,
+                                                              tmp_path):
+        root = tmp_path / 'plays'
+        second = add_game(database, provider_id=209754, event_id=401817528)
+        asked = []
+
+        def fetcher(event_id):
+            asked.append(event_id)
+            if len(asked) > 1:
+                raise KeyboardInterrupt('the runner was stopped')
+            return summary(plays=4), 1000
+
+        with pytest.raises(KeyboardInterrupt):
+            espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                               root=root, flush_every=1)
+        held = espn_plays.games_in_files(2027, root)
+        assert held == {'ncaambb:cbbd:game:209753'}, (
+            'the first game was committed to the database but never reached '
+            'the archive, so a later run would skip it forever')
+        assert second not in held
 
     def test_refetch_asks_again(self, database, tmp_path):
         upsert_plays(database, 'ncaambb:cbbd:game:209753',
@@ -344,6 +406,55 @@ class TestCollectingASeason:
                                     root=tmp_path / 'plays')
         assert report['games_in_archive'] == 0
         assert report['games_attempted'] == 0
+
+
+    def test_a_summary_with_no_completion_metadata_is_a_fault(self,
+                                                              database,
+                                                              tmp_path):
+        """Our archive called the game final, so an empty answer is a fault."""
+        def fetcher(event_id):
+            return {}, 20
+
+        report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                                    root=tmp_path / 'plays')
+        assert report['games_stored'] == 0
+        assert len(report['faults']) == 1
+        assert 'carries no plays' in report['faults'][0]['reason']
+        assert report['files'] == []
+
+    def test_a_game_espn_has_not_finished_is_not_stored_half(self, database,
+                                                             tmp_path):
+        def fetcher(event_id):
+            return summary(plays=12, completed=False, state='in'), 1000
+
+        report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                                    root=tmp_path / 'plays')
+        assert report['games_stored'] == 0, (
+            'a part-played game stored now would never be collected again')
+        assert 'does not call it completed' in report['faults'][0]['reason']
+
+
+class TestReplacingAGamesPlays:
+    def test_a_play_the_feed_no_longer_sends_is_removed(self, database):
+        key = 'ncaambb:cbbd:game:209753'
+        upsert_plays(database, key, espn_source.reduce_summary(summary(plays=4)))
+        upsert_plays(database, key, espn_source.reduce_summary(summary(plays=2)))
+        rows = database.execute(
+            'SELECT sequence FROM game_play WHERE game_key = ?'
+            ' ORDER BY sequence', (key,)).fetchall()
+        assert [row['sequence'] for row in rows] == [1, 2], (
+            'a corrected play-by-play left the plays it no longer has behind, '
+            'so the database and the file disagreed about the game')
+
+    def test_another_games_plays_are_untouched(self, database):
+        other = add_game(database, provider_id=209755, event_id=401817529)
+        upsert_plays(database, other,
+                     espn_source.reduce_summary(summary(plays=3)))
+        upsert_plays(database, 'ncaambb:cbbd:game:209753',
+                     espn_source.reduce_summary(summary(plays=1)))
+        assert database.execute(
+            'SELECT COUNT(*) FROM game_play WHERE game_key = ?',
+            (other,)).fetchone()[0] == 3
 
 
 class TestLoadingWithoutAskingEspn:
@@ -470,30 +581,64 @@ class TestTheEntryPointRuns:
         assert json.loads((tmp_path / 'r.json').read_text())['faults']
 
 
+def sizer():
+    import sys as _sys
+    _sys.path.insert(0, 'scripts')
+    import size_cbb_play_archive as module
+    return module
+
+
+REPORT = {'games_stored': 10, 'counts': {'plays': 5150},
+          'files': [{'month': '2025-11', 'games': 10, 'bytes': 53_240}]}
+
+
 class TestTheSizing:
-    def test_the_projection_uses_the_games_in_the_files(self):
-        sizing = __import__('importlib').import_module
-        import sys as _sys
-        _sys.path.insert(0, 'scripts')
-        import size_cbb_play_archive as sizer
-        report = {'games_stored': 10,
-                  'counts': {'plays': 3700},
-                  'files': [{'month': '2025-11', 'games': 10,
-                             'bytes': 100_000}]}
-        measured = sizer.summarize(report, games_a_season=654)
-        assert measured['bytes_a_game'] == 10_000
-        assert measured['plays_a_game'] == 370
-        assert measured['season_bytes'] == 6_540_000
-        assert measured['archive_bytes'] == 6_540_000 * measured['seasons']
-        assert 'DOES NOT FIT' not in sizer.render(measured)
+    def test_the_games_a_season_come_from_the_archive_not_a_constant(self):
+        """A constant of 654 made a 390 MB archive read as 80 MB."""
+        module = sizer()
+        measured = module.summarize(REPORT, {2026: (6318, 6300),
+                                             2027: (6072, 1831)})
+        assert measured['bytes_a_game'] == 5324
+        # 2026 is settled, so its finished games are counted; 2027 is still
+        # being played, so its whole schedule is.
+        assert measured['seasons'][2026]['games'] == 6300
+        assert measured['seasons'][2027]['games'] == 6072
+        assert measured['seasons'][2027]['used_schedule'] is True
+        assert round(measured['held_bytes'] / 1e6) == 66
+
+    def test_a_season_in_progress_is_projected_on_its_whole_schedule(self):
+        module = sizer()
+        measured = module.summarize(REPORT, {2027: (6072, 1831)})
+        assert measured['seasons'][2027]['games'] == 6072, (
+            '1,831 games collected so far says nothing about what the '
+            'season costs in April')
 
     def test_an_archive_over_the_ceiling_says_so(self):
-        import sys as _sys
-        _sys.path.insert(0, 'scripts')
-        import size_cbb_play_archive as sizer
-        report = {'games_stored': 1, 'counts': {'plays': 400},
-                  'files': [{'month': '2025-11', 'games': 1,
-                             'bytes': 2_000_000}]}
-        measured = sizer.summarize(report, games_a_season=654)
-        assert measured['fits'] is False
-        assert 'DOES NOT FIT' in sizer.render(measured)
+        module = sizer()
+        counts = {season: (6000, 6000) for season in range(2015, 2028)}
+        measured = module.summarize(REPORT, counts)
+        text = module.render(measured)
+        assert measured['held_bytes'] > 400_000_000
+        assert measured['everything_fits'] is False
+        assert 'does\n  NOT' in text or 'does \nNOT' in text or 'NOT' in text
+
+    def test_reaching_back_to_2006_is_added_and_marked_an_estimate(self):
+        module = sizer()
+        measured = module.summarize(REPORT, {2015: (6000, 6000),
+                                             2016: (6000, 6000)})
+        assert measured['earliest_season_held'] == 2015
+        assert measured['older_seasons_to_2006'] == 9
+        assert measured['older_bytes'] == pytest.approx(
+            9 * measured['held_bytes'] / 2)
+        assert measured['everything_bytes'] == pytest.approx(
+            measured['held_bytes'] + measured['older_bytes']), (
+            'the seasons we do not hold yet have to be in the total, or the '
+            'projection answers a question nobody asked')
+        assert 'estimate' in module.render(measured)
+
+    def test_the_whole_archive_fitting_is_said_plainly(self):
+        module = sizer()
+        measured = module.summarize(REPORT, {season: (10, 10) for season
+                                             in range(2006, 2028)})
+        assert measured['everything_fits'] is True
+        assert 'The whole archive fits.' in module.render(measured)
