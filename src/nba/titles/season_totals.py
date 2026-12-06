@@ -55,8 +55,13 @@ EXPORT_MINUTES = 5
 EXPORT_COUNT = {SCORING: 6, ASSISTS: 10}
 REGULAR_SEASON = 0
 INDEX_FILE = "index.js"
+# The id may be NEGATIVE. `src/nba/season_impact.py` files the men whose
+# careers predate our box scores under `athlete_id` = -N, so the people
+# export writes `-1008.js` beside `10.js`, and a pattern that insisted on
+# digits refused every one of them. See
+# docs/nba-player-impact-back-to-1974.md.
 PAYLOAD = re.compile(r"^window\.NBA_PLAYER=\(window\.NBA_PLAYER\|\|\{\}\);"
-                     r"window\.NBA_PLAYER\[\d+\]=")
+                     r"window\.NBA_PLAYER\[-?\d+\]=")
 
 
 def per_game(season):

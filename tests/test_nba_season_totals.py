@@ -88,6 +88,25 @@ class TestTheExportIsReadAsSeasons:
         found = st.read_export(tmp_path)
         assert [(item["games"], item["pts"], item["ast"]) for item in found] == [(70, 1050, 350)]
 
+    def test_a_player_whose_id_is_negative_is_read_and_not_refused(self, tmp_path):
+        """The men from before our box scores are filed under -N.
+
+        `src/nba/season_impact.py` gives a career that predates 2001-02 an
+        `athlete_id` of -N, so the people export writes `-1008.js`, and a
+        pattern insisting on digits refused every one of them -- which is
+        four errors in this file and not a missing statistic.
+        """
+        player_file(tmp_path / "-1008.js", -1008, "Louie Dampier",
+                    [season_line(1977, st.REGULAR_SEASON, 70, 1400, 300)])
+        found = st.read_export(tmp_path)
+        assert [(item["name"], item["games"]) for item in found] == [
+            ("Louie Dampier", 70)]
+
+    def test_a_historical_player_with_no_seasons_contributes_nothing(self, tmp_path):
+        """What the real files look like: ratings and an empty season list."""
+        player_file(tmp_path / "-1008.js", -1008, "Louie Dampier", [])
+        assert st.read_export(tmp_path) == []
+
     def test_the_index_is_skipped_and_any_other_stray_file_is_not(self, tmp_path):
         player_file(tmp_path / "5.js", 5, "Real Man", [season_line(2024, 0, 70, 1400, 300)])
         (tmp_path / st.INDEX_FILE).write_text("window.NBA_PEOPLE=[];")
