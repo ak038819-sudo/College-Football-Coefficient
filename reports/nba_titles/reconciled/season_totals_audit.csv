@@ -1,0 +1,13 @@
+season,scenario,source,eligible_players,unresolved_eligible_players,unresolved_nba_ids,largest_minutes_difference
+2023,baseline,espn_season_totals_nba_game_logs,147,0,,0.517
+2023,lower_eligibility,espn_season_totals_nba_game_logs,199,0,,0.517
+2023,higher_eligibility,espn_season_totals_nba_game_logs,103,0,,0.517
+2024,baseline,espn_season_totals_nba_game_logs,147,0,,0.517
+2024,lower_eligibility,espn_season_totals_nba_game_logs,197,0,,0.517
+2024,higher_eligibility,espn_season_totals_nba_game_logs,95,0,,0.517
+2025,baseline,espn_season_totals_nba_game_logs,144,0,,2.333
+2025,lower_eligibility,espn_season_totals_nba_game_logs,191,0,,10.783
+2025,higher_eligibility,espn_season_totals_nba_game_logs,75,0,,2.333
+2026,baseline,espn_season_totals_nba_game_logs,125,0,,0.55
+2026,lower_eligibility,espn_season_totals_nba_game_logs,193,0,,0.55
+2026,higher_eligibility,espn_season_totals_nba_game_logs,75,0,,0.55

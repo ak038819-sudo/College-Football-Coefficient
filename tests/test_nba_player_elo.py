@@ -660,16 +660,23 @@ class TestTheGate:
              'cutoff_minutes': 500.0}))
         assert reasons
 
-    def test_schema_eight_is_supported_and_is_the_current_one(self):
+    def test_title_storage_migration_preserves_the_player_ratings_export_version(self):
         # Pinned to literals, not to the constants, so that bumping a
-        # constant cannot make this pass on its own. 8 is the season-level
-        # grades (src/nba/season_impact.py); 7 is the `evidence` column on
-        # the grades (src/nba/player_impact.py); 6 is the career honours
+        # constant cannot make this pass on its own. STORAGE 9 adds the
+        # certification ledger; 8 is the season-level grades
+        # (src/nba/season_impact.py), which carry the rating back to
+        # 1973-74; 7 is the `evidence` column on the grades
+        # (src/nba/player_impact.py); 6 the career honours
         # (src/nba/awards.py); 5, which the ratings in this file arrived
         # with, must stay readable.
-        assert store.SCHEMA_VERSION == 8
+        #
+        # THE PUBLIC PAYLOAD KEEPS THE VERSION 7 SHAPE, because it carries
+        # no Grand Master evidence or badges: a storage bump is not an
+        # export bump, and a reader must not be told to expect a layer the
+        # export does not publish.
+        assert store.SCHEMA_VERSION == 9
         assert publish_gate.SCHEMA_VERSION == 7
-        for version in (5, 6, 7):
+        for version in (5, 6, 7, 8):
             assert version in publish_gate.SUPPORTED_SCHEMA_VERSIONS
 
 

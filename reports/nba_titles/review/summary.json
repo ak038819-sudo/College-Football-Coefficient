@@ -1,0 +1,21 @@
+{
+  "required_norms": 3,
+  "provisional_candidates": 19,
+  "candidate_counts_by_evidence": {
+    "historical_routes": 17,
+    "requires_impact_pilot": 2
+  },
+  "candidate_counts_by_eligibility": {
+    "baseline": 19,
+    "lower_eligibility": 18,
+    "higher_eligibility": 19
+  },
+  "unresolved_impact_routes": 0,
+  "verified_historical_route_records": 60,
+  "verified_impact_rank_routes": 4,
+  "historical_run_id": "36096135c79ffeff880473b47ddae9bf952057a35d7a221efa6a86fa452fffec",
+  "ranked_input_sha256": "ff70f2667c8e5eaa2cad6ec26ff35969cfabe782c0de5234ba9a812fac152cd0",
+  "historical_input_sha256": "d7595e5d1a7582ef204c901c686a87fac45f50ef01a0acb6be2293ab9cfff923",
+  "impact_input_sha256": "e396a2d5d8ab886895d70ef52162b1a6ba4f97af162b1b73d96de0c734ddc01c",
+  "crosswalk_sha256": "2793e8a48c82007432a140bfe642f11c9c01c2d4b71ea78afc4f9f6852048efb"
+}

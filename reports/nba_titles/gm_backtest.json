@@ -1,0 +1,406 @@
+{
+  "run_id": "a8f9f1d8e1401041dda71781bcc6585275c0a83b404e8b3e6da3a8ee7bea1b01",
+  "rules": "1.0",
+  "source": {
+    "award_source": "https://raw.githubusercontent.com/jsierrahoopshype/nba-player-data/c8681d1dbc35cb4b00bb4bbda1d7172f7779d3ad/awards.json",
+    "identity_version": "d168d58df7dfeca171961293c05add82cd70a1af",
+    "identity_kind": "people_export",
+    "award_sha256": "7755febf203b553689e8e977c419ce908a81115e2f77be4750166940f70975fa",
+    "through_season": 2026,
+    "model_version": "nba-awards-research-1",
+    "implementation_sha256": "ea8fb164595796a3f3cdea3c5bf1cda22e591a2ed63ef6fc2b6189670db23f9f",
+    "identity_sha256": "41bd599c21cac9f6ed39b26bdc29810bee022106fce33f6124472984b7d5a869"
+  },
+  "canonical_profiles": 2642,
+  "profiles_with_archive_games": 2576,
+  "award_rows": 1403,
+  "resolved_rows": 788,
+  "unresolved_rows": 615,
+  "unresolved_labels": 152,
+  "unresolved_players": 2642,
+  "award_norm_unresolved": {
+    "SOV": 1332,
+    "CNS": 556,
+    "BAS": 2624
+  },
+  "recipients": {
+    "ASC": 0,
+    "STD": 0,
+    "CON": 0,
+    "SOV": 9,
+    "SCR": 0,
+    "ARC": 0,
+    "BAS": 18,
+    "CNS": 20,
+    "CMP": 0,
+    "EAN": 0
+  },
+  "pathway_sensitivity": [
+    {
+      "norm": "BAS",
+      "pathway": "five_first_defense",
+      "qualified": 14,
+      "norm_recipients_lost_if_removed": 11
+    },
+    {
+      "norm": "BAS",
+      "pathway": "two_dpoy",
+      "qualified": 7,
+      "norm_recipients_lost_if_removed": 4
+    },
+    {
+      "norm": "CNS",
+      "pathway": "eight_and_four",
+      "qualified": 17,
+      "norm_recipients_lost_if_removed": 1
+    },
+    {
+      "norm": "CNS",
+      "pathway": "six_consecutive",
+      "qualified": 17,
+      "norm_recipients_lost_if_removed": 2
+    },
+    {
+      "norm": "CNS",
+      "pathway": "ten",
+      "qualified": 13,
+      "norm_recipients_lost_if_removed": 1
+    },
+    {
+      "norm": "SOV",
+      "pathway": "top_three",
+      "qualified": 1,
+      "norm_recipients_lost_if_removed": 0
+    },
+    {
+      "norm": "SOV",
+      "pathway": "two_mvp",
+      "qualified": 9,
+      "norm_recipients_lost_if_removed": 8
+    }
+  ],
+  "research_gm": 3,
+  "norm_distribution": {
+    "0": 2611,
+    "1": 18,
+    "2": 10,
+    "3": 3,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0
+  },
+  "observed_debut_decades": [
+    [
+      1970,
+      1,
+      1
+    ],
+    [
+      1980,
+      0,
+      2
+    ],
+    [
+      1980,
+      1,
+      1
+    ],
+    [
+      1980,
+      2,
+      2
+    ],
+    [
+      1980,
+      3,
+      1
+    ],
+    [
+      1990,
+      0,
+      19
+    ],
+    [
+      1990,
+      1,
+      6
+    ],
+    [
+      1990,
+      2,
+      3
+    ],
+    [
+      1990,
+      3,
+      1
+    ],
+    [
+      2000,
+      0,
+      907
+    ],
+    [
+      2000,
+      1,
+      5
+    ],
+    [
+      2000,
+      2,
+      2
+    ],
+    [
+      2000,
+      3,
+      1
+    ],
+    [
+      2010,
+      0,
+      822
+    ],
+    [
+      2010,
+      1,
+      5
+    ],
+    [
+      2010,
+      2,
+      3
+    ],
+    [
+      2020,
+      0,
+      735
+    ]
+  ],
+  "archive_career_length": [
+    [
+      0,
+      0,
+      126
+    ],
+    [
+      1,
+      0,
+      565
+    ],
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      2,
+      0,
+      403
+    ],
+    [
+      2,
+      1,
+      3
+    ],
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      3,
+      0,
+      279
+    ],
+    [
+      3,
+      2,
+      2
+    ],
+    [
+      4,
+      0,
+      257
+    ],
+    [
+      5,
+      0,
+      145
+    ],
+    [
+      6,
+      0,
+      133
+    ],
+    [
+      6,
+      1,
+      2
+    ],
+    [
+      7,
+      0,
+      124
+    ],
+    [
+      8,
+      0,
+      122
+    ],
+    [
+      8,
+      1,
+      3
+    ],
+    [
+      9,
+      0,
+      84
+    ],
+    [
+      10,
+      0,
+      86
+    ],
+    [
+      10,
+      1,
+      1
+    ],
+    [
+      11,
+      0,
+      68
+    ],
+    [
+      11,
+      1,
+      1
+    ],
+    [
+      11,
+      2,
+      1
+    ],
+    [
+      12,
+      0,
+      60
+    ],
+    [
+      12,
+      1,
+      1
+    ],
+    [
+      13,
+      0,
+      49
+    ],
+    [
+      13,
+      1,
+      2
+    ],
+    [
+      13,
+      2,
+      1
+    ],
+    [
+      14,
+      0,
+      43
+    ],
+    [
+      14,
+      1,
+      2
+    ],
+    [
+      15,
+      0,
+      20
+    ],
+    [
+      15,
+      2,
+      2
+    ],
+    [
+      15,
+      3,
+      1
+    ],
+    [
+      16,
+      0,
+      16
+    ],
+    [
+      17,
+      0,
+      11
+    ],
+    [
+      17,
+      1,
+      1
+    ],
+    [
+      17,
+      2,
+      1
+    ],
+    [
+      18,
+      0,
+      11
+    ],
+    [
+      18,
+      1,
+      2
+    ],
+    [
+      18,
+      2,
+      1
+    ],
+    [
+      19,
+      0,
+      7
+    ],
+    [
+      20,
+      0,
+      2
+    ],
+    [
+      21,
+      2,
+      1
+    ],
+    [
+      23,
+      3,
+      1
+    ]
+  ],
+  "gm_combinations": [
+    [
+      [
+        "BAS",
+        "CNS",
+        "SOV"
+      ],
+      3
+    ]
+  ],
+  "ean_contribution": null
+}

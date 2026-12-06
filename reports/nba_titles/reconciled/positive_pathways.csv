@@ -1,0 +1,15 @@
+scenario,nba_id,player,norm,pathway,season,evidence_seasons
+baseline,203497,Rudy Gobert,BAS,top_five_impact,2024,2019;2020;2021;2022;2023;2024;2025;2026
+baseline,203507,Giannis Antetokounmpo,STD,top_ten,2025,2019;2020;2021;2022;2023;2024;2025
+baseline,203999,Nikola Jokić,ASC,first,2024,2022;2023;2024
+baseline,203999,Nikola Jokić,STD,top_ten,2025,2019;2020;2021;2022;2023;2024;2025;2026
+baseline,203999,Nikola Jokić,ASC,consecutive_top_three,2025,2021;2022;2023;2024;2025
+lower_eligibility,203497,Rudy Gobert,BAS,top_five_impact,2025,2019;2020;2021;2022;2024;2025
+lower_eligibility,203999,Nikola Jokić,ASC,first,2024,2022;2023;2024
+lower_eligibility,203999,Nikola Jokić,STD,top_ten,2026,2019;2021;2022;2023;2024;2025;2026
+lower_eligibility,203999,Nikola Jokić,ASC,consecutive_top_three,2025,2021;2022;2023;2024;2025
+higher_eligibility,203497,Rudy Gobert,BAS,top_five_impact,2024,2019;2020;2021;2022;2023;2024;2025;2026
+higher_eligibility,203507,Giannis Antetokounmpo,STD,top_ten,2025,2019;2020;2021;2022;2023;2024;2025
+higher_eligibility,203999,Nikola Jokić,ASC,first,2023,2021;2022;2023;2024
+higher_eligibility,203999,Nikola Jokić,STD,top_ten,2025,2019;2020;2021;2022;2023;2024;2025;2026
+higher_eligibility,203999,Nikola Jokić,ASC,consecutive_top_three,2025,2021;2022;2023;2024;2025
