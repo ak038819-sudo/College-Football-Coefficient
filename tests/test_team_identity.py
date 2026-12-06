@@ -52,3 +52,67 @@ def test_all_committed_exports_have_consistent_team_identities():
     assert result['counts']['supported_teams'] == 139
     assert result['counts']['roster_rows'] > 200000
     assert result['errors'] == []
+
+
+def test_the_archive_only_schools_are_counted_and_evidence_backed():
+    # The 150 pre-1980 schools are in every export and in no reviewed registry
+    # entry. The audit has to accept exactly the ones data/reference/
+    # historical_programs.csv names, and still refuse anything else.
+    result = audit()
+    assert result['counts']['archive_only_teams'] == 150
+    assert result['counts']['supported_teams'] == 139
+
+
+def test_a_school_the_evidence_file_stops_naming_becomes_an_error(tmp_path):
+    # Drive the real audit with one name removed from the evidence file: the
+    # export still carries that school, so the audit must say so rather than
+    # pass. This is what catches a team that reached the exports with no
+    # identity behind it at all.
+    import audit_team_identities as mod
+    full = mod.historical_programs()
+    assert len(full) == 150
+    thinned = tmp_path / 'historical_programs.csv'
+    with thinned.open('w', encoding='utf-8', newline='') as handle:
+        handle.write('team_name\n')
+        for name in sorted(full.values()):
+            if name != 'Princeton':
+                handle.write(name + '\n')
+    reference = tmp_path / 'data/reference'
+    reference.mkdir(parents=True)
+    (reference / 'historical_programs.csv').write_text(thinned.read_text())
+    # Everything else still reads from the repository: only this file moves.
+    import csv as _csv
+    original = mod.historical_programs
+
+    def thinned_programs(path=None):
+        if path is not None and path.name == 'historical_programs.csv':
+            return original(reference / 'historical_programs.csv')
+        return original(path)
+
+    mod.historical_programs = thinned_programs
+    try:
+        result = mod.audit()
+    finally:
+        mod.historical_programs = original
+    missing = [e for e in result['errors'] if 'no identity evidence' in e]
+    assert len(missing) == 1 and 'Princeton' in missing[0], result['errors'][:5]
+    assert result['counts']['archive_only_teams'] == 149
+
+
+def test_an_archive_school_keeps_the_slug_its_name_makes():
+    import audit_team_identities as mod
+    from export_dashboard_data import slugify
+    programs = mod.historical_programs()
+    assert 'holy cross' in programs or any(
+        name == 'Holy Cross' for name in programs.values())
+    import json as _json
+    data = _json.loads((mod.ROOT / 'ui/dashboard_data.json').read_text())
+    from team_identity import normalize as _norm
+    checked = 0
+    for t in data['teams']:
+        name = programs.get(_norm(t['name']))
+        if name is None:
+            continue
+        assert t['slug'] == slugify(name), t
+        checked += 1
+    assert checked == 150

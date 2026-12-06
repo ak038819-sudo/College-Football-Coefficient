@@ -12,10 +12,26 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from export_dashboard_data import slugify
 from export_team_pages import read_sharded_team_pages
 from team_identity import canonical_name, normalize, registry
 
 ROOT = Path(__file__).resolve().parent.parent
+HISTORICAL_PROGRAMS = ROOT / 'data/reference/historical_programs.csv'
+
+
+def historical_programs(path=HISTORICAL_PROGRAMS):
+    """
+    The schools the database holds only for their pre-1980 seasons, by
+    normalized name. They carry no provider identity -- no ESPN id, no logo,
+    no stadium -- because no provider covers 1894. Their identity evidence is
+    this file, written from the staged archive's own school names, and the
+    reviewed registry deliberately does not name them.
+    """
+    if not path.exists():
+        return {}
+    with path.open(encoding='utf-8') as handle:
+        return {normalize(r['team_name']): r['team_name'] for r in csv.DictReader(handle)}
 
 
 def read_js(path):
@@ -37,14 +53,17 @@ def audit(root=ROOT):
             errors.append(message)
 
     def tid(value, context):
-        check(int(value) in by_id, f'{context}: unknown internal team ID {value}')
+        check(int(value) in known_ids, f'{context}: unknown internal team ID {value}')
         counts['internal_id_references'] += 1
 
     def school(value, context):
         name = canonical_name(value)
-        if not name:
+        if name:
+            return by_name[name]['team_id']
+        archived = archive_by_name.get(normalize(value))
+        if archived is None:
             outside[value][context] += 1
-        return by_name.get(name, {}).get('team_id')
+        return archived
 
     directory = json.loads((root / 'data/reference/espn_team_directory.json').read_text())
     provider = {int(r['id']): r for r in directory['teams']}
@@ -58,16 +77,38 @@ def audit(root=ROOT):
     counts['provider_directory_teams'] = len(provider)
     counts['verified_cfbd_scoreboard_ids'] = sum('cfbd_scoreboard' in r['provider_ids'] for r in rows)
 
+    historical = historical_programs(root / 'data/reference/historical_programs.csv')
     data = json.loads((root / 'ui/dashboard_data.json').read_text())
-    check({t['id'] for t in data['teams']} == set(by_id), 'Dashboard/registry team sets differ')
+    # The archive's schools are in the exports and not in the registry, so the
+    # team set is the reviewed 139 plus exactly the schools historical_programs
+    # names. A team in neither file is the thing this audit exists to catch.
+    archive = {}
     for t in data['teams']:
-        r = by_id.get(t['id'], {})
-        check((t['name'], t['slug']) == (r.get('canonical_name'), r.get('slug')),
+        if t['id'] in by_id:
+            continue
+        name = historical.get(normalize(t['name']))
+        check(name is not None, f'Dashboard team in no identity evidence: {t}')
+        if name is not None:
+            archive[t['id']] = name
+    archive_by_name = {normalize(n): i for i, n in archive.items()}
+    known_ids = set(by_id) | set(archive)
+    known_names = set(by_name) | set(archive.values())
+    counts['archive_only_teams'] = len(archive)
+    check({t['id'] for t in data['teams']} == known_ids, 'Dashboard/registry team sets differ')
+
+    def identity(id_):
+        """The name and slug an export must carry for this internal id."""
+        if id_ in archive:
+            return archive[id_], slugify(archive[id_])
+        r = by_id.get(id_, {})
+        return r.get('canonical_name'), r.get('slug')
+
+    for t in data['teams']:
+        check((t['name'], t['slug']) == identity(t['id']),
               f"Dashboard ID/name/route mismatch: {t}")
     search = read_js(root / 'ui/data/search_index.js')
     for id_, name, slug, aliases in search['teams']:
-        r = by_id.get(id_, {})
-        check((name, slug) == (r.get('canonical_name'), r.get('slug')), f'Search identity mismatch: {name}')
+        check((name, slug) == identity(id_), f'Search identity mismatch: {name}')
         for alias in aliases:
             check(canonical_name(alias) == name, f'Search alias mismatch: {alias} -> {name}')
 
@@ -79,6 +120,15 @@ def audit(root=ROOT):
                 away = school(game['away_team'], path.name)
                 if home and away:
                     source_games[int(game['game_id'])] = (home, away)
+    # The 1869-1979 archive, whose files name the schools in their own columns
+    # and key a game by the source's id. Without it every historical game in
+    # the exports had no source evidence at all -- 34,829 of them.
+    for path in sorted((root / 'data/raw/historical').glob('games_*.csv')):
+        for game in csv.DictReader(path.open(encoding='utf-8')):
+            home = school(game['home_name_raw'], path.name)
+            away = school(game['away_name_raw'], path.name)
+            if home and away:
+                source_games[int(game['source_game_id'])] = (home, away)
     exports = {}
     for path in sorted((root / 'ui/data/games').glob('*.js')):
         payload = read_js(path)
@@ -97,7 +147,7 @@ def audit(root=ROOT):
     for key in ['team_ratings_by_year', 'team_rolling_by_year', 'team_elo_by_year']:
         for season in data[key].values():
             for r in season:
-                check(r['team'] in by_name, f'Rating identity mismatch: {r["team"]}')
+                check(r['team'] in known_names, f'Rating identity mismatch: {r["team"]}')
                 counts['rating_rows'] += 1
 
     team_pages = read_sharded_team_pages(root / 'ui/data/team_pages')

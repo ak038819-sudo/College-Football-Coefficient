@@ -115,8 +115,16 @@ def load(conn, directory=ARCHIVE, first=FIRST, last=LAST):
                          phase_of(row.get("season_type")),
                          (row.get("venue") or "").strip() or None))
                 except sqlite3.IntegrityError:
-                    if not cur.execute("SELECT 1 FROM games WHERE game_id = ?",
-                                       (int(row["source_game_id"]),)).fetchone():
+                    # A repeated id is tolerable only where the row already
+                    # there is THIS game. A modern CFBD id that happened to
+                    # collide with an archive id would otherwise be counted as
+                    # already present and the archive game lost in silence.
+                    # No such collision exists today, which is exactly when a
+                    # guard is cheap to add.
+                    present = cur.execute(
+                        "SELECT season_year FROM games WHERE game_id = ?",
+                        (int(row["source_game_id"]),)).fetchone()
+                    if not present or present[0] != season:
                         raise
                     already += 1
                 else:

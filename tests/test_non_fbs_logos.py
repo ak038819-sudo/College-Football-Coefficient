@@ -87,22 +87,32 @@ def test_scheduled_games_count_too(tmp_path):
     assert fn.opponent_names(tmp_path) == ["Grambling"]
 
 
-def test_the_opponent_list_is_the_one_the_shipped_pages_hold():
+def test_the_opponent_list_is_the_one_the_pages_name(db_path):
     """Measured against the exported team pages, not against a number here.
 
     The rule this file reimplements lives in load_fcs_games.py and reads the
     database; getting it subtly wrong would drop schools quietly. So the list is
-    compared with the opponents the shipped team-page export actually names.
+    compared with the opponents the team-page export actually names.
+
+    Built from the database rather than read from the committed shards: the
+    deploy regenerates those AFTER this suite runs, so a change that moves a
+    school between the two lists could never be published -- the test would
+    fail on the old shards until a build that the test itself blocks.
     """
     sys.path.insert(0, str(REPO / "src"))
-    from export_team_pages import read_sharded_team_pages
-    payload = read_sharded_team_pages(REPO / "ui/data/team_pages")
+    import sqlite3
+
+    from export_team_pages import build_team_pages
+    conn = sqlite3.connect(str(db_path))
+    payload = build_team_pages(conn)
+    conn.close()
     shipped = {row[5] for row in payload["non_fbs"]}
     dated = json.loads((REPO / "ui/dated_logo_assets.json").read_text(encoding="utf-8"))
     assert shipped, "the export carries no non-FBS games at all"
     # Every school the pages name, except the ones whose own dated set already
     # covers them, is a school this script has to resolve a mark for.
-    assert {n for n in fn.opponent_names() if n not in dated} == {n for n in shipped if n not in dated}
+    assert ({n for n in fn.opponent_names() if n not in dated}
+            == {n for n in shipped if n not in dated})
 
 
 # ---------------- the join ----------------
