@@ -1,6 +1,8 @@
 # EAN input audit
 
-The pilot evaluated 1,131 player-seasons from 2018–19 through 2025–26. Rarity remains unscored. All rows retain INSUFFICIENT_DATA, and the provisional GM field remains at 19. [PR #215](https://github.com/ak038819-sudo/College-Football-Coefficient/pull/215) remains the EAN scorer.
+The pilot evaluated 1,131 player-seasons from 2018–19 through 2025–26. Rarity remains unscored. All rows retain INSUFFICIENT_DATA, and the provisional GM field remains at 19.
+
+[PR #215](https://github.com/ak038819-sudo/College-Football-Coefficient/pull/215) is the EAN scorer, and it is now the scorer this audit calls. `src/nba/ean.py` is a verbatim copy of that draft; the audit asks its `evaluate` with rarity at its maximum instead of restating the weights and the thresholds, so the `score_ceiling` and `potentially_meets_nonrarity_gates` columns are the scorer's own EAS and verdict. The substitution applies the same weights to the same measured inputs, so the figures below should stand, but THIS AUDIT HAS NOT BEEN RE-RUN: it needs an `nba_player_crosswalk.csv` that is not in the repository. The one arithmetic difference is that the audit measures its inputs as exact fractions and the scorer totals them in float; the highest ceiling measured is nowhere near a gate, so nothing here sits on a boundary that could move.
 
 | Elite-game benchmark | Highest sustained upper bound | Could meet other gates with perfect rarity |
 | --- | ---: | ---: |

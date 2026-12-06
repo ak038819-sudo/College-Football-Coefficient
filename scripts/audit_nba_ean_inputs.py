@@ -8,7 +8,8 @@ from math import ceil, log, log1p
 from pathlib import Path
 
 from scripts.backtest_nba_gm_impact import fingerprint, read_csv, write_csv
-from src.nba import net_points
+from src.nba import ean, net_points
+from src.nba.titles import ean_norm
 from src.nba.titles.impact import aggregate_games, inspect_games, missing_sample_bound, percentile_bounds
 
 CASES = (
@@ -75,16 +76,21 @@ def inputs(schedule, grades, ranked, official_logs=(), *, elite_percentile=90):
             sum(lower is None or value >= lower for value in player_scores),
             unknown[player],
         )
-        # Optimistic ceiling with R=100. This is a diagnostic, independent
-        # from the EAN scorer and incapable of yielding a qualified result.
-        score_ceiling = 45 + Fraction(2, 5) * percentile + Fraction(3, 20) * s_high
+        # PR #215's own evaluator with rarity at its maximum. The EAS it
+        # returns is this season's optimistic ceiling and its decision
+        # says whether the four gates that do not read rarity could be
+        # met, so neither the weights nor the thresholds are restated
+        # here. A ceiling is never a norm: rarity is still unscored, so
+        # every row's own decision stays INSUFFICIENT_DATA.
+        ceiling = ean_norm.ceiling(player, row["season"], impact=percentile,
+                                   sustained=s_high, participation=a)
         yield dict(season=int(row["season"]), nba_id=player, cohort=len(ranked),
                    participation=round(float(a), 6), impact=round(float(percentile), 6),
                    sustained_lower=round(float(s_low), 6), sustained_upper=round(float(s_high), 6),
-                   score_ceiling=round(float(score_ceiling), 6), potentially_meets_nonrarity_gates=(
-                       a >= Fraction(7, 10) and percentile >= 98 and s_high >= 80 and score_ceiling >= 95
-                   ),
-                   decision="INSUFFICIENT_DATA", reason="rarity_profile_and_tail_model_unvalidated")
+                   score_ceiling=round(ceiling.eas, 6),
+                   potentially_meets_nonrarity_gates=ceiling.decision is ean.Decision.QUALIFIED,
+                   decision=ean_norm.UNSCORED_RARITY.decision.value,
+                   reason=ean_norm.UNSCORED_RARITY.reason)
 
 
 def sample_floor(alpha=0.05):
