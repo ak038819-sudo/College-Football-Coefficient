@@ -12,11 +12,10 @@
 # A runner reaches `site.api.espn.com` in well under a second, as
 # `src/nba/live.py` has done every ten minutes since 2026-11-13.
 #
-# THE PUSH TRIGGER IS DELIBERATE and narrow: a probe that can only be
-# dispatched from the default branch cannot be run while it is being
-# written, because `workflow_dispatch` only exists for workflows that are
-# already on the default branch. Scoped to working branches and to this
-# probe's own two files, so it never fires on unrelated work.
+# IT RAN FROM A BRANCH behind a temporary `push:` trigger, because
+# `workflow_dispatch` only exists for a workflow already on the default
+# branch. That trigger is removed now the measurements are in, per the
+# project's own rule; once this is on main, dispatch it by hand.
 name: ESPN feed probe (all four leagues)
 
 on:
@@ -46,12 +45,6 @@ on:
         description: "Seconds between ordinary requests."
         type: string
         default: "0.4"
-  push:
-    branches:
-      - 'claude/**'
-    paths:
-      - 'scripts/probe_espn_feeds.py'
-      - '.github/workflows/espn-feed-probe.yml'
 
 concurrency:
   group: espn-feed-probe
