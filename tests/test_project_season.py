@@ -141,20 +141,41 @@ def test_every_projected_season_sends_exactly_twelve_teams(db_path, live_season)
     assert champions == projection["n_sims"], "every simulated season has one champion"
 
 
-def test_an_unfinished_season_is_genuinely_uncertain(db_path, live_season):
+def test_an_unfinished_season_is_genuinely_uncertain(db_conn, db_path, live_season):
     """More teams than fill the field have a chance at it, and conferences turn over.
 
     The point of the feature. Before it, the site gave twelve teams a 100%
     playoff chance and everyone else 0%; if this projection reproduced that,
     it would be an expensive way to publish the same claim.
+
+    But a season can have games left and no doubt left. By early December the
+    conference championships are played and what remains cannot move anyone in
+    or out -- in 2026 that was Army-Navy on the 12th, two teams in the same
+    conference whose title had already been decided. Certainty is then the
+    RIGHT answer, so the assertion splits on which season this is rather than
+    demanding doubt that the calendar has taken away. Asserting doubt
+    unconditionally made this a publish blocker: the test job builds a
+    database without schedules and skipped it, while the deploy fetched the
+    real one and failed on it, after the merge.
     """
     projection = ps.project(str(db_path), live_season, 200)
     rows = ps.rows_for_report(projection)
     contenders = [r for r in rows if r["playoff_pct"] > 0]
-    assert len(contenders) > 12, "no team outside today's field has any chance"
-    assert any(0 < r["playoff_pct"] < 100 for r in contenders), "every chance is a certainty"
-    races = [r for r in rows if 0 < r["conference_title_pct"] < 100]
-    assert races, "no conference race is undecided"
+    if len(contenders) > 12:
+        assert any(0 < r["playoff_pct"] < 100 for r in contenders), "every chance is a certainty"
+        races = [r for r in rows if 0 < r["conference_title_pct"] < 100]
+        assert races, "no conference race is undecided"
+        return
+    # A locked field is only allowed to be the field the site publishes, and it
+    # has to be locked in every simulated season, not merely on average.
+    assert len(contenders) == 12, "a locked field is twelve teams"
+    assert all(r["playoff_pct"] == 100 for r in contenders), (
+        "no team outside the field has a chance, so every team inside it is certain")
+    field = select_field(db_conn, live_season, load_team_elo(db_conn, live_season))
+    assert {r["team"] for r in contenders} == {q["team"] for q in field}, (
+        "the projection is certain about a different twelve than the site publishes")
+    assert projection["unplayed"] > 0, (
+        "no games left to play -- live_season should have skipped")
 
 
 def test_projected_wins_never_exceed_the_games_played(db_path, live_season):
