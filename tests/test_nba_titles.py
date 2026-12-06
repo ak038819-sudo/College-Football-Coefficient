@@ -223,3 +223,48 @@ def test_single_pathway_approval_is_versioned_audited_and_idempotent():
         apply(db, candidate("CNS", "eight_and_four", 2002))
     apply(db, candidate("CNS", "ten", 2002))
     assert db.execute("SELECT COUNT(*) FROM player_norms").fetchone()[0] == 1
+
+
+def test_roster_extension_preserves_archive_key_and_quarantines_collision():
+    from src.nba.titles.award_sources import historical_identities
+
+    archive = [dict(full_name="Test Player", person_key=PERSON, aliases=[])]
+    roster = b"""players = [
+        [10, 'Player', 'Test', 'Test Player', True],
+        [11, 'Player', 'Vintage', 'Vintage Player', False],
+        [12, 'Namesake', 'A', 'A Namesake', False],
+        [13, 'Namesake', 'A', 'A Namesake', False],
+    ]"""
+    people, rows = historical_identities(archive, roster)
+    assert [p["person_key"] for p in people] == [PERSON, "nba:nba:player:11"]
+    assert [r["status"] for r in rows] == [
+        "archive_name_match", "nba_roster_only", "ambiguous", "ambiguous"
+    ]
+
+
+def test_official_articles_require_full_requested_coverage():
+    from src.nba.titles.award_sources import official_teams, official_winners
+
+    winners = b"<p>1982-83 \xe2\x80\x94 Test Player, Example Team</p>"
+    assert official_winners(winners, 1983, ev.DPOY, 1983)[0]["name"] == "Test Player"
+    with pytest.raises(ValueError, match="incomplete"):
+        official_winners(winners, 1984, ev.DPOY, 1983)
+    article = "<p><strong>&gt;</strong> <strong>1968-69</strong></p><p>FIRST TEAM<br>"
+    article += "<br>".join(f"• G: Player {i}, Example Team" for i in range(5))
+    rows = official_teams(article.encode(), 1969, defensive=True)
+    assert {row["name"] for row in rows} == {f"Player {i}" for i in range(5)}
+
+
+def test_ballot_source_preserves_ties_and_rejects_a_missing_rank():
+    from src.nba.titles.award_sources import ballot_rows
+
+    ranks = ["1", "2", "3T", "3T", "5"]
+    rows = [
+        f'<tr><th data-stat="rank">{rank}</th><td data-stat="player">'
+        f'<a href="/players/p/player{i}.html">Player {i}</a></td></tr>'
+        for i, rank in enumerate(ranks)
+    ]
+    table = '<table id="nba_mvp">' + "".join(rows) + '</table>'
+    assert [rank for rank, _, _ in ballot_rows(table.encode())] == [1, 2, 3, 3, 5]
+    with pytest.raises(ValueError, match="incomplete"):
+        ballot_rows(table.replace(">2</th>", ">7</th>").encode())

@@ -9,12 +9,13 @@ import hashlib
 import json
 import sqlite3
 from collections import Counter, defaultdict
+from functools import partial
 from itertools import combinations
 from pathlib import Path
 
 from src.nba import awards
 from src.nba.people import person_key
-from src.nba.titles import definitions, evaluation
+from src.nba.titles import award_sources, definitions, evaluation
 from src.nba.titles.research import open_ledger, record_run
 
 MODEL = "nba-awards-research-1"
@@ -53,7 +54,7 @@ def read_archive(path):
                      aliases=aliases[row["person_key"]]) for row in db.execute(awards.PERSON_SQL)]
 
 
-def resolve(people, raw):
+def resolve(people, raw, *, ambiguous_names=frozenset()):
     # Reuse the NBA award pipeline's existing name, DOB and career matching.
     strict, loose = defaultdict(list), defaultdict(list)
     for player in people:
@@ -63,6 +64,10 @@ def resolve(people, raw):
         loose[awards.loose_name(person["full_name"])].append(person)
     stored, unresolved = [], []
     for row in raw:
+        name, _ = awards.split_birth_year(row["name"])
+        if awards.strict_name(name) in ambiguous_names:
+            unresolved.append(dict(row, resolution="NBA roster or archive identity ambiguous"))
+            continue
         player, method = awards.resolve_one(row, strict, loose)
         record = dict(row, resolution=method)
         if player is None or player["aliases"]:
@@ -94,17 +99,64 @@ def award_coverage(raw, unresolved, through):
     return coverage, report
 
 
-def run(people, body, through, source_reference, output, ledger):
+def run(people, body, through, source_reference, output, ledger, *,
+        nba_roster=None, nba_mvp=None, nba_dpoy=None, nba_all_nba=None,
+        nba_all_defense=None, ballot_dir=None):
+    source_reference = dict(source_reference)
+    crosswalk, official_audit, ballot_audit = [], [], []
+    ranks, completed_ballots = {}, set()
+    official = []
+    resolve_source = resolve
+    archive_count = len(people)
+    if nba_roster is not None:
+        people, crosswalk = award_sources.historical_identities(people, nba_roster)
+        source_reference["nba_roster_sha256"] = hashlib.sha256(nba_roster).hexdigest()
+        resolve_source = partial(resolve, ambiguous_names={
+            awards.strict_name(row["player"]) for row in crosswalk if row["status"] == "ambiguous"
+        })
     raw = [dict(row, source_row=index) for index, row in enumerate(awards.parse(body))
            if row["award"] in evaluation.AWARD_START and row["year"] <= through]
-    stored, unresolved = resolve(people, raw)
+    for source, snapshot, parser in (
+        ("mvp", nba_mvp, lambda body: award_sources.official_winners(body, through, evaluation.MVP, 1956)),
+        ("dpoy", nba_dpoy, lambda body: award_sources.official_winners(body, through, evaluation.DPOY, 1983)),
+        ("all_nba", nba_all_nba, lambda body: award_sources.official_teams(body, through)),
+        ("all_defense", nba_all_defense, lambda body: award_sources.official_teams(body, through, defensive=True)),
+    ):
+        if snapshot is not None:
+            official.extend(parser(snapshot))
+            source_reference[f"nba_{source}_sha256"] = hashlib.sha256(snapshot).hexdigest()
+    if official:
+        official_slots, reported = defaultdict(set), defaultdict(set)
+        for row in official:
+            official_slots[row["award"], row["year"]].add(row["name"])
+        for row in raw:
+            reported[row["award"], row["year"]].add(row["name"])
+        for (award, season), names in sorted(official_slots.items()):
+            before = {awards.strict_name(name): name for name in sorted(reported[award, season])}
+            after = {awards.strict_name(name): name for name in sorted(names)}
+            official_audit.append(dict(award=award, season=season,
+                                       nba_only="; ".join(after[k] for k in sorted(after.keys() - before.keys())),
+                                       hoops_hype_only="; ".join(before[k] for k in sorted(before.keys() - after.keys())),
+                                       normalized_agreement=before.keys() == after.keys()))
+        raw = [row for row in raw if (row["award"], row["year"]) not in official_slots] + official
+    stored, unresolved = resolve_source(people, raw)
+    if ballot_dir is not None:
+        if nba_mvp is None:
+            raise ValueError("MVP ballots require the official NBA winner snapshot")
+        winners = [row for row in stored if row["award"] == evaluation.MVP]
+        ranks, completed_ballots, ballot_audit = award_sources.load_ballots(
+            ballot_dir, through, winners, people, resolve_source
+        )
+        source_reference["ballot_manifest"] = {
+            row["season"]: row["sha256"] for row in ballot_audit if row["sha256"]
+        }
     covered, coverage = award_coverage(raw, unresolved, through)
     source_reference = dict(source_reference, award_sha256=hashlib.sha256(body).hexdigest(),
                             through_season=through, model_version=MODEL)
     identities = sorted(people, key=lambda person: person["person_key"])
     identity_hash = hashlib.sha256(json.dumps(identities, sort_keys=True).encode()).hexdigest()
     implementation = [Path(path).read_bytes() for path in (
-        __file__, awards.__file__, definitions.__file__, evaluation.__file__
+        __file__, awards.__file__, definitions.__file__, evaluation.__file__, award_sources.__file__
     )]
     source_reference["implementation_sha256"] = hashlib.sha256(b"\0".join(implementation)).hexdigest()
     source_reference["identity_sha256"] = identity_hash
@@ -124,15 +176,18 @@ def run(people, body, through, source_reference, output, ledger):
         key = player["person_key"]
         evidence = by_player[key]
         seasons = {season for season in player["career_seasons"] if season <= through}
-        observed = seasons | {row["season"] for row in evidence}
+        ranked = ranks.get(key, {})
+        observed = seasons | {row["season"] for row in evidence} | ranked.keys()
         # The archive's first season is not necessarily a debut. Preserve the
         # historical uncertainty, including players with a bio but no games.
-        if not observed or min(observed) <= ARCHIVE_START:
-            last_unknown = min(through, ARCHIVE_START - 1) if observed else through
+        if not seasons or min(observed) <= ARCHIVE_START:
+            last_unknown = min(through, ARCHIVE_START - 1) if seasons else through
             possible = observed | set(range(FIRST_SEASON, last_unknown + 1))
         else:
             possible = observed
-        pathways = evaluation.evaluate_player(evidence, possible, covered)
+        voting = dict.fromkeys(completed_ballots & possible)
+        voting.update({season: rank for season, (rank, _) in ranked.items()})
+        pathways = evaluation.evaluate_player(evidence, possible, covered, voting=voting)
         norms = {}
         qualified = []
         for code in definitions.NORMS:
@@ -150,8 +205,12 @@ def run(people, body, through, source_reference, output, ledger):
                 recipient_rows.append(dict(norm=code, person_key=key, player=player["full_name"],
                                            first_observed_qualifying_season=season, pathway=path))
         for (code, path), row in pathways.items():
-            ref = json.dumps({"source_award_sha256": source_reference["award_sha256"],
-                              "source_rows": [item["source_row"] for item in evidence]})
+            reference = {"source_award_sha256": source_reference["award_sha256"],
+                         "source_rows": [item["source_row"] for item in evidence]}
+            if code == "SOV" and nba_mvp is not None:
+                reference["official_winners_sha256"] = source_reference["nba_mvp_sha256"]
+                reference["ranked_ballots"] = ranked
+            ref = json.dumps(reference)
             coverage_state = (
                 "UNRESOLVED" if row.status == evaluation.INSUFFICIENT_DATA else "DECISIVE"
             )
@@ -184,7 +243,13 @@ def run(people, body, through, source_reference, output, ledger):
     counts = Counter(player["research_qualified_norms"] for player in players)
     summary = dict(
         run_id=run_id, rules=definitions.VERSION, source=source_reference,
-        canonical_profiles=len(people), profiles_with_archive_games=sum(bool(p["career_seasons"]) for p in people),
+        canonical_profiles=len(people), archive_profiles=archive_count,
+        nba_roster_status=dict(sorted(Counter(row["status"] for row in crosswalk).items())),
+        ballot_status=dict(sorted(Counter(row["status"] for row in ballot_audit).items())),
+        official_mvp_winner_agreements=sum(row["normalized_agreement"] and row["award"] == evaluation.MVP
+                                           for row in official_audit),
+        official_award_slot_agreements=sum(row["normalized_agreement"] for row in official_audit),
+        profiles_with_archive_games=sum(bool(p["career_seasons"]) for p in people),
         award_rows=len(raw), resolved_rows=len(stored), unresolved_rows=len(unresolved),
         unresolved_labels=len({row["name"] for row in unresolved}),
         unresolved_players=sum(any(norm["status"] == evaluation.INSUFFICIENT_DATA
@@ -208,6 +273,8 @@ def run(people, body, through, source_reference, output, ledger):
     for filename, rows in (
         ("norm_recipients.csv", recipient_rows), ("unresolved_award_identities.csv", unresolved),
         ("historical_coverage.csv", coverage), ("norm_overlap.csv", overlap),
+        ("nba_player_crosswalk.csv", crosswalk), ("nba_award_source_audit.csv", official_audit),
+        ("mvp_ballot_coverage.csv", ballot_audit),
         ("player_qualification.csv", [
             dict(person_key=p["person_key"], player=p["player"],
                  observed_career_seasons=" ".join(map(str, p["observed_career_seasons"])),
@@ -238,6 +305,12 @@ def main(argv=None):
     parser.add_argument("--awards", type=Path, required=True, help="Saved HoopsHype awards JSON")
     parser.add_argument("--identity-version", required=True, help="Archive snapshot or export commit")
     parser.add_argument("--awards-source", default=awards.AWARDS_URL)
+    parser.add_argument("--nba-roster", type=Path, help="Saved nba_api roster data.py")
+    parser.add_argument("--nba-mvp", type=Path, help="Saved NBA.com MVP winners article")
+    parser.add_argument("--nba-dpoy", type=Path, help="Saved NBA.com DPOY winners article")
+    parser.add_argument("--nba-all-nba", type=Path, help="Saved NBA.com All-NBA selections article")
+    parser.add_argument("--nba-all-defense", type=Path, help="Saved NBA.com All-Defensive Teams article")
+    parser.add_argument("--mvp-ballots", type=Path, help="Directory of season-ending-year HTML files")
     parser.add_argument("--through", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--research-db", type=Path, required=True)
@@ -247,7 +320,13 @@ def main(argv=None):
         result = run(people, args.awards.read_bytes(), args.through, {
             "award_source": args.awards_source, "identity_version": args.identity_version,
             "identity_kind": "people_export" if args.people_export else "archive_db",
-        }, args.output, ledger)
+        }, args.output, ledger,
+            nba_roster=args.nba_roster.read_bytes() if args.nba_roster else None,
+            nba_mvp=args.nba_mvp.read_bytes() if args.nba_mvp else None,
+            nba_dpoy=args.nba_dpoy.read_bytes() if args.nba_dpoy else None,
+            nba_all_nba=args.nba_all_nba.read_bytes() if args.nba_all_nba else None,
+            nba_all_defense=args.nba_all_defense.read_bytes() if args.nba_all_defense else None,
+            ballot_dir=args.mvp_ballots)
     print(json.dumps({key: result[key] for key in
                       ("canonical_profiles", "award_rows", "resolved_rows", "unresolved_rows",
                        "recipients", "research_gm")}, indent=2))
