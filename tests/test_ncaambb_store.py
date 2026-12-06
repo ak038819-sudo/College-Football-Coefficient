@@ -180,8 +180,11 @@ def test_a_missing_score_stays_null_and_never_becomes_zero(db):
 
 def test_a_non_division_one_opponent_is_kept_as_a_placeholder(db):
     summary = load_season(db, 2026, [game(away=999)], [team(10)])
+    # `espn_event_ids` counts the games the provider published an ESPN event
+    # id for, which the play-by-play layer joins on. This fixture's game has
+    # no `sourceId`, so it is 0 rather than a guessed id.
     assert summary == dict(season=2026, games=1, division_one_teams=1,
-                           other_teams=1)
+                           other_teams=1, espn_event_ids=0)
     row = db.execute(
         'SELECT division_one, conference FROM team_season WHERE team_key = ?',
         (entity_key('team', 999),)).fetchone()
