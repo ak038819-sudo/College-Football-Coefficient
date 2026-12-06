@@ -268,3 +268,43 @@ def test_ballot_source_preserves_ties_and_rejects_a_missing_rank():
     assert [rank for rank, _, _ in ballot_rows(table.encode())] == [1, 2, 3, 3, 5]
     with pytest.raises(ValueError, match="incomplete"):
         ballot_rows(table.replace(">2</th>", ">7</th>").encode())
+
+
+def test_guide_titles_remain_distinct_from_rank_pathways():
+    from src.nba.titles.statistical_sources import guide_champions
+
+    text = """YEARLY
+  SCORING
+1946-47—1,389   Joe Fulks, Philadelphia                       1946-47—.401   Neighbor, Team
+\fSeason AST
+  ASSISTS
+1946-47—202            Ernie Calverley, Providence
+"""
+    rows = guide_champions(text, 1947)
+    assert [(row["name"], row["basis"]) for row in rows] == [
+        ("Joe Fulks", "total"), ("Ernie Calverley", "total")
+    ]
+    paths = ev.evaluate_player([], {1950, 1951, 1952}, {}, championships={
+        "SCR": ({1950, 1951, 1952}, {1950, 1951, 1952}),
+        "ARC": ({1951, 1952}, {1950, 1951, 1952}),
+    })
+    assert paths["SCR", "three_titles"].earned_season == 1952
+    assert paths["ARC", "two_titles"].earned_season == 1952
+    assert paths["SCR", "top_three"].status == ev.INSUFFICIENT_DATA
+    assert paths["ARC", "top_three"].status == ev.INSUFFICIENT_DATA
+
+
+def test_reviewed_names_are_season_scoped_and_traceable():
+    from scripts.backtest_nba_gm import resolve, reviewed_aliases
+
+    crosswalk = [dict(nba_id=7, person_key="", player="Namesake")]
+    people = []
+    aliases = reviewed_aliases(
+        b"source_name,nba_id,first_season,last_season,identity_source\n"
+        b"Namesake,7,1990,1990,https://www.nba.com/stats/player/7\n", people, crosswalk,
+    )
+    rows = [dict(name="Namesake", year=year) for year in (1990, 2010)]
+    known, missing = resolve(people, rows, aliases=aliases, ambiguous_names={"namesake"})
+    assert known[0]["person_key"] == "nba:nba:player:7"
+    assert known[0]["identity_source"].endswith("/7")
+    assert missing[0]["year"] == 2010

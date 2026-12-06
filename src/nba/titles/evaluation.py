@@ -117,8 +117,15 @@ def award_pathways(rows, career, covered, *, voting=None):
     }
 
 
-def evaluate_player(rows, career, covered, *, voting=None):
+def evaluate_player(rows, career, covered, *, voting=None, championships=None):
     results = award_pathways(rows, career, covered, voting=voting)
+    for code, path, minimum in (("SCR", "three_titles", 3), ("ARC", "two_titles", 2)):
+        if championships and code in championships:
+            earned, complete = championships[code]
+            results[code, path] = decision(
+                (earned,), (earned | (set(career) - complete),),
+                NORMS[code][2][path], _counts(minimum),
+            )
     return {
         (code, pathway): results.get(
             (code, pathway), Evaluation(INSUFFICIENT_DATA, None, (), criteria)
