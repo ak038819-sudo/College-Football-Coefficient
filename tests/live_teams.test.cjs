@@ -60,7 +60,29 @@ test('known aliases and full mascot names preserve distinct school identities', 
     ['Hawaii Rainbow Warriors', "Hawai'i"], ['  RUTGERS   SCARLET KNIGHTS ', 'Rutgers'],
     ["Louisiana Ragin’ Cajuns", 'Louisiana']
   ]) assert.equal(resolve({name}).name, expected, name);
-  for (const team of teams) assert.equal(resolve({name: team.name}), team);
+  // Every REVIEWED school resolves to itself by its own name. The team list
+  // also holds the 150 schools kept only for their pre-1980 seasons, and the
+  // live resolver must not know them: see the test below.
+  const reviewed = new Set(JSON.parse(
+    fs.readFileSync('data/reference/team_identities.json', 'utf8')
+  ).teams.map(r => r.canonical_name));
+  let resolved = 0;
+  for (const team of teams) {
+    if (!reviewed.has(team.name)) continue;
+    assert.equal(resolve({name: team.name}), team);
+    resolved++;
+  }
+  assert.equal(resolved, 139);
+});
+
+test('a school kept only for its pre-1980 seasons is not a live team', () => {
+  // These are in TEAMS, so they have an id, a slug and a page. A live feed
+  // naming one must stay unmatched rather than borrow that team's Elo.
+  const archive = teams.filter(t => !JSON.parse(
+    fs.readFileSync('data/reference/team_identities.json', 'utf8')
+  ).teams.some(r => r.canonical_name === t.name));
+  assert.equal(archive.length, 150);
+  for (const team of archive) assert.equal(resolve({name: team.name}), null, team.name);
 });
 
 test('the current FBS feed resolves exactly; FCS opponents remain unmatched', () => {

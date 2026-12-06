@@ -31,9 +31,10 @@ Formulas:
     a smaller one. This mirrors the well-known 538 NFL Elo MOV formula.
   Rating change: delta = K * (S_A - E_A) * M, applied zero-sum (the
     winner's gain always exactly equals the loser's loss).
-  Offseason regression, applied once per team before that team's first
-    game of a new season:
-    R_new = initial_rating + offseason_retention * (R_old - initial_rating)
+  Offseason regression, applied once per team per OFFSEASON -- that is,
+    once per calendar year elapsed, not once per season present in the
+    archive, which differ wherever a year has no games at all:
+    R_new = initial_rating + offseason_retention ** years * (R_old - initial_rating)
 
 All numeric constants live in config/model_config.json's "elo" section,
 not hardcoded here. See that file's comments and the committed backtest results
@@ -210,7 +211,14 @@ def run_elo(games, cfg: dict, layer=None, success_rates: dict | None = None,
                 # than silently regressed differently from its neighbours.
                 rate = (retention if retention_for_team is None
                         else float(retention_for_team(team_id, season)))
-                ratings[team_id] = initial_rating + rate * (ratings[team_id] - initial_rating)
+                # Once per OFFSEASON, which is once per calendar year --
+                # not once per season that happens to be in the archive.
+                # 1871 has no games at all, so counting appearances would
+                # carry a rating from 1870 into 1872 having regressed it
+                # once where two offseasons passed.
+                gap = season - current_season
+                ratings[team_id] = initial_rating + (
+                    rate ** gap) * (ratings[team_id] - initial_rating)
             current_season = season
 
         ratings.setdefault(home_id, initial_rating)

@@ -153,6 +153,32 @@ def test_offseason_regression_pulls_toward_initial_rating_not_population_mean():
     assert abs(pregame_1 - expected_after_regression) < 1e-6
 
 
+def test_a_year_with_no_games_anywhere_still_costs_an_offseason():
+    """Regression is per OFFSEASON, which is per calendar year.
+
+    The archive reaches 1869 and 1871 has no games at all, so counting
+    seasons that appear in the data would carry a rating from 1870 into
+    1872 having regressed it once where two offseasons passed. Nothing
+    in the modern range could catch this: 1980-2026 has every year.
+    """
+    cfg = dict(DEFAULT_CFG)
+    gap = [_game(1, 1870, 1, 2, 50, 0), _game(2, 1872, 1, 2, 20, 20)]
+    back_to_back = [_game(1, 1870, 1, 2, 50, 0), _game(2, 1871, 1, 2, 20, 20)]
+
+    after_first, = ({r[7] for r in run_elo([gap[0]], cfg)[0] if r[1] == 1},)
+    start = after_first.pop()
+    keep, init = cfg["offseason_retention"], cfg["initial_rating"]
+
+    def pregame(games):
+        rows = run_elo(games, cfg)[0]
+        return [r[2] for r in rows if r[0] == 2 and r[1] == 1][0]
+
+    assert abs(pregame(gap) - (init + keep ** 2 * (start - init))) < 1e-6
+    assert abs(pregame(back_to_back) - (init + keep * (start - init))) < 1e-6
+    # And the gap year really does cost more than the single offseason.
+    assert abs(pregame(gap) - init) < abs(pregame(back_to_back) - init)
+
+
 def test_mov_multiplier_rewards_upsets_more_than_expected_blowouts():
     """An upset win (negative winner_advantage) should get a LARGER MOV multiplier than an equally-sized expected blowout."""
     m_upset = mov_multiplier(point_diff=20, winner_advantage=-200, mov_c=2.2, mov_d=0.001)

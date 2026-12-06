@@ -18,11 +18,12 @@ sql/non_fbs_game_tables.sql for why that separation is structural.
 """
 import argparse
 import csv
+from functools import lru_cache
 import sqlite3
 import sys
 from pathlib import Path
 
-from team_identity import resolve_database_name
+from team_identity import normalize, resolve_database_name
 
 DB_PATH = Path("db/league.db")
 SCHEMA = Path(__file__).resolve().parent.parent / "sql/non_fbs_game_tables.sql"
@@ -41,6 +42,35 @@ def to_int(value, field: str, game_id: str):
 
 def to_bool01(value) -> int:
     return 1 if norm(value).lower() in {"1", "true", "yes", "t", "y"} else 0
+
+
+@lru_cache(maxsize=1)
+def historical_only_programs() -> frozenset:
+    """The schools the database holds ONLY for their pre-1980 seasons.
+
+    These files are a modern-era idea: a game the provider's own
+    classification puts across a division gap, hanging off a team this
+    project rates. Since the 1869-1979 archive was promoted the database
+    also holds 150 schools for their older seasons, and they resolve like
+    any other name -- which would make a 2026 Division III fixture of
+    Centenary (LA)'s into one of this project's games, and would let a
+    school that is a non-FBS opponent today stop being counted as one.
+    Their own games arrive through the archive, not through here.
+    """
+    path = Path(__file__).resolve().parent.parent / (
+        "data/reference/historical_programs.csv")
+    if not path.exists():
+        return frozenset()
+    with path.open(encoding="utf-8") as handle:
+        return frozenset(normalize(row["team_name"])
+                         for row in csv.DictReader(handle))
+
+
+def held_name(cur, name: str) -> str | None:
+    """The canonical name of a team this project rates, or None."""
+    if normalize(name) in historical_only_programs():
+        return None
+    return resolve_database_name(cur, name)
 
 
 def fbs_side_by_classification(row: dict) -> str | None:
@@ -87,8 +117,8 @@ def sides(cur, row: dict, game_id: int) -> tuple[str, str] | None:
     rated" actually means, and the division gap is read from the source's own
     per-game classification.
     """
-    home = resolve_database_name(cur, norm(row["home_team"]))
-    away = resolve_database_name(cur, norm(row["away_team"]))
+    home = held_name(cur, norm(row["home_team"]))
+    away = held_name(cur, norm(row["away_team"]))
     if not (home or away):
         return None
     if home and away:

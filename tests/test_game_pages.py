@@ -45,7 +45,20 @@ def test_game_details_are_the_stored_hybrid_values(db_path):
             assert r[i["home_hybrid_rating"]] == round(hr, 4) and r[i["home_hybrid_p"]] == round(pe, 4)
             assert r[i["home_result"]] == rt
             checked += 1
-    assert checked > 0 and min(details) >= 1985                            # CoE 2.0 needs five prior seasons
+    assert checked > 0
+    # CoE 2.0 needs five prior seasons, so the earliest season with details
+    # is the earliest one whose five preceding YEARS all have games. Keyed
+    # to the archive rather than to 1985: the archive now reaches 1869, and
+    # 1871 has no games at all, which moves that first season.
+    played = {y for (y,) in conn.execute(
+        "SELECT DISTINCT season_year FROM games")}
+    window = 5
+
+    def has_five_priors(year):
+        return all(y in played for y in range(year - window, year))
+
+    assert has_five_priors(min(details)), min(details)
+    assert not any(has_five_priors(y) for y in played if y < min(details))
     assert {"win_base", "difficulty_alpha"} <= set(next(iter(details.values()))["params"])
 
 

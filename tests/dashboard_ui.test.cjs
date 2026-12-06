@@ -134,16 +134,33 @@ test('dashboard navigation, discovery, leaders, tools and stadium interactions',
    } finally { liveOverride=null; }
   });
   await t.test('a game with only Elo shows only Elo, and does not stretch to fill',async()=>{
-   // 1984: CoE 2.0 begins in 1985 and Success Rate in 2001, so this game has
-   // one group. The table must say so by being short, not by carrying two
-   // groups of dashes, and must not stretch five columns across the panel.
-   await route('#game=52663&season=1984',()=>d.querySelector('table.gp-matchup'));
+   // The season just before Merits can be awarded: Elo reaches every season
+   // and Success Rate begins in 2001, so this game has one group. The table
+   // must say so by being short, not by carrying two groups of dashes, and
+   // must not stretch five columns across the panel.
+   //
+   // Both the season and the game are DERIVED. Merits needs five prior
+   // seasons, so its first season moved from 1985 to 1877 when the archive
+   // widened to 1869, and the 1984 game this test used to open now has
+   // Merits like any other.
+   const manifest=JSON.parse(fs.readFileSync(path.join(root,'ui/data/static_manifest.json'),'utf8'));
+   const firstMerits=Math.min(...Object.keys(manifest.details).map(Number));
+   const preMerits=firstMerits-1;
+   const sandbox={window:{}};
+   require('node:vm').runInNewContext(
+     fs.readFileSync(path.join(root,`ui/data/games/${preMerits}.js`),'utf8'),sandbox);
+   const payload=sandbox.window.__CFB_GAMES__[preMerits];
+   const col=name=>payload.fields.indexOf(name);
+   const sample=payload.games.find(g=>g[col('completed')]);
+   assert.ok(sample,`${preMerits} has no completed game to open`);
+   await route(`#game=${sample[col('game_id')]}&season=${preMerits}`,()=>d.querySelector('table.gp-matchup'));
    const t2=d.querySelector('table.gp-matchup');
    assert.deepEqual([...t2.querySelectorAll('thead tr:first-child th.gp-group')].map(h=>h.textContent.trim()),['Elo']);
    assert.deepEqual([...t2.querySelectorAll('thead tr:last-child th')].map(h=>h.textContent.trim()),
      ['Team','Before','Win chance','After','\u0394 Elo']);
    assert.ok(!t2.classList.contains('is-wide'),'five columns must not be stretched across the panel');
-   assert.match(d.querySelector('#gp-efficiency').textContent,/Merits begins in 1985/);
+   assert.match(d.querySelector('#gp-efficiency').textContent,
+     new RegExp('Merits begins in '+firstMerits));
    assert.doesNotMatch(d.querySelector('#gp-efficiency').textContent,/SRDiff/);
   });
   await t.test('player category, conference, minimum and numeric sort work together',async()=>{
