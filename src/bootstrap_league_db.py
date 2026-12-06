@@ -27,8 +27,22 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import sqlite3
 from pathlib import Path
+
+from team_identity import resolve_database_name
+
+# Schools that played major-college football between 1869 and 1979 and have
+# no row in the modern registry, which holds today's top division and
+# nothing else. Nearly all of them are real programs that left that
+# division rather than obscure ones -- Princeton, Yale, Harvard, Holy
+# Cross, VMI -- and a rating cannot read a game whose teams it cannot
+# name. The file carries the evidence each name was admitted on: the
+# seasons it appears in, the games it played, and the classifications the
+# provider recorded for it at the time.
+HISTORICAL_PROGRAMS = Path(__file__).resolve().parent.parent / (
+    "data/reference/historical_programs.csv")
 
 # Genuinely-missing FBS teams (verified against the backup's 138 teams --
 # not resolvable via alias to anything that already exists).
@@ -77,6 +91,39 @@ def copy_table(src: sqlite3.Connection, dst: sqlite3.Connection, table: str, col
     placeholders = ",".join("?" for _ in columns.split(","))
     dst.executemany(f"INSERT INTO {table} ({columns}) VALUES ({placeholders})", rows)
     return len(rows)
+
+
+def historical_programs(path: Path = HISTORICAL_PROGRAMS) -> list[str]:
+    """The reviewed names, in file order, refusing a repeated one."""
+    rows = list(csv.DictReader(path.open()))
+    names = [row["team_name"].strip() for row in rows]
+    if not names:
+        raise ValueError(f"No historical programs in {path}")
+    repeated = {name for name in names if names.count(name) > 1}
+    if repeated:
+        raise ValueError(f"Repeated historical program: {sorted(repeated)}")
+    return names
+
+
+def add_historical_programs(dst: sqlite3.Connection,
+                            path: Path = HISTORICAL_PROGRAMS) -> tuple[int, int]:
+    """Give each one a row, and never a second row to a school that has one.
+
+    Resolution goes through the same reviewed path the game loader uses, so
+    a name that already reaches a team by alias is skipped rather than
+    duplicated, and a name that reaches two different teams raises instead
+    of quietly picking one.
+    """
+    cur = dst.cursor()
+    added = known = 0
+    for name in historical_programs(path):
+        if resolve_database_name(cur, name):
+            known += 1
+            continue
+        cur.execute("INSERT INTO teams (team_name) VALUES (?)", (name,))
+        added += 1
+    dst.commit()
+    return added, known
 
 
 def main() -> None:
@@ -142,6 +189,10 @@ def main() -> None:
             added_aliases += 1
     dst.commit()
     print(f"Added {added_aliases} new aliases: {list(NEW_ALIASES.keys())}")
+
+    added_historical, known_historical = add_historical_programs(dst)
+    print(f"Added {added_historical} historical programs "
+          f"({known_historical} already had a row)")
 
     src.close()
     dst.close()
