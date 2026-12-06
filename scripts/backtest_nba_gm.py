@@ -81,7 +81,7 @@ def award_coverage(raw, unresolved, through):
         counts[row["award"], row["year"]].add(row["name"])
     coverage = defaultdict(set)
     report = []
-    for name, start in evaluation.AWARD_START.items():
+    for name, start in sorted(evaluation.AWARD_START.items()):
         minimum = 1 if name in (evaluation.MVP, evaluation.DPOY) else 5
         for season in range(start, through + 1):
             total = len(counts[name, season])
@@ -101,7 +101,12 @@ def run(people, body, through, source_reference, output, ledger):
     covered, coverage = award_coverage(raw, unresolved, through)
     source_reference = dict(source_reference, award_sha256=hashlib.sha256(body).hexdigest(),
                             through_season=through, model_version=MODEL)
-    identity_hash = hashlib.sha256(json.dumps(people, sort_keys=True).encode()).hexdigest()
+    identities = sorted(people, key=lambda person: person["person_key"])
+    identity_hash = hashlib.sha256(json.dumps(identities, sort_keys=True).encode()).hexdigest()
+    implementation = [Path(path).read_bytes() for path in (
+        __file__, awards.__file__, definitions.__file__, evaluation.__file__
+    )]
+    source_reference["implementation_sha256"] = hashlib.sha256(b"\0".join(implementation)).hexdigest()
     source_reference["identity_sha256"] = identity_hash
     run_id = hashlib.sha256(json.dumps(source_reference, sort_keys=True).encode()).hexdigest()
 
@@ -115,7 +120,7 @@ def run(people, body, through, source_reference, output, ledger):
     recipients = defaultdict(set)
     recipient_rows = []
     eras, lengths, combinations_count = Counter(), Counter(), Counter()
-    for player in sorted(people, key=lambda row: row["person_key"]):
+    for player in identities:
         key = player["person_key"]
         evidence = by_player[key]
         seasons = {season for season in player["career_seasons"] if season <= through}
@@ -123,7 +128,8 @@ def run(people, body, through, source_reference, output, ledger):
         # The archive's first season is not necessarily a debut. Preserve the
         # historical uncertainty, including players with a bio but no games.
         if not observed or min(observed) <= ARCHIVE_START:
-            possible = observed | set(range(FIRST_SEASON, min(observed, default=through) + 1))
+            last_unknown = min(through, ARCHIVE_START - 1) if observed else through
+            possible = observed | set(range(FIRST_SEASON, last_unknown + 1))
         else:
             possible = observed
         pathways = evaluation.evaluate_player(evidence, possible, covered)
