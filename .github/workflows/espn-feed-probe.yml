@@ -1,0 +1,116 @@
+# Could Elocast own its own play-by-play feed?
+#
+# A PROBE, and only a probe. It asks ESPN's two public JSON families what
+# they carry for all four leagues, writes down the shape of every answer,
+# and exits. It stages nothing, opens no database, builds no rating and
+# touches no `ui/`, so no deploy follows and there is no chain to carry
+# between runs. It keeps none of ESPN's data either: the report holds
+# counts, key names, status codes and durations.
+#
+# WHY IT HAS TO RUN HERE. The cloud container's egress proxy refuses every
+# espn.com host, so nothing about these endpoints can be measured there.
+# A runner reaches `site.api.espn.com` in well under a second, as
+# `src/nba/live.py` has done every ten minutes since 2026-11-13.
+#
+# THE PUSH TRIGGER IS DELIBERATE and narrow: a probe that can only be
+# dispatched from the default branch cannot be run while it is being
+# written, because `workflow_dispatch` only exists for workflows that are
+# already on the default branch. Scoped to working branches and to this
+# probe's own two files, so it never fires on unrelated work.
+name: ESPN feed probe (all four leagues)
+
+on:
+  workflow_dispatch:
+    inputs:
+      leagues:
+        description: "Leagues to ask: cfb, nfl, nba, cbb."
+        type: string
+        default: "cfb,nfl,nba,cbb"
+      seasons:
+        description: "Comma-separated seasons. Empty uses the default ladder."
+        type: string
+        default: ""
+      games_per_season:
+        description: "Game summaries per season per league."
+        type: string
+        default: "3"
+      scoreboard_days:
+        description: "Comma-separated YYYYMMDD days to ask the scoreboard for."
+        type: string
+        default: ""
+      burst_requests:
+        description: "Unpaused requests per league, to find the rate ceiling. 0 skips it."
+        type: string
+        default: "25"
+      pause:
+        description: "Seconds between ordinary requests."
+        type: string
+        default: "0.4"
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'scripts/probe_espn_feeds.py'
+      - '.github/workflows/espn-feed-probe.yml'
+
+concurrency:
+  group: espn-feed-probe
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REPORT: ${{ github.workspace }}/report
+      LEAGUES: ${{ inputs.leagues || 'cfb,nfl,nba,cbb' }}
+      SEASONS: ${{ inputs.seasons || '' }}
+      GAMES: ${{ inputs.games_per_season || '3' }}
+      DAYS: ${{ inputs.scoreboard_days || '' }}
+      BURST: ${{ inputs.burst_requests || '25' }}
+      PAUSE: ${{ inputs.pause || '0.4' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # No pip install: the probe is standard library only.
+
+      - name: Ask ESPN what it has
+        run: |
+          set -o pipefail
+          python scripts/probe_espn_feeds.py \
+            --out "$REPORT" \
+            --leagues "$LEAGUES" \
+            --seasons "$SEASONS" \
+            --games-per-season "$GAMES" \
+            --scoreboard-days "$DAYS" \
+            --burst-requests "$BURST" \
+            --pause "$PAUSE" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Lay the coverage out league by league
+        if: always()
+        run: |
+          if [ ! -f "$REPORT/espn_feed_probe.json" ]; then
+            echo "No report was written."
+            exit 0
+          fi
+          # Printed as well as filed: the artifact store is not reachable
+          # from every place this gets read from.
+          python scripts/report_espn_feed_probe.py \
+            --report "$REPORT/espn_feed_probe.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the probe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: espn-feed-probe
+          path: ${{ env.REPORT }}
+          if-no-files-found: ignore
+          retention-days: 90
