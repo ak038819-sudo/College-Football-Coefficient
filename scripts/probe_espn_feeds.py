@@ -330,9 +330,23 @@ def describe_summary(data, size):
             play['start'].get('yardLine') is not None
             or play['start'].get('down') is not None))
 
+    # KEY NAMES, not values. Which fields a play object carries is the
+    # whole question for a proprietary per-player measure: a play that
+    # names nobody supports a win-probability curve and nothing about a
+    # person, and the only way to tell is to look at what the object has.
+    play_keys = sorted({key for play in all_plays if isinstance(play, dict)
+                        for key in play})
+    participant_keys = sorted({
+        key for play in all_plays
+        for participant in (_rows(play.get('participants'))
+                            + _rows(play.get('athletesInvolved')))
+        if isinstance(participant, dict) for key in participant})
+
     return {
         'bytes': size,
         'event_id': header.get('id'),
+        'play_keys': play_keys,
+        'participant_keys': participant_keys,
         'season': _dig(header, 'season', 'year'),
         'season_type': _dig(header, 'season', 'type'),
         'week': header.get('week'),

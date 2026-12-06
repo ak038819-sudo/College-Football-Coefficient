@@ -274,6 +274,15 @@ class TestWhatASummaryIsSaidToHold:
         assert counts['plays_with_participants'] == 20
         assert counts['plays_with_field_state'] == 20
 
+    def test_the_field_names_a_play_carries_are_recorded_not_its_values(self):
+        shape = probe.describe_summary(
+            football_summary_with_plays_under_drives(), 10)
+        assert 'text' in shape['play_keys']
+        assert 'start' in shape['play_keys']
+        assert shape['participant_keys'] == ['athlete']
+        assert PLAY_TEXT not in json.dumps(shape), (
+            'the key names are the measurement; the text is ESPN\'s')
+
     def test_a_basketball_summary_has_no_drives_and_that_is_not_an_error(self):
         payload = football_summary()
         payload.pop('drives')

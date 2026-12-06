@@ -101,6 +101,20 @@ def render(report):
                 f"| {row['answered']} | " + ' | '.join(cells)
                 + f" | {row['median_bytes'] or '--'} |")
 
+        keys = sorted({key for season_row in league_report['seasons'].values()
+                       for row in season_row['summaries']
+                       for key in (row.get('play_keys') or [])})
+        if keys:
+            lines += ['', '**What a play object carries:** `'
+                      + '`, `'.join(keys) + '`.']
+        participant_keys = sorted({
+            key for season_row in league_report['seasons'].values()
+            for row in season_row['summaries']
+            for key in (row.get('participant_keys') or [])})
+        if participant_keys:
+            lines += ['', '**What a play names a person with:** `'
+                      + '`, `'.join(participant_keys) + '`.']
+
         boards = [board for board in league_report['scoreboards']]
         if boards:
             lines += ['', '**Scoreboard days asked for:** ' + ', '.join(
