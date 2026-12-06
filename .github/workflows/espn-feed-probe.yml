@@ -19,15 +19,6 @@
 name: ESPN feed probe (all four leagues)
 
 on:
-  # TEMPORARY, taken out again once the measurements are in: a workflow
-  # that has never been on the default branch cannot be dispatched at
-  # all, so this is the only way to run the probe while fixing it.
-  push:
-    branches:
-      - 'claude/**'
-    paths:
-      - 'scripts/probe_espn_feeds.py'
-      - '.github/workflows/espn-feed-probe.yml'
   workflow_dispatch:
     inputs:
       leagues:

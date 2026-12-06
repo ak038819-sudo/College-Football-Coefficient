@@ -1,10 +1,12 @@
 # Could Elocast own its own play-by-play feed?
 
-Measured on 2026-12-06 from a GitHub Actions runner, in three runs of
-`.github/workflows/espn-feed-probe.yml` (47644740906, 47645230695,
-47645717682). 447 requests in the last run, 125 MB transferred, **every
-one answered 200**, median 0.088 s. Nothing was kept: the probe records
-counts, key names, ids, status codes and durations.
+Measured on 2026-12-06 from a GitHub Actions runner, in four runs of
+`.github/workflows/espn-feed-probe.yml`, the last of them 47647191416:
+**467 HTTP attempts, every one answered 200**, 126 MB transferred, median
+0.061 s. Attempts, not calls — the first three runs logged only the
+outcome a call ended on, so a 429 a retry rode out would have been
+reported as a 200 (Codex found it on PR #274). Nothing was kept: the
+probe records counts, key names, ids, status codes and durations.
 
 The question Austin asked is whether we can stop depending on other
 people's sports APIs. The short answer is that ESPN's own public JSON
@@ -23,9 +25,9 @@ nowhere in the cloud container, whose proxy refuses every espn.com host):
 | `sports.core.api.espn.com/v2/sports/<sport>/leagues/<league>/seasons/<y>/types/2/events?limit=1000` | every event id of a season — the enumeration a backfill needs |
 
 **No rate limiting was observed.** 25 unpaused requests per league went
-through at 7-11 per second with no 429 and no slowdown; the median
-response was 0.08-0.19 s. Across 894 requests in two full runs, zero
-refusals. That is not a promise — it is an undocumented free endpoint and
+through at 10-15 per second with no 429 and no slowdown; the median
+response was 0.05-0.07 s. Every attempt of every run is logged, retries
+included, and not one was a 429. That is not a promise — it is an undocumented free endpoint and
 the ceiling can appear at any time — but the design does not have to be
 built around a quota, which is exactly what CBBD and Kaggle forced on us.
 
@@ -82,8 +84,9 @@ Nothing has to be matched on a name:
   The team join is the ESPN id in `data/reference/team_identities.json`:
   125 of 138 sides matched, and the 13 that did not are non-FBS clubs the
   139-team identity file does not carry.
-* **NBA — free and exact.** 51 of 51 sampled games were already stored as
-  `nba:espn:game:<id>`, and 132 of 132 team sides matched.
+* **NBA — free and exact.** 50 of 51 sampled games were already stored as
+  `nba:espn:game:<id>`, and 132 of 132 team sides matched. The one miss
+  is a 2026 game ESPN lists that our nightly archive has not reached.
 * **Men's college basketball — team join free.** 102 of 102 sides matched
   through the ESPN id CBBD embeds in its logo URLs, which
   `src/institution_identity.py` already relies on. Game ids are CBBD's,
@@ -107,7 +110,10 @@ regular season only, from each league's floor to 2026:
 | **total** | | **~69,000** | **~25 GB** |
 
 Add roughly 5% for postseason and preseason, which the probe did not
-enumerate (it asked season type 2 only).
+enumerate (it asked season type 2 only). The season event list pages at
+1,000 events, so an NBA season takes two requests to enumerate — the
+collector has to follow every page or it silently works on the first
+four fifths of a season.
 
 25 GB is the number that shapes the design. Pages already publishes
 461 MB against a 1 GB cap and `.git` is 429 MB of it, so **raw ESPN JSON
@@ -162,5 +168,23 @@ drive outcomes, win-probability curves, our own per-player measures — and
 keep the raw play text and the raw box rows inside the pipeline, never in
 `ui/data/`. That gets the independence Austin asked for while publishing
 our work rather than theirs.
+
+## What the probe itself got wrong, and what that says
+
+Four things, each found and fixed before this was finished, and each now
+held by a test (six mutations of the three Codex found are each caught):
+
+* It counted only a top-level `plays` array, and reported that ESPN has
+  no play-by-play for either football league over eighteen seasons.
+  Football keeps its plays under `drives.previous[].plays`.
+* It logged only the outcome a call ended on, so a retried 429 would have
+  been reported as a 200 and the headline above would have been unearned.
+* It read page one of a season's event list and claimed a season-wide
+  sample; an NBA season is 1,239 events against a 1,000-event page.
+* It would accept one answered game out of three as a coverage floor.
+
+The lesson is the one this project keeps relearning: a measurement's
+first result is a claim about the measuring tool. Three of these four
+would have made the report read BETTER than the truth.
 
 Nothing has been collected. This probe measured, and stops here.
