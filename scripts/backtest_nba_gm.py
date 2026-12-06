@@ -15,7 +15,8 @@ from pathlib import Path
 
 from src.nba import awards
 from src.nba.people import person_key
-from src.nba.titles import award_sources, definitions, evaluation, statistical_sources
+from src.nba.titles import (award_sources, definitions, evaluation, season_totals,
+                             statistical_sources)
 from src.nba.titles.research import open_ledger, record_run
 
 MODEL = "nba-awards-research-1"
@@ -135,7 +136,8 @@ def award_coverage(raw, unresolved, through):
 
 def run(people, body, through, source_reference, output, ledger, *,
         nba_roster=None, nba_mvp=None, nba_dpoy=None, nba_all_nba=None,
-        nba_all_defense=None, ballot_dir=None, alias_rows=None, guide_text=None):
+        nba_all_defense=None, ballot_dir=None, alias_rows=None, guide_text=None,
+        totals=None):
     source_reference = dict(source_reference)
     crosswalk, official_audit, ballot_audit = [], [], []
     ranks, completed_ballots = {}, set()
@@ -198,17 +200,32 @@ def run(people, body, through, source_reference, output, ledger, *,
     rank_by_player = defaultdict(lambda: defaultdict(dict))
     rank_evidence = defaultdict(list)
     rank_complete = {}
-    if guide_text is not None:
+    champion_source = extracted = None
+    champion_check, source_overlap = [], []
+    if totals is not None:
+        # Ranks computed from season totals, not read off a printed table.
+        source_reference["season_totals"] = totals["provenance"]
+        champion_source, extracted, leaderboard_audit = season_totals.build(
+            totals["entries"], through)
+        champion_check = season_totals.champion_agreement(champion_source, totals["published"])
+        source_overlap = totals["overlap"]
+        source_reference["champion_agreement"] = {
+            "published": len(champion_check),
+            "statistic_agrees": sum(row["statistic_agrees"] for row in champion_check),
+        }
+    elif guide_text is not None:
         source_reference["nba_guide_text_sha256"] = hashlib.sha256(guide_text).hexdigest()
-        guide_rows = statistical_sources.guide_champions(guide_text.decode(), through)
-        championship_rows, stat_unresolved = resolve_source(people, guide_rows)
+        champion_source = statistical_sources.guide_champions(guide_text.decode(), through)
+        extracted, leaderboard_audit = statistical_sources.guide_leaderboards(
+            guide_text.decode(), champion_source)
+    if champion_source is not None:
+        championship_rows, stat_unresolved = resolve_source(people, champion_source)
         for code, award in (("SCR", statistical_sources.SCORING), ("ARC", statistical_sources.ASSISTS)):
             stat_complete[code] = {row["season"] for row in championship_rows if row["award"] == award}
             for row in championship_rows:
                 if row["award"] == award:
                     stat_earnings[row["person_key"]][code].add(row["season"])
                     stat_evidence[row["person_key"]].append(row)
-        extracted, leaderboard_audit = statistical_sources.guide_leaderboards(guide_text.decode(), guide_rows)
         leaderboard_rows, leaderboard_missing = resolve_source(people, extracted)
         code_by_award = {statistical_sources.SCORING: "SCR", statistical_sources.ASSISTS: "ARC"}
         missing_slots = {(row["award"], row["year"]) for row in leaderboard_missing}
@@ -245,7 +262,8 @@ def run(people, body, through, source_reference, output, ledger, *,
     identities = sorted(people, key=lambda person: person["person_key"])
     identity_hash = hashlib.sha256(json.dumps(identities, sort_keys=True).encode()).hexdigest()
     implementation = [Path(path).read_bytes() for path in (
-        __file__, awards.__file__, definitions.__file__, evaluation.__file__, award_sources.__file__, statistical_sources.__file__
+        __file__, awards.__file__, definitions.__file__, evaluation.__file__,
+        award_sources.__file__, statistical_sources.__file__, season_totals.__file__,
     )]
     source_reference["implementation_sha256"] = hashlib.sha256(b"\0".join(implementation)).hexdigest()
     source_reference["identity_sha256"] = identity_hash
@@ -313,7 +331,11 @@ def run(people, body, through, source_reference, output, ledger, *,
             if reviewed:
                 reference["reviewed_award_identities"] = reviewed
             if code in stat_complete:
-                reference["nba_guide_text_sha256"] = source_reference["nba_guide_text_sha256"]
+                # The statistical evidence names the source it came from:
+                # the Guide's pages, or the pinned totals it was computed from.
+                for name in ("nba_guide_text_sha256", "season_totals"):
+                    if name in source_reference:
+                        reference[name] = source_reference[name]
                 reference["statistical_championships"] = stat_evidence.get(key, [])
                 reference["statistical_leaderboards"] = rank_evidence.get(key, [])
             ref = json.dumps(reference)
@@ -392,6 +414,8 @@ def run(people, body, through, source_reference, output, ledger, *,
         ("statistical_leaderboard_coverage.csv", leaderboard_audit),
         ("unresolved_statistical_leaderboards.csv", leaderboard_missing),
         ("unresolved_statistical_champions.csv", stat_unresolved),
+        ("statistical_champion_agreement.csv", champion_check),
+        ("season_totals_source_overlap.csv", source_overlap),
         ("player_qualification.csv", [
             dict(person_key=p["person_key"], player=p["player"],
                  observed_career_seasons=" ".join(map(str, p["observed_career_seasons"])),
@@ -414,6 +438,65 @@ def run(people, body, through, source_reference, output, ledger, *,
     return summary
 
 
+# The season the committed totals archive ends after, and from which the
+# people export carries the seasons instead. One season never comes from
+# both sources: see season_totals.combine.
+EXPORT_FROM = 2023
+
+
+def season_totals_input(args):
+    """The statistical source, its provenance, and what to check it against."""
+    entries = season_totals.read_archive(args.season_totals)
+    provenance = {"archive_sha256": hashlib.sha256(args.season_totals.read_bytes()).hexdigest(),
+                  "archive_rows": len(entries),
+                  "export_from": None}
+    overlap = []
+    if args.season_totals_from_export:
+        export = season_totals.read_export(args.season_totals_from_export)
+        overlap = overlap_report(entries, export)
+        entries = season_totals.combine(entries, export, boundary=EXPORT_FROM)
+        provenance["export_from"] = EXPORT_FROM
+        provenance["export_rows"] = sum(1 for row in entries if row["source"] == "export")
+    published = []
+    if args.published_champions:
+        with args.published_champions.open(newline="", encoding="utf-8") as file:
+            published = list(csv.DictReader(file))
+        provenance["published_champions_sha256"] = hashlib.sha256(
+            args.published_champions.read_bytes()).hexdigest()
+    return {"entries": entries, "provenance": provenance, "published": published,
+            "overlap": overlap}
+
+
+def overlap_report(archive, export):
+    """What the two sources say about the seasons they both carry.
+
+    Per-player totals disagree in thousands of rows, which says only that
+    the export's own box-score coverage is thinner than the archive's. The
+    row that decides anything is the board: whether the ranked places the
+    norms read come out the same either way.
+    """
+    rows = []
+    archive_seasons = season_totals.by_season(archive)
+    export_seasons = season_totals.by_season(export)
+    for award in (season_totals.SCORING, season_totals.ASSISTS):
+        players = season_totals.disagreements(archive, export, award)
+        by_year = Counter(row["season"] for row in players)
+        for season in sorted(set(archive_seasons) & set(export_seasons)):
+            def places(entries):
+                return [(row["rank"], awards.strict_name(row["name"]))
+                        for row in season_totals.leaderboard(
+                            entries, award, season, season_totals.DEPTH[award])]
+            from_archive = places(archive_seasons[season])
+            from_export = places(export_seasons[season])
+            rows.append(dict(season=season, statistic=award,
+                             players_disagreeing=by_year.get(season, 0),
+                             archive_players=sum(1 for row in archive if row["season"] == season),
+                             board_agrees=from_archive == from_export,
+                             archive_board="; ".join(name for _, name in from_archive),
+                             export_board="; ".join(name for _, name in from_export)))
+    return rows
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     identities = parser.add_mutually_exclusive_group(required=True)
@@ -430,10 +513,24 @@ def main(argv=None):
     parser.add_argument("--mvp-ballots", type=Path, help="Directory of season-ending-year HTML files")
     parser.add_argument("--reviewed-aliases", type=Path, help="Reviewed name and season to NBA ID CSV")
     parser.add_argument("--nba-guide", type=Path, help="Official NBA Guide extracted with pdftotext -layout")
+    parser.add_argument("--season-totals", type=Path,
+                        help="Pinned player season totals CSV; ranks are computed from it "
+                             "instead of read off the NBA Guide's printed tables")
+    parser.add_argument("--season-totals-from-export", type=Path,
+                        help="People export whose seasons continue the totals archive")
+    parser.add_argument("--published-champions", type=Path,
+                        help="Reviewed NBA Guide champions the computed ones are checked against")
     parser.add_argument("--through", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--research-db", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.season_totals and args.nba_guide:
+        parser.error("Choose one statistical source: computed totals or the printed Guide")
+    for dependent, required in (("season_totals_from_export", "season_totals"),
+                                ("published_champions", "season_totals")):
+        if getattr(args, dependent) and not getattr(args, required):
+            parser.error(f"--{dependent.replace('_', '-')} needs --{required.replace('_', '-')}")
+    totals = season_totals_input(args) if args.season_totals else None
     people = read_export(args.people_export) if args.people_export else read_archive(args.archive_db)
     with open_ledger(args.research_db) as ledger:
         result = run(people, args.awards.read_bytes(), args.through, {
@@ -447,7 +544,8 @@ def main(argv=None):
             nba_all_defense=args.nba_all_defense.read_bytes() if args.nba_all_defense else None,
             ballot_dir=args.mvp_ballots,
             alias_rows=args.reviewed_aliases.read_bytes() if args.reviewed_aliases else None,
-            guide_text=args.nba_guide.read_bytes() if args.nba_guide else None)
+            guide_text=args.nba_guide.read_bytes() if args.nba_guide else None,
+            totals=totals)
     print(json.dumps({key: result[key] for key in
                       ("canonical_profiles", "award_rows", "resolved_rows", "unresolved_rows",
                        "recipients", "research_gm")}, indent=2))

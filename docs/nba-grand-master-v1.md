@@ -32,11 +32,34 @@ The full per-player CSV and pathway JSONL are generated locally. The repository 
 
 The [historical follow-up](../reports/nba_titles/historical/README.md) adds NBA roster IDs, official NBA award articles and available MVP ballots.
 
+## Statistical norms from season totals
+
+Scoring Crown and Architect are the only norms that read a statistic, and
+they now read it from player season totals rather than from the Guide's
+printed tables. `src/nba/titles/season_totals.py` ranks the seasons;
+`--season-totals` on the backtest selects it, and it cannot be combined
+with `--nba-guide`. Seasons through 2021-22 come from a pinned archive
+committed with its provenance at `data/nba/gm/player_season_totals.csv`,
+and 2022-23 onward from Elocast's own committed people export.
+
+The era rule is measured, not assumed: a total before 1969-70, an average
+from 1969-70 with the league's 70-games-or-1,400-points minimum scaled to
+a shortened schedule. On that rule the totals return every one of the 160
+champions the Guide published, which is what `--published-champions`
+checks. All 160 seasons now resolve, against 146 from the printed tables,
+and Architect rises from 13 recipients to 15. The three-norm field is
+unchanged at 17. The run, the two-source overlap and the one published
+figure the totals contradict are in
+[reports/nba_titles/statistics](../reports/nba_titles/statistics/README.md).
+
+Ascendancy, Standard, Conqueror and Complete Player read rankings rather
+than totals and are untouched by this.
+
 ## EAN and remaining data work
 
 [PR #215](https://github.com/ak038819-sudo/College-Football-Coefficient/pull/215) is an open draft on `research/ean-v03-scoring` at `c0f94c3fdbeee3fc25187bb12136f6439412dab9`. Its EAN evaluator already checks the score and component gates. It assumes validated inputs and rounds the returned EAS after applying the gates. Its career result favors the highest qualifying score. When that branch is ready, reuse the evaluator and retain separate evidence for the first qualifying season. All 11 scorer tests passed against that draft in isolation. The [measured EAN input audit](../reports/nba_titles/ean/README.md) tests participation and game-level consistency in eight seasons while rarity and earlier historical coverage remain unresolved. [Conqueror is flagged for calibration review](../reports/nba_titles/conqueror/README.md#calibration-status).
 
-The historical follow-up begins the official awards cross-check and player crosswalk. The remaining award work is to resolve aliases and add the missing season-level ballots, then rerun and review the recipient evidence. The [historical ingestion documentation](nba-historical-ingestion.md) records team-game data back to 1946–47. The committed extract contains 37,214 team-game records across 54 distinct seasons and has no rows for 1960–61. Its columns contain team IDs, scores and game metadata. Statistical norm work still requires player season totals, official scoring and assists titles, and era-specific qualification rules. Impact norms require validated league-wide rankings and player-game inputs, including a check of Conqueror playoff-length and elite-performance defaults.
+The historical follow-up begins the official awards cross-check and player crosswalk. The remaining award work is to resolve aliases and add the missing season-level ballots, then rerun and review the recipient evidence. The [historical ingestion documentation](nba-historical-ingestion.md) records team-game data back to 1946–47. The committed extract contains 37,214 team-game records across 54 distinct seasons and has no rows for 1960–61. Its columns contain team IDs, scores and game metadata. Player season totals, the official scoring and assists titles and the era-specific qualification rules are now committed and measured; see the statistical norms section above. Impact norms require validated league-wide rankings and player-game inputs, including a check of Conqueror playoff-length and elite-performance defaults.
 
 ## Owner review
 
