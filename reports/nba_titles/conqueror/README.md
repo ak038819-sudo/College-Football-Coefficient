@@ -30,3 +30,7 @@ Replay the [season-total reconciliation](../reconciled/README.md) with the curre
 - [Previously blocked playoff runs](recent_campaigns.csv)
 - [Sensitivity results](sensitivity.csv)
 - [Run summary and source fingerprints](impact_summary.json)
+
+## Calibration status
+
+**Flagged for owner review.** The highest baseline run was 50% against the approved 86.5% requirement. The [sensitivity report](sensitivity.csv) records zero passes under the additional tested game thresholds and run lengths. Conqueror remains unresolved for certification pending calibration review.

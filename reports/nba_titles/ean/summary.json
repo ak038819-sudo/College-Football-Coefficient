@@ -1,0 +1,69 @@
+{
+  "elite_game_percentile": 90,
+  "measured_seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "player_seasons": 1131,
+  "player_seasons_by_year": {
+    "2019": 144,
+    "2020": 154,
+    "2021": 131,
+    "2022": 139,
+    "2023": 147,
+    "2024": 147,
+    "2025": 144,
+    "2026": 125
+  },
+  "possible_with_perfect_rarity": 0,
+  "max_sustained_upper": 77.073171,
+  "max_score_ceiling": 96.560976,
+  "rarity_tail_probability": 0.00015848931924611142,
+  "iid_zero_exceedance_sample_floor_95": 18901,
+  "source_sha256": {
+    "2019": {
+      "games": "d01b969a0628bee6d8843fc81bdfc23c1370b9cdd16d189b6458a7f07e968301",
+      "grades": "07699fce501306667f5c6714201578bcd3c5566fa8cff7b2acd7de81e4f02fb0"
+    },
+    "2020": {
+      "games": "96b6f42ef5780f189778b3936ae2cd615eebc66212ede9045ae1bc6edefadba0",
+      "grades": "85b21338ed08e6ba9a705ab2b627964fe4a254024bed38097f6ed93e5914c5dd"
+    },
+    "2021": {
+      "games": "65021098ddffa9bea2913b9e6dacfddae0cf4dbadf26eb2639bdb5f68b490382",
+      "grades": "c4f81f08741068469e094c3b8315ec842b34924f2c7c97b535d814bf1c0a791a"
+    },
+    "2022": {
+      "games": "f8a86c2669c69c9cf52a829c269bd98901ddc9329163f4718ac10e0e34e92258",
+      "grades": "d09ada9943d56c7c8f4fe6a845f07fbf147291fc8f5857105da478ca53ea7787"
+    },
+    "2023": {
+      "games": "4bce16eac5995856c06fdddfd73b170a42ee2bcd115cf1fb1feb0369f061133c",
+      "grades": "56bee34862c6fd04faf716a9b850d7caa67201752ced3fdf5ee6933a7fbbfab6",
+      "logs": "5f378f06b35f36bf2aa928d2fb77c4d14ed87a4f43161f43b4e4de30c601638e"
+    },
+    "2024": {
+      "games": "10f16dd89c5edd5ea38c3c8aa0eaba36fa719e61be3621bed6133a60f705a241",
+      "grades": "dd0360e4cabecef267a66296283c982691811847a92ed4fa382d2ecaa61bf17d",
+      "logs": "73ad4a13099b63e3ba4d3bc3d8b2da0b400aea556b265af5004fc1a17452e851"
+    },
+    "2025": {
+      "games": "55733084f7edc4a8229c0799efde0fa6735a0e9468f80c6082cb832a86107e76",
+      "grades": "8292e3b67cb9f46b6a8ea64d177aea0379be28b5cb48febe967905055ce4ee32",
+      "logs": "e974d0e94025b1bbb00af90441f943938230122304c9677c850dc134cff1d3bb"
+    },
+    "2026": {
+      "games": "6d0fff15e167bb8aee7b2eb25cc77ed4fdd39f4daa58d95e7b23f9e55ab180e9",
+      "grades": "aa97943404d82f4d5817dda638f114691edededa08d173faa5447efc95b5f82b",
+      "logs": "df9cd24ad752c306a08ef2dbd7bd9160335db507b96efa9ce1650d951392f801"
+    }
+  },
+  "ranked_input_sha256": "ff70f2667c8e5eaa2cad6ec26ff35969cfabe782c0de5234ba9a812fac152cd0",
+  "crosswalk_sha256": "2793e8a48c82007432a140bfe642f11c9c01c2d4b71ea78afc4f9f6852048efb"
+}
