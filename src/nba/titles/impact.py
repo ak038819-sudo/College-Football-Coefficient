@@ -124,17 +124,45 @@ def campaign_status(guaranteed, possible, required):
     return "insufficient_data"
 
 
+# The regular-season games ESPN's own archive carries, season by season.
+# A PARTIAL SCHEDULE IS NOT A SEASON: a league-wide ranking taken from
+# half a season's grades ranks nobody, and the symptom would be a board
+# rather than an error. These are the ARCHIVE's counts and not the
+# league's -- it carries 1,059 for 2019-20, where the league played
+# 1,059 of a scheduled 1,230 before the season was cut short -- so they
+# belong to the Parquet source and are not a fact about the NBA.
+ESPN_FULL_SCHEDULE = {2019: 1230, 2020: 1059, 2021: 1080, 2022: 1230,
+                      2023: 1230, 2024: 1230, 2025: 1230, 2026: 1230}
+ESPN_CLUBS = 30
+
+
 def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), minutes=24,
-                 elite_percentile=90, playoff_minimum=10, official_logs=None):
+                 elite_percentile=90, playoff_minimum=10, official_logs=None,
+                 expected=None):
+    """One season's ranking and playoff runs.
+
+    `expected` is `(regular games, clubs)` and overrides the archive's own
+    table above. The DATABASE source passes the season's own counts,
+    measured from the `game` table in the same run, because the league had
+    29 clubs until 2004-05 and played 990 games in the 2011-12 lockout --
+    numbers a table written down in code would have to be right about, and
+    which the archive it was written for does not reach anyway. Left out,
+    the Parquet path behaves exactly as it did, so every committed result
+    is still reproducible.
+    """
     games, rows, rejected, repaired = inspect_games(schedule, grades)
     regular = [game for game, row in games.items() if row["game_type"] == "regular_season"]
     playoffs = [game for game, row in games.items() if row["game_type"] == "playoffs"]
     teams = Counter(team for game in regular for team in
                     (games[game]["away_team_id"], games[game]["home_team_id"]))
-    known_full = {2019: 1230, 2020: 1059, 2021: 1080, 2022: 1230,
-                  2023: 1230, 2024: 1230, 2025: 1230, 2026: 1230}
-    if len(regular) != known_full.get(season) or len(teams) != 30:
-        raise ValueError(f"{season} is not a full NBA pilot schedule")
+    want_games, want_clubs = (expected if expected is not None
+                              else (ESPN_FULL_SCHEDULE.get(season),
+                                    ESPN_CLUBS))
+    if len(regular) != want_games or len(teams) != want_clubs:
+        raise ValueError(
+            f"{season} is not a full NBA pilot schedule: {len(regular)} "
+            f"graded regular games of {want_games} and {len(teams)} clubs "
+            f"of {want_clubs}")
     appearance_rows = defaultdict(list)
     for game in regular:
         for row in rows[game]:

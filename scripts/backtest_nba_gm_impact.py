@@ -8,8 +8,8 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 
-from src.nba import net_points
-from src.nba.titles import impact
+from src.nba import net_points, store
+from src.nba.titles import impact, impact_source
 
 
 def write_csv(path, rows):
@@ -30,8 +30,33 @@ def fingerprint(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
-    identities = {row["nba_id"]: row for row in read_csv(crosswalk)}
+def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
+          database=None):
+    """Run the trials over `seasons`, from saved Parquet or from the database.
+
+    `database` is the wider sample and the reason this argument exists:
+    ESPN's archive begins in 2018-19, and our own table carries an
+    ESTIMATED grade for every appearance back to 2001-02 in the same unit.
+    Eight seasons cannot calibrate Conqueror or EAN; twenty-four can. The
+    measurement is identical either way -- `impact.season_trial` is handed
+    the same row shapes -- and the TIER each season stands on is recorded
+    beside every result, because a cutoff fitted on estimated grades is a
+    cutoff fitted on estimated grades.
+
+    The reconciliation pass is Parquet-only. It compares the archive
+    against the NBA's own logs, which is a check on the SOURCE and has
+    nothing to answer when the source is our own table.
+    """
+    ambiguous = []
+    if crosswalk is not None:
+        identities = {row["nba_id"]: row for row in read_csv(crosswalk)}
+    else:
+        # TAKEN FROM THE GRADES. See impact_source.crosswalk: the CSV the
+        # Parquet path needs is not in the repository, and it is the only
+        # reason the committed impact results cannot be reproduced from a
+        # checkout.
+        resolved, ambiguous = impact_source.crosswalk(database)
+        identities = {row["nba_id"]: row for row in resolved}
     existing = defaultdict(set)
     for row in read_csv(baseline):
         existing[row["person_key"]].add(row["norm"])
@@ -46,17 +71,33 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
         ("playoff_minimum_8", Fraction(7, 10), 24, 90, 8),
     )
     by_scenario = defaultdict(list)
+    evidence_by_season = {}
     for season in seasons:
-        paths = {kind: source / f"{season}-{kind}.parquet" for kind in ("games", "grades")}
-        manifests[season] = {
-            kind: dict(url=net_points.asset_url(kind, season), sha256=fingerprint(path))
-            for kind, path in paths.items()
-        }
-        schedule, grades = (net_points.read(paths[kind]) for kind in ("games", "grades"))
-        if any(row["season"] != season for row in [*schedule, *grades]):
-            raise ValueError(f"Unexpected source season in {season}")
+        if database is not None:
+            inputs = impact_source.season_inputs(database, season)
+            if inputs is None:
+                raise ValueError(f"No stored grade for season {season}")
+            schedule, grades, tier = inputs
+            evidence_by_season[season] = tier
+            # MEASURED IN THIS RUN, not a constant: see
+            # impact_source.expected.
+            wanted = impact_source.expected(database, season)
+            manifests[season] = {"database": dict(table="player_net_points",
+                                                  evidence=tier,
+                                                  games=len(schedule),
+                                                  grades=len(grades))}
+        else:
+            paths = {kind: source / f"{season}-{kind}.parquet" for kind in ("games", "grades")}
+            manifests[season] = {
+                kind: dict(url=net_points.asset_url(kind, season), sha256=fingerprint(path))
+                for kind, path in paths.items()
+            }
+            schedule, grades = (net_points.read(paths[kind]) for kind in ("games", "grades"))
+            if any(row["season"] != season for row in [*schedule, *grades]):
+                raise ValueError(f"Unexpected source season in {season}")
+            wanted = None
         alternate = None
-        if reconciliation:
+        if reconciliation and database is None:
             paths = {kind: reconciliation / f"{season}-{kind}.parquet" for kind in ("nba-logs", "totals")}
             if all(path.is_file() for path in paths.values()):
                 manifests[season].update({
@@ -72,6 +113,7 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
                 season, schedule, grades, participation=participation, minutes=minutes,
                 elite_percentile=percentile, playoff_minimum=length,
                 official_logs=alternate[0] if alternate else None,
+                expected=wanted,
             )
             if alternate and label in {"baseline", "lower_eligibility", "higher_eligibility"}:
                 recovered, audit = impact.season_totals_trial(
@@ -94,7 +136,10 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
             by_scenario[label].extend(ranked)
             decided = [row for row in runs if row["status"] != "insufficient_data"]
             best = max(runs, key=lambda row: Fraction(row["possible_elite_games"], row["team_games"]), default=None)
-            sensitivity.append(dict(season=season, scenario=label, eligible_players=len(ranked),
+            report["evidence"] = evidence_by_season.get(season)
+            sensitivity.append(dict(season=season, scenario=label,
+                                    evidence=evidence_by_season.get(season),
+                                    eligible_players=len(ranked),
                                     elite_playoff_cutoff=report.get("elite_grade_cutoff"),
                                     elite_playoff_lower=report.get("elite_grade_lower"),
                                     elite_playoff_upper=report.get("elite_grade_upper"),
@@ -172,7 +217,17 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
         if any(tally.values()):
             leaders.append(dict(nba_id=nba_id, player=identities.get(nba_id, {}).get("player"), **tally))
     leaders.sort(key=lambda row: (-row["first"], -row["top_three"], -row["top_ten"], row["nba_id"]))
-    summary = dict(model=impact.MODEL, source_files=manifests, crosswalk_sha256=fingerprint(crosswalk),
+    summary = dict(model=impact.MODEL,
+                   source="database" if database is not None else "parquet",
+                   evidence_by_season={str(year): tier for year, tier
+                                       in sorted(evidence_by_season.items())},
+                   source_files=manifests,
+                   crosswalk_sha256=(fingerprint(crosswalk)
+                                     if crosswalk is not None else None),
+                   crosswalk_source=("file" if crosswalk is not None
+                                     else "player_net_points"),
+                   crosswalk_people=len(identities),
+                   crosswalk_ambiguous=ambiguous,
                    baseline_sha256=fingerprint(baseline),
                    evaluated_seasons=[row["season"] for row in coverage if row["rank_status"] in {"evaluated", "reconciled_season_totals"}],
                    ranked_player_seasons=len(rankings),
@@ -194,15 +249,37 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", required=True, type=Path, help="Saved ESPN grades and NBA game Parquets")
+    parser.add_argument("--source", type=Path, help="Saved ESPN grades and NBA game Parquets")
+    parser.add_argument("--db", type=Path, help="Read the grades from this database "
+                        "instead, which reaches 2001-02 on estimated grades")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--reconciliation", type=Path, help="Saved NBA logs and ESPN season totals")
-    parser.add_argument("--crosswalk", required=True, type=Path)
+    parser.add_argument("--crosswalk", type=Path,
+                        help="NBA id to person_key. Not needed with --db, "
+                             "which reads the join out of the grades.")
     parser.add_argument("--baseline", required=True, type=Path)
-    parser.add_argument("--seasons", nargs="+", type=int, default=list(range(2019, 2027)))
+    parser.add_argument("--seasons", nargs="+", type=int, default=None)
     args = parser.parse_args(argv)
-    summary = pilot(args.source, args.output, args.crosswalk, args.baseline,
-                    sorted(set(args.seasons)), args.reconciliation)
+    if (args.source is None) == (args.db is None):
+        parser.error("give exactly one of --source and --db")
+    if args.source is not None and args.crosswalk is None:
+        parser.error("--crosswalk is required with --source")
+    database = store.connect(args.db) if args.db else None
+    try:
+        seasons = args.seasons
+        if seasons is None:
+            # EVERY SEASON THE SOURCE HAS, not a hardcoded range: the
+            # Parquet archive begins in 2018-19 and the database reaches
+            # 2001-02, and a default that named one of them would silently
+            # measure eight seasons out of twenty-four.
+            seasons = (impact_source.seasons(database) if database
+                       else list(range(2019, 2027)))
+        summary = pilot(args.source, args.output, args.crosswalk, args.baseline,
+                        sorted(set(seasons)), args.reconciliation,
+                        database=database)
+    finally:
+        if database is not None:
+            database.close()
     print(json.dumps({key: value for key, value in summary.items() if key != "source_files"}, indent=2))
 
 

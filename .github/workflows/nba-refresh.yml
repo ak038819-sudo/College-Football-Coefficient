@@ -128,6 +128,14 @@ on:
           committed by hand. OFF by default."
         type: boolean
         default: false
+      gm_impact:
+        description: "Run the Grand Master impact trials over EVERY stored
+          season instead of the eight ESPN measured, and print the
+          Conqueror and EAN cutoffs. Research only: NOTHING is written to
+          the archive or committed, and no certification is issued. OFF by
+          default."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -402,6 +410,42 @@ jobs:
           # drop a layer the published one carries.
           set -o pipefail
           python -m src.nba.player_elo | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure the Grand Master impact trials over every season
+        if: ${{ inputs.gm_impact }}
+        run: |
+          # WHY THIS RUNS HERE AT ALL. Every Conqueror and EAN measurement
+          # in reports/nba_titles/ stands on the eight seasons ESPN's
+          # Parquet archive carries, and BOTH RULES ARE FLAGGED for
+          # recalibration because eight seasons cannot settle a
+          # career-defining threshold. Our own `player_net_points` holds an
+          # estimated grade for every appearance back to 2001-02, in the
+          # same unit, and the pilot could not see it because it read the
+          # archive rather than the table. Reading the table makes it
+          # twenty-four seasons, and it covers the Shaq, Duncan, Kobe and
+          # early LeBron postseasons -- which is where a rule about
+          # postseason dominance should be calibrated.
+          #
+          # It writes nothing and certifies nothing. The results go into
+          # the log and a person reads them; `src/nba/titles/` keeps every
+          # certification gate disabled regardless.
+          #
+          # AFTER the replay, so the rating the report quotes is the one
+          # the run built. The database is the only input: the crosswalk
+          # comes out of the grades themselves, which is what makes this
+          # reproducible from the archive and the earlier runs were not.
+          set -o pipefail
+          python -m scripts.backtest_nba_gm_impact \
+            --db db/nba.db \
+            --baseline reports/nba_titles/norm_recipients.csv \
+            --output "${RUNNER_TEMP}/gm-impact" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### Conqueror and EAN cutoffs, every stored season'
+            echo '```'
+            cat "${RUNNER_TEMP}/gm-impact/sensitivity.csv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Replay the archive with the committed model
         run: |
