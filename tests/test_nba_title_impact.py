@@ -78,6 +78,44 @@ def test_season_totals_require_every_eligible_player_and_exclude_postseason():
     assert audit["unresolved_nba_ids"] == "1"
 
 
+def test_a_player_the_game_logs_omit_entirely_leaves_the_season_unresolved():
+    """Both clubs still played every game, so only the totals can see him."""
+    from src.nba.titles.impact import season_totals_trial
+
+    schedule, logs = [], []
+    for slot in range(0, 30, 2):
+        game, home, away = str(slot), str(slot), str(slot + 1)
+        schedule.append(dict(game_id=game, game_type="regular_season",
+                             home_team_id=home, away_team_id=away))
+        for team in (home, away):
+            # Two players a club, so that dropping one leaves the club --
+            # and therefore the game-log coverage check -- untouched.
+            logs.append(dict(game_id=game, player_id=team, team_id=team,
+                             min=30 if team in {"0", "1"} else 8))
+            logs.append(dict(game_id=game, player_id=f"{team}b", team_id=team, min=8))
+    row = dict(season_type="regular_season", gp=1, min=29.5, o_net_pts=7, d_net_pts=2,
+               o_team_poss=60, d_team_poss=60)
+    totals = [dict(row, player_id="0"), dict(row, player_id="1", o_net_pts=8)]
+    args = dict(participation=Fraction(7, 10), minutes=24)
+    ranked, audit = season_totals_trial(2026, schedule, logs, totals, **args)
+    assert [player["nba_id"] for player in ranked] == ["1", "0"]
+    assert audit["players_absent_from_game_logs"] == 0
+
+    # The best player's appearances vanish while his season total stays.
+    # Ranking the rest would publish a field one place too high.
+    thinner = [entry for entry in logs if entry["player_id"] != "1"]
+    ranked, audit = season_totals_trial(2026, schedule, thinner, totals, **args)
+    assert ranked == []
+    assert audit["players_absent_from_game_logs"] == 1
+    assert audit["unresolved_nba_ids"] == "1"
+
+    # A total too thin to have been eligible is an absence, not a gap.
+    totals[1]["gp"] = 0
+    ranked, audit = season_totals_trial(2026, schedule, thinner, totals, **args)
+    assert [player["nba_id"] for player in ranked] == ["0"]
+    assert audit["players_absent_from_game_logs"] == 0
+
+
 def test_percentile_bounds_cover_all_possible_missing_appearances():
     from itertools import product
     from math import ceil

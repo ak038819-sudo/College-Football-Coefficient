@@ -302,10 +302,32 @@ def season_totals_trial(season, schedule, logs, totals, *, participation, minute
         eligible[key] = (offense + defense, offense, defense, len(games), duration)
         if total["min"] is not None:
             differences.append(abs(total["min"] - duration / 60))
+    # A player the game logs omit ENTIRELY never reaches `appearances`, so
+    # none of the checks above can see him: both his clubs still played
+    # every scheduled game, and the totals are only read for players the
+    # logs already named. His own season total can see him, and a missing
+    # competitor moves everyone below him up a place -- which is the whole
+    # quantity these rankings are read for. So a regular-season total that
+    # would clear the eligibility bar with no appearance behind it leaves
+    # the season unresolved rather than ranked. The bar is taken against
+    # the SHORTEST team schedule, because the totals do not say whose club
+    # he played for, and the inclusive reading is the safe one here.
+    shortest = min(team_games.values())
+    omitted = []
+    for key, total in sorted(aggregate.items()):
+        if key in appearances or total["gp"] is None or total["gp"] < 1:
+            continue
+        if total["gp"] < participation * shortest:
+            continue
+        if total["min"] is not None and total["min"] < minutes * total["gp"]:
+            continue
+        omitted.append(key)
+    unresolved.extend(omitted)
     if not eligible and not unresolved:
         raise ValueError(f"{season}: no players eligible for a season-total ranking")
     audit = dict(source="espn_season_totals_nba_game_logs", eligible_players=len(eligible) + len(unresolved),
                  unresolved_eligible_players=len(unresolved), unresolved_nba_ids=";".join(unresolved),
+                 players_absent_from_game_logs=len(omitted),
                  largest_minutes_difference=round(max(differences), 3) if differences else None)
     if unresolved:
         return [], audit
