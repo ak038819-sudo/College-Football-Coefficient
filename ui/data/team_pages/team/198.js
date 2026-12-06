@@ -1,0 +1,1 @@
+(window.__TEAM_PAGES_TEAM__=window.__TEAM_PAGES_TEAM__||{})["198"]={"games":[],"elo":[],"team_seasons":[],"non_fbs":[[401544077,2023,"2023-09-02",1,198,"Lyon",12,18,0,1,0,0,null],[401908771,2026,"2026-09-05",1,198,"Mount Mercy",16,13,1,0,0,0,null]],"team_id":198,"non_fbs_records":{"198|2023":[0,1,0],"198|2026":[1,0,0]}};

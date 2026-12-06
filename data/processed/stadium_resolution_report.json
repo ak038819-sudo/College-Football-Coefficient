@@ -7,9 +7,9 @@
   "catalog_ambiguous": 2,
   "games_backfilled": 771,
   "scheduled_backfilled": 4,
-  "games_unresolved": 30079,
+  "games_unresolved": 30804,
   "scheduled_unresolved": 0,
-  "explicitly_neutral": 1660,
+  "explicitly_neutral": 1662,
   "ambiguous": [],
   "unresolved_examples": [
     {
@@ -20,7 +20,19 @@
     },
     {
       "table": "games",
+      "game_id": 49661,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
       "game_id": 49662,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49665,
       "source_venue": null,
       "source_venue_id": null
     },
@@ -62,6 +74,12 @@
     },
     {
       "table": "games",
+      "game_id": 49676,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
       "game_id": 49677,
       "source_venue": null,
       "source_venue_id": null
@@ -69,6 +87,18 @@
     {
       "table": "games",
       "game_id": 49679,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49681,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49682,
       "source_venue": null,
       "source_venue_id": null
     },
@@ -92,7 +122,43 @@
     },
     {
       "table": "games",
+      "game_id": 49686,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49687,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49688,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
       "game_id": 49689,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49690,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49691,
+      "source_venue": null,
+      "source_venue_id": null
+    },
+    {
+      "table": "games",
+      "game_id": 49693,
       "source_venue": null,
       "source_venue_id": null
     },
@@ -123,72 +189,6 @@
     {
       "table": "games",
       "game_id": 49698,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49699,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49701,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49705,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49708,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49709,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49711,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49713,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49715,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49718,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49719,
-      "source_venue": null,
-      "source_venue_id": null
-    },
-    {
-      "table": "games",
-      "game_id": 49720,
       "source_venue": null,
       "source_venue_id": null
     }

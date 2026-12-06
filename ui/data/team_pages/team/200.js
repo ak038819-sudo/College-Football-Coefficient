@@ -1,0 +1,1 @@
+(window.__TEAM_PAGES_TEAM__=window.__TEAM_PAGES_TEAM__||{})["200"]={"games":[],"elo":[],"team_seasons":[],"non_fbs":[[401777232,2025,"2025-10-25",9,200,"Roanoke College",35,10,1,0,0,0,null],[401909007,2026,"2026-10-10",6,200,"Roanoke College",39,33,0,0,0,0,null]],"team_id":200,"non_fbs_records":{"200|2025":[1,0,0],"200|2026":[1,0,0]}};
