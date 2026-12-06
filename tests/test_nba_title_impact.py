@@ -48,3 +48,31 @@ def test_impact_paths_require_distinct_seasons_and_same_year_two_way_ranks():
     results = {(code, path): season for code, path, season, _ in qualifying_impact_paths(rows)}
     assert results["ASC", "consecutive_top_three"] == 2023
     assert results["CMP", "simultaneous_top_ten"] == 2023
+
+
+def test_season_totals_require_every_eligible_player_and_exclude_postseason():
+    from src.nba.titles.impact import season_totals_trial
+
+    schedule, logs = [], []
+    for slot in range(0, 30, 2):
+        game, home, away = str(slot), str(slot), str(slot + 1)
+        schedule.append(dict(game_id=game, game_type="regular_season",
+                             home_team_id=home, away_team_id=away))
+        logs.extend(dict(game_id=game, player_id=team, team_id=team,
+                         min=30 if team in {"0", "1"} else 8)
+                    for team in (home, away))
+    logs.append(dict(game_id="playoff", player_id="0", team_id="0", min=40))
+    row = dict(season_type="regular_season", gp=1, min=29.5, o_net_pts=7, d_net_pts=2,
+               o_team_poss=60, d_team_poss=60)
+    totals = [dict(row, player_id="0"), dict(row, player_id="1", o_net_pts=8),
+              dict(row, player_id="0", season_type="playoffs")]
+    args = dict(participation=Fraction(7, 10), minutes=24)
+    ranked, audit = season_totals_trial(2026, schedule, logs, totals, **args)
+    assert [player["nba_id"] for player in ranked] == ["1", "0"]
+    assert ranked[0]["games"] == 1
+    assert ranked[0]["minutes"] == 30
+    assert audit["largest_minutes_difference"] == 0.5
+    totals[1]["gp"] = 2
+    ranks, audit = season_totals_trial(2026, schedule, logs, totals, **args)
+    assert not ranks
+    assert audit["unresolved_nba_ids"] == "1"

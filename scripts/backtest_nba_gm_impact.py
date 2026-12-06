@@ -30,13 +30,14 @@ def fingerprint(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def pilot(source, output, crosswalk, baseline, seasons):
+def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None):
     identities = {row["nba_id"]: row for row in read_csv(crosswalk)}
     existing = defaultdict(set)
     for row in read_csv(baseline):
         existing[row["person_key"]].add(row["norm"])
     manifests = {}
     rankings, campaigns, coverage, reviews, sensitivity = [], [], [], [], []
+    reconciled, comparison, game_differences = [], [], []
     scenarios = (
         ("baseline", Fraction(7, 10), 24, 90, 10),
         ("lower_eligibility", Fraction(65, 100), 20, 90, 10),
@@ -54,11 +55,41 @@ def pilot(source, output, crosswalk, baseline, seasons):
         schedule, grades = (net_points.read(paths[kind]) for kind in ("games", "grades"))
         if any(row["season"] != season for row in [*schedule, *grades]):
             raise ValueError(f"Unexpected source season in {season}")
+        alternate = None
+        if reconciliation:
+            paths = {kind: reconciliation / f"{season}-{kind}.parquet" for kind in ("nba-logs", "totals")}
+            if all(path.is_file() for path in paths.values()):
+                manifests[season].update({
+                    "nba-logs": dict(url=f"{net_points.ARCHIVE_ROOT}/nba/stats/player_game_logs/season={season}/data.parquet",
+                                     sha256=fingerprint(paths["nba-logs"])),
+                    "totals": dict(url=net_points.asset_url("season_totals", season), sha256=fingerprint(paths["totals"])),
+                })
+                alternate = tuple(net_points.read(paths[kind]) for kind in ("nba-logs", "totals"))
+                if any(row["season"] != season for parts in alternate for row in parts):
+                    raise ValueError(f"Unexpected reconciliation source season in {season}")
         for label, participation, minutes, percentile, length in scenarios:
             ranked, runs, report, review = impact.season_trial(
                 season, schedule, grades, participation=participation, minutes=minutes,
                 elite_percentile=percentile, playoff_minimum=length,
             )
+            if alternate and label in {"baseline", "lower_eligibility", "higher_eligibility"}:
+                recovered, audit = impact.season_totals_trial(
+                    season, schedule, *alternate, participation=participation, minutes=minutes,
+                )
+                reconciled.append(dict(season=season, scenario=label, **audit))
+                if ranked and recovered:
+                    for field, cutoff in (("overall_rank", 1), ("overall_rank", 3), ("overall_rank", 10),
+                                          ("offense_rank", 10), ("defense_rank", 5), ("defense_rank", 10)):
+                        published = {r["nba_id"] for r in ranked if r[field] <= cutoff}
+                        independent = {r["nba_id"] for r in recovered if r[field] <= cutoff}
+                        comparison.append(dict(season=season, scenario=label, dimension=field, cutoff=cutoff,
+                                               regular_game_count=len(published),
+                                               totals_count=len(independent),
+                                               shared_count=len(published & independent)))
+                if not ranked and recovered:
+                    ranked = recovered
+                    report["rank_status"] = "reconciled_season_totals"
+                    report["eligible_players"] = len(ranked)
             by_scenario[label].extend(ranked)
             decided = [row for row in runs if row["status"] != "insufficient_data"]
             best = max(decided, key=lambda row: Fraction(row["elite_games"], row["team_games"]), default=None)
@@ -75,6 +106,23 @@ def pilot(source, output, crosswalk, baseline, seasons):
                 campaigns.extend(runs)
                 coverage.append(report)
                 reviews.extend(review)
+                if alternate:
+                    bad_games = {row["game_id"] for row in review
+                                 if row["problem"] != "teams_from_grade_home_away"}
+                    nba_seconds = {
+                        (row["game_id"], row["player_id"]): round(row["min"] * 60)
+                        for row in alternate[0] if row["game_id"] in bad_games
+                        and row["min"] and row["min"] > 0
+                    }
+                    espn_seconds = {
+                        (row["game_id"], row["player_id"]): row["seconds_played"]
+                        for row in grades if row["game_id"] in bad_games and row["played"]
+                    }
+                    for key in sorted(nba_seconds.keys() | espn_seconds.keys()):
+                        nba, espn = nba_seconds.get(key), espn_seconds.get(key)
+                        if nba is None or espn is None or abs(nba - espn) > 3:
+                            game_differences.append(dict(season=season, game_id=key[0], nba_id=key[1],
+                                                         nba_seconds=nba, espn_seconds=espn))
     candidates = []
     for label, rows in by_scenario.items():
         by_player = defaultdict(list)
@@ -121,7 +169,7 @@ def pilot(source, output, crosswalk, baseline, seasons):
     leaders.sort(key=lambda row: (-row["first"], -row["top_three"], -row["top_ten"], row["nba_id"]))
     summary = dict(model=impact.MODEL, source_files=manifests, crosswalk_sha256=fingerprint(crosswalk),
                    baseline_sha256=fingerprint(baseline),
-                   evaluated_seasons=[row["season"] for row in coverage if row["rank_status"] == "evaluated"],
+                   evaluated_seasons=[row["season"] for row in coverage if row["rank_status"] in {"evaluated", "reconciled_season_totals"}],
                    ranked_player_seasons=len(rankings),
                    campaign_status=dict(sorted(Counter(row["status"] for row in campaigns).items())),
                    positive_impact_paths=dict(sorted(Counter(
@@ -132,7 +180,8 @@ def pilot(source, output, crosswalk, baseline, seasons):
     for name, rows in (("season_coverage", coverage), ("game_audit", reviews),
                        ("season_ranks", rankings), ("playoff_campaigns", campaigns),
                        ("sensitivity", sensitivity), ("positive_pathways", candidates),
-                       ("career_trial_counts", leaders)):
+                       ("career_trial_counts", leaders), ("season_totals_audit", reconciled),
+                       ("season_totals_control", comparison), ("game_grade_differences", game_differences)):
         write_csv(output / f"{name}.csv", rows)
     (output / "impact_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
@@ -142,12 +191,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path, help="Saved ESPN grades and NBA game Parquets")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--reconciliation", type=Path, help="Saved NBA logs and ESPN season totals")
     parser.add_argument("--crosswalk", required=True, type=Path)
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--seasons", nargs="+", type=int, default=list(range(2019, 2027)))
     args = parser.parse_args(argv)
     summary = pilot(args.source, args.output, args.crosswalk, args.baseline,
-                    sorted(set(args.seasons)))
+                    sorted(set(args.seasons)), args.reconciliation)
     print(json.dumps({key: value for key, value in summary.items() if key != "source_files"}, indent=2))
 
 

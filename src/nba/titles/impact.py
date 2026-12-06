@@ -202,3 +202,68 @@ def qualifying_impact_paths(rankings):
             outcomes.append(("ASC", "consecutive_top_three", start + 4, tuple(range(start, start + 5))))
             break
     return outcomes
+
+
+def season_totals_trial(season, schedule, logs, totals, *, participation, minutes):
+    """Rank official season totals after NBA game logs establish the complete cohort."""
+    scheduled = {row["game_id"]: row for row in schedule if row["game_type"] == "regular_season"}
+    sides, appearances = defaultdict(set), defaultdict(list)
+    seen = set()
+    for row in logs:
+        game, player = row["game_id"], row["player_id"]
+        if game not in scheduled or not row["min"] or row["min"] <= 0:
+            continue
+        if (game, player) in seen:
+            raise ValueError(f"{season}: duplicate official appearance {game}/{player}")
+        seen.add((game, player))
+        sides[game].add(row["team_id"])
+        appearances[player].append(row)
+    team_games = Counter()
+    for game, entry in scheduled.items():
+        expected = {entry["home_team_id"], entry["away_team_id"]}
+        observed = sides[game]
+        if len(observed) != 2 or not (expected - {None}) <= observed:
+            raise ValueError(f"{season}: unverified NBA game-log coverage for {game}")
+        team_games.update(observed)
+    if len(team_games) != 30:
+        raise ValueError(f"{season}: incomplete NBA team population")
+
+    aggregate = {}
+    for row in totals:
+        if row["season_type"] != "regular_season":
+            continue
+        key = row["player_id"]
+        if key in aggregate:
+            raise ValueError(f"{season}: duplicate regular-season total for {key}")
+        aggregate[key] = row
+    eligible, unresolved = {}, []
+    differences = []
+    for key, games in sorted(appearances.items()):
+        duration = sum(round(row["min"] * 60) for row in games)
+        denominator = max(team_games[row["team_id"]] for row in games)
+        if len(games) < participation * denominator or duration < minutes * 60 * len(games):
+            continue
+        total = aggregate.get(key)
+        if total is None or total["gp"] != len(games) or not usable(dict(total, played=True)):
+            unresolved.append(key)
+            continue
+        offense, defense = aggregate_games([total])
+        eligible[key] = (offense + defense, offense, defense, len(games), duration)
+        if total["min"] is not None:
+            differences.append(abs(total["min"] - duration / 60))
+    if not eligible and not unresolved:
+        raise ValueError(f"{season}: no players eligible for a season-total ranking")
+    audit = dict(source="espn_season_totals_nba_game_logs", eligible_players=len(eligible) + len(unresolved),
+                 unresolved_eligible_players=len(unresolved), unresolved_nba_ids=";".join(unresolved),
+                 largest_minutes_difference=round(max(differences), 3) if differences else None)
+    if unresolved:
+        return [], audit
+    ranks = [competitive_ranks({player: row[index] for player, row in eligible.items()})
+             for index in range(3)]
+    return [
+        dict(season=season, nba_id=player, overall_rank=ranks[0][player], offense_rank=ranks[1][player],
+             defense_rank=ranks[2][player], net_per_100=round(float(row[0]), 6),
+             offense_per_100=round(float(row[1]), 6), defense_per_100=round(float(row[2]), 6),
+             games=row[3], minutes=round(row[4] / 60, 2), source=audit["source"])
+        for player, row in sorted(eligible.items(), key=lambda item: (ranks[0][item[0]], item[0]))
+    ], audit
