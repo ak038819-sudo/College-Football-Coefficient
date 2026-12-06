@@ -1,0 +1,164 @@
+source,source_game_id,season,season_type,week,date,home_name_raw,away_name_raw,home_score,away_score,neutral_site,venue,home_conference,away_conference,home_classification,away_classification,home_eligibility,away_eligibility,rateable,payload_sha256
+cfbd,1150,1893,regular,1,1893-09-30,Amherst,Trinity (CT),14,14,0,,,,,,unknown,unknown,0,0cddf6b20effc133101dade594fa2ba02c7a999640cd14f348f54e3e4249e480
+cfbd,1151,1893,regular,1,1893-09-30,Syracuse,Cornell,0,50,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,58f76ba8dcd6458ec22e6aaca22dc3916de038558400f2274efb29c1a1024f23
+cfbd,1152,1893,regular,1,1893-09-30,Harvard,Dartmouth,16,0,0,,FBS Independents,Triangular Football League,fbs,fbs,major_college,major_college,1,1949fc99713a909ffb9dc08867e67616ef86efa19de2bc9085ce4bde7da84339
+cfbd,1153,1893,regular,1,1893-09-30,Illinois,Wabash,60,6,0,,FBS Independents,,fbs,,major_college,unknown,0,45e5d1d39492838404832afd469438fec4c84c49ac30eac0853b4f6da10604f9
+cfbd,1154,1893,regular,1,1893-09-30,Dickinson,Lehigh,0,52,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,37c2742a77fddbce10d79b5e52320406201abaa11b1a4bdb5bb5f6da11944fc5
+cfbd,1155,1893,regular,1,1893-09-30,Massachusetts,Mount Hermon,0,26,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,fd461128b771dae185a9dd0a72f4800210fa20ce6ebc150a036fd3b7110c029e
+cfbd,1156,1893,regular,1,1893-09-30,Pennsylvania,Franklin & Marshall,48,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5fdb7033d8f30b1889cb89ad90c14aa7ca3e86a0520d89e61a69fe201d2abc78
+cfbd,1157,1893,regular,1,1893-09-30,Princeton,Lafayette,20,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,f4ff843e8f4e41b09232654f3cd629d763caa46b31344c5f0f998a4cb3c0f6db
+cfbd,1158,1893,regular,1,1893-09-30,Army,Volunteer A.C.,4,6,0,,FBS Independents,,fbs,,major_college,unknown,0,072a441450f4af794bbbe33944ff84c21e812a3ea1825b0678202105419a7647
+cfbd,1159,1893,regular,1,1893-09-30,Wesleyan (CT),Tufts,16,14,0,,,,,,unknown,unknown,0,11641386ae150114a717247d3955f551f1f917b12af943a51187631e45ee8dc4
+cfbd,1160,1893,regular,1,1893-09-30,Williams,Troy Laureates,20,0,0,,,,,,unknown,unknown,0,bf17192c070642b9a8de4e3df0f951d32b4f3f2cdf5d8ee8aa20ed548b1fda3c
+cfbd,1161,1893,regular,2,1893-10-04,Boston A.C.,Amherst,26,0,0,,,,,,unknown,unknown,0,406baf57ad4016906c72d3b222dfe09d1b55a9dd7ad9f506500522932dbda011
+cfbd,1162,1893,regular,2,1893-10-04,Trinity (CT),Dartmouth,6,16,0,,,Triangular Football League,,fbs,unknown,major_college,0,24d6b12353364c1e3c3d1e421584bf5cc428c8f3bbc5f1e3e12c2e30b14d0159
+cfbd,1163,1893,regular,2,1893-10-04,Northwestern,Denver A.C.,0,8,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,3b91d821a07158f3e3ea375059d701d431a06a21e566b43fd198cbfc4e4472be
+cfbd,1164,1893,regular,2,1893-10-04,Harvard,Exeter,54,0,0,,FBS Independents,,fbs,,major_college,unknown,0,c6e938181a8ff2a0740e01cda4ec5b5e9f9f5a63a552689b54b8eb6c475b7d2e
+cfbd,1165,1893,regular,2,1893-10-04,Lafayette,Temperance A.C.,6,0,0,,FBS Independents,,fbs,,major_college,unknown,0,ec88203f3bd80bd0bf4189e2e89edabf8f03eb0d0126c516b3edee205abf9cc1
+cfbd,1166,1893,regular,2,1893-10-04,Boston College,MIT,0,6,0,,FBS Independents,,fbs,,major_college,unknown,0,74ab4dfd1c13ff354d26b111c418ca67dbe9ea184f03beed94b14c7de65bf7cd
+cfbd,1167,1893,regular,2,1893-10-04,Pennsylvania,Gettysburg,74,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5cb51514440d70898d94b2dedd1e5490b7ad01dae6a1af27874a45b0018a98f1
+cfbd,1168,1893,regular,2,1893-10-04,Mount Hermon,Williams,0,14,0,,,,,,unknown,unknown,0,9bb8583390e7cbe6ed55a2e19fc3791b8840cd971bde67bc4bbd51788af034a1
+cfbd,1169,1893,regular,2,1893-10-04,WPI,Massachusetts,16,0,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,e77d53ac44e63267b8cca39e68d0990074d903284a0854f133e7275fd5d4cf8d
+cfbd,1170,1893,regular,2,1893-10-04,Yale,Brown,18,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,5815e5d72ef578610f9eeb82aa5483c254936298d2756cf89883f5ede3ab9317
+cfbd,1171,1893,regular,2,1893-10-07,Army,Lafayette,36,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,afa934b1f4c2811be95a8f542780a6c87b6bd4f9a016bb2a404014c3f5ba7f7b
+cfbd,1172,1893,regular,2,1893-10-07,Tufts,Bowdoin,4,14,0,,,,,,unknown,unknown,0,ca0e413bfe6c71ccbee2abfbdd9c001848d419d7aa6845d50630d2e4df47b1a5
+cfbd,1173,1893,regular,2,1893-10-07,WPI,Brown,0,30,0,,,FBS Independents,,fbs,unknown,major_college,0,c8a6d1e24efdc57399870a4de1302e6e311b839957ced0fd05edf3dc1e409d0f
+cfbd,1174,1893,regular,2,1893-10-07,Cornell,Gettysburg,16,0,0,,FBS Independents,,fbs,,major_college,unknown,0,d575222a84b4054144caf6d539ab7c13a2d7cbf9cd563029e589ce64e2558776
+cfbd,1175,1893,regular,2,1893-10-07,Harvard,Amherst,32,0,0,,FBS Independents,,fbs,,major_college,unknown,0,bac3805d0ac306c3ee7b212bec0f9fcfd13f522770a6eae84c7bf63266ad7e03
+cfbd,1176,1893,regular,2,1893-10-07,DePauw,Illinois,4,14,0,,,FBS Independents,,fbs,unknown,major_college,0,5681aaef723c97841776f0c366e96bfeb0a1467084e72e32c519301c07000dd4
+cfbd,1177,1893,regular,2,1893-10-07,Michigan,Detroit A.C.,6,0,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,8e5beec3690e6228e82bbc1b80bb640de5f59b6a3c6a1fda03789f34c02ce3ad
+cfbd,1178,1893,regular,2,1893-10-07,Pennsylvania,Columbia A.C.,30,0,0,,FBS Independents,,fbs,,major_college,unknown,0,8324c9f970ffe5ab87a00df1fedddb3449966f36b80e4372edd6d0900a1b80e9
+cfbd,1179,1893,regular,2,1893-10-07,Lehigh,Princeton,0,12,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,31f79c08fb864a28d88a1fb5b87bd67eb79f3d26f0081dc3f1863d2f3f7768e8
+cfbd,1180,1893,regular,2,1893-10-07,Wesleyan (CT),Trinity (CT),18,0,0,,,,,,unknown,unknown,0,7f535de9d01160e2b7363c1435663a910e7147d942642b9fe9617ea0a14074bb
+cfbd,1181,1893,regular,2,1893-10-07,Troy Laureates,Williams,0,16,0,,,,,,unknown,unknown,0,dbd5cfcd110a351596386c67add3f2b09c320f827735a7285baedc5e4abe5189
+cfbd,1182,1893,regular,2,1893-10-07,Crescent A.C.,Yale,0,16,0,,,FBS Independents,,fbs,unknown,major_college,0,4285157828572bc6f75d0e5e7787ba96edfdb8ce7082a0f2f741e3b0132e02f6
+cfbd,1183,1893,regular,2,1893-10-09,Columbia A.C.,Pennsylvania,6,20,0,,,FBS Independents,,fbs,unknown,major_college,0,b67a634db6a17f6d4c48c4b37fa69736585b3d73defa24cfa8fd41ea1485d127
+cfbd,1184,1893,regular,3,1893-10-10,Georgetown,Pennsylvania,0,12,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b2fbe2a80a19ce25738d135e39e69308563ad344066eab15021ba08032939dbc
+cfbd,1185,1893,regular,3,1893-10-11,Amherst,Massachusetts,26,0,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,d5945e0d1f2bf2a0d6c8593b18588b8c1d6d770839e07deb9749bd85f4d26688
+cfbd,1186,1893,regular,3,1893-10-11,Harvard,MIT,34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5e77058de5b7a9b4cc1db287cbd7445f40bd7c3547d779d09bb9bb643d83e8a2
+cfbd,1187,1893,regular,3,1893-10-11,Navy,Pennsylvania,0,34,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,64ba2027d506ca1e0b4d9f2d0a897232349face68dff11f2cc40fa9a07c3ca1f
+cfbd,1188,1893,regular,3,1893-10-11,Williams,Tufts,22,4,0,,,,,,unknown,unknown,0,80f41e4e26482b3d1065e0294ef5165d3cc412e11964aa86f44b3b2931aa568e
+cfbd,1189,1893,regular,3,1893-10-14,Amherst,Greenfield,12,10,0,,,,,,unknown,unknown,0,0d5c66f1c15282a835686dd32edb009410b31602b36dc083a2f8572ad0089b9f
+cfbd,1190,1893,regular,3,1893-10-14,Brown,Boston A.C.,0,6,0,,FBS Independents,,fbs,,major_college,unknown,0,d508edafdef991fced43c73601a97ed6b1fff90b39218612161dcd3450128792
+cfbd,1191,1893,regular,3,1893-10-14,Chicago A.C.,Wisconsin,22,0,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,b1d7376695d9898dc2a26baeb50cc41c252ed24a2f816cb45c8243d6559b91f5
+cfbd,1192,1893,regular,3,1893-10-14,Cornell,Union (NY),18,6,0,,FBS Independents,,fbs,,major_college,unknown,0,7438ed52b3276e69b9e7fefd80f9b4f84333f73cc5eee6e38076653266e134c8
+cfbd,1193,1893,regular,3,1893-10-14,Harvard,Williams,52,0,0,,FBS Independents,,fbs,,major_college,unknown,0,a931af052cc87e45663d13ecf2636d9733b40b958b162a924581f47fe23f1081
+cfbd,1194,1893,regular,3,1893-10-14,Chicago,Lake Forest,0,10,0,,,,,,unknown,unknown,0,c2b0daa54d8bfd11972fe1eb6c43985166863d6484bde911f1f2bf55cc0dc820
+cfbd,1195,1893,regular,3,1893-10-14,Army,Lehigh,0,18,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,9770e6e7a1eb8fd933a3e77749e57da87dc4bb30dcb4f56175da59050c31bc92
+cfbd,1196,1893,regular,3,1893-10-14,Detroit A.C.,Michigan,0,26,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,b0449bc6d6b74f9e7252b2f49976772ef62d64b2d65f22d539b792e46f17f1ab
+cfbd,1197,1893,regular,3,1893-10-14,Minnesota,Kansas,12,6,0,,Intercollegiate Athletic Association of the Northwest,Western Interstate University Football,fbs,fbs,major_college,major_college,1,9eb18754a3dcca6944c94d592c2137e5bb3eb143543390ef9a8b1eefde9a6d00
+cfbd,1198,1893,regular,3,1893-10-14,Orange A.C.,Lafayette,6,0,0,,,FBS Independents,,fbs,unknown,major_college,0,a648fb7ddb852d16c015b4633a764dd6059f0ea4f348c5a2e26809148b7ac85b
+cfbd,1199,1893,regular,3,1893-10-14,Pennsylvania,Volunteer A.C.,34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,9738be2268879c450e98294866cf827d52ba854da3f745be1ad9c24b1ebe809b
+cfbd,1200,1893,regular,3,1893-10-14,Crescent A.C.,Princeton,0,26,0,,,FBS Independents,,fbs,unknown,major_college,0,33746b0ab24fecd707e523abc3b8656e509ad79e783094907803c7fccd6d479f
+cfbd,1201,1893,regular,3,1893-10-14,Purdue,Indiana,64,0,0,,Indiana Intercollegiate Athletic,FBS Independents,fbs,fbs,major_college,major_college,1,851bb0acaae8a10afc833687b9c3a2b049949b73e762a131b0122bdb02e0493f
+cfbd,1202,1893,regular,3,1893-10-14,Massachusetts,Wesleyan (CT),12,18,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,91895543a56b7d1547feebfcb43b38a059e11ed556ec9d75059eb44c2f2667b5
+cfbd,1203,1893,regular,3,1893-10-14,WPI,Trinity (CT),16,16,0,,,,,,unknown,unknown,0,be453f66887915e8f4876c6718dacdf3fe774375c0f5fed5654748733979e54b
+cfbd,1204,1893,regular,3,1893-10-14,Yale,Dartmouth,28,0,0,,FBS Independents,Triangular Football League,fbs,fbs,major_college,major_college,1,2c751912cdfc1a12703b36edcd1cc00668162e237adb6553e4e8d7cc745dd4a5
+cfbd,1205,1893,regular,4,1893-10-18,Brown,Trinity (CT),34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b94670f94ec7d173c0339cae19299579f9be2f6caef7c36b756f87ec15302ae0
+cfbd,1206,1893,regular,4,1893-10-18,Chicago,Northwestern,12,6,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,19a19d27fa5a9d528f4ace153931959223b7bfc4412648cf0cc66c16b3b36ad7
+cfbd,1207,1893,regular,4,1893-10-18,Harvard,Dartmouth,36,0,0,,FBS Independents,Triangular Football League,fbs,fbs,major_college,major_college,1,df35deba3c3752dc6e1c86fa7a2ce888c4befd5f431c4bbaf02e5b9c2fb0db6f
+cfbd,1208,1893,regular,4,1893-10-18,Lehigh,Pennsylvania,6,32,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,1456a2a08004b82f8330da6a4e28ced46ab702e39aa08b8ba02daab4d93a82bf
+cfbd,1209,1893,regular,4,1893-10-18,Princeton,Lawrenceville,8,4,0,,FBS Independents,,fbs,,major_college,unknown,0,36201966d15d523b6faa0c623f5e8063ea49a24311228ec9134a8d752aca38ca
+cfbd,1210,1893,regular,4,1893-10-18,Yale,Amherst,46,0,0,,FBS Independents,,fbs,,major_college,unknown,0,15ca6e3437f5564ad421dafec9be9cc4cf33266526179299b97cfcdca3e9158a
+cfbd,1211,1893,regular,4,1893-10-21,Army,Amherst,12,4,0,,FBS Independents,,fbs,,major_college,unknown,0,3acd4f01ef575648cb19f2836c1b7d0e3b1a1ebdc759a2aeca48ee92396425d0
+cfbd,1212,1893,regular,4,1893-10-21,Boston A.C.,Tufts,18,12,0,,,,,,unknown,unknown,0,1d111e9639284ad1266b844e8e47e83f8111c06da154bc79a4917084d847137b
+cfbd,1213,1893,regular,4,1893-10-21,Andover,Brown,0,10,0,,,FBS Independents,,fbs,unknown,major_college,0,d6403bea61b133586f9d39442cf12d383f0fbd0f02ffc629f7211e2281caa769
+cfbd,1214,1893,regular,4,1893-10-21,Chicago,Michigan,10,6,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,ea9edb30678c208e2ca8586c980be0106c35e01f8972be3538ab5131f786bc97
+cfbd,1215,1893,regular,4,1893-10-21,Harvard,Harvard Alumni,6,0,0,,FBS Independents,,fbs,,major_college,unknown,0,880657db3f5273d6d17881a8355c68a1b6509a30cc30e7d9fecd7cedff57790e
+cfbd,1216,1893,regular,4,1893-10-21,Illinois,Northwestern,0,0,0,,FBS Independents,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,bcc629c35bb98d6759922a5a7af4d9f49a76cc3303a57145f8c767b28fbe5039
+cfbd,1217,1893,regular,4,1893-10-21,Minnesota,Grinnell,36,6,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,d9c13351528b70be84c54326ef6a4bb5c41ea921fedbbc2cd1c901ff66cb5270
+cfbd,1218,1893,regular,4,1893-10-21,Crescent A.C.,Pennsylvania,0,40,0,,,FBS Independents,,fbs,unknown,major_college,0,3c0d37b31877a6529119c4e30cdb12b83f0188473914f6b12f014955050a84c2
+cfbd,1219,1893,regular,4,1893-10-21,Princeton,Cornell,46,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,32c6bf4d034a22efa3236befeb49754594ba759adb36f4e95a4ab6414c7a5fad
+cfbd,1220,1893,regular,4,1893-10-21,Purdue,Butler,96,0,0,,Indiana Intercollegiate Athletic,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,6103a46e7440f9b084e70b572abc8a0fb1983669d66eef97f3cc5f3c5d9ebd4b
+cfbd,1221,1893,regular,4,1893-10-21,Williams,Troy Laureates,12,12,0,,,,,,unknown,unknown,0,ee34a01bbdb3d93cb6a045224643c05bc2a62014631494ee2960406773f2124c
+cfbd,1222,1893,regular,4,1893-10-21,Wisconsin,Lake Forest,24,0,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,d3ae7bfb7ecd8af8afcc3c096cd9023442e6ea5499751ee3b273c4629668f465
+cfbd,1223,1893,regular,4,1893-10-21,Yale,Orange A.C.,50,0,0,,FBS Independents,,fbs,,major_college,unknown,0,a8fd1bb9140b7208c3dbe9184ca298d4520bff341373724e9374822c85ac9ca4
+cfbd,1224,1893,regular,5,1893-10-24,Tufts,Cornell,6,0,0,,,FBS Independents,,fbs,unknown,major_college,0,bc377a81d7feb9f4862dd46a1fcd156d5fbe34e5582e9b3102ea0c84a5c1b4ba
+cfbd,1225,1893,regular,5,1893-10-25,Massachusetts,Amherst,2,16,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,6fa72f360f715bfd8bf61e1eab7489f77da46350417b1f72c7336f48804cd050
+cfbd,1226,1893,regular,5,1893-10-25,Harvard,Brown,58,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,18573e27104ba048c7fa48de7b94ceac9ba53ff657521345623b567372e74d83
+cfbd,1227,1893,regular,5,1893-10-25,Stevens,Lafayette,10,12,0,,,FBS Independents,,fbs,unknown,major_college,0,cfe5ed28665421e4f7f800a4463ee1066b43ca205af537eb42343097601708e1
+cfbd,1228,1893,regular,5,1893-10-25,Hamline,Minnesota,6,10,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,f37670f9f645e9e21aee100057452e60d91ba43cf0ee163435af28bebb9435bc
+cfbd,1229,1893,regular,5,1893-10-25,Pennsylvania,Penn State,18,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b31393efb13bcf04a39bc387a52f9494999e073fba822cedee103e3b9f1741dc
+cfbd,1230,1893,regular,5,1893-10-25,Princeton,Lehigh,28,6,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,53fc12dac3a8a65e44f6a2af1e362c9d2c3237f2836a12da573cdc5c8f249aa2
+cfbd,1231,1893,regular,5,1893-10-25,Purdue,Chicago,20,10,0,,Indiana Intercollegiate Athletic,,fbs,,major_college,unknown,0,c4dec2b21325729101e34a809e993d776cbdbc1bb3f20c1196e940bd9d016ae0
+cfbd,1232,1893,regular,5,1893-10-25,Yale,Williams,82,0,0,,FBS Independents,,fbs,,major_college,unknown,0,6acc6c16b0f81bf675923db03cb4f1c58aced45851836f4e629f3dc0b28bc257
+cfbd,1233,1893,regular,5,1893-10-27,Lake Forest,Northwestern,12,12,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,a19a26075c9e304dbfb53e159db84fc6a123d8136275a5960da1398e822955c1
+cfbd,1234,1893,regular,5,1893-10-28,Amherst,Trinity (CT),18,0,0,,,,,,unknown,unknown,0,27664926fc5d715693cc7822abdeb2183a7067dc9b38981c8714a709eecec96f
+cfbd,1235,1893,regular,5,1893-10-28,Chicago,Cincinnati,26,0,0,,,FBS Independents,,fbs,unknown,major_college,0,f3f491d5caa223e859b69e0e45e23dfca699f7980c63ba7b498dc33fc9ac33b3
+cfbd,1236,1893,regular,5,1893-10-28,Illinois,Chicago A.C.,4,10,0,,FBS Independents,,fbs,,major_college,unknown,0,f4d6ebbbeaa008c531e7c6015d46af88444f2ac4d82486d80de354603030148b
+cfbd,1237,1893,regular,5,1893-10-28,Cornell,Williams,10,10,0,,FBS Independents,,fbs,,major_college,unknown,0,2dc93891346553f51fcedece6c5da69a599a7424f86f7c655d3289ab361c05df
+cfbd,1238,1893,regular,5,1893-10-28,Andover,Harvard,5,60,0,,,FBS Independents,,fbs,unknown,major_college,0,9035b4970bc169632901a06c79ed65cbe37ba1825f4d2444d63319fbade98f56
+cfbd,1239,1893,regular,5,1893-10-28,Navy,Lehigh,6,12,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,2ec8537c79ddaba2e58b426943eff7a711ff8506ef9aae728fe28ce7f1837f8a
+cfbd,1240,1893,regular,5,1893-10-28,Massachusetts,Williston,38,0,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,8cd0db2744730dbeb962e91c93251223e98eac3a860733b786b2cc4c64b5c5f8
+cfbd,1241,1893,regular,5,1893-10-28,Michigan,Minnesota,20,34,0,,Intercollegiate Athletic Association of the Northwest,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,2336db0152f24fda4727933c93ce172fd838c72f3122ba5eb2ae29e535be5964
+cfbd,1242,1893,regular,5,1893-10-28,Pennsylvania,Lafayette,82,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,2e596fdcb8f69c6e2f1900fd9d86c3a4bda0ddac8b75ec6ca9d75ccbc8078705
+cfbd,1243,1893,regular,5,1893-10-28,Princeton,Wesleyan (CT),76,0,0,,FBS Independents,,fbs,,major_college,unknown,0,0915f8e4bc3e4ca269d4b36bdf4325fb785e1a85da2ac6c217fbec1eb1adfc05
+cfbd,1244,1893,regular,5,1893-10-28,Tufts,Dean Academy,46,6,0,,,,,,unknown,unknown,0,4ccfb8b1d0a3f04c50e6c98c35bbb3d8480ca2e5843f97fbe6f7a49e633bffb8
+cfbd,1245,1893,regular,5,1893-10-28,Wisconsin,Beloit,18,0,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,a933cf96f7e2f743ea7f831694f2c1e61ade73c815256fd8fd689f04e980ddb7
+cfbd,1246,1893,regular,5,1893-10-28,Army,Yale,0,28,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,d24188bb3cf9ec3d7ffe5c5d352e1b01c4d3543251780b6c39e812fbeab6ddaa
+cfbd,1247,1893,regular,5,1893-10-30,Northwestern,Minnesota,0,16,0,,Intercollegiate Athletic Association of the Northwest,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,450edb6941e7606fb270211e9d6f350d2a88a43111fc7a09831ae27fa8bea91f
+cfbd,1248,1893,regular,6,1893-11-01,WPI,Amherst,4,34,0,,,,,,unknown,unknown,0,2f5caaaa7e84ff3c8c3e3428a4250e23c34ce65c33ed0fd955d8a3077dc65446
+cfbd,1249,1893,regular,6,1893-11-01,Williams,Dartmouth,0,20,0,,,Triangular Football League,,fbs,unknown,major_college,0,b520eac2a31510a8bde69a93c6607a901c25b325369ddba07a74f40900ebbdd6
+cfbd,1250,1893,regular,6,1893-11-01,MIT,Trinity (CT),18,12,0,,,,,,unknown,unknown,0,ea9436ab5f619a5e6521ffb4a661fcc2cfc54254672c020ce0fe632876c0d8d0
+cfbd,1251,1893,regular,6,1893-11-04,Army,Union (NY),6,0,0,,FBS Independents,,fbs,,major_college,unknown,0,8ba4a5cad40cb88518777d298704712d1511c5f892367922e44db995a31a76c2
+cfbd,1252,1893,regular,6,1893-11-04,Brown,MIT,36,0,0,,FBS Independents,,fbs,,major_college,unknown,0,f06510851c35a914f8f441166c03e5442e8fa55616dc270e54e16a84e3925814
+cfbd,1253,1893,regular,6,1893-11-04,Harvard,Cornell,34,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,1bc66602cd2b2e2f6c4ce1033de2b7e4cdbf26521b97007d1a895c07532bbee5
+cfbd,1254,1893,regular,6,1893-11-04,Lake Forest,Bankers A.C.,20,0,0,,,,,,unknown,unknown,0,1ec25384e4b79cf5866a8820324dbf7a4127ab08ea4076ad425f80982ea82a91
+cfbd,1255,1893,regular,6,1893-11-04,Northwestern,Beloit,10,6,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,52fdfa82639900b0965525a06fff97ab8c7afca5db8678cdb4c32fc16f74bd3b
+cfbd,1256,1893,regular,6,1893-11-04,Chicago,Oberlin,12,33,0,,,,,,unknown,unknown,0,08cd2e8c3693b3e94b16b5dacf781ef2443727444904f439cb08457f148ff93f
+cfbd,1257,1893,regular,6,1893-11-04,Pennsylvania,Princeton,0,4,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,6a695e055fea1ef3bdc8f9bde61b32bb8c3259879f3e4e30ffcf4666987bf219
+cfbd,1258,1893,regular,6,1893-11-04,Purdue,Wabash,48,8,0,,Indiana Intercollegiate Athletic,,fbs,,major_college,unknown,0,33e2fa9a8097434d373d4d4670b3cb97a0fdab2ad8cc7bb4da21445c692beb88
+cfbd,1259,1893,regular,6,1893-11-04,Michigan,Wisconsin,18,34,0,,Intercollegiate Athletic Association of the Northwest,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,a20a034542d9e9c8a419e3858336ad4f3a3739ec003fc6334b80cc9b9554854f
+cfbd,1260,1893,regular,6,1893-11-04,WPI,Trinity (CT),10,0,0,,,,,,unknown,unknown,0,0b10d1edcefd049678a89200197879151ba27da2ed062935bf91d03c57bfcfd0
+cfbd,1261,1893,regular,6,1893-11-04,Yale Freshmen,Massachusetts,16,0,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,7fae70c4b013a761523cc501ef4728c1a0626fdc5f31c3d6503d888b794a65ab
+cfbd,1262,1893,regular,6,1893-11-06,Illinois,Oberlin,24,34,0,,FBS Independents,,fbs,,major_college,unknown,0,540fe2eead70bfb828f1b6fd0ac5d4bdd7988e3186154dd7519e35ee5080784d
+cfbd,1263,1893,regular,7,1893-11-07,Lake Forest,Beloit,26,16,0,,,,,,unknown,unknown,0,ad3554e33cac01b867d687bac2bdc4faa7a8e08ef22676902093128e91b7f39f
+cfbd,1264,1893,regular,7,1893-11-07,New York A.C.,Yale,0,42,0,,,FBS Independents,,fbs,unknown,major_college,0,de7426f2811e0a281c289eb0f0f6a63b3564ad885d5b14cad66f502666cde215
+cfbd,1265,1893,regular,7,1893-11-08,Amherst,MIT,12,4,0,,,,,,unknown,unknown,0,64aaf74374a9f5c363bc4e6239d7f8769eadb473267f25edcc0238c6469d7dad
+cfbd,1266,1893,regular,7,1893-11-08,Chicago,Northwestern,6,6,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,6d73c52511e70c0f101b437e9f200a328efcff3ebe840c9bea9a69b6abe4f899
+cfbd,1267,1893,regular,7,1893-11-08,Lehigh,Lafayette,22,6,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,356344911abfe7d50d425306a2ab81a415cb47f2eb28e099fa47410461238fc2
+cfbd,1268,1893,regular,7,1893-11-08,Cornell,Tufts,0,6,0,,FBS Independents,,fbs,,major_college,unknown,0,a8c36a305c4138d541d0404f18be712737eb75c2d9cbcede596d7db68c2b8c80
+cfbd,1269,1893,regular,7,1893-11-08,Trinity (CT),Wesleyan (CT),6,14,0,,,,,,unknown,unknown,0,f64228971f96139c7fc119abd2fec8f1563445d271ea744fff1eec96e5bce4cd
+cfbd,1270,1893,regular,7,1893-11-08,Williams,WPI,66,0,0,,,,,,unknown,unknown,0,3b4273d6860dd11188a9ce94622a9bf44f2cce5f44aee70b957a6425409b5aa5
+cfbd,1271,1893,regular,7,1893-11-11,Army,Trinity (CT),18,11,0,,FBS Independents,,fbs,,major_college,unknown,0,36223d97cf65217c039a37c607f88d700294c3a7a98eebb8b7ccb13797da5bc0
+cfbd,1272,1893,regular,7,1893-11-11,MIT,Brown,6,28,0,,,FBS Independents,,fbs,unknown,major_college,0,4d5efd424838d53658f7a874f3b42c5f523350f71488c5551d5c8d085c91cf13
+cfbd,1273,1893,regular,7,1893-11-11,Chicago,Armour,18,6,0,,,,,,unknown,unknown,0,ccf19e7cbf2d15104ecc4bcad22b784d6c53ac4ebd20c4e60f24698387cc6688
+cfbd,1274,1893,regular,7,1893-11-11,Dartmouth,Tufts,14,4,0,,Triangular Football League,,fbs,,major_college,unknown,0,6c000588b90b9ae1fa41d245ffdaa23195fae863b01d572f0b5fdee61a1c8c1f
+cfbd,1275,1893,regular,7,1893-11-11,Harvard,Boston A.C.,10,0,0,,FBS Independents,,fbs,,major_college,unknown,0,ff4fe1e1d88dde0a83c1b05ab433e45547e371f36a296d25758ba8c2a1c339fe
+cfbd,1276,1893,regular,7,1893-11-11,Illinois,Pastime A.C.,18,16,0,,FBS Independents,,fbs,,major_college,unknown,0,9ba5e4e9aa682df6bf337ee94abb5ad2e84205f98e1258ce11ea82ed517175c6
+cfbd,1277,1893,regular,7,1893-11-11,Cornell,Lehigh,0,14,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,8e846672b81772c09681adf40c51fd4e78263486290721b2ad128205f0cf3e32
+cfbd,1278,1893,regular,7,1893-11-11,Purdue,Michigan,8,46,0,,Indiana Intercollegiate Athletic,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,c3faad6eb6ac68603ea6433e48d9ceae215823672e4446be3f41a2463c7a66a7
+cfbd,1279,1893,regular,7,1893-11-11,Minnesota,Wisconsin,40,0,0,,Intercollegiate Athletic Association of the Northwest,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,54b0ba0c1eac583e395ce1b93f05640cb9b93e0059ef19e5f524fb4ee1339e0e
+cfbd,1280,1893,regular,7,1893-11-11,Mount Hermon,Massachusetts,54,0,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,60da9aaf72caec58afb70afdb87206c82709d09b1943dba6bbe246d301c211b5
+cfbd,1281,1893,regular,7,1893-11-11,Northwestern,Lake Forest,38,22,0,,Intercollegiate Athletic Association of the Northwest,,fbs,,major_college,unknown,0,cc263a803c6b3fffb9276b9d105fea711d8ff13f51e730723d83621c7ba23ad3
+cfbd,1282,1893,regular,7,1893-11-11,Orange A.C.,Princeton,0,8,0,,,FBS Independents,,fbs,unknown,major_college,0,62353d5950ee25a57e8b266c5ccd114c97219347ea464842fb5d1bb30b9b5043
+cfbd,1283,1893,regular,7,1893-11-11,Amherst,Williams,12,30,0,,,,,,unknown,unknown,0,b71b686a67619066a98de19840a874a913ee157e98a7bb52ae43d7278579b011
+cfbd,1284,1893,regular,7,1893-11-11,Yale,Pennsylvania,14,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,e8af29f4816f783552f73b64ef669866de8975e9718d020e0d81fcc986be8e99
+cfbd,1285,1893,regular,7,1893-11-13,DePauw,Michigan,0,34,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,f6c3428e6d554849e809b3adae1b36ec7caad8c34015a305e163a73d4e6ba235
+cfbd,1286,1893,regular,8,1893-11-15,Trinity (CT),MIT,12,18,0,,,,,,unknown,unknown,0,62e46932f2b3d52fd8435d9749a6bbbf5034cb82d68a4bcacdf6d4bb18538ded
+cfbd,1287,1893,regular,8,1893-11-15,Tufts,Exeter,22,6,0,,,,,,unknown,unknown,0,33ff95955c18fa61fc758aeeb2a86a03e011f62b830cc5c3489fda5c53781701
+cfbd,1288,1893,regular,8,1893-11-18,Brown,Tufts,30,6,0,,FBS Independents,,fbs,,major_college,unknown,0,c11af8da5ce3a7767496aa8c8d3aff8b22f58c868b05a8adac84fe9e35bd6f25
+cfbd,1289,1893,regular,8,1893-11-18,Dartmouth,Amherst,34,0,0,,Triangular Football League,,fbs,,major_college,unknown,0,49173288407c5838f2de8043e8141b5714e8ed09afd5feafc5404f72ef4fc796
+cfbd,1290,1893,regular,8,1893-11-18,Lake Forest,Chicago,14,14,0,,,,,,unknown,unknown,0,dfcdb0bbff861f41b4629c7695b62d28db8634f48e52788d0ec694e4c86105e9
+cfbd,1291,1893,regular,8,1893-11-18,Lafayette,Lehigh,0,10,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,329922f3a5a9bd0f4b8f8f6c29180a9e2fa904f3ffd321a829fafc17dad40bea
+cfbd,1292,1893,regular,8,1893-11-18,Michigan,Northwestern,72,6,0,,Intercollegiate Athletic Association of the Northwest,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,0c952a5431d282383d3d34bf24ef7252607486b45f2f117837ac0a73b15bfb9d
+cfbd,1293,1893,regular,8,1893-11-18,Pennsylvania,Cornell,50,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,561be391abd74ff1a2f99e5a686c6d5df7ea577cd522b647b126aa2247d319b5
+cfbd,1294,1893,regular,8,1893-11-18,Army,Princeton,4,36,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a31ddbb1f1c900ddab1fd51b48bbfad3176b949c66c10989113eb0079a4e7afb
+cfbd,1295,1893,regular,8,1893-11-18,Massachusetts,Springfield,6,18,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,c3c9f5ec887b92f51448506ff53f1ede974316477befc6947f4cbe3ba2599dac
+cfbd,1296,1893,regular,8,1893-11-18,Union (NY),Williams,6,12,0,,,,,,unknown,unknown,0,e50f24c94d2e4a361fbc39dfea0cbb1ffb655bbf2b69dc9a1dfa088f967301e6
+cfbd,1297,1893,regular,8,1893-11-18,Wisconsin,Purdue,36,30,0,,Intercollegiate Athletic Association of the Northwest,Indiana Intercollegiate Athletic,fbs,fbs,major_college,major_college,1,0460e3f4084121e17f6f290f0709c1ca8e245c0ec9feb047caf96d3b1fc7fa3a
+cfbd,1298,1893,regular,9,1893-11-25,MIT,Amherst,6,14,0,,,,,,unknown,unknown,0,43709813bb1488b3f58c1fd8ec60819a2c4fe52ab427b315ccbaaf963373b116
+cfbd,1299,1893,regular,9,1893-11-25,Tufts,Andover,6,18,0,,,,,,unknown,unknown,0,4665b08962d9336e284251943c70a95ce262a56ae44af6387fbc6d9c403466e0
+cfbd,1300,1893,regular,9,1893-11-25,Illinois,Purdue,26,26,0,,FBS Independents,Indiana Intercollegiate Athletic,fbs,fbs,major_college,major_college,1,9219c18539c708ba77fff95f4a7d45a78521cfa3818713ae74870a96f0f6e013
+cfbd,1301,1893,regular,9,1893-11-25,Lehigh,North Carolina,34,0,0,,Pre-classification Independents,SIAA,ii/iii,fbs,lower_division,major_college,0,1576a8310ba197141c56fd0e77c175f739a904fcf76ebcededc27a424dec9283
+cfbd,1302,1893,regular,9,1893-11-25,Kansas,Michigan,0,22,0,,Western Interstate University Football,Intercollegiate Athletic Association of the Northwest,fbs,fbs,major_college,major_college,1,68cc57ae22075b4edc87f34ad1919a2f6c1d2a21bf197c8d007a6ab6de5aaca6
+cfbd,1303,1893,regular,9,1893-11-25,Springfield,Massachusetts,46,6,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,01204d5297c2d115d281f57a623bbbd4cee1d8fc02469b4523acb2ab5ab99e3f
+cfbd,1304,1893,regular,9,1893-11-25,Yale,Harvard,6,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,edc886990798f5680dbe59a36d0546b0521963598acd81f6206309e85bb5bf52
+cfbd,1305,1893,regular,10,1893-11-30,Harvard,Pennsylvania,26,4,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,9bf452dc9c8241bb0b964aebc19a835f27167cbca7abf3552e512159859bc9af
+cfbd,1306,1893,regular,10,1893-11-30,Lake Forest,Illinois,10,10,0,,,FBS Independents,,fbs,unknown,major_college,0,8d4d250392925af458656813ed149adc0fdd620e849b1650a1638fb7864f12b5
+cfbd,1307,1893,regular,10,1893-11-30,Chicago,Michigan,10,28,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,136a7241e30849dbe15f9a3d8bbfef57eb8d6ef0cac24829c1a0295b9bbb5462
+cfbd,1308,1893,regular,10,1893-11-30,Princeton,Yale,6,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,d73b4a52a1bc84da8079b9b82eba5dc091c1361916bbb1480d998ada9c9f5595
+cfbd,1309,1893,regular,10,1893-11-30,Purdue,DePauw,42,18,0,,Indiana Intercollegiate Athletic,,fbs,,major_college,unknown,0,c2a49c4c8f547d73d2592a647358182da7dcf09171c73d13fd183e94cf8e8c03
+cfbd,1310,1893,regular,10,1893-12-02,Navy,Army,6,4,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,1a9c24a7863c88e06423686cce9c7f768c8a18227bba377a8e1a92a79a60cb7e
+cfbd,1311,1893,regular,11,1893-12-16,Chicago,Northwestern,22,14,0,,,Intercollegiate Athletic Association of the Northwest,,fbs,unknown,major_college,0,a9964bb181d0969847ac721bf3bfeb2e7f9a8545ec19fc41830649c0d03537e8
+cfbd,1312,1893,regular,12,1894-01-01,Chicago,Notre Dame,8,0,0,,,FBS Independents,,fbs,unknown,major_college,0,b90fbe9955ec224c8ed34625aa85915efc81ee1c33d123f01039d6983ff03761

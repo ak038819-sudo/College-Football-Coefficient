@@ -1,0 +1,616 @@
+source,source_game_id,season,season_type,week,date,home_name_raw,away_name_raw,home_score,away_score,neutral_site,venue,home_conference,away_conference,home_classification,away_classification,home_eligibility,away_eligibility,rateable,payload_sha256
+cfbd,12762,1923,regular,1,1923-09-22,California,California Alumni,3,0,0,,Pacific,,fbs,,major_college,unknown,0,88b3f1d5833789c1da3bc1ec2820550094fb69d20ad568b9f478547262980b7d
+cfbd,12763,1923,regular,1,1923-09-22,Carson Newman,Sewanee,0,0,0,,,Southern,,fbs,unknown,major_college,0,5876ff6ed5d2f000d6111d725a23f398899e514d2565eee358456f728e253696
+cfbd,12764,1923,regular,1,1923-09-22,Colgate,Alfred,14,0,0,,FBS Independents,,fbs,,major_college,unknown,0,353b948e67b7c82341f6758200ac34913d4b3f38198943132a16670be21190f1
+cfbd,12765,1923,regular,1,1923-09-22,Davidson,Elon,19,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,96a566645031fd1bafef7f0544e52481fd5806538828a8d8ccb8430db1706f65
+cfbd,12766,1923,regular,1,1923-09-22,Samford,Marion,19,0,0,,SIAA,,ii/iii,,lower_division,unknown,0,9561ec4fcbe2fbaff16fbcd7a2f65fa2a2f55f157a282168f89f547539a32663
+cfbd,12767,1923,regular,1,1923-09-22,Texas A&M,Sam Houston,53,0,0,,Southwest,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,e11c81bd14e61af512614387621bb7c7a7e737e827e26e52a93dbc1c1013800f
+cfbd,12768,1923,regular,1,1923-09-22,VMI,Quantico Marines,6,0,0,,Southern,,fbs,,major_college,unknown,0,2e11ac5ecb8d5eb520b06168d314bd71e5e809a59bddeac5a79ae9c75cc5adab
+cfbd,12769,1923,regular,1,1923-09-22,Washington,USS Mississippi,33,0,0,,Pacific,,fbs,,major_college,unknown,0,b2036c9056387a0875a2cd0a476664fd150aeefb493b760d5c92910915fe9d4c
+cfbd,12770,1923,regular,1,1923-09-22,Norfolk Fire Department,William & Mary,0,21,0,,,FBS Independents,,fbs,unknown,major_college,0,a84f040afb8346bf3b93c9186398762154e34c7c0cb8cebf5af451086d349bb9
+cfbd,12771,1923,regular,1,1923-09-24,West Virginia,West Virginia Wesleyan,21,7,0,,FBS Independents,,fbs,,major_college,unknown,0,2766d30d4cae7415d787444a76f1560261318abe3c7ae8961603328c94fbcf2b
+cfbd,12772,1923,regular,2,1923-09-28,Chattanooga,Bryson,35,0,0,,SIAA,,fbs,,major_college,unknown,0,08f3edd5a008ec65c9bd827293c3d2f97f35cf5a89e326cacb4572df019468ed
+cfbd,12773,1923,regular,2,1923-09-28,Texas,Austin,31,0,0,,Southwest,,fbs,,major_college,unknown,0,3ddfdf9bf4f8d922e8b8a10025966fefe746be542eb14f385e865526bea00375
+cfbd,12774,1923,regular,2,1923-09-29,Alabama,Union (Tennessee),12,0,0,,Southern,,fbs,,major_college,unknown,0,71318568e4d2026a6596884f5d18ab5c091f694a6f45cc5e8644eef6e80f5699
+cfbd,12775,1923,regular,2,1923-09-29,Arkansas,Central Arkansas,32,0,0,,Southwest,,fbs,,major_college,unknown,0,477b83940d610a6c317f2fec37ebace0f59cfb6b9d959366d450199a6cfa521d
+cfbd,12776,1923,regular,2,1923-09-29,Army,Tennessee,41,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,bf83c7685d6f52d5198269ce2afa33a7884d6899773bc8d549d1761b163a8afd
+cfbd,12777,1923,regular,2,1923-09-29,Auburn,Clemson,0,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,9eb189e8ae0dd3998b1f251fb919b105d0166ec6ca805b637714bc79ef795dc3
+cfbd,12778,1923,regular,2,1923-09-29,Baylor,Hardin Simmons,14,0,0,,Southwest,,fbs,,major_college,unknown,0,6c619891c0f79348d8dfbcd654177683c988e06cafb5566c330fc7e602a2e7ec
+cfbd,12779,1923,regular,2,1923-09-29,BYU,Montana State,16,15,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,8160a31bd95fc6f78511c6e2a8a786888c13f0279375742c2c261325449787c3
+cfbd,12780,1923,regular,2,1923-09-29,Brown,Haverford,34,0,0,,FBS Independents,,fbs,,major_college,unknown,0,90ab5c5d1243f4d343c0140034d713aa21228a887a6e2d71674f8b2d60e0e424
+cfbd,12781,1923,regular,2,1923-09-29,California,Saint Mary's (CA),49,0,0,,Pacific,,fbs,,major_college,unknown,0,3caf002d30171177354683df4cc3a61fab7950ea335eccaa83da33d2a02322f9
+cfbd,12782,1923,regular,2,1923-09-29,Carnegie Mellon,Toledo,32,12,0,,FBS Independents,Northwest Ohio,fbs,ii/iii,major_college,lower_division,0,91d59561d7727b2424338a325c59b5aadce14b2bf16e3a482199e48fff2115ad
+cfbd,12783,1923,regular,2,1923-09-29,Chicago,Michigan State,34,0,0,,Western,FBS Independents,fbs,fbs,major_college,major_college,1,f7ceafddb85f895464af23977fb8eb117b20ef628a5528c00d143088aba72cd0
+cfbd,12784,1923,regular,2,1923-09-29,The Citadel,Fort Bragg,31,0,0,,SIAA,,fbs,,major_college,unknown,0,376f5674f0efadbea20b3add299680627cd8d480a0ea5bae2ce0cc612c5d6aa6
+cfbd,12785,1923,regular,2,1923-09-29,Colgate,Clarkson,42,0,0,,FBS Independents,,fbs,,major_college,unknown,0,8039da0b92b978fc645589c687c35b7db00c2e017faadb56fe0cb4c05ea34b86
+cfbd,12786,1923,regular,2,1923-09-29,Colorado College,Western Colorado,10,3,0,,Rocky Mountain,,fbs,,major_college,unknown,0,629ef40a56534e244217a5916f14bf4d1ee56cfb88b6d132e449544dff38bc5c
+cfbd,12787,1923,regular,2,1923-09-29,Colorado State,Wyoming,33,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,7ac136b3146bb30e6f5d376fcfbd931f1d34da7d62eab7eeddee2b0114c4315d
+cfbd,12788,1923,regular,2,1923-09-29,Columbia,Ursinus,13,0,0,,FBS Independents,,fbs,,major_college,unknown,0,2450f36d75444cda76e52766936e34bc9a66af1062c8a9fb10973d6c38671bbf
+cfbd,12789,1923,regular,2,1923-09-29,Cornell,St. Bonaventure,41,6,0,,FBS Independents,,fbs,,major_college,unknown,0,23e9ceae11f6ace27f45d4612c321823a3a1293d9a814cc6b29af494441e503d
+cfbd,12790,1923,regular,2,1923-09-29,Dartmouth,Norwich,13,0,0,,FBS Independents,,fbs,,major_college,unknown,0,f541cfe7e39ad06a517f9e69de6d2d3b7e158a5b3c0c7ddc20fd37a89d8763ac
+cfbd,12791,1923,regular,2,1923-09-29,Presbyterian,Davidson,0,3,0,,SIAA,FBS Independents,ii/iii,fbs,lower_division,major_college,0,653910912ccd90aa31b4ca31069cf0cf775b30192ad7d05b2c8010dca252cd33
+cfbd,12792,1923,regular,2,1923-09-29,Denver,Regis (CO),13,0,0,,Rocky Mountain,,fbs,,major_college,unknown,0,ee96b026204ba71c4783f5d51c076f714a47992fc94cc75d6d2c60ea97aa231f
+cfbd,12793,1923,regular,2,1923-09-29,Duke,Guilford,68,0,0,,FBS Independents,,fbs,,major_college,unknown,0,88bc310d26570a50db0bd6a196cb8731c4427be0b15f94d88b6d2a6772d86d07
+cfbd,12794,1923,regular,2,1923-09-29,Virginia,Furman,10,13,0,,Southern,SIAA,fbs,fbs,major_college,major_college,1,8413d1ec31a9f9876db53fbbc5962c1eaa5e276bbc17377aba520eca81a20e26
+cfbd,12795,1923,regular,2,1923-09-29,Georgia,Mercer,7,0,0,,Southern,SIAA,fbs,fbs,major_college,major_college,1,7b0d783ac822d9f0b6d0d77190574f83ccf6ec8e5a86bd74021c62e12c7da097
+cfbd,12796,1923,regular,2,1923-09-29,Georgia Tech,Oglethorpe,28,13,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,33927b1c1f76f302edec73536b0e158e21d09a3618547be959d11f180762c2f4
+cfbd,12797,1923,regular,2,1923-09-29,Iowa,Oklahoma State,20,0,0,,Western,Southwest,fbs,fbs,major_college,major_college,1,bd0a11e1679225cc8b9654daf684646e0170785b422b2e30b3451d9da03b0dc3
+cfbd,12798,1923,regular,2,1923-09-29,Iowa State,Simpson (IA),14,6,0,,Missouri Valley,,fbs,,major_college,unknown,0,5d3f05e815305f37c98468b225f800f4dfef7fae94ed2c416f0b0e93843b152c
+cfbd,12799,1923,regular,2,1923-09-29,Kentucky,Marshall,41,0,0,,Southern,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,0d7861837aa6d3308c8bcee29f12e0b3dac6f5a91bd9d9f1a844cc71a928dc0f
+cfbd,12800,1923,regular,2,1923-09-29,Lafayette,Muhlenberg,20,0,0,,FBS Independents,,fbs,,major_college,unknown,0,6b7a4dcb15ea1ff0dbd278de0bd4fe04bcd4500bdf47908fafeafb8d2b7be265
+cfbd,12801,1923,regular,2,1923-09-29,LSU,Northwestern State,40,0,0,,Southern,Louisiana Intercollegiate Athletic,fbs,ii/iii,major_college,lower_division,0,3d4cc2fb9da836264ac9e6a419068c5bfdd90841f32b353eed90b2bcd9f945cb
+cfbd,12802,1923,regular,2,1923-09-29,Maryland,Randolph Macon,53,0,0,,Southern,,fbs,,major_college,unknown,0,53ccc89ea38853a742e536c30f5a5a46ed3fa23179dccdb4abd83327d51000f7
+cfbd,12803,1923,regular,2,1923-09-29,Ole Miss,Bethel,14,6,0,,Southern,,fbs,,major_college,unknown,0,8e9d3854e57592bb30431e1a81aa3b438331cd932ae69dcebd3afbcb410f6818
+cfbd,12804,1923,regular,2,1923-09-29,Navy,William & Mary,39,10,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,f24dd0dcca7c8cda658462fae094f2820808f25fbd645f24be7bb5ecdc166246
+cfbd,12805,1923,regular,2,1923-09-29,Newberry,Lenoir Rhyne,26,0,0,,FBS Independents,,fbs,,major_college,unknown,0,dd4c75cb3e48834acd9fe52995dcddf716cb5adcb60516f82fd6506a699e9342
+cfbd,12806,1923,regular,2,1923-09-29,North Carolina,Wake Forest,22,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,c6292c3050044d032c42a9415e15de834e145d6146ffd4a3d69a9df3204cc34a
+cfbd,12807,1923,regular,2,1923-09-29,NC State,Roanoke,6,0,0,,Southern,,fbs,,major_college,unknown,0,106995e2cf623db4927a493cd07e266191b6e8b7c2cdf241242981a2b020e2ad
+cfbd,12808,1923,regular,2,1923-09-29,Notre Dame,Kalamazoo,74,0,0,,FBS Independents,,fbs,,major_college,unknown,0,fd66f18206c069f1a292529d4cc635d417d385b01bc3bbc75ede6123f867423a
+cfbd,12809,1923,regular,2,1923-09-29,Oregon State,Pacific (Oregon),12,0,0,,Pacific,,fbs,,major_college,unknown,0,b7ed9a4617862a63dc60d3c81c62af53736cd7f4162d3410bda8b0702533c5c0
+cfbd,12810,1923,regular,2,1923-09-29,Penn State,Lebanon Valley,58,0,0,,FBS Independents,,fbs,,major_college,unknown,0,6355e981f035213d56d55da8c0d64a612be822134fc8eb74df5956ccebea0409
+cfbd,12811,1923,regular,2,1923-09-29,Pennsylvania,Franklin & Marshall,20,0,0,,FBS Independents,,fbs,,major_college,unknown,0,d1c1a0b3383f916494bcd05b2ea217a39b898d1f76b59c31e123a989c70e4541
+cfbd,12812,1923,regular,2,1923-09-29,Bucknell,Pittsburgh,0,21,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b8c51fde6d4b83dde109c2e4d8d4cfe4d2db23ca92996619e01661ac9b7ad868
+cfbd,12813,1923,regular,2,1923-09-29,Rutgers,Pennsylvania Military,27,0,0,,FBS Independents,,fbs,,major_college,unknown,0,bd7b4326478b7485fa1f5a3f9a9b4f512534cc2b5de68b0e64a7d77389219835
+cfbd,12814,1923,regular,2,1923-09-29,Sewanee,Samford,3,2,0,,Southern,SIAA,fbs,ii/iii,major_college,lower_division,0,28bc2d2fda9ed022933db7b5403372caa856902f3a473fd8ff4d0a8471c09e3d
+cfbd,12815,1923,regular,2,1923-09-29,South Carolina,Erskine,35,0,0,,Southern,,fbs,,major_college,unknown,0,af86d8350b68f427471fbbfbcc03d82d7a42aa14ca7f94220993da06a1718a84
+cfbd,12816,1923,regular,2,1923-09-29,USC,California Tech,18,7,0,,Pacific,,fbs,,major_college,unknown,0,e06beff4592bb971d007e1b14ab2329b0bb8fa6473e8456297506d4a9ef053f8
+cfbd,12817,1923,regular,2,1923-09-29,SMU,North Texas,41,0,0,,Southwest,Texas Intercollegiate Athletic,fbs,fbs,major_college,major_college,1,7218229d96e7cad9321d82dbf222963454b9dea1f7f750f6473c659d8f5d26de
+cfbd,12818,1923,regular,2,1923-09-29,Stanford,Mare Island Marines,82,0,0,,Pacific,,fbs,,major_college,unknown,0,c9b38b36fa2fd7a109bf97598914072985211cc28a0783ea126be33397f52c49
+cfbd,12819,1923,regular,2,1923-09-29,Syracuse,Hobart,33,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b3f37ae604e1d83c278f7f38f87f8151195486c83c6fc43564b01035d4be7e4a
+cfbd,12820,1923,regular,2,1923-09-29,Texas A&M,Howard Payne,21,0,0,,Southwest,,fbs,,major_college,unknown,0,f85a4fd99c3f83249a124e0d12f8ab3d428b6f978b74864193dd506e61f672fc
+cfbd,12821,1923,regular,2,1923-09-29,Tulane,Louisiana,20,2,0,,Southern,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,7acfa7b23b89189c6592807f26fbb29b72d55349a0a682204bf16af70e5a715e
+cfbd,12822,1923,regular,2,1923-09-29,VMI,Lynchburg,33,0,0,,Southern,,fbs,,major_college,unknown,0,a94d04ebec2a5d3c1bcc3c98f1ff279963f62382aa5c0a83ddc787c82cf08111
+cfbd,12823,1923,regular,2,1923-09-29,Virginia Tech,Hampden Sydney,29,0,0,,Southern,,fbs,,major_college,unknown,0,a8ec43a91f3bafec1466ebb383ee76487bc97a86d20f28e67c7a0113c0a74941
+cfbd,12824,1923,regular,2,1923-09-29,Washington,USS New York,42,7,0,,Pacific,,fbs,,major_college,unknown,0,b77d9f7a814c642e26c44f42c2e17b3a3c250991b0c7c364f0a21fdf592fa65b
+cfbd,12825,1923,regular,2,1923-09-29,Bethany (WV),Washington & Jefferson,0,21,0,,,FBS Independents,,fbs,unknown,major_college,0,d737ed3545f99c70413c299ff866876b674e16c470d567ce67bbd497618753f6
+cfbd,12826,1923,regular,2,1923-09-29,Washington and Lee,McDaniel,19,7,0,,Southern,,fbs,,major_college,unknown,0,e6d80b105693e67414cb7af00d96cc0984ff7adb23f9423bb5dfbf532f23d2ac
+cfbd,12827,1923,regular,2,1923-09-30,Oregon,Willamette,40,0,0,,Pacific,,fbs,,major_college,unknown,0,7d7e07a3c04aeb57158be37f726073945ee97087eb93f127d0ff7f68581252a5
+cfbd,12828,1923,regular,3,1923-10-05,Kansas State,Washburn,25,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,6185652b133b6ecabefad6208d7e18d910f97e7be663a7e1ea9e6b07341f51d2
+cfbd,12829,1923,regular,3,1923-10-06,Alabama,Ole Miss,56,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,0f8aa18539b3e168803483aba1e0eb2a2bd7126cafeb6f553a1ec6390b830d35
+cfbd,12830,1923,regular,3,1923-10-06,Amherst,Columbia,0,0,0,,,FBS Independents,,fbs,unknown,major_college,0,28bd4c957ef95e82494d1d7c9fbf574edbd3bf782adb6e7b26d739fdf01a6897
+cfbd,12831,1923,regular,3,1923-10-06,Arkansas,Drury,26,0,0,,Southwest,,fbs,,major_college,unknown,0,908bb1c540c780dcbef32a8261a3779263cc4c18e184d1f4d61c9ccfb17ca88c
+cfbd,12832,1923,regular,3,1923-10-06,Army,Florida,20,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,dff6e8bc052b6536466c2d646a64967b54ad5f74ce2bf1dfeb042e4c727c2af1
+cfbd,12833,1923,regular,3,1923-10-06,Auburn,Birmingham-Southern,20,0,0,,Southern,,fbs,,major_college,unknown,0,014a9986e9604794c716ef283e922944f8104965390241a3dfe3213ad85a800a
+cfbd,12834,1923,regular,3,1923-10-06,Baylor,North Texas,33,7,0,,Southwest,Texas Intercollegiate Athletic,fbs,fbs,major_college,major_college,1,54840e4f7d831611abe3ae8adf90e9bad5bbde740d41dca25f3076d870d73194
+cfbd,12835,1923,regular,3,1923-10-06,Brown,Colby,33,0,0,,FBS Independents,,fbs,,major_college,unknown,0,470f342f2213f596d2210217e2925127e193618f4c1ea7deea6fa1e2fbeedfbb
+cfbd,12836,1923,regular,3,1923-10-06,California,Santa Clara,48,0,0,,Pacific,,fbs,,major_college,unknown,0,fa2f214266ac3d2f271385da3f2002fd340c7e8c7e1368dcb4f03327f3074efd
+cfbd,12837,1923,regular,3,1923-10-06,Carnegie Mellon,Thiel,32,0,0,,FBS Independents,,fbs,,major_college,unknown,0,652fb380a28c6739b41da58872b3a6381a1f4b2fd67e8775ac764ae1b0eb35d8
+cfbd,12838,1923,regular,3,1923-10-06,Centenary (LA),Chattanooga,46,7,0,,,SIAA,,fbs,unknown,major_college,0,c5c18e94d2c7dd7de25b7d3870db21f3b88f932b21622959b823b09b58e2b612
+cfbd,12839,1923,regular,3,1923-10-06,Centre,Carson Newman,13,0,0,,FBS Independents,,fbs,,major_college,unknown,0,875a52c6619c6fb7fe872597091284cd13e705b304900222279faa9f635e761c
+cfbd,12840,1923,regular,3,1923-10-06,Chicago,Colorado State,10,0,0,,Western,Rocky Mountain,fbs,fbs,major_college,major_college,1,c3e6aec82d477b0e0b44a1d8b566939e816d600cc8ed906f1a7c8e6df75faa35
+cfbd,12841,1923,regular,3,1923-10-06,The Citadel,Erskine,26,0,0,,SIAA,,fbs,,major_college,unknown,0,ea3b86d7d3c2cf2b8bbc46e08932932a5453ae33add2e9856508f18336c8947b
+cfbd,12842,1923,regular,3,1923-10-06,Clemson,Newberry,32,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,5690da1dffaebb3bc2c290a8c8bc05c830b9ba5320a0a465a1f4418d4aa3d74c
+cfbd,12843,1923,regular,3,1923-10-06,Colgate,Niagara,55,0,0,,FBS Independents,,fbs,,major_college,unknown,0,c3d84c3a43cdfd6d072ac5cf8ced8ee6b229302de1b2f4387fd8f68bf032fe91
+cfbd,12844,1923,regular,3,1923-10-06,Wyoming,Colorado College,7,34,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,c193a3c50297884dc0ba28b61fc541983a524364328e536be5b61860a48dc9a5
+cfbd,12845,1923,regular,3,1923-10-06,Colorado School of Mines,Regis (CO),20,6,0,,Rocky Mountain,,fbs,,major_college,unknown,0,98cdc390cde7fc0d7d79df251d5aec023cf5a56bcb2cc2e99ffa859233a09629
+cfbd,12846,1923,regular,3,1923-10-06,Cornell,Susquehanna,84,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b4a26ee84d66d7fd9e5ab8e30f02080d9ed583bdd164dc3c48e99a7117ca9886
+cfbd,12847,1923,regular,3,1923-10-06,Dartmouth,Maine,6,0,0,,FBS Independents,Maine Intercollegiate Athletic,fbs,ii/iii,major_college,lower_division,0,e33bfd0211f530f6aafac58d0cbbef71903c379342d28406a44f1b72c87bedf0
+cfbd,12848,1923,regular,3,1923-10-06,Denver,New Mexico,10,7,0,,Rocky Mountain,FBS Independents,fbs,fbs,major_college,major_college,1,4b2614116c23c86f275b3a5bf1089358997177bf2c5a9285fa0eaae24c84f785
+cfbd,12849,1923,regular,3,1923-10-06,Indiana,DePauw,0,3,0,,Western,,fbs,,major_college,unknown,0,b089caf7a1ed9417f614e70fbdae9f31ce4ac2ca3106d189523eab1de203ad25
+cfbd,12850,1923,regular,3,1923-10-06,Duke,Randolph Macon,54,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5af4daf4d5ab60cc59176e4a3c6b3c0870c5eb55d710d19947769ef69a44a97e
+cfbd,12851,1923,regular,3,1923-10-06,Mercer,Furman,6,13,0,,SIAA,SIAA,fbs,fbs,major_college,major_college,1,86562d379f6e7f41d7353312f3ed107e41aba38cc084929e949c19acb6d01a78
+cfbd,12852,1923,regular,3,1923-10-06,Georgia,Oglethorpe,20,6,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,5a5e2d8ea8c947dfc7f769e105f0722decc9d791e2acb44cae0fc402eedb7d18
+cfbd,12853,1923,regular,3,1923-10-06,Georgia Tech,VMI,10,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,689ab32de0441315b599c7e266fc44bb17ef9098ba96f525674a000019490b18
+cfbd,12854,1923,regular,3,1923-10-06,Gonzaga,Gonzaga Alumni,7,6,0,,FBS Independents,,fbs,,major_college,unknown,0,47c5d975fd55223268df6d38786085fe3a76c64eabec38d8a26be9d214836a27
+cfbd,12855,1923,regular,3,1923-10-06,Parsons (Iowa),Grinnell,0,7,0,,,Missouri Valley,,fbs,unknown,major_college,0,fbe7db8874a332fcf40b2b94c3f82707f4a8d7a67d76764472f5897219437003
+cfbd,12856,1923,regular,3,1923-10-06,Harvard,Rhode Island,35,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,ff70f7a2a214a0b8a07b0e27cd377e980f89477c88bd8f2ef06084a2600ea7d5
+cfbd,12857,1923,regular,3,1923-10-06,Idaho,Albertson,83,0,0,,Pacific,,fbs,,major_college,unknown,0,5b9e682ced49e5517be387069b267396798c6b213a5880638b902b9d2c12db71
+cfbd,12858,1923,regular,3,1923-10-06,Illinois,Nebraska,24,7,0,,Western,Missouri Valley,fbs,fbs,major_college,major_college,1,0190a72a9bb3ea16a2459009235617f5ce57dcb681eef3990b168d7d54fd3837
+cfbd,12859,1923,regular,3,1923-10-06,Iowa,Knox,44,3,0,,Western,,fbs,,major_college,unknown,0,802eef7186569cc31179c1f22c8a3147f5d14ecde856d62f3eb48c89b1479357
+cfbd,12860,1923,regular,3,1923-10-06,Kansas,Creighton,6,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,7b3def7293edb88be44c059faa7eca9f02dd9dbb0c2ee94d6a3470ddcd0f88b0
+cfbd,12861,1923,regular,3,1923-10-06,Cincinnati,Kentucky,0,14,0,,Ohio,Southern,iii,fbs,lower_division,major_college,0,424aa2424ae54a36cf3a92511417718aea8ac1913df0380df50545ec8f547573
+cfbd,12862,1923,regular,3,1923-10-06,Lehigh,Gettysburg,29,6,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,dbd0a3a0897933fd6a3aff7e1df7ce17f5cc3f762e00c1d36d2ea88fe8f24283
+cfbd,12863,1923,regular,3,1923-10-06,LSU,Louisiana,7,3,0,,Southern,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,37c9db4ded4f20a7ad5055aca46d7f9f9de203ff5f03b562782fee0aeacef856
+cfbd,12864,1923,regular,3,1923-10-06,Pennsylvania,Maryland,0,3,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,651757e6db620f795c6ec150022fe3c36205f89ae7eee19b8e252a8e04f91aed
+cfbd,12865,1923,regular,3,1923-10-06,Maryville (TN),Tennessee,14,14,0,,,Southern,,fbs,unknown,major_college,0,1471b6d17f8add5a7c32a3abb9c38f0631a239f53526cd00de7bb0e14659f464
+cfbd,12866,1923,regular,3,1923-10-06,Michigan,Case,36,0,0,,Western,,fbs,,major_college,unknown,0,fe56c104bb268b414e665edca6c9ea0bc8be0627a95a6f5927b40d6703dc5a4a
+cfbd,12867,1923,regular,3,1923-10-06,Minnesota,Iowa State,20,17,0,,Western,Missouri Valley,fbs,fbs,major_college,major_college,1,2cb528cf7a0feb9e0d1fa646653fe3e69dde16f82155747e397ed4a099f995f5
+cfbd,12868,1923,regular,3,1923-10-06,Mississippi State,Millsaps,28,6,0,,Southern,,fbs,,major_college,unknown,0,d84bf394f9efe6059b8d4b35a6441c9394411f52b017da494270b4fc27d6dcd2
+cfbd,12869,1923,regular,3,1923-10-06,Missouri,Missouri State,10,0,0,,Missouri Valley,Mid America,fbs,ii,major_college,lower_division,0,5790a78ac6ef187e5e0e204c37da0a6dbeb13750491e22c18c1d67ba55d9cd0a
+cfbd,12870,1923,regular,3,1923-10-06,Montana,Carroll (Montana),27,0,0,,FBS Independents,,fbs,,major_college,unknown,0,9c1bd29bac3f9b213f15d4714a4733075977a6eec12b1a82627c53e1d44de424
+cfbd,12871,1923,regular,3,1923-10-06,Idaho State,Montana State,0,41,0,,Pre-classification Independents,Rocky Mountain,ii/iii,fbs,lower_division,major_college,0,8bc26030dd722b146fd58b1fb21fc88e95a653bb5dde7f4c8f0684d45c3e5ab6
+cfbd,12872,1923,regular,3,1923-10-06,Multnomah A.C.,Oregon State,0,0,0,,,Pacific,,fbs,unknown,major_college,0,25ed14ad404a3b3e737706168d81f2318b78106a9e9186a32bee2398f4b5e446
+cfbd,12873,1923,regular,3,1923-10-06,Navy,Dickinson,13,7,0,,FBS Independents,,fbs,,major_college,unknown,0,1dc0c0d7831f589f8c57cdb76197cee444ab100551d08e40365a7ac92c6115be
+cfbd,12874,1923,regular,3,1923-10-06,Northwestern,Beloit,21,6,0,,Western,,fbs,,major_college,unknown,0,3eb68cb46aac0d1a80edec32b14ecddac93cec271e3a4293df95eb5c10c857c0
+cfbd,12875,1923,regular,3,1923-10-06,Notre Dame,Lombard,14,0,0,,FBS Independents,,fbs,,major_college,unknown,0,a03bb84fd98ce300696b62d4efb8139b769f0c7afd139f709f1a66e27e12f1f9
+cfbd,12876,1923,regular,3,1923-10-06,Ohio State,Ohio Wesleyan,24,7,0,,Western,,fbs,,major_college,unknown,0,59bb3166e3202cfcff95690711c38b3be51e758f21a1f5c9418c5f7d150bbd8b
+cfbd,12877,1923,regular,3,1923-10-06,Penn State,NC State,16,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,936bb85f4bbbc27d5d62e474e0a6b44bd8318585fe6e06b1f25a887c9a995e86
+cfbd,12878,1923,regular,3,1923-10-06,Pittsburgh,Lafayette,7,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,48a98844d5a124100195552592d2762ef8a213eb3b2acdc163f2a218245c02ea
+cfbd,12879,1923,regular,3,1923-10-06,South Carolina,Presbyterian,3,7,0,,Southern,SIAA,fbs,ii/iii,major_college,lower_division,0,50d650015e721283f8e9f9957ff6fa9863d3fbde348d3a08a011aa73052d9edc
+cfbd,12880,1923,regular,3,1923-10-06,Princeton,Johns Hopkins,16,7,0,,FBS Independents,,fbs,,major_college,unknown,0,9acdb2b517303ec8319e15d1663f000283a383375823563e85438e8a44fa61a3
+cfbd,12881,1923,regular,3,1923-10-06,Purdue,Wilmington,39,0,0,,Western,,fbs,,major_college,unknown,0,073072f50c36f044643aa68c1c558e9b65d6d46d6e57423fa2cfae7dccf5c39f
+cfbd,12882,1923,regular,3,1923-10-06,Rice,Sam Houston,10,0,0,,Southwest,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,7bdf013ae740ca9fc4640ae9e6cfb90ab10d51551ae49829d3f8f68476f0b2f7
+cfbd,12883,1923,regular,3,1923-10-06,Rutgers,Villanova,44,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,60fa0289f4fa1354b6d41afa4ecd0227bd0ce0ce28ab3a5bcef8ad26138a1dc4
+cfbd,12884,1923,regular,3,1923-10-06,Sewanee,Rhodes,34,0,0,,Southern,,fbs,,major_college,unknown,0,46d1b56faf8a3c2f818616eb52847b36127a45f3e1504ca043e4634247ee5f5b
+cfbd,12885,1923,regular,3,1923-10-06,USC,Pomona Pitzer,23,7,0,,Pacific,,fbs,,major_college,unknown,0,f897f23e0e777970a9a08445aee11b55dd140e9d9b92f3d2f3279419e6943962
+cfbd,12886,1923,regular,3,1923-10-06,SMU,Henderson State,33,0,0,,Southwest,,fbs,,major_college,unknown,0,6e420f43cc75ed778022296e457ea6ed28124ff0024bae0f4b71fac3ca4ff423
+cfbd,12887,1923,regular,3,1923-10-06,Stanford,Nevada,27,0,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,0ca70f6082e6a293957017e858e2ed3ea44c35ea0258f8895227cab2d5b3e15e
+cfbd,12888,1923,regular,3,1923-10-06,Syracuse,William & Mary,61,3,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,c4c9cc891010d3b1daf5f8c8257f87ffa6941269d841622404f0d3cf24860448
+cfbd,12889,1923,regular,3,1923-10-06,Texas,Phillips,51,0,0,,Southwest,,fbs,,major_college,unknown,0,846080abdb8925e80dda7bb6336a6ec576bd22f620da970b5901b0f9c4591cef
+cfbd,12890,1923,regular,3,1923-10-06,Texas A&M,Southwestern U,13,0,0,,Southwest,,fbs,,major_college,unknown,0,39e58253f30391c06901b1c777936ec72c9650c1a0e8482cac840341ca277b81
+cfbd,12891,1923,regular,3,1923-10-06,Oklahoma State,TCU,6,7,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,9bf95c1e5e1fd3c7d86c492eb784fe66cd8d7c260a211b4131402237f78fbcbc
+cfbd,12892,1923,regular,3,1923-10-06,Tulane,Mississippi College,18,3,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,0bff1c38660131dc2082228d440bb212fd97c52896ceaa7f788d7a9f5f169ea0
+cfbd,12893,1923,regular,3,1923-10-06,Whitman,Utah,0,16,0,,FBS Independents,Rocky Mountain,fbs,fbs,major_college,major_college,1,21fd0d57aac22273e871d92cbce971735db5e65b43a666bf77b56be6ded49d64
+cfbd,12894,1923,regular,3,1923-10-06,Montana Tech,Utah State,0,26,0,,,Rocky Mountain,,fbs,unknown,major_college,0,6482f65ed4f0379771cf693f98cc27954650c5c942cf078c7fc2796401d77e90
+cfbd,12895,1923,regular,3,1923-10-06,Vanderbilt,Samford,27,0,0,,Southern,SIAA,fbs,ii/iii,major_college,lower_division,0,5d9bb9a17a8c34f990f0d4fd898e3e6320442e248b9b1eda2e6dc66c161431b7
+cfbd,12896,1923,regular,3,1923-10-06,Virginia,Richmond,9,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,b2f2e00aabd17f29f2e862e3b1aea0a25c3e72c55cab83d773486cc53c0b428f
+cfbd,12897,1923,regular,3,1923-10-06,Virginia Tech,Davidson,7,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,6f2a43321336dce272a2b14c3acb0cb76401a5f462b3d5fd6234a2a2dd331bab
+cfbd,12898,1923,regular,3,1923-10-06,Wake Forest,Guilford,41,0,0,,FBS Independents,,fbs,,major_college,unknown,0,6f2bb4798437d110df2b62c36d4ea53708ec70ac8d9b72b7f3229c056095abae
+cfbd,12899,1923,regular,3,1923-10-06,Washington,Willamette,54,0,0,,Pacific,,fbs,,major_college,unknown,0,b7d9c25732fb3b6e572aebb503f735ab1d8efb0693300bea7a996e83a8825110
+cfbd,12900,1923,regular,3,1923-10-06,Washington St. Louis,Missouri-Rolla,7,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,485f347b10bc66527875db115125479731517c9fc4d8eda1a99cda05903b1bb9
+cfbd,12901,1923,regular,3,1923-10-06,Washington State,Pacific (Oregon),19,0,0,,Pacific,,fbs,,major_college,unknown,0,4dd55433a97fb83573dc214519f22066fccce4f02de0729d85a620a8dd9df33d
+cfbd,12902,1923,regular,3,1923-10-06,West Virginia,Allegheny,28,0,0,,FBS Independents,,fbs,,major_college,unknown,0,2444b16d6f76e429805054060e1ba637d1b6af97cc1395b71982b7f3a8ebc86b
+cfbd,12903,1923,regular,3,1923-10-06,Wisconsin,Coe,7,3,0,,Western,,fbs,,major_college,unknown,0,a1251c1b46e35e675c7593d167c0528d9b35f4493c4edaac1ed70eecb560764d
+cfbd,12904,1923,regular,3,1923-10-06,Piedmont,Wofford,0,20,0,,,SIAA,,ii/iii,unknown,lower_division,0,f561031944529350538f1f8ed33937a4cd286aa10548d313c3aaf23cc186ca3a
+cfbd,12905,1923,regular,3,1923-10-06,Yale,North Carolina,53,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,9937a7d3a2f0351327bc58c5da5476d5c7463cea1fe03b82946e194e76c1e7f0
+cfbd,12906,1923,regular,3,1923-10-07,Colorado,BYU,41,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,a8e012d7d31553acbf176777090a647fe3260beb394cb1fa4f1c6ea1405edc17
+cfbd,12907,1923,regular,3,1923-10-07,Manhattan,Oglethorpe,0,6,0,,,FBS Independents,,fbs,unknown,major_college,0,e3b0fb21dd22db44c0ec60ec4ded4fdff4a35c0a21da36106862ab4fb9d87ac3
+cfbd,12908,1923,regular,4,1923-10-10,SMU,Austin,10,3,0,,Southwest,,fbs,,major_college,unknown,0,e8dbbe7489ef3dc235b6cebf55a5c4c999505fcf6d0ba25cf8a0a7341cef91e5
+cfbd,12909,1923,regular,4,1923-10-12,Duke,North Carolina,6,14,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,3d3f949c1a321016cba1ee60f1045b7566ff9e4c95340494f22851151154cc30
+cfbd,12910,1923,regular,4,1923-10-13,3rd Army Corps,Virginia Tech,21,17,0,,,Southern,,fbs,unknown,major_college,0,a9eefd55668e6a83ac4e2c0f0e70b5fff8fff5fec800b3e89e3719b2fcb553cd
+cfbd,12911,1923,regular,4,1923-10-13,Arkansas,Rice,23,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,d6070342815f35bf63618219a30647f6b6ac1afce25e645f6e0c2e4245dd8a5f
+cfbd,12912,1923,regular,4,1923-10-13,Auburn,Samford,30,0,0,,Southern,SIAA,fbs,ii/iii,major_college,lower_division,0,31cd6700a6eda7f719952306e4ab15e8d445de9a9958660a877481eadcd9f6dd
+cfbd,12913,1923,regular,4,1923-10-13,Baylor,Howard Payne,20,6,0,,Southwest,,fbs,,major_college,unknown,0,368f689b0d91d40951be280ecf549ea48eeb9bd35d52c10727d8399e7ec46c17
+cfbd,12914,1923,regular,4,1923-10-13,California,Olympic Club,16,0,0,,Pacific,,fbs,,major_college,unknown,0,6fc7cd3967603b7edacc74b29637ad8f9278dfe6fdc99ca3d94a7077a5d9a2d0
+cfbd,12915,1923,regular,4,1923-10-13,John Carroll,Carnegie Mellon,0,13,0,,,FBS Independents,,fbs,unknown,major_college,0,8cce230fecad2a2873917726e541fd8bed304ed5b9cdfaa8ff6621098c2daacb
+cfbd,12916,1923,regular,4,1923-10-13,Centre,Clemson,28,7,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,2f5e118b7b352ebafa5fedd038f198038a1ab5fa47f2e8d3ec2394be365257b5
+cfbd,12917,1923,regular,4,1923-10-13,Colgate,Ohio State,23,23,0,,FBS Independents,Western,fbs,fbs,major_college,major_college,1,8b73552a11552837f9d6787b51a1c820e87967af5ca4c1cea2db149b9f6fa936
+cfbd,12918,1923,regular,4,1923-10-13,Colorado College,Colorado School of Mines,18,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,0bbc4d7861271be6ef28cceb0592816a3293c9da5e4d1642721a261ca9f2097c
+cfbd,12919,1923,regular,4,1923-10-13,Colorado State,BYU,14,6,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,ca9a8e394d4511f29c15ddf4b3ce20848790bf96aa3241907ee60ac93bcb22af
+cfbd,12920,1923,regular,4,1923-10-13,Columbia,Wesleyan (CT),12,6,0,,FBS Independents,,fbs,,major_college,unknown,0,3c1d871920925f8efc42c94c7d5d63d8a820736ba68b551c78b4432d2a66a8ae
+cfbd,12921,1923,regular,4,1923-10-13,Cornell,Williams,28,6,0,,FBS Independents,,fbs,,major_college,unknown,0,14fb1a811c72069df30ade5c4b9c44b10e167e06e550794733e7f250a5b1242b
+cfbd,12922,1923,regular,4,1923-10-13,Cumberland (TN),Chattanooga,19,19,0,,,SIAA,,fbs,unknown,major_college,0,15a452fd84bf966984b49ba785c34855e2c78f9c5bc4faa90da3b1a770dab871
+cfbd,12923,1923,regular,4,1923-10-13,Dartmouth,Boston University,24,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a73a11b9f430e21438742f06156aa18cab87121ba27ba49ad34a325355f3f340
+cfbd,12924,1923,regular,4,1923-10-13,Davidson,The Citadel,7,0,0,,FBS Independents,SIAA,fbs,fbs,major_college,major_college,1,46fc06c99a47d353a7bc15d5e8f1701e8d8002d9953428d275303da31d2084e8
+cfbd,12925,1923,regular,4,1923-10-13,Utah State,Denver,7,14,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,ec163c179d2ffe4c79abd33cde6a2f0c5711338bbca55d70a9cdd723c6d4adbb
+cfbd,12926,1923,regular,4,1923-10-13,Drake,Cornell (IA),20,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,e6f6dbc8703f99e3cfbb293ce163d63feffbd936ef53a28f2f0f506cf9bc7c04
+cfbd,12927,1923,regular,4,1923-10-13,Florida,Georgia Tech,7,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,4d0e4e68585be854db94e47bce10f2f4bb5cc3674d534d712415505133d8622f
+cfbd,12928,1923,regular,4,1923-10-13,Furman,Presbyterian,20,0,0,,SIAA,SIAA,fbs,ii/iii,major_college,lower_division,0,8528ecde82beaa5746aa1390949ccc9826ace675439587ef205973ac68b94809
+cfbd,12929,1923,regular,4,1923-10-13,Gonzaga,Washington State,27,14,0,,FBS Independents,Pacific,fbs,fbs,major_college,major_college,1,c3b5507d00a82911be6bfa58adc5e90cb9b1cb12e868a282217643ef85fe2ca8
+cfbd,12930,1923,regular,4,1923-10-13,Grinnell,Washington St. Louis,16,2,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,9f132f6d9d211066867c03b87f9fe1a0afd5edc4413925e51267d7d9ba6cffa2
+cfbd,12931,1923,regular,4,1923-10-13,Montana,Idaho,0,40,0,,FBS Independents,Pacific,fbs,fbs,major_college,major_college,1,8efb733dc45608b8a5c92d6faee63e0b04399f70b1743ae66c4bc2a7a9fc7da5
+cfbd,12932,1923,regular,4,1923-10-13,Illinois,Butler,21,7,0,,Western,Indiana Intercollegiate,fbs,ii/iii,major_college,lower_division,0,c6fa4f2aa779848bcc1fec855f7956f29fea6c3892a17e56cc4057b84e26bd1c
+cfbd,12933,1923,regular,4,1923-10-13,Indiana,Northwestern,7,6,0,,Western,Western,fbs,fbs,major_college,major_college,1,fa2e6f8fa97a5cf4b58a1ae46d9802c4195060693501f78ee9fcff3ea4af5f67
+cfbd,12934,1923,regular,4,1923-10-13,Iowa,Purdue,7,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,554bb4ebef15b5e7e1b337636edfe27d724036b618c3f8499e0d550cfd8cdf32
+cfbd,12935,1923,regular,4,1923-10-13,Missouri,Iowa State,0,2,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,1fa6c52ff1cf5fa50d4bc9a50226ed94584ddc664f9bb0d2859643e538c9c847
+cfbd,12936,1923,regular,4,1923-10-13,Kansas,Oklahoma State,9,0,0,,Missouri Valley,Southwest,fbs,fbs,major_college,major_college,1,33b43c40881d825fc79db363026511d75d8f0757422d9f8d96b41ef3da753034
+cfbd,12937,1923,regular,4,1923-10-13,Kansas State,Creighton,6,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,36c746099132534b272a3dc6ebc76cfc82e47f88dd1698a9fe00ce5630162860
+cfbd,12938,1923,regular,4,1923-10-13,Lafayette,Franklin & Marshall,33,0,0,,FBS Independents,,fbs,,major_college,unknown,0,e30f4d823f6beea5bc241c44cecc8a645667feccda3bdcbdd43818839e01251f
+cfbd,12939,1923,regular,4,1923-10-13,LSU,Spring Hill,33,0,0,,Southern,,fbs,,major_college,unknown,0,29f27bbd566af7209322df004d470ed5c17ddad9ee1a16a6478ae2bf934cde17
+cfbd,12940,1923,regular,4,1923-10-13,Maryland,Richmond,23,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,01dfcd1466fa6dc274190ac919c4984fc0ad535183229602f8b65e6b6ac739f3
+cfbd,12941,1923,regular,4,1923-10-13,Mercer,Fort Benning,7,0,0,,SIAA,,fbs,,major_college,unknown,0,1ea45ad0e864235ec52acadbb69868933e95835566cd107a300340f233142626
+cfbd,12942,1923,regular,4,1923-10-13,Michigan,Vanderbilt,3,0,0,,Western,Southern,fbs,fbs,major_college,major_college,1,46df70870fd8adc44c681c2f18753890f0a477c7235e99e1d99a0d97146090f5
+cfbd,12943,1923,regular,4,1923-10-13,Middlebury,Harvard,6,6,0,,,FBS Independents,,fbs,unknown,major_college,0,b9713d7c7eb229ea8edc1a4630276b612fa9cf71fd11912e17e913f1c4205ef5
+cfbd,12944,1923,regular,4,1923-10-13,Minnesota,Haskell,13,12,0,,Western,,fbs,,major_college,unknown,0,ec3acd31b842d56b28c7476559b866cae6e50da2375e9918de3aab1632bb8a82
+cfbd,12945,1923,regular,4,1923-10-13,Ole Miss,Rhodes,33,0,0,,Southern,,fbs,,major_college,unknown,0,086a6d7042d357506f84440d7b5f6ad2bec3683c5cf85a46dafafbf01fdb14ed
+cfbd,12946,1923,regular,4,1923-10-13,Mississippi College,Birmingham-Southern,19,0,0,,FBS Independents,,fbs,,major_college,unknown,0,3c6f8d4490e39442e3b08bc1c8493ac12fc8906581984aaf603a97e59e9c0dc0
+cfbd,12947,1923,regular,4,1923-10-13,Mississippi State,Ouachita,6,0,0,,Southern,,fbs,,major_college,unknown,0,7c53372241cb81724f96dbd0dea0476e8e2df873e5d87e04e0fac681c370e727
+cfbd,12948,1923,regular,4,1923-10-13,Navy,West Virginia Wesleyan,26,7,0,,FBS Independents,,fbs,,major_college,unknown,0,d8eabcee7cc4c208dc620721927df90fc9388fb9861556f5d568939665a88aa8
+cfbd,12949,1923,regular,4,1923-10-13,Nebraska,Oklahoma,24,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,fcce75519ac2759bc3d235e7dd3f66b692d409b817a026f2752cd93b7561ea9d
+cfbd,12950,1923,regular,4,1923-10-13,NC State,South Carolina,7,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1936132e61e990973b55ee8451e1a4e5e312e4443172422bdac341bd9d4dc99a
+cfbd,12951,1923,regular,4,1923-10-13,Regis (CO),Northern Colorado,18,27,0,,,Rocky Mountain,,ii/iii,unknown,lower_division,0,1b67e02b4f3b16dc0787bd3a5dd9df884fb37dc9cf239619ce531622c603e455
+cfbd,12952,1923,regular,4,1923-10-13,Army,Notre Dame,0,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,160eb884d9b431a9e1db8b447d19d81577879802bf7d63202a183a6e3df8827a
+cfbd,12953,1923,regular,4,1923-10-13,Oregon,Pacific (Oregon),35,7,0,,Pacific,,fbs,,major_college,unknown,0,9230683b9a983ea7e4c305e2e54af4f3bd233d519280fc1fc39e7f04da893368
+cfbd,12954,1923,regular,4,1923-10-13,Oregon State,Oregon State Alumni,13,0,0,,Pacific,,fbs,,major_college,unknown,0,8e4cfeb37c927388f9013de6857a3f70f8e4b91daa0a308f2ccccbe92c219b29
+cfbd,12955,1923,regular,4,1923-10-13,Penn State,Gettysburg,20,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5d1ede7a7fb4edca31dc1db1f1198945522a89eb657cad49179849c363f39e91
+cfbd,12956,1923,regular,4,1923-10-13,Pennsylvania,Swarthmore,13,10,0,,FBS Independents,,fbs,,major_college,unknown,0,9278f37280aa4a3737ad99d586b894e287fbb9aac3c257df7d3089246cf58f5f
+cfbd,12957,1923,regular,4,1923-10-13,Princeton,Georgetown,17,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,56eb31fd401c7d9fbbba0a0b58be2e9ec6c49613301663ad76dcdbed77339083
+cfbd,12958,1923,regular,4,1923-10-13,Rutgers,Lehigh,10,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,4374a8d7564262c899e7adf15f20565434f9277efa03d32547a698979e801f7b
+cfbd,12959,1923,regular,4,1923-10-13,USC,Nevada,33,0,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,8bd2ae49623bede5e3b333ef05542bc376897083b3a630038cde10fe9a5fba77
+cfbd,12960,1923,regular,4,1923-10-13,Stanford,Santa Clara,55,6,0,,Pacific,,fbs,,major_college,unknown,0,3e930363ac5a74f3e4d5e2bdcfc000ddf17057f128538f6818d20dddbee16675
+cfbd,12961,1923,regular,4,1923-10-13,Syracuse,Alabama,23,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,d95cfc885b2bfab9b94db7518ee5728b7738496a942f646ca3f37335a7af4267
+cfbd,12962,1923,regular,4,1923-10-13,Tennessee,Georgetown (Kentucky),13,6,0,,Southern,,fbs,,major_college,unknown,0,bea911a980cde6e65fa77b8dd4c96959288f93335d7f0f3ff34d98fc7b2c2d87
+cfbd,12963,1923,regular,4,1923-10-13,Texas,Tulane,33,0,0,,Southwest,Southern,fbs,fbs,major_college,major_college,1,6ee0834e0dfe5a0eca4fc39ce8f6c02083527f00144c80d11a97b848db562c15
+cfbd,12964,1923,regular,4,1923-10-13,Texas A&M,Sewanee,14,0,0,,Southwest,Southern,fbs,fbs,major_college,major_college,1,b4af69387b9eaa741c7c371fdbd1447366a86978532c755b16307bcf0a7637f3
+cfbd,12965,1923,regular,4,1923-10-13,TCU,Hardin Simmons,16,0,0,,Southwest,,fbs,,major_college,unknown,0,6b61ab2f434d98fbe0ba31041a58083a57caf6a8f5b119fdee97ad62c9c593c1
+cfbd,12966,1923,regular,4,1923-10-13,Utah,Wyoming,79,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,a785767a3b99601011a803b19ed5c18fcbf9c536c43bdea9a2a07fab5ce77a24
+cfbd,12967,1923,regular,4,1923-10-13,Virginia,St. John's (Maryland),32,7,0,,Southern,,fbs,,major_college,unknown,0,43f4b15cb519780ea56fda514a48a06d06929087f79786b317dbb759eeb47d5a
+cfbd,12968,1923,regular,4,1923-10-13,VMI,Roanoke,27,6,0,,Southern,,fbs,,major_college,unknown,0,7addd2bac3610ce0e16d8db25fc6f73c7b1ff088ddcab453160deabf9e9e5739
+cfbd,12969,1923,regular,4,1923-10-13,Wake Forest,Lynchburg,25,0,0,,FBS Independents,,fbs,,major_college,unknown,0,86b30c5966be24689ab25b22e4d329c8670135ba767fe696d5769bb7454cef03
+cfbd,12970,1923,regular,4,1923-10-13,Washington,Whitman,19,0,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,f68dfd72ab07c7eef2d3169a0af18c91e0a12425533cddfa753bbbc700dee560
+cfbd,12971,1923,regular,4,1923-10-13,Washington & Jefferson,Brown,12,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,0327d8593559a70736bbbc331a3e6fd6bc1e295961c7789e952d31bc2f3ba012
+cfbd,12972,1923,regular,4,1923-10-13,Washington and Lee,Kentucky,6,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,b45bbac6b27ffb4f82b002cad9b2e4df2b22a0003fe273e87d381b43272c29e1
+cfbd,12973,1923,regular,4,1923-10-13,Pittsburgh,West Virginia,7,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,772fa571b9047d3882c74c8f32a0b3d715972eeb1bb3561e1581214909c3f932
+cfbd,12974,1923,regular,4,1923-10-13,Guilford,William & Mary,0,74,0,,,FBS Independents,,fbs,unknown,major_college,0,ea73c204753d7e383376a37918ab9c0a17e6b31a29664bc80cf21ca0e0355657
+cfbd,12975,1923,regular,4,1923-10-13,Wisconsin,Michigan State,21,0,0,,Western,FBS Independents,fbs,fbs,major_college,major_college,1,ea18fde88c5f40e6fec4cf6ccc7a1b0d1e3105b9950ac3e4bd76f623de4611f5
+cfbd,12976,1923,regular,4,1923-10-13,Newberry,Wofford,13,19,0,,FBS Independents,SIAA,fbs,ii/iii,major_college,lower_division,0,aeec226feb173eac72df65a3f80a22feea8a7356582ffa13d69f82df0ad229d5
+cfbd,12977,1923,regular,4,1923-10-13,Yale,Georgia,40,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,9310754af04db148f7d60d89579cb68561696d82dd79ec98dc89356344e20afe
+cfbd,12978,1923,regular,4,1923-10-14,Colorado,Western Colorado,51,0,0,,Rocky Mountain,,fbs,,major_college,unknown,0,b6b2db3a8a51fdac241f333a6a8a773b9ee50615ec0971b19ba048b1520eb174
+cfbd,12979,1923,regular,5,1923-10-16,SMU,Missouri-Rolla,35,0,0,,Southwest,,fbs,,major_college,unknown,0,5ef73579c17470b3cf5434880a43df1b0f2a29d5bb12c6026011a84879986e9b
+cfbd,12980,1923,regular,5,1923-10-18,NC State,North Carolina,0,14,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,6e749453c20d3a3584980448ca2c735b2d31d9de68e798e8eed0633f6c505918
+cfbd,12981,1923,regular,5,1923-10-18,Whitman,Oregon,0,21,0,,FBS Independents,Pacific,fbs,fbs,major_college,major_college,1,4ecce22834682edbb177b52abc088d17a9b95ec87570178e1da06980f1aabecc
+cfbd,12982,1923,regular,5,1923-10-19,Washington State,Idaho,0,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,fafc2f0356ca1dc84a8eb252d36baf925dd7beae812dfc85c395f17b0ac17c19
+cfbd,12983,1923,regular,5,1923-10-19,South Carolina,Newberry,24,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,b6726c34ad84ccf075c2268486d4ff3e7e6afdede1cbec981e358f420053ca0c
+cfbd,12984,1923,regular,5,1923-10-20,Alabama,Sewanee,7,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,74eea28fbefc8d435be47df75399c37e4dcaa7b572640d2d28825b1c7d392fb3
+cfbd,12985,1923,regular,5,1923-10-20,Army,Auburn,28,6,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,d7f1175ce87b2cb2cc3d9fdd0235646771d60d873669cf6e0eca8498f351e620
+cfbd,12986,1923,regular,5,1923-10-20,Arkansas,Baylor,0,14,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,810c5766627b203f235721b79eee40400e9718bf7010b812da722e812a88f55e
+cfbd,12987,1923,regular,5,1923-10-20,Brown,Boston University,20,3,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,7a4b89a60706eff75193145e401c3a0a754ea5fea4a458725896ef91e303a470
+cfbd,12988,1923,regular,5,1923-10-20,California,Oregon State,26,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,cc4e77d4cdf4e9f5c96885284856d64eea129d5b50caa0ed4943576cac376e50
+cfbd,12989,1923,regular,5,1923-10-20,Centre,Oglethorpe,29,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,085ff40c489091d9035e12a25ca60558158a4ca76fc00c45773209294dd0fcb6
+cfbd,12990,1923,regular,5,1923-10-20,Chicago,Northwestern,13,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,829b4cf7cbd117161ba8fabf7d69602f831c624554e6c98a1213bac3537f7b3a
+cfbd,12991,1923,regular,5,1923-10-20,Colorado State,Colorado College,6,6,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,021bd7174105108ca5233b323088e62d335a1159abb5accea49c5cb8d745f988
+cfbd,12992,1923,regular,5,1923-10-20,Cornell,Colgate,34,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a3a6f7a3f111c675d9e3cc97350d6f9e2d7489649bf9bacc721ef3a7a0a5ffbd
+cfbd,12993,1923,regular,5,1923-10-20,Grinnell,Cornell (IA),15,17,0,,Missouri Valley,,fbs,,major_college,unknown,0,1b1652f18cec500873b846a4a22d9352061ad7f1c30f0ab6c07d13eff671106e
+cfbd,12994,1923,regular,5,1923-10-20,Vermont,Dartmouth,2,27,0,,,FBS Independents,,fbs,unknown,major_college,0,0a1e7e6948ba96b655ddae19358fc1e9a086dbe5e51c1c28107f014b6ab2a1b2
+cfbd,12995,1923,regular,5,1923-10-20,Montana State,Denver,6,7,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,6c884b0defc90da99ba43a655ade64d9af176be396d33a69981dd5dea8d82209
+cfbd,12996,1923,regular,5,1923-10-20,Drake,Missouri-Rolla,54,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,a556849ae18dde355bb39c163b0117b4f9c5d51de596f1fd3926924c6c9d136a
+cfbd,12997,1923,regular,5,1923-10-20,Florida,Rollins,28,0,0,,Southern,,fbs,,major_college,unknown,0,4b484b59cc95ec99f34bbd52c92ca0e446faef7892dd37f34492352ad8fa0966
+cfbd,12998,1923,regular,5,1923-10-20,Furman,The Citadel,30,14,0,,SIAA,SIAA,fbs,fbs,major_college,major_college,1,2376702ffd4e652ad30b3bffde04c8e5d4d9fe3ebae7369f405779138b822c00
+cfbd,12999,1923,regular,5,1923-10-20,Tennessee,Georgia,0,17,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,49d5ff7e1679de2cb787e0a7f09c2464d3a3bfbf1cc276fb8a7f546bfdbac0d0
+cfbd,13000,1923,regular,5,1923-10-20,Georgia Tech,Georgetown,20,10,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,e3356af867d0a3f22bfed45b52b02b3f398df1fc6b33ba66d4d68d7a9b990aa2
+cfbd,13001,1923,regular,5,1923-10-20,Harvard,Holy Cross,6,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a8d075c4e54f9045b2c933075e47fc0ea0146e7deae7d743d3a66637f187467e
+cfbd,13002,1923,regular,5,1923-10-20,Iowa,Illinois,6,9,0,,Western,Western,fbs,fbs,major_college,major_college,1,ba7bbcc90bc36c66138b6c9b88b4fd676346a42254ae221e1def086aa91f3ced
+cfbd,13003,1923,regular,5,1923-10-20,Kansas,Nebraska,0,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,8ab792f19fc87f1100282c2ef5b897fde88d540aa49f10c09299addd813ac138
+cfbd,13004,1923,regular,5,1923-10-20,Kansas State,Iowa State,7,7,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,cddf2bfebdd9ad1b4868f4fa5d32eb107d19a160e7247b3008d54d05fa02c61d
+cfbd,13005,1923,regular,5,1923-10-20,Kentucky,Maryville (TN),28,0,0,,Southern,,fbs,,major_college,unknown,0,46291c8b80ba627f9bdcc2bc2ce73bfbfed0582d4116a9d2c609430377ae4424
+cfbd,13006,1923,regular,5,1923-10-20,Lafayette,Springfield,21,0,0,,FBS Independents,,fbs,,major_college,unknown,0,1e0b6127d60d5d68e4310fd9b2f45be682222942708c445c0128807c088d3882
+cfbd,13007,1923,regular,5,1923-10-20,Fordham,Lehigh,0,7,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,5d4dc84e24caa5b4e27025cbad47f9e8abbda8408c66a719606345e3f0fca45e
+cfbd,13008,1923,regular,5,1923-10-20,Mercer,Chattanooga,18,3,0,,SIAA,SIAA,fbs,fbs,major_college,major_college,1,59b80c212351debde561ad2547319e69d8f4dff1456c25e41218c8fd28349b65
+cfbd,13009,1923,regular,5,1923-10-20,Michigan,Ohio State,23,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,60e50b1ad83629eb05336d693e06b91afd802f06c3284119cd36003f20cf25d1
+cfbd,13010,1923,regular,5,1923-10-20,Minnesota,North Dakota,27,0,0,,Western,North Central,fbs,ii/iii,major_college,lower_division,0,770d0f16cc0715e37260439491074f0230850d6bd79a9489a78e4b4ecb6fef51
+cfbd,13011,1923,regular,5,1923-10-20,Mississippi College,Samford,7,3,0,,FBS Independents,SIAA,fbs,ii/iii,major_college,lower_division,0,b34ea65e137f502ad15fcda12a36fc39459c1925c56329f918ac871e44df4e9f
+cfbd,13012,1923,regular,5,1923-10-20,Mississippi State,Ole Miss,13,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,677a4c81c42d5188e3bdea6d37465b999989b5dfe9d9b0c67b00bfc074391940
+cfbd,13013,1923,regular,5,1923-10-20,Missouri,Saint Louis,0,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,50dbe7acb110cb9ede91e959ec04291582aaa4beced7a43f62c9b209317cf6c1
+cfbd,13014,1923,regular,5,1923-10-20,Montana,Montana Tech,25,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b0f67e97eea24811020700a3394fb53cda1ccc3f26f73baf42331c3bee852928
+cfbd,13015,1923,regular,5,1923-10-20,Multnomah A.C.,Gonzaga,10,0,0,,,FBS Independents,,fbs,unknown,major_college,0,dfd61503d1ee4aa8abed59f8a762356399c310feaec015806a8324b939633ac7
+cfbd,13016,1923,regular,5,1923-10-20,Princeton,Notre Dame,2,25,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,8a86796ccc9f91e3099d9c4a0c8539d6fffb6d1f3159f6df3d59fd7880f1c3c6
+cfbd,13017,1923,regular,5,1923-10-20,Oklahoma,Washington St. Louis,62,7,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,61206330d3049a43685e274434930b0902411e7a40f2f9ec7144589fd2ec0df4
+cfbd,13018,1923,regular,5,1923-10-20,Rice,Oklahoma State,0,13,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,8a02b0962a32dea0008b6b4053ef31c45af0d4ce643e6f791383fd126680ae6c
+cfbd,13019,1923,regular,5,1923-10-20,Penn State,Navy,21,3,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,9b329f9f8710d09cdf0ddbb6f05475a5df6bf6678cfceb6e7e1b4d1dbd7b534f
+cfbd,13020,1923,regular,5,1923-10-20,Pennsylvania,Columbia,19,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,8f59462288c18be2f6b435aafc40dad9bcea2e9e44ff997a5e2d637d03ee613b
+cfbd,13021,1923,regular,5,1923-10-20,Presbyterian,Erskine,59,0,0,,SIAA,,ii/iii,,lower_division,unknown,0,dec18421fed5980d1b16f7944be9312dff4af0fa111a4caf78c28a36c44528cd
+cfbd,13022,1923,regular,5,1923-10-20,Richmond,Lynchburg,7,6,0,,FBS Independents,,fbs,,major_college,unknown,0,16b01e79b75a4a184ef1be109607ed303236989d2d9d3791d04e8abe0d08f48c
+cfbd,13023,1923,regular,5,1923-10-20,Rutgers,New York University,7,3,0,,FBS Independents,,fbs,,major_college,unknown,0,1a5932cdc8855529851bfdac1caf7332c70cf815c6269b88c4db71ba3e456341
+cfbd,13024,1923,regular,5,1923-10-20,Occidental,Stanford,0,42,0,,,Pacific,,fbs,unknown,major_college,0,df0f551e73643d843f3dd11770711676bbb537abdc0db9ddf083431192d47835
+cfbd,13025,1923,regular,5,1923-10-20,Syracuse,Pittsburgh,3,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,3f4ccce5a1565060ce602f93f476356cfc7f85d76779e4dc6c7e64b392164580
+cfbd,13026,1923,regular,5,1923-10-20,Texas,Vanderbilt,16,0,0,,Southwest,Southern,fbs,fbs,major_college,major_college,1,09caa93abbd184a0d0ea5c41cd20d2aa4ddcfa86880393b8bfbfc195e6aa48b2
+cfbd,13027,1923,regular,5,1923-10-20,LSU,Texas A&M,0,28,0,,Southern,Southwest,fbs,fbs,major_college,major_college,1,8c1a484c2cca0c19b2a701b0fe011aff7fa8a80bcca7160506547ea7948cb124
+cfbd,13028,1923,regular,5,1923-10-20,TCU,Daniel Baker,47,6,0,,Southwest,,fbs,,major_college,unknown,0,42dcd8a203baffd21ff145c3ae56b70c5c3aeccd7c1f03288b4e4d21e315474c
+cfbd,13029,1923,regular,5,1923-10-20,Tulane,Louisiana Tech,13,7,0,,Southern,Louisiana Intercollegiate Athletic,fbs,ii/iii,major_college,lower_division,0,48ff90f27c32d8219f564c4c1b6a6dde341dff7231013f3640c7d5bd99b3d9d5
+cfbd,13030,1923,regular,5,1923-10-20,Colorado School of Mines,Utah State,0,26,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,c18a280b34b2267ffa8ec1edfe2caf00fb096093745924cb08762f95a2ad0fdb
+cfbd,13031,1923,regular,5,1923-10-20,Virginia,VMI,0,35,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,4c86fbcf4703cd372cec84f64b6ce2e5b726c880e5e4627100f4f3939dedbaf1
+cfbd,13032,1923,regular,5,1923-10-20,Virginia Tech,Maryland,16,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,efe6bee479afd4cafffe6cebd4395ad0b083647939217430a727f7ba16c6d087
+cfbd,13033,1923,regular,5,1923-10-20,Wabash,Purdue,7,7,0,,,Western,,fbs,unknown,major_college,0,89631675dd28ae7780dc08d52ad7cdeb6328ab3aadf0be8c854f5912efe86b9c
+cfbd,13034,1923,regular,5,1923-10-20,Wake Forest,Davidson,6,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,68a2ef0ef99ce83abea8124b5dca6db86e3de23d4173f6c6e5f125c46b3c9963
+cfbd,13035,1923,regular,5,1923-10-20,Washington,USC,22,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,2b19f1b59920914286c3c84b863e4d8eb0c49a252ffcd9e48e08fe6b6764888d
+cfbd,13036,1923,regular,5,1923-10-20,Washington & Jefferson,Carnegie Mellon,9,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,22c7d016a816da665ddaaeb301f2ac9de0c58179ca07524111ceb274e331a89f
+cfbd,13037,1923,regular,5,1923-10-20,Washington and Lee,St. John's (Maryland),28,0,0,,Southern,,fbs,,major_college,unknown,0,ce8eaad9bf8e8c5b567a353b8a9dae781a3ca309c914b6a3b81db743e4c38615
+cfbd,13038,1923,regular,5,1923-10-20,West Virginia,Marshall,81,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,99aec0153e3fe4516c2ac2db515269297c845c953ab85d4999949b9df313b635
+cfbd,13039,1923,regular,5,1923-10-20,Duke,William & Mary,0,21,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,2a34c710835b2580b293be982d2370610852c3cc83a03c467f9d28e7d56f98b9
+cfbd,13040,1923,regular,5,1923-10-20,Indiana,Wisconsin,0,52,0,,Western,Western,fbs,fbs,major_college,major_college,1,607afcab6963eb72f2b25efe761c87bbdbdf20455fc6617a06a9430a74bc9917
+cfbd,13041,1923,regular,5,1923-10-20,Wofford,Fort Benning,14,13,0,,SIAA,,ii/iii,,lower_division,unknown,0,96bb6521c572b070f098c2e9b401814533615c3cd1d100ddedc386ad690c8923
+cfbd,13042,1923,regular,5,1923-10-20,Wyoming Faculty,Wyoming,14,0,0,,,Rocky Mountain,,fbs,unknown,major_college,0,d85e3dc01da7e2d0679eac9fa71d3dfc3d8a31e784eb1510fc3d2f47d07e3d0a
+cfbd,13043,1923,regular,5,1923-10-20,Yale,Bucknell,29,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,bb38c406f5c2bd8dc8769b4256a3729835d3a5200b6c5b6170d091fc00743825
+cfbd,13044,1923,regular,5,1923-10-21,Colorado,Northern Colorado,60,0,0,,Rocky Mountain,Rocky Mountain,fbs,ii/iii,major_college,lower_division,0,2f38f29bcf4a47206f73dd757d70cc1d2bba04b4ab78ee698e8c021368ce98ec
+cfbd,13045,1923,regular,6,1923-10-24,Furman,Davidson,30,0,0,,SIAA,FBS Independents,fbs,fbs,major_college,major_college,1,c865a8f61654d4bacb9e5c7fcd0cc49ffda8a39d000af7eb2994ff79ec38c41c
+cfbd,13046,1923,regular,6,1923-10-25,South Carolina,Clemson,6,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1917f93ebcc91947ee218b0535acabc155477649e733a4503beeb8be2505d85e
+cfbd,13047,1923,regular,6,1923-10-26,Texas A&M,SMU,0,10,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,79065e3264d8912ce4298f2ade3b40598c353272afb2d5f898061aa6941c2408
+cfbd,13048,1923,regular,6,1923-10-27,Spring Hill,Alabama,0,59,0,,,Southern,,fbs,unknown,major_college,0,bdf7e1ecbc4eec9596c61c41cf042fd6f04ff09a51db4fb673538829176104a1
+cfbd,13049,1923,regular,6,1923-10-27,Arkansas,LSU,26,13,0,,Southwest,Southern,fbs,fbs,major_college,major_college,1,8ac9148cc85df0d21bc611d52cb441e84a59b67880603d807bd7cf6a0e4a00f7
+cfbd,13050,1923,regular,6,1923-10-27,Army,Lebanon Valley,74,0,0,,FBS Independents,,fbs,,major_college,unknown,0,b8ff3f4dccc241b73a74f66b461a11be21e0460b20e8ce17b183d783cd73ed9b
+cfbd,13051,1923,regular,6,1923-10-27,Auburn,Fort Benning,34,0,0,,Southern,,fbs,,major_college,unknown,0,250a1db6b39012d44c58e0973e390c787289eb9483c54167fd6fbcd9dc1c2624
+cfbd,13052,1923,regular,6,1923-10-27,Baylor,Ouachita,16,3,0,,Southwest,,fbs,,major_college,unknown,0,5aae2f7356a7e785cce4869279f166e569a9a4f35915940f7ccf38aecf830894
+cfbd,13053,1923,regular,6,1923-10-27,California,Washington State,9,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,998960890c6142cf6c4daa3b06a68e0cc6cb35ddfdf7816d13cbdabe798e2af2
+cfbd,13054,1923,regular,6,1923-10-27,Pittsburgh,Carnegie Mellon,2,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a1434e77c7e6dc822d962ded1735f2721741076954d44485db08bcdb747120da
+cfbd,13055,1923,regular,6,1923-10-27,TCU,Centenary (LA),0,23,0,,Southwest,,fbs,,major_college,unknown,0,3cd1d1d441293658d978b451ba52bb164eb51b287b4901ee3dc17afef546f603
+cfbd,13056,1923,regular,6,1923-10-27,Transylvania,Chattanooga,3,6,0,,,SIAA,,fbs,unknown,major_college,0,7f729c4289aeb94eeeba313c87cc7a4a8b91da92e4897153a12bbccc69e26e6c
+cfbd,13057,1923,regular,6,1923-10-27,Chicago,Purdue,20,6,0,,Western,Western,fbs,fbs,major_college,major_college,1,12a47a11d96240685083f76bb8362f1d18f758da994710a5327767e1e9d6f484
+cfbd,13058,1923,regular,6,1923-10-27,The Citadel,Presbyterian,0,0,0,,SIAA,SIAA,fbs,ii/iii,major_college,lower_division,0,c8c26d1cef42dede0f9dd8ec87d2c96df97d5c5eafa49cf04a2df53feb6d7dba
+cfbd,13059,1923,regular,6,1923-10-27,Colgate,Ohio Wesleyan,27,0,0,,FBS Independents,,fbs,,major_college,unknown,0,a2aab719f327b033f2d579db3c0bdb43260b5c81fa63d218dfff9ffdc8ade241
+cfbd,13060,1923,regular,6,1923-10-27,Denver,Colorado,7,21,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,11bbc1055d80a7003d17b6c30968f23077c1fd3ad649b1c5334b216fc99e3740
+cfbd,13061,1923,regular,6,1923-10-27,Wyoming,Colorado School of Mines,0,20,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,c5d48c1b00f801c16cd6adb356dcc7b8acb5302301111e6ac4a968f981802a8f
+cfbd,13062,1923,regular,6,1923-10-27,Utah State,Colorado State,7,26,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,f5f8461b4b30334bf0a36bf3e754590b9f5af14e448feb6efe589d720f080e04
+cfbd,13063,1923,regular,6,1923-10-27,Colorado State Freshmen,Northern Colorado,0,0,0,,,Rocky Mountain,,ii/iii,unknown,lower_division,0,c67b6fe6f344e7651596f42b2cbfbb088510fe31cf0130eb9b48212e3b1d0020
+cfbd,13064,1923,regular,6,1923-10-27,Harvard,Dartmouth,0,16,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,c9dc54aa1d5ea9fa24881ee9f5f7e285cf17cadec989b934d6d7d046d58d7eda
+cfbd,13065,1923,regular,6,1923-10-27,Grinnell,Drake,0,41,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,7d1a907bde04e56ab32d7c524d1723b4ab9551b04cd99726c318e61c5ef6b6f8
+cfbd,13066,1923,regular,6,1923-10-27,Erskine,Newberry,19,0,0,,,FBS Independents,,fbs,unknown,major_college,0,aae8a832b4f230034cf34144241243822c7d6adb8adccbcdf7bd9a232521e40d
+cfbd,13067,1923,regular,6,1923-10-27,Florida,Wake Forest,16,7,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,4ccb7bb904f9cc12b2e8cf0ec6c4fb7f3853c31cc6847b2fe904b63908be6872
+cfbd,13068,1923,regular,6,1923-10-27,Richmond,Furman,7,22,0,,FBS Independents,SIAA,fbs,fbs,major_college,major_college,1,127cbbc9437446ab4b1a1cf8132c1da5d3bdb7b108965a652441cef69f3292da
+cfbd,13069,1923,regular,6,1923-10-27,Gonzaga,Montana,25,2,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,d44abace2495ec86122bbcbf0ece8d4d3d11c44c12d29a7b0df973890dc5ed50
+cfbd,13070,1923,regular,6,1923-10-27,Holy Cross,Boston University,13,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,1d3ae967525ec176d245208f3c5149eba18b968292c1b1734356ba25dba27e19
+cfbd,13071,1923,regular,6,1923-10-27,Northwestern,Illinois,0,29,0,,Western,Western,fbs,fbs,major_college,major_college,1,b8898b918cbe1148e8343a088aee7f83440d6bbca2c0d290c36bd7308229422c
+cfbd,13072,1923,regular,6,1923-10-27,Indiana,Hanover,32,0,0,,Western,,fbs,,major_college,unknown,0,b9f343f53cf1fd24830a3a7a00c51160d21afffbe3af8319088218da42a75b2c
+cfbd,13073,1923,regular,6,1923-10-27,Ohio State,Iowa,0,20,0,,Western,Western,fbs,fbs,major_college,major_college,1,e943ba498eabfe6d484b7448db3b9784cf9cc1307f39ecbf6c57fb23dee2c7a6
+cfbd,13074,1923,regular,6,1923-10-27,Washington St. Louis,Iowa State,7,54,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,38001363894b614d745b7b0a442e59816ad2f465dea927d86982c26040425467
+cfbd,13075,1923,regular,6,1923-10-27,Kansas State,Kansas,0,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,97ee79aab45e6376f935b7aab58d127d0c66af36789fcfd2fa06138fc06354eb
+cfbd,13076,1923,regular,6,1923-10-27,Kentucky,Georgetown (Kentucky),35,0,0,,Southern,,fbs,,major_college,unknown,0,a863014d6b7bcf43258f84de7d1a0bdc01a8064b4a1258a72b0fd867fd7815ff
+cfbd,13077,1923,regular,6,1923-10-27,Muhlenberg,Lehigh,3,13,0,,,Pre-classification Independents,,ii/iii,unknown,lower_division,0,9c55a1793a5349ddda28be38a352f2ad6df41b069829975473470ed1b4204ed0
+cfbd,13078,1923,regular,6,1923-10-27,Maryland,North Carolina,14,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,3b9a8889d9b2e3a087b054d2a6942b9ed340702cfa2e6b504393afd4f50fa530
+cfbd,13079,1923,regular,6,1923-10-27,Mercer,Birmingham-Southern,12,0,0,,SIAA,,fbs,,major_college,unknown,0,50127034e79fb5163a3f4613496b79453d13c12b9878295e2ce41ee698b2ebe0
+cfbd,13080,1923,regular,6,1923-10-27,Michigan,Michigan State,37,0,0,,Western,FBS Independents,fbs,fbs,major_college,major_college,1,20e9562a14b662965038f806cb80180a0982f70bde04244f7fc8659a737b3cb3
+cfbd,13081,1923,regular,6,1923-10-27,Minnesota,Wisconsin,0,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,3a75c2fe0793ab54e9f380afd77391b7584e51ccbae97e2c86a5676d8d51106e
+cfbd,13082,1923,regular,6,1923-10-27,Louisiana Christian,Mississippi College,0,3,0,,,FBS Independents,,fbs,unknown,major_college,0,341d36db8671efc25472df41bf0f14d07020f815c9967eaf702d5f35f22771c6
+cfbd,13083,1923,regular,6,1923-10-27,Montana State,Montana Tech,2,7,0,,Rocky Mountain,,fbs,,major_college,unknown,0,a0e16d0b96c855a5c7a8c2f6c948a020797a88bd7f2548f04e0a374d3a42b674
+cfbd,13084,1923,regular,6,1923-10-27,Nebraska,Missouri,7,7,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,afd3288795d7cfef65b241e70f27157ade73ed0a715cc56c87ed5e79d412c0bb
+cfbd,13085,1923,regular,6,1923-10-27,Notre Dame,Georgia Tech,35,7,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,18347220539342f3dc1934f146e0c8d473121e8f4da037db3aa650654654e321
+cfbd,13086,1923,regular,6,1923-10-27,Oklahoma,Oklahoma State,12,0,0,,Missouri Valley,Southwest,fbs,fbs,major_college,major_college,1,f12836ef3f89b0320b139d603f5c5ec7af57d296a7403c6fc945f067eb24bf0c
+cfbd,13087,1923,regular,6,1923-10-27,Oregon,Idaho,0,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,ed262f3a54c204070f4fd6e2252790dd71b96af6f54f14b29fb08c572f9375a2
+cfbd,13088,1923,regular,6,1923-10-27,Pennsylvania,Centre,24,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,adfe05f769e38a9f471829a9a098009c1fb301c755df49bb09b71699e9f5bb33
+cfbd,13089,1923,regular,6,1923-10-27,Princeton,Navy,3,3,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,73315e8c5b8eeebb004fedbdc7a9fc3fd4a365f86ad531e625d1816aceea5dcb
+cfbd,13090,1923,regular,6,1923-10-27,Rutgers,Lafayette,6,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,a1b3585aa5601afd7e452982dce1125148c515fa8a9f88ca30b14025b52230f8
+cfbd,13091,1923,regular,6,1923-10-27,Saint Louis,Ole Miss,28,3,0,,,Southern,,fbs,unknown,major_college,0,65a3e00b851c5c173c9922685a58b9880accffcb90d9f28ca36ad17b70b590eb
+cfbd,13092,1923,regular,6,1923-10-27,Oglethorpe,Sewanee,0,13,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,9e09e6b6bb6324f29032a91b4ac00185d7737d3e70e4135160ecb59dd0cd665c
+cfbd,13093,1923,regular,6,1923-10-27,Stanford,USC,7,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,fc677f1df6a784ac66cac8227176f56abb582fc782905ae8a45621e0c176f931
+cfbd,13094,1923,regular,6,1923-10-27,Syracuse,Springfield,44,0,0,,FBS Independents,,fbs,,major_college,unknown,0,ccbf33e889dceb9c7f47d037a8367f65b93bf1862e963e272085e6b2565112d5
+cfbd,13095,1923,regular,6,1923-10-27,Tennessee,Mississippi State,7,3,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d89f04efc7396477f9a6bffa38a94563d472e410fa82fa580236ff456f41584e
+cfbd,13096,1923,regular,6,1923-10-27,Texas,Southwestern U,44,0,0,,Southwest,,fbs,,major_college,unknown,0,ff1e988f64e68230797abe0671c572465fcb62a6fec057a082041cecc6314032
+cfbd,13097,1923,regular,6,1923-10-27,Rice,Texas State,6,19,0,,Southwest,Texas Intercollegiate Athletic,fbs,fbs,major_college,major_college,1,4c126f24687c318d2ce9017bbc8a5386617e30221475f9de8703c9ec77a985ef
+cfbd,13098,1923,regular,6,1923-10-27,BYU,Utah,0,15,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,d2fd8de43fe150e8dfe6b7d68e654e79bd4a176510bc812ffcd2a1932aba4b8d
+cfbd,13099,1923,regular,6,1923-10-27,Vanderbilt,Tulane,17,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d3ffc0d13dfcce20d077e5501f3bc8ab7ca22db82a695e855e105d40108ab5be
+cfbd,13100,1923,regular,6,1923-10-27,Virginia,Duke,33,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,a344b425f7ef032ec3c17cf49516d817a197657f6d02dbe75a7c3d63f9fb6237
+cfbd,13101,1923,regular,6,1923-10-27,VMI,NC State,22,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,6e6d28f3931b48d11cedb94ba1f3aeca07791e6ae406eb48244e1dd12c4347fc
+cfbd,13102,1923,regular,6,1923-10-27,Puget Sound,Washington,0,24,0,,,Pacific,,fbs,unknown,major_college,0,9ce87a0ce2c77d52801d848d3622bec341dd74b0c4324168f4a37617792171c3
+cfbd,13103,1923,regular,6,1923-10-27,Detroit Mercy,Washington & Jefferson,0,6,0,,,FBS Independents,,fbs,unknown,major_college,0,893112ecab6e4dd333610c16eb82fb5383743e595cd649f838f56806a090c44e
+cfbd,13104,1923,regular,6,1923-10-27,Washington and Lee,Virginia Tech,12,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,462d9575b75318f26579ea6e11db0aa0360a672d1c7a6ccb08f2badb1b6e0ce8
+cfbd,13105,1923,regular,6,1923-10-27,West Virginia,Penn State,13,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,377c0d78e0f039c4dc9734a2c758c0c7ffd5f5d21f3a9d067d9a27001db251ad
+cfbd,13106,1923,regular,6,1923-10-27,Randolph Macon,William & Mary,0,27,0,,,FBS Independents,,fbs,unknown,major_college,0,771e47d7593aea172807ad2d4dc292e7cff91da333d39edb8755d8972c4b5ca6
+cfbd,13107,1923,regular,6,1923-10-27,Columbia,Williams,0,10,0,,FBS Independents,,fbs,,major_college,unknown,0,836a935be4f0b0ad87a3796aad5157563c524c0b74358f05c3fd9466644788e7
+cfbd,13108,1923,regular,6,1923-10-27,Wofford,North Georgia,12,6,0,,SIAA,,ii/iii,,lower_division,unknown,0,f2192c986f2939c8e3a31b1dc2ddbad5f2310c8c6bb3913ae80a7bab5beaaf17
+cfbd,13109,1923,regular,6,1923-10-27,Yale,Brown,21,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,47816c1cf5abcdd48768a082fa9ac6367e5d288651f546580a27e2d874d0f798
+cfbd,13110,1923,regular,6,1923-10-28,Union (Tennessee),Samford,0,0,0,,,SIAA,,ii/iii,unknown,lower_division,0,28ead9efc268a559380d3535a859ff67e6fd81ec8b97c80f0dd1bafbd21858ed
+cfbd,13111,1923,regular,7,1923-11-01,Wofford,Oglethorpe,0,32,0,,SIAA,FBS Independents,ii/iii,fbs,lower_division,major_college,0,8772164fde3fbd4bf78433ecc9a050a04ba7dd91ca92feb4145e6c6b829b8ccf
+cfbd,13112,1923,regular,7,1923-11-02,LSU,Mississippi College,0,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,b463a4066194bd6823e2e8d2258be9a339a0ebfac02021a43806e62a6899e9ad
+cfbd,13113,1923,regular,7,1923-11-03,Alabama,Georgia Tech,0,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,cc2a346b16b0215f9dc733ab7cc072d514b790d5df92777d8efa71ffcf23232f
+cfbd,13114,1923,regular,7,1923-11-03,Boston University,Colby,18,7,0,,FBS Independents,,fbs,,major_college,unknown,0,6e3adcb6058fd4eaeb37a92804b7fe050d53881da55fa6d10027d7909f35bf74
+cfbd,13115,1923,regular,7,1923-11-03,BYU,Western Colorado,19,0,0,,Rocky Mountain,,fbs,,major_college,unknown,0,c5b1cbf41bbfb7656291ca8b4ae9df8dbcb0764197b317204909a366aa5aff52
+cfbd,13116,1923,regular,7,1923-11-03,Brown,St. Bonaventure,19,0,0,,FBS Independents,,fbs,,major_college,unknown,0,7c49cd45360b47654cf9f437396a422fe0f90aa4ac104ce47339402ce04c21f8
+cfbd,13117,1923,regular,7,1923-11-03,Centre,Kentucky,10,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,5de3809f35c3e52ea3594ff2bd180e975e74ec1b5e7360fcba99acd689978d33
+cfbd,13118,1923,regular,7,1923-11-03,The Citadel,Newberry,21,7,0,,SIAA,FBS Independents,fbs,fbs,major_college,major_college,1,9daf80aeca8578551eacf007b68ed81b6b040c9fd2cd613fad657082650ecd84
+cfbd,13119,1923,regular,7,1923-11-03,Colorado,Colorado College,17,7,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,414938368920cae03b79cc89ab8d45bd4b80d74c5e86fbd7d0c84265bf46835f
+cfbd,13120,1923,regular,7,1923-11-03,Columbia,Middlebury,9,6,0,,FBS Independents,,fbs,,major_college,unknown,0,8089d8901f7f579d10479726a796ec33ec6776f35865ebdfa25a950cb56e853d
+cfbd,13121,1923,regular,7,1923-11-03,Dartmouth,Cornell,7,32,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,c6d750e8abd07040d3b419b9c544aba17012ae300ff9d017b32a2cd2cb7f9868
+cfbd,13122,1923,regular,7,1923-11-03,Denver,Wyoming,45,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,f082bc3d7f164871d58aed363e47aefbb23c18c4493806a54d1c2f046a60efec
+cfbd,13123,1923,regular,7,1923-11-03,Drake,Iowa State,21,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,30cb74f579a91638208e982654f504fddd30a201e1abe8740a2bcea08beba627
+cfbd,13124,1923,regular,7,1923-11-03,Duke,Elon,39,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,20fc7f7a8200bb4a332d5fbfbfd007ce488fa89a106f196fe2f3d4f36698d33d
+cfbd,13125,1923,regular,7,1923-11-03,Florida,Mercer,19,7,0,,Southern,SIAA,fbs,fbs,major_college,major_college,1,cacdf0d9eff502c1e768d33cd455400fce0e1d5f1e3330e3b4df181b29856409
+cfbd,13126,1923,regular,7,1923-11-03,Furman,Oglethorpe,29,0,0,,SIAA,FBS Independents,fbs,fbs,major_college,major_college,1,833c5140a5ea0f7c97d5d6056e445b52949631ffaad11ebc198cc394f400e72a
+cfbd,13127,1923,regular,7,1923-11-03,Georgia,Auburn,7,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,2a80fed0f59202e9a6fa775925312fe216f18412a837dba8c411b4b9b8aa83d3
+cfbd,13128,1923,regular,7,1923-11-03,Harvard,Tufts,16,0,0,,FBS Independents,,fbs,,major_college,unknown,0,30fd84e8185d3d2bed61e2e4f1976fbd0b928b23bc60b0fc994b40b071e2a72a
+cfbd,13129,1923,regular,7,1923-11-03,Idaho,Gonzaga,13,0,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,1ff894ca6ecc80195366e6ccc9b1d50128936491cb9d541feaf8a5740d4f1ae6
+cfbd,13130,1923,regular,7,1923-11-03,Illinois,Chicago,7,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,00cdcd05153a3b9196b2aca507c998683db8d53aa1c83e75e40a76392873ea86
+cfbd,13131,1923,regular,7,1923-11-03,Oklahoma,Kansas,3,7,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,8f4333cbe0b0d74ce32925a04778ec68c27ae4a1a60a95c02e3c88e989e1e4f8
+cfbd,13132,1923,regular,7,1923-11-03,Lehigh,Bucknell,7,7,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,607c9bb01f7900dc99bd6c6f735e58e965e9d9bfe4b525018ccdafe8906bbbf8
+cfbd,13133,1923,regular,7,1923-11-03,Maryland,St. John's (Maryland),28,0,0,,Southern,,fbs,,major_college,unknown,0,bbae860f8bc642ba203c5e313f34c9071b1bffb118b085259f81025ae7567775
+cfbd,13134,1923,regular,7,1923-11-03,Iowa,Michigan,3,9,0,,Western,Western,fbs,fbs,major_college,major_college,1,040d383f1ce49e9e391928cb968b3c7a30d8edb5e0be1cedb49d4ded5388c65a
+cfbd,13135,1923,regular,7,1923-11-03,Minnesota,Northwestern,34,14,0,,Western,Western,fbs,fbs,major_college,major_college,1,a020f6ea3eebcabe3f22fe1cecf902ffb3a491dcbdf75458385ef7842860e074
+cfbd,13136,1923,regular,7,1923-11-03,Ole Miss,Birmingham-Southern,6,0,0,,Southern,,fbs,,major_college,unknown,0,9922accd3caeb0ae8d0a7379a62fab0805e73738323f14e8526f2452a5067c4c
+cfbd,13137,1923,regular,7,1923-11-03,Mississippi State,Vanderbilt,0,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,659abd88796ab99df39e18bc8266bd6329bf93d666e1557a4fa4d031c42d5fac
+cfbd,13138,1923,regular,7,1923-11-03,Kansas State,Missouri,2,4,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,3b7bfa67f8611270109a30285afae18f5e4c85a4e7e05e247f82d15113c1b3b8
+cfbd,13139,1923,regular,7,1923-11-03,Whitman,Montana,7,16,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,3a139f69de8ebd3a722bbba215a54cdfb0fa012cc5c06d3be180c99db447d05d
+cfbd,13140,1923,regular,7,1923-11-03,Montana State,Montana Wesleyan,30,3,0,,Rocky Mountain,,fbs,,major_college,unknown,0,b5691dae4c90326c9c5b598c93224b31c3a3732c80ae88ea2632b26a883cdd97
+cfbd,13141,1923,regular,7,1923-11-03,Navy,Colgate,9,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,37f194c5497d824614eeea981c3879c372c12a36dbaee5c09e9e515438ccf0ad
+cfbd,13142,1923,regular,7,1923-11-03,Nevada,California,0,0,0,,FBS Independents,Pacific,fbs,fbs,major_college,major_college,1,cb810893c9d3b6fc0b5eecc120d3846b1c89ac9d8b22f273e60b09b24ffd67d2
+cfbd,13143,1923,regular,7,1923-11-03,South Carolina,North Carolina,0,13,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,888fa6d493387a7b83a6a149ba51639bfe40677b932082ecdb3616b3f3007db6
+cfbd,13144,1923,regular,7,1923-11-03,NC State,Davidson,12,6,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,ac64a0b1358a0cf0c6d3233501b196766f476d655c33ee1b0577020f08821313
+cfbd,13145,1923,regular,7,1923-11-03,Northern Colorado,Regis (CO),13,0,0,,Rocky Mountain,,ii/iii,,lower_division,unknown,0,a910c3c6b1ed4eac17dd258b30f68169bad8aa054f0d497ac37528e40dfdd47d
+cfbd,13146,1923,regular,7,1923-11-03,Notre Dame,Purdue,34,7,0,,FBS Independents,Western,fbs,fbs,major_college,major_college,1,4041f57309943a0d22daedf62e816091430b1f077d8cb98bc5ccac07b3b24525
+cfbd,13147,1923,regular,7,1923-11-03,Ohio State,Denison,42,0,0,,Western,,fbs,,major_college,unknown,0,c024999cd398d7db60114416ab8e6a9aba9f2e62f9f9d1219d181441798a83bd
+cfbd,13148,1923,regular,7,1923-11-03,Oklahoma State,Phillips,13,0,0,,Southwest,,fbs,,major_college,unknown,0,1d930ff915aa81706b905c417027ad71d15c25fff8b65bf5b825f318e56f7d66
+cfbd,13149,1923,regular,7,1923-11-03,Ouachita,Arkansas,0,0,0,,,Southwest,,fbs,unknown,major_college,0,9a4124eebb377bc8e68067dfbf58bc9b96fe9ad5272ed38cb177b3fef0485907
+cfbd,13150,1923,regular,7,1923-11-03,Pennsylvania,Pittsburgh,6,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,c7d222a4aa8410dc1972de83da7860d8c6b553b69f4cf8029b68d1c016b2da16
+cfbd,13151,1923,regular,7,1923-11-03,Presbyterian,Wofford,26,0,0,,SIAA,SIAA,ii/iii,ii/iii,lower_division,lower_division,0,456563ffd5f0e13f1581d93d795237fccd4df12f8d781618b86c593ee975d23d
+cfbd,13152,1923,regular,7,1923-11-03,Princeton,Swarthmore,35,6,0,,FBS Independents,,fbs,,major_college,unknown,0,4dd7d307db728ea173f6803fe3fb5f517c2a154fbfa9c3710aac9bd01a5b91ec
+cfbd,13153,1923,regular,7,1923-11-03,Richmond,Randolph Macon,12,0,0,,FBS Independents,,fbs,,major_college,unknown,0,5f4ad1862fcf610c96566eb365cbf92afb8b6549a0f9dfe162b078128fd1bcd4
+cfbd,13154,1923,regular,7,1923-11-03,Samford,Millsaps,14,6,0,,SIAA,,ii/iii,,lower_division,unknown,0,506da587cedbc85130fbd0619407536148b5e2cd391efcc9b1dd3e6ddfc41714
+cfbd,13155,1923,regular,7,1923-11-03,Chattanooga,Sewanee,0,26,0,,SIAA,Southern,fbs,fbs,major_college,major_college,1,40c2611a23766664732f704618848955250fc894da03e7528ccc16e6ff5460f5
+cfbd,13156,1923,regular,7,1923-11-03,Stanford,Olympic Club,40,7,0,,Pacific,,fbs,,major_college,unknown,0,efed34576aac301691a53e4b81131776a71db37ddac9c5a6d9c23e374040ff6a
+cfbd,13157,1923,regular,7,1923-11-03,Syracuse,Penn State,10,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,5af980495fa120b3d4486e4c4a4c5c9a3e9fb4d74045e67ab2bf6679b5e6695d
+cfbd,13158,1923,regular,7,1923-11-03,Tennessee,Tulane,13,2,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,dc4a65102faa1e158ef0207547ac9661746f27fdf0936efd998bd38c1d6c49f4
+cfbd,13159,1923,regular,7,1923-11-03,Texas,Rice,27,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,b21fc559fa44e79e0248aa07f35c77d4782b8e3d03938f78085a05ad6b121964
+cfbd,13160,1923,regular,7,1923-11-03,Texas A&M,Baylor,0,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,fa2a1f7d287d36cc67c97f6eafa829d629372753834114e9455e383894db85c0
+cfbd,13161,1923,regular,7,1923-11-03,Utah,Albertson,105,3,0,,Rocky Mountain,,fbs,,major_college,unknown,0,de339b62c747c4c450f29910c1b536fd0be0523fb168e9fc6f3ff506b38f5deb
+cfbd,13162,1923,regular,7,1923-11-03,VMI,Emory & Henry,46,0,0,,Southern,,fbs,,major_college,unknown,0,62f9421bb37ea2d5e0bec2c87d87a1a524ba19f16e150433038acbef7279dfc5
+cfbd,13163,1923,regular,7,1923-11-03,Virginia Tech,Clemson,25,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,a786b91c030ac8008310a06e308ec78cd5ed22a480e5052aa0ca4c7a36f1afcd
+cfbd,13164,1923,regular,7,1923-11-03,Oregon State,Washington,0,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,c8f582adfe2b84632e7a1da88a43a0379b9b70eca9643972481aee6bda0f3cfc
+cfbd,13165,1923,regular,7,1923-11-03,Washington & Jefferson,Lafayette,6,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,fe84b658b2cad95e1fe85fb8459ae633720d378d467214941134e2d39bee0685
+cfbd,13166,1923,regular,7,1923-11-03,Washington and Lee,Virginia,7,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,8fe2c629d2656c254d9f3d0aad81c2ae0d1b00e5367733d61e1bd3a12bedb7b3
+cfbd,13167,1923,regular,7,1923-11-03,Washington St. Louis,Drury,6,0,0,,Missouri Valley,,fbs,,major_college,unknown,0,afacd89e4c584dd748b090686b10235dc6756ea6ed2b19a8ce6409bb676f16fa
+cfbd,13168,1923,regular,7,1923-11-03,Washington State,Oregon,13,7,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,e0d8a8f1bc1b31e3957d2dfe51b39ca4d035a4574b19719fe9c3dee2359f3e35
+cfbd,13169,1923,regular,7,1923-11-03,Hampden Sydney,William & Mary,0,20,0,,,FBS Independents,,fbs,unknown,major_college,0,458526e23331c16457f1e6be08233c516e5f4fc81a622b3f5cbd4c4e4835fab6
+cfbd,13170,1923,regular,7,1923-11-03,Yale,Army,31,10,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,83133dcf68ce4875db32fdad993b9ca95fa0e041beacef3a8254c72663a7b8f3
+cfbd,13171,1923,regular,7,1923-11-04,SMU,TCU,40,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,05d8f52691ffcbba0ffc1927ef2a0c80e49619a45e097ded6ce99eb96beac51c
+cfbd,13172,1923,regular,8,1923-11-06,Rutgers,West Virginia,7,27,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,7dff9d51da09dd11f0352349c98d6ac0bc0ee5c771ee0df50595686af0a7b352
+cfbd,13173,1923,regular,8,1923-11-09,Birmingham-Southern,Chattanooga,0,19,0,,,SIAA,,fbs,unknown,major_college,0,3c0ba78c686e4bac788adbb753c44c345fb52e9171517ab9dad0f1efc7b3095d
+cfbd,13174,1923,regular,8,1923-11-09,Clemson,Davidson,12,0,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,42a425f19f17e87b2b78d5cac61bc614fbf09ef67d5c39ba37c18cf2a0ef9178
+cfbd,13175,1923,regular,8,1923-11-10,Alabama,Kentucky,16,8,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d16fa17461ce6e4e8e7c2ab02b4e2e697258c306abb9fcbc34cc68ead1333344
+cfbd,13176,1923,regular,8,1923-11-10,Army,Arkansas Tech,44,0,0,,FBS Independents,,fbs,,major_college,unknown,0,76c554f2cfa5fa0046f4942417e4f0dc97258c2ac636b3c790a187aa2cd1ac5d
+cfbd,13177,1923,regular,8,1923-11-10,TCU,Austin,0,26,0,,Southwest,,fbs,,major_college,unknown,0,66d94ab9813983e9ebdbd9421a2647943de5f9e069756f07e1406f2178e18a3a
+cfbd,13178,1923,regular,8,1923-11-10,USC,California,7,13,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,20d6e770c529bcea77816f73e3ebf1909cf4e6a4626747ed50576b1b2f19059d
+cfbd,13179,1923,regular,8,1923-11-10,Oklahoma State,Central Oklahoma,6,14,0,,Southwest,,fbs,,major_college,unknown,0,f4dce9da07f2ca3df134f02ef8ccad6d107041381f625ec7c22eea0403327e22
+cfbd,13180,1923,regular,8,1923-11-10,Sewanee,Centre,6,20,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,538053c3a5c49593aa3f660f27e1b1882751dd6dc3bfcd34a5639314b8485da6
+cfbd,13181,1923,regular,8,1923-11-10,Chicago,Indiana,27,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,7d05d0bb29aa8f555aea92c17ae1811d96b565c54edc69e4ab71db4deb5a07d1
+cfbd,13182,1923,regular,8,1923-11-10,Drake,Coe,6,12,0,,Missouri Valley,,fbs,,major_college,unknown,0,d63fb756c9b0a887e87ff87a3a2afd7ade4855e8ded6f04b4bf0067409487286
+cfbd,13183,1923,regular,8,1923-11-10,Rochester (NY),Colgate,0,49,0,,,FBS Independents,,fbs,unknown,major_college,0,f57a286129ea88a04951214c252a0aa03932ba56407a290b2a7e5bc81ba54e33
+cfbd,13184,1923,regular,8,1923-11-10,Colorado School of Mines,Colorado,0,47,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,12d89f17f35629023d96e23f8dd125ebd9853ebbfd81504accd4ce4bfe5ed2f7
+cfbd,13185,1923,regular,8,1923-11-10,Colorado College,Utah,7,6,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,0dfd3c68402ff5163bcb21c277b7faff4102e338423f4196827a9e85fa962865
+cfbd,13186,1923,regular,8,1923-11-10,Colorado State,Denver,25,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,e2840df05afc5124b572391b3056d00f6b32062ab6fead7952f340d5a4a59b67
+cfbd,13187,1923,regular,8,1923-11-10,Columbia,Cornell,0,35,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,484ef67f90fc3b24bb68a8631b3f1edfa89b3e344b99738b5e81d254f03d7acd
+cfbd,13188,1923,regular,8,1923-11-10,Dartmouth,Brown,16,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,d4054ae1a5834cfb33269633b8f0a986ae82d8a913b8f4d32776ff647f2cca42
+cfbd,13189,1923,regular,8,1923-11-10,Stetson,Florida,0,27,0,,Pre-classification Independents,Southern,ii/iii,fbs,lower_division,major_college,0,65a4a69ecbe5206a5c909ff320633578518f3e2b093464b8df13b45a950e0161
+cfbd,13190,1923,regular,8,1923-11-10,Furman,South Carolina,23,3,0,,SIAA,Southern,fbs,fbs,major_college,major_college,1,a4ebca528fc1e0f4b438badd73b66a6f1208e11a8414415f8898ff8cf02b3ac6
+cfbd,13191,1923,regular,8,1923-11-10,Georgia,Virginia,13,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,b107f55f4708416970d16c5bab1f2b4ff2001bbf5e9c4227ffbc905a7bd3cb79
+cfbd,13192,1923,regular,8,1923-11-10,Gonzaga,Whitman,53,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,4d4cc8569b0f672f0a978f0988bb4b91e5fbcd8afaa47e848d6729d741566645
+cfbd,13193,1923,regular,8,1923-11-10,Princeton,Harvard,0,5,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,cb8a5051ea9d3c222d75947990a2112c05138c599575fdf18e58f17bac10790d
+cfbd,13194,1923,regular,8,1923-11-10,Idaho,Oregon State,7,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,b33f51730eb971bc550a763d32c5095f87f8509ce059f7a4867490d1cfb2de90
+cfbd,13195,1923,regular,8,1923-11-10,Illinois,Wisconsin,10,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,58c327c7ba2d4036892fd7805540befbd858ef2958476d91493eeae948c6b6b9
+cfbd,13196,1923,regular,8,1923-11-10,Kansas,Washington St. Louis,83,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,4a119426554c5e09b769ebb93bac835c15336d42ae637588dd97034499416216
+cfbd,13197,1923,regular,8,1923-11-10,Grinnell,Kansas State,7,34,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,f33b77a67e748d36a35c984ef18f8f9411bd2269ff15421f4ccdb8603cc2a700
+cfbd,13198,1923,regular,8,1923-11-10,Pennsylvania,Lafayette,6,8,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,ed2c3afa08d7928e012aa78dec6d7d5698e195052948308ff19b80a5b984b972
+cfbd,13199,1923,regular,8,1923-11-10,Lehigh,Alfred,21,0,0,,Pre-classification Independents,,ii/iii,,lower_division,unknown,0,4f5052de868d5241c40a2dc1f9057279af00bb01bd48247162d247c222781735
+cfbd,13200,1923,regular,8,1923-11-10,Michigan,Quantico Marines,26,6,0,,Western,,fbs,,major_college,unknown,0,099ac76522d8bda27e2b4d6349aa046ce3e288940aeb000fdf6a77c83158d05a
+cfbd,13201,1923,regular,8,1923-11-10,Mississippi College,Ole Miss,6,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,5f4be692a750f4a43f6449db69a8c3823490e48f6a2971c97c88ae2fc4d99391
+cfbd,13202,1923,regular,8,1923-11-10,Mississippi State,Union (Tennessee),6,0,0,,Southern,,fbs,,major_college,unknown,0,389530d75b3a1fb436be2141c8c789d1ccc5ecf674e5571d69d747f35fbdc611
+cfbd,13203,1923,regular,8,1923-11-10,Carroll (Montana),Montana State,0,83,0,,,Rocky Mountain,,fbs,unknown,major_college,0,5db8468fec48209ae12e1fffa5a7d63647797369a9ddf23de0e3f6d6937a95b2
+cfbd,13204,1923,regular,8,1923-11-10,Navy,Xavier,61,0,0,,FBS Independents,,fbs,,major_college,unknown,0,9ef2c1b0491dc8e3302daa17df37dce751b9911bf33abffaa397f9712ccd851a
+cfbd,13205,1923,regular,8,1923-11-10,Nebraska,Notre Dame,14,7,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,bf3025a9e42a40bbb081d8f232d3a01f10b85426932b28c4c4a086f7e2a99fd2
+cfbd,13206,1923,regular,8,1923-11-10,Parris Island Marines,Newberry,0,26,0,,,FBS Independents,,fbs,unknown,major_college,0,b76ebf038543bd44cba9435a9165b3b29d09b355df595d39644361d4bbec1225
+cfbd,13207,1923,regular,8,1923-11-10,Northwestern,Lake Forest,32,0,0,,Western,,fbs,,major_college,unknown,0,4d7b99256de804b58751508528f648a0422687566452d2967314bcae83011183
+cfbd,13208,1923,regular,8,1923-11-10,Oglethorpe,Mercer,7,6,0,,FBS Independents,SIAA,fbs,fbs,major_college,major_college,1,4f9162bc48261f14b67dec7a34796ddfdeaf739025b35f1de00975a40747a2da
+cfbd,13209,1923,regular,8,1923-11-10,Purdue,Ohio State,0,32,0,,Western,Western,fbs,fbs,major_college,major_college,1,b83b33056400b436e6ec10e94e9dab04bfe82abf76b8fcb43924b91353566895
+cfbd,13210,1923,regular,8,1923-11-10,Missouri,Oklahoma,0,13,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,b38a03933db2a9617172021f1ad27d09afa6addfe6e0755e9135e35de9f2a87e
+cfbd,13211,1923,regular,8,1923-11-10,Penn State,Georgia Tech,7,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,9ad9678de50eb1f5923190f1e35c0611de2438139c2f628701fa77688df65ff2
+cfbd,13212,1923,regular,8,1923-11-10,Pittsburgh,Grove City,13,7,0,,FBS Independents,,fbs,,major_college,unknown,0,239bcc8192923cb9a472648ee9a61fe615fea6429f556150cb38e0166920608d
+cfbd,13213,1923,regular,8,1923-11-10,Rice,Southwestern U,12,0,0,,Southwest,,fbs,,major_college,unknown,0,cbea3cdc844ce7fe445462ce5dd1be2f326ee799ad23106643006ac715e69a21
+cfbd,13214,1923,regular,8,1923-11-10,Rutgers,Richmond,56,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,77ec97cbd1e19ff20dc62d3e73d51584bc61e4c96916b1654e1f2cef0cbc92e9
+cfbd,13215,1923,regular,8,1923-11-10,Jacksonville State,Samford,0,27,0,,Pre-classification Independents,SIAA,ii/iii,ii/iii,lower_division,lower_division,0,8d53ee614c7d9457bc0bc0a7e5ac9e2a966af135a227bfa88c8c32f3308b4c3f
+cfbd,13216,1923,regular,8,1923-11-10,SMU,Arkansas,13,6,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,1109ca73a280f3d440a2866a41212212d1b910ce40b1444830e810db19060c37
+cfbd,13217,1923,regular,8,1923-11-10,Oregon,Stanford,3,14,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,1be0bfef91341b6decec0487643856051f9d588a4e77e6419b41f5578e8a86da
+cfbd,13218,1923,regular,8,1923-11-10,Syracuse,Boston University,49,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,7dcdf2645aea2199885a14d4f047e5e8bbeeb60907bb6917f5a6432e9b939bcf
+cfbd,13219,1923,regular,8,1923-11-10,Texas,Baylor,7,7,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,6eebc4b395f20ae0b19f784447c66bd7c553c1b329fa300a1498f0c3d45bb5e2
+cfbd,13220,1923,regular,8,1923-11-10,Tulane,Auburn,6,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,6bd25191ac9ad06bf85dd1aacd5222dbabacccb65cfef197c5cc502e3fc6aca0
+cfbd,13221,1923,regular,8,1923-11-10,Vanderbilt,Tennessee,51,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,c5525d9a2b562aa21bb2f2de3f2929de43a504630d7f7c433afe4df9c651c29b
+cfbd,13222,1923,regular,8,1923-11-10,VMI,North Carolina,9,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d2261a918de26a77ab3ccaea1c1df0ab7939edbdbbb19b1a06e360243e62fe39
+cfbd,13223,1923,regular,8,1923-11-10,Virginia Tech,NC State,16,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,e4a66033d44defe3f499673d3c53a70c204b2cebbf0b0f830a39a8582db11414
+cfbd,13224,1923,regular,8,1923-11-10,Wake Forest,Duke,16,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,5d37591936141a9c7ecc7c0f9f222e50f617ee42e197b9fc55475f18385c649c
+cfbd,13225,1923,regular,8,1923-11-10,Washington,Montana,26,14,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,fc36947148de303899265086d296b57118a2eda86e94ee1f6237d839836f3f1d
+cfbd,13226,1923,regular,8,1923-11-10,Washington & Jefferson,Waynesburg,40,0,0,,FBS Independents,,fbs,,major_college,unknown,0,f415fc669b33cdda1f46b58286450bde725e01a650fe17715a0bcce7881d9c89
+cfbd,13227,1923,regular,8,1923-11-10,West Virginia,Washington and Lee,63,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,3b6ec5f906352ae92b17de68341931dcc82c9f59641bc80aafa0a9ecfedc7909
+cfbd,13228,1923,regular,8,1923-11-10,Western Colorado,Northern Colorado,12,7,0,,,Rocky Mountain,,ii/iii,unknown,lower_division,0,2f8d53bb008584e059b3dbc6a075bdcac58c5ca92f878999edfa75ddbf85f7c1
+cfbd,13229,1923,regular,8,1923-11-10,William & Mary,Delaware,14,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,85cd4853ab4c2ff06c9881827da50dc7da507c443a9376dcfb6aa1c8aa8429c7
+cfbd,13230,1923,regular,8,1923-11-10,Wofford,Guilford,10,6,0,,SIAA,,ii/iii,,lower_division,unknown,0,ed13735e37211722040b286417fe5d715ea6d5a985536469f86650c4a086ab79
+cfbd,13231,1923,regular,8,1923-11-10,Yale,Maryland,16,14,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,c5e01d1368dcac36d461bb641f4e71222eefecd6703487671988d7ee85939358
+cfbd,13232,1923,regular,8,1923-11-12,Utah State,BYU,40,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,414d91f2e16b3dc7cbeb842e4af961fedb0b8db127d7565d0d6c6fd32df64348
+cfbd,13233,1923,regular,9,1923-11-15,South Carolina,The Citadel,12,0,0,,Southern,SIAA,fbs,fbs,major_college,major_college,1,4e4e482b550d3177c75f3d66f857ff24f60fc8ab256e024e7dba40053a338812
+cfbd,13234,1923,regular,9,1923-11-16,Alabama,LSU,30,3,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,0d9ca94c43d54483a30f241c522eb3ed30b5b04a51d49fc7b34b7c312ca07bbe
+cfbd,13235,1923,regular,9,1923-11-16,Furman,Newberry,35,0,0,,SIAA,FBS Independents,fbs,fbs,major_college,major_college,1,8475f8446283f8f98663b070f37c4be5e2d277635603a33d6e396da5ecbfebf4
+cfbd,13236,1923,regular,9,1923-11-16,Wyoming,Utah State,6,20,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,e1c6da357a31b9f2cf0d792d886194645f673a0f3ba761e49a263d43385cd059
+cfbd,13237,1923,regular,9,1923-11-17,Army,Bethany (WV),20,6,0,,FBS Independents,,fbs,,major_college,unknown,0,4c80b5616d22b8dcd52d7f8aa1a90237c0b8c03beac4f81605c7d2acd0f93938
+cfbd,13238,1923,regular,9,1923-11-17,Harvard,Brown,7,20,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,029d7d71aa0c9185f8afc0322a692ccac9c73442668eb5569b20a52308cdde26
+cfbd,13239,1923,regular,9,1923-11-17,California,Washington,9,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,ad85ed7bfd0003c2384c044b82f18321f7fd7d41b604476e847db04cba6e3316
+cfbd,13240,1923,regular,9,1923-11-17,Auburn,Centre,0,17,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,192f5f28f32d8a7f6c2a17fb457f267eaddd79eeca8c253f00a28f9bb19bc81c
+cfbd,13241,1923,regular,9,1923-11-17,Chicago,Ohio State,17,3,0,,Western,Western,fbs,fbs,major_college,major_college,1,6b1c00244c2ea8b60a55286de82c92a75b77e751f1db401b9fd07bc56628122f
+cfbd,13242,1923,regular,9,1923-11-17,Clemson,Presbyterian,20,0,0,,Southern,SIAA,fbs,ii/iii,major_college,lower_division,0,e4ce83758ad82200fb9e4803899d41ef4ab419dc98ca6f51975bab92f7d20125
+cfbd,13243,1923,regular,9,1923-11-17,Grinnell,Coe,0,17,0,,Missouri Valley,,fbs,,major_college,unknown,0,88b2c18dd879059cdb0f266b9cf725d16ba2e9e2949f664b3b8403484f93550e
+cfbd,13244,1923,regular,9,1923-11-17,Syracuse,Colgate,7,16,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,eca08aed851d1be9303778947b9c7ab55ae519e6b2f8cbdd0217f51a17598981
+cfbd,13245,1923,regular,9,1923-11-17,Utah,Colorado,7,17,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,8bbe8978ed668f14ab4343957a3629416e8d4eb139f2dacf41c50eda84509a07
+cfbd,13246,1923,regular,9,1923-11-17,Colorado College,Denver,20,0,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,e11b0d564ed8d79f44576d4887fb9d84fc418cf568f4a4706085e1d9786d5cfa
+cfbd,13247,1923,regular,9,1923-11-17,Colorado School of Mines,Colorado State,0,14,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,8771bea319f182a1fb9a01751b23eee99d6b006d8c38cc492b19b78c2d919812
+cfbd,13248,1923,regular,9,1923-11-17,Columbia,New York University,21,0,0,,FBS Independents,,fbs,,major_college,unknown,0,fc42bac44ebdc2707d0771428e9221189f1723fb25d86c075109cf6cb5b76586
+cfbd,13249,1923,regular,9,1923-11-17,Cornell,Johns Hopkins,52,0,0,,FBS Independents,,fbs,,major_college,unknown,0,c19b75d566b5bee9aeaf773396439b75d88ee6495fffa007c914b0671e66fa30
+cfbd,13250,1923,regular,9,1923-11-17,Dartmouth,Colby,62,0,0,,FBS Independents,,fbs,,major_college,unknown,0,f6daa7a828faa5b13ad69cbd22bb6412ab55dd61b036deebc8f1a2e9ef728fbf
+cfbd,13251,1923,regular,9,1923-11-17,Florida Southern,Florida,0,53,0,,,Southern,,fbs,unknown,major_college,0,1d3c25eb1de48eb615ef3120230ec3a3d511038f6a5272b8368cc7649852dd84
+cfbd,13252,1923,regular,9,1923-11-17,Howard Payne,TCU,20,7,0,,,Southwest,,fbs,unknown,major_college,0,3eae648ab402fccd3c31f54c37f5477a6e172c050d91201694cb926345c82000
+cfbd,13253,1923,regular,9,1923-11-17,Illinois,Mississippi State,27,0,0,,Western,Southern,fbs,fbs,major_college,major_college,1,d6c64795a83ce71ca4f202ecc8ceed706b98bf6b8a1c7c5689438a7b4246a8e6
+cfbd,13254,1923,regular,9,1923-11-17,Kansas,Drake,17,0,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,1e692ce397a8aad0c2c8f2c4ea297e8b9c394581d572475380bcfb061812ab2b
+cfbd,13255,1923,regular,9,1923-11-17,Kentucky,Georgia Tech,3,3,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,fbc16170ac8141e87ad807d6649ad9d51466a5496720530074b4781cee1409ae
+cfbd,13256,1923,regular,9,1923-11-17,Lafayette,Dayton,45,0,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,2319430947e03c5f795547996a45da39c192e56efb75d8c5b940722b9a3414ba
+cfbd,13257,1923,regular,9,1923-11-17,Lehigh,Carnegie Mellon,13,6,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,945abbe9479c82139d615cbc2abb9c07fe956c9fa1aabb6bd275653f1e1a172a
+cfbd,13258,1923,regular,9,1923-11-17,NC State,Maryland,12,26,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,af30163f5973cd03e31205db047de5c51cdd01f0981d74a18313044f557eead1
+cfbd,13259,1923,regular,9,1923-11-17,Wisconsin,Michigan,3,6,0,,Western,Western,fbs,fbs,major_college,major_college,1,2d5c285c9c1d42ed42fc8a489129153bf4fa165736ff5c7d715fc1be4a31cc96
+cfbd,13260,1923,regular,9,1923-11-17,Minnesota,Iowa,20,7,0,,Western,Western,fbs,fbs,major_college,major_college,1,ef85ec11875100d62e4718065ec1f0fccdc76fa4f997232aab53f321ced5c019
+cfbd,13261,1923,regular,9,1923-11-17,Mississippi College,Mercer,15,0,0,,FBS Independents,SIAA,fbs,fbs,major_college,major_college,1,ccaa541c29aa9c60f5c82486a7b3778ff08f0d92e63c3726172146a5118efc80
+cfbd,13262,1923,regular,9,1923-11-17,Montana State,Montana,13,24,0,,Rocky Mountain,FBS Independents,fbs,fbs,major_college,major_college,1,3bd5dc5d92406db0b1ef4a2614595cc3b34a20061724ab0330f0565ed6edb8d3
+cfbd,13263,1923,regular,9,1923-11-17,Iowa State,Nebraska,14,26,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,7745ea247870f2712af81bf033e3b31647aebd2e96b29629be4f303972343821
+cfbd,13264,1923,regular,9,1923-11-17,North Carolina,Davidson,14,3,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,a3c93177d78f20d8421c4bf95e22a560aa4e1b203b33516527ea80f9861744e3
+cfbd,13265,1923,regular,9,1923-11-17,Notre Dame,Butler,34,7,0,,FBS Independents,Indiana Intercollegiate,fbs,ii/iii,major_college,lower_division,0,97e9ca29cf2962d3ef2ccaa10b71102ffa05c5990b26e8425159412fd86985bf
+cfbd,13266,1923,regular,9,1923-11-17,Fort Benning,Oglethorpe,0,36,0,,,FBS Independents,,fbs,unknown,major_college,0,16149cada05538d1c8b9e301a7338bd99a7cdf3e1f73f659b654a417646d8ddf
+cfbd,13267,1923,regular,9,1923-11-17,Oregon State,Washington State,3,3,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,1b98a78e712cca7c2e08dfa071b643ff74d5721d0f6522a91442f92560ed9e41
+cfbd,13268,1923,regular,9,1923-11-17,Pennsylvania,Penn State,0,21,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,16a784ea4e610da7bd033c14b264056c51149bdb4feb62dceeffdb9710df31f1
+cfbd,13269,1923,regular,9,1923-11-17,Pittsburgh,Washington & Jefferson,13,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,e3cdcfb788dca428524f1bbc5399c805bc0441908f43c468a7e4b5d74533d75b
+cfbd,13270,1923,regular,9,1923-11-17,Purdue,Northwestern,6,3,0,,Western,Western,fbs,fbs,major_college,major_college,1,450941ef64a89399a5a120c43fe83e56a340762e38915a9116b21ff85b4895d6
+cfbd,13271,1923,regular,9,1923-11-17,Rice,Texas A&M,7,6,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,f4266188a6a0e24e02c250af5256a8352065268e718ae209be582c753c9a05fc
+cfbd,13272,1923,regular,9,1923-11-17,Richmond,Hampden Sydney,7,6,0,,FBS Independents,,fbs,,major_college,unknown,0,b8dd00bdbfdebad7b4328892c86e0af62716895820960d33938ab5681c4de2e8
+cfbd,13273,1923,regular,9,1923-11-17,Roanoke,William & Mary,9,7,0,,,FBS Independents,,fbs,unknown,major_college,0,53742e7c1a8b2676ddc3ebc1c373ba4512d5ef005339498f2d519bbc6f77e531
+cfbd,13274,1923,regular,9,1923-11-17,Rutgers,Boston University,61,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,91fb05c6408c16c48330c1d7e119cb28e3208c86427d30ed7289a277149f4c2b
+cfbd,13275,1923,regular,9,1923-11-17,Samford,Chattanooga,0,0,0,,SIAA,SIAA,ii/iii,fbs,lower_division,major_college,0,a230276fdbd8a54a22c4b24ba2992bf99fc0b6f7d712d300cf8cbc5b47e6d132
+cfbd,13276,1923,regular,9,1923-11-17,Sewanee,Maryville (TN),20,0,0,,Southern,,fbs,,major_college,unknown,0,a2a0cec677044dd762fb8dc7a5791d7c7248d10b139edfe4bc7344638703d34b
+cfbd,13277,1923,regular,9,1923-11-17,USC,Arizona,69,6,0,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,a656c99825b2e1368e133b0e495047362ac713c3fa0838134fe8e4bbfd055736
+cfbd,13278,1923,regular,9,1923-11-17,SMU,Oklahoma State,9,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,eded93d0242a742c89e0e4218427a1d120e4b20f1fd1702b4a6cac9e23e77044
+cfbd,13279,1923,regular,9,1923-11-17,Stanford,Idaho,17,7,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,a564a9bd3b16a1ddc6b7b524adfa9b946f4c0444f798ef6aac4f8044b04dfa3f
+cfbd,13280,1923,regular,9,1923-11-17,Texas,Oklahoma,26,14,0,,Southwest,Missouri Valley,fbs,fbs,major_college,major_college,1,4df12614fcfcd43c0ea94a074eecec443b48a84509de48ff0416a6cfcf577071
+cfbd,13281,1923,regular,9,1923-11-17,Tulane,Ole Miss,19,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,2028ea6292d7127ab334815bc66324b94165ff523d986bd5177f549fd9a1bf7e
+cfbd,13282,1923,regular,9,1923-11-17,Vanderbilt,Georgia,35,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d4eddd79fb906821775ac1b508a4891f11bc6c263e65e2356688852234ea3d21
+cfbd,13283,1923,regular,9,1923-11-17,Tennessee,VMI,0,33,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1868a0d114ce87d9f4d00a71d241026c0b804a7d1570d223604d54f6071ec27c
+cfbd,13284,1923,regular,9,1923-11-17,Virginia,Virginia Tech,3,6,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d3a1ca07caff48558d8bf58a375fcab0e31380b8964bbe2a5ce3a56b02410053
+cfbd,13285,1923,regular,9,1923-11-17,Indiana,Wabash,6,29,0,,Western,,fbs,,major_college,unknown,0,29db472a835ac9d76368d725d113f719349e099d1624b3ccf59bf4bf66cf2b3c
+cfbd,13286,1923,regular,9,1923-11-17,Wake Forest,Elon,9,6,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,d59d274d4f55c7e67249a77e646ccb0fa3d41616c997e2070a1e955df807f8b2
+cfbd,13287,1923,regular,9,1923-11-17,South Carolina,Washington and Lee,7,13,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1858567e71f523730c696a4a10ffc580a69550d62a4bde9410d1c3b740fe7757
+cfbd,13288,1923,regular,9,1923-11-17,Washington St. Louis,Missouri,13,7,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,14d970ee84ee95bde197ebeb3eeb5a0bbcb31d41686801e04e55a1c6dbdc9dc6
+cfbd,13289,1923,regular,9,1923-11-17,West Virginia,Saint Louis,49,0,0,,FBS Independents,,fbs,,major_college,unknown,0,017ee3b8d956a46149e8373ac6c26c3293a54350610688adaee77f9ecff39548
+cfbd,13290,1923,regular,9,1923-11-17,Willamette,Whitman,0,10,0,,,FBS Independents,,fbs,unknown,major_college,0,f184909f7d09ba681540913f334d266b852ad82e20670b1c69b59279ad570ca6
+cfbd,13291,1923,regular,9,1923-11-17,Wofford,Erskine,40,0,0,,SIAA,,ii/iii,,lower_division,unknown,0,63e6045dc06bf7e4e756940cea3dbfbebc89268ad7629cc381197f008904d160
+cfbd,13292,1923,regular,9,1923-11-17,Yale,Princeton,27,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,774eb25b4db9c92b04b7362cc306a2389f454f98a1cf6d71d4526281695e575e
+cfbd,13293,1923,regular,10,1923-11-23,Kansas State,Oklahoma,21,20,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,6ce8ec6299b9f4a6453d4b62a6df7dfb9a2edd3db0a75d34b6dbe68abdd3f102
+cfbd,13294,1923,regular,10,1923-11-24,Alabama,Georgia,36,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d47f2a30f6dbf8c1a5679db364f780192413393f8185a0ae5ab74272c063096e
+cfbd,13295,1923,regular,10,1923-11-24,Arkansas,Phillips,32,0,0,,Southwest,,fbs,,major_college,unknown,0,3484b7b0b85878dd7f28479e27e4fd9d0e41c2ef1dd1b15173083251547cbe44
+cfbd,13296,1923,regular,10,1923-11-24,Brown,New Hampshire,6,0,0,,FBS Independents,New England,fbs,ii/iii,major_college,lower_division,0,f29120002c987e0a372a3b12eb625f5b27aa1d84c645ebfe3f5530d9aec5e889
+cfbd,13297,1923,regular,10,1923-11-24,California,Stanford,9,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,6697fa2fef4e2372816957a29269899fc157a306a7b8d07e8f2e7dfdf7f1e7b4
+cfbd,13298,1923,regular,10,1923-11-24,Mercer,Carson Newman,0,12,0,,SIAA,,fbs,,major_college,unknown,0,f74b0354d74a5a1ae3238fafd51e76de1cec331c97efbe9657f0c890106868a9
+cfbd,13299,1923,regular,10,1923-11-24,Oglethorpe,Centenary (LA),0,14,0,,FBS Independents,,fbs,,major_college,unknown,0,bb1059791e9adf4d27185d1cab97c8a775640d7b3c6205945066bb2e9b5a7cf9
+cfbd,13300,1923,regular,10,1923-11-24,Centre,Washington and Lee,19,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,edea0c34785a8bfeb0a83dfbd46e55f1ac58ca67216148be7dd77bad3dac324b
+cfbd,13301,1923,regular,10,1923-11-24,Chicago,Wisconsin,13,6,0,,Western,Western,fbs,fbs,major_college,major_college,1,524adef83b926809fe684f67eae637af2f1d9a1b7c61afd28dcee9fce3ac6284
+cfbd,13302,1923,regular,10,1923-11-24,Southern College,The Citadel,3,18,0,,,SIAA,,fbs,unknown,major_college,0,fa25df7bbde17498c59a783751878b03befe51563e89368a6e58d7f312082b44
+cfbd,13303,1923,regular,10,1923-11-24,Colorado,Wyoming,20,3,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,9c20bf22029656d92fe8739ef87870785d9f63354da28e07bddea527c71c6418
+cfbd,13304,1923,regular,10,1923-11-24,Colorado College,BYU,31,6,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,bfbd6da1116d7d98ae04e3f2cbcedbc791378a06957a0567b632edf6b360b2ea
+cfbd,13305,1923,regular,10,1923-11-24,Oklahoma State,Creighton,2,13,0,,Southwest,,fbs,,major_college,unknown,0,7b0372e84bc06ff6b6af6cf0cc5d2a9ab59784a3369528743bd0a6c9444c1529
+cfbd,13306,1923,regular,10,1923-11-24,Denver,Colorado School of Mines,21,13,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,dc7719c91754159299aaaa1b4f831c754f946c6c0aa258791d10812be6c1572f
+cfbd,13307,1923,regular,10,1923-11-24,Newberry,Duke,14,20,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,3386301a15ae9e7eb07d2948c22e4bf468086d304878a9eaa6107a7d9d9eea7f
+cfbd,13308,1923,regular,10,1923-11-24,Furman,Erskine,63,0,0,,SIAA,,fbs,,major_college,unknown,0,8584a090bbc20ee701aaeadc3e78b738d11d192cc2764a9d62c6a8fe935f267b
+cfbd,13309,1923,regular,10,1923-11-24,Ohio State,Illinois,0,9,0,,Western,Western,fbs,fbs,major_college,major_college,1,1a87687700986a4c1d542ad3355afec35d497e9eddb1ea77ef8f077108ea12bd
+cfbd,13310,1923,regular,10,1923-11-24,Indiana,Purdue,3,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,609a7e25739560b68c050a2a044bf0e16cf9c6098ddc5818a679ccd73e6a9740
+cfbd,13311,1923,regular,10,1923-11-24,Northwestern,Iowa,14,17,0,,Western,Western,fbs,fbs,major_college,major_college,1,ff8d5c13b873badea7f97271468bc267f342142616fb997f9c3f7638456118aa
+cfbd,13312,1923,regular,10,1923-11-24,Iowa State,Grinnell,13,6,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,c53e14223d980bde33eb88bf1ea745a4f35bc60bbcf8ebd3b45f4e098b69d0a0
+cfbd,13313,1923,regular,10,1923-11-24,Lehigh,Lafayette,3,13,0,,Pre-classification Independents,FBS Independents,ii/iii,fbs,lower_division,major_college,0,c3f9727e167b46d2ce531ea63015ca80fc24f31c2d342ba02086b8bbf6d95bbd
+cfbd,13314,1923,regular,10,1923-11-24,Maryland,Catholic,40,6,0,,Southern,,fbs,,major_college,unknown,0,582c3f740427cd35753eb558ff1eb5240d868d48078d65175a19d09946fe43c1
+cfbd,13315,1923,regular,10,1923-11-24,Michigan,Minnesota,10,0,0,,Western,Western,fbs,fbs,major_college,major_college,1,52f7c2ca081cddeb0ff041c628c68ad4e91e829861c0cbb1cda6314008bf5a2e
+cfbd,13316,1923,regular,10,1923-11-24,Millsaps,Mississippi College,0,0,0,,,FBS Independents,,fbs,unknown,major_college,0,bcdc247c68ea908c1577c5adf2760cffe3554a7812c71d30fb98573ad58e8441
+cfbd,13317,1923,regular,10,1923-11-24,Mississippi State,Florida,13,13,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,35116eafa86012bc0a0de34d0afff8147c8b3787be0b11e51165c19df4e63a45
+cfbd,13318,1923,regular,10,1923-11-24,Montana State,Northern Colorado,48,12,0,,Rocky Mountain,Rocky Mountain,fbs,ii/iii,major_college,lower_division,0,c4d0ddce4b114a4e9cfdadfd539e97739f9bf7dcee6e0346eab7b76343056bc4
+cfbd,13319,1923,regular,10,1923-11-24,Navy,Army,0,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,68e0687e57543b2d88d7e6169a7a18087a31d374d43ef834ec94bc8aba010f90
+cfbd,13320,1923,regular,10,1923-11-24,Carnegie Mellon,Notre Dame,0,26,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,e09d97c173acecf87caff6ce4ad1655f291a10a354ac41631384d79be78d8c0e
+cfbd,13321,1923,regular,10,1923-11-24,Pacific (Oregon),Montana,6,0,0,,,FBS Independents,,fbs,unknown,major_college,0,01b8408dab865062e4289cbca18c157d5546a61e4add93626a3ec5ce03db10dd
+cfbd,13322,1923,regular,10,1923-11-24,Rutgers,Fordham,42,0,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,9b83613931a02616087933e6b74481c920d88397b04e70a88c24748b3c09e312
+cfbd,13323,1923,regular,10,1923-11-24,Samford,Birmingham-Southern,6,6,0,,SIAA,,ii/iii,,lower_division,unknown,0,610847777a887ffd493dbf57c720f1820889534d251ee8621b3d2dab5f79478a
+cfbd,13324,1923,regular,10,1923-11-24,USC,Idaho,9,0,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,7690da89b08fecc96ba976f7aac98df14d17fd00e9b42a39be2994a745f3964a
+cfbd,13325,1923,regular,10,1923-11-24,Nebraska,Syracuse,0,7,0,,Missouri Valley,FBS Independents,fbs,fbs,major_college,major_college,1,21d8c64a6a6f56a79331826a82b5b07fe8dc08eb68a1bda00a9f43f08844988e
+cfbd,13326,1923,regular,10,1923-11-24,Tennessee,Ole Miss,10,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,3664a713901877bb697e50e3e92b9608691f19b3b00bbfd0e5e2160e1efd9daa
+cfbd,13327,1923,regular,10,1923-11-24,TCU,Trinity (Texas),10,16,0,,Southwest,,fbs,,major_college,unknown,0,62d14755d6b1cf0a8cd8277bd4d672f99f4cc42a721ecb593a8deeb64d462d49
+cfbd,13328,1923,regular,10,1923-11-24,Tulane,LSU,20,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,8382e79bc691e8ea6ae3e73f0533c08336a3dc5329f7e4e422df9a0edb34cddd
+cfbd,13329,1923,regular,10,1923-11-24,Vanderbilt,Sewanee,7,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,b8b7bed012023f84509ec47d583b5d7821fe7104f7d7d56689768e9eeeb9f430
+cfbd,13330,1923,regular,10,1923-11-24,Wake Forest,NC State,14,0,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,5a0ee0858563749e4e6111bc765a71a1795549b100efe1581b9c46f227f5f3ad
+cfbd,13331,1923,regular,10,1923-11-24,Washington,Washington State,24,7,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,0f708f04c8869f7dd582242eb98edc892fb1f608dce05e5aee82356541718f3e
+cfbd,13332,1923,regular,10,1923-11-24,Harvard,Yale,0,13,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,199fbbce793db43a9ac48ada3ecb1b1882934dbbfea32d8b030901d9c83df3fc
+cfbd,13333,1923,regular,10,1923-11-25,Oregon,Oregon State,0,6,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,333405446468990a85dc78efa78618355c41913bedec1322f5d5ac00990b3e90
+cfbd,13334,1923,regular,11,1923-11-28,Colorado State,Colorado,3,6,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,acde944589ae1880f65f2f64beffeadb3c8e6463b2d86c360ac49cefa4aeee59
+cfbd,13335,1923,regular,11,1923-11-29,Auburn,Georgia Tech,0,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,f9ef79576e45ad5215d61e90acab598dbae46d7084839a97f644d1db3d07cc2c
+cfbd,13336,1923,regular,11,1923-11-29,Wofford,The Citadel,0,9,0,,SIAA,SIAA,ii/iii,fbs,lower_division,major_college,0,5531b12089abf44d56fcb8aa9daa9142ceaaf2a8cf0a329f182aaba9ad879d06
+cfbd,13337,1923,regular,11,1923-11-29,Furman,Clemson,6,7,0,,SIAA,Southern,fbs,fbs,major_college,major_college,1,32a898ce61b81391b1c1061f87d0945b81663245b870c181c59c99f376c2bc41
+cfbd,13338,1923,regular,11,1923-11-29,Pennsylvania,Cornell,7,14,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,34ba4fac36e7545795be6ee7d46d824868170436df8d4394650da43354b3278d
+cfbd,13339,1923,regular,11,1923-11-29,Columbia,Dartmouth,6,31,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,f3c277e22c156b79a0427b6f69ec442d693ef26c3abd26833bfb98e5a52bca5e
+cfbd,13340,1923,regular,11,1923-11-29,Detroit Mercy,Gonzaga,13,7,0,,,FBS Independents,,fbs,unknown,major_college,0,5d6ca8f3a439bfb096363d61fb83f9ce2e25ea384fae466c38032c2cd86417dc
+cfbd,13341,1923,regular,11,1923-11-29,Oklahoma,Drake,20,26,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,9163398eae734a9c3b38ce4a19fd316ecbefd6ff1804eaec6d64dc04699171a9
+cfbd,13342,1923,regular,11,1923-11-29,Alabama,Florida,6,16,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,679df1ca013307ccd57e712d3c333a4ad19482ead8ed356745464f4a50c5a188
+cfbd,13343,1923,regular,11,1923-11-29,Maryland,Johns Hopkins,6,6,0,,Southern,,fbs,,major_college,unknown,0,a46719fa6ee9e297f2fa12318e404d1142f131be0bce420fba1d896e462f2b43
+cfbd,13344,1923,regular,11,1923-11-29,Missouri,Kansas,3,3,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,8d50c0261cf0babb9662656d389d4382a2efe461c8cd2bb00818d21e1092af95
+cfbd,13345,1923,regular,11,1923-11-29,New Mexico,Montana State,0,34,0,,FBS Independents,Rocky Mountain,fbs,fbs,major_college,major_college,1,db3377bbf51fd52693365d883057c4cb3f774881ba157a9f745e740d22c438f3
+cfbd,13346,1923,regular,11,1923-11-29,Nebraska,Kansas State,34,12,0,,Missouri Valley,Missouri Valley,fbs,fbs,major_college,major_college,1,ac375a832fa7885c570169750552c2ad97a34e75fcd823d59c42baf7edc6f63d
+cfbd,13347,1923,regular,11,1923-11-29,Saint Louis,Notre Dame,0,13,0,,,FBS Independents,,fbs,unknown,major_college,0,bf3177952fe023be8249148f41908069049b7e5821847d04f155d407c893aef8
+cfbd,13348,1923,regular,11,1923-11-29,Chattanooga,Oglethorpe,0,12,0,,SIAA,FBS Independents,fbs,fbs,major_college,major_college,1,58b95170ce285b4fcbbcae590e3462bb46ff1203e8cd6b63efbc65c080346ac0
+cfbd,13349,1923,regular,11,1923-11-29,Pittsburgh,Penn State,20,3,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,f6bc07d4e743ecf1d8b13cf82766ca239e9d98ccc2db8b275e809499c759b8ff
+cfbd,13350,1923,regular,11,1923-11-29,South Carolina,Wake Forest,14,7,0,,Southern,FBS Independents,fbs,fbs,major_college,major_college,1,bc5062e0848223e65ce019630df451feb037edd4982e065a4e1df0e0d6d87bd1
+cfbd,13351,1923,regular,11,1923-11-29,SMU,Baylor,16,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,4136b8a1ae2e7c1805a3b8672cd05b5b26980c0e103aa53f167d00f5b6148dfb
+cfbd,13352,1923,regular,11,1923-11-29,Kentucky,Tennessee,0,18,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,7ad189c57c0da00c35c99937fa2342923d1c8bb9d99bf6b7a7cb37a9b4a95a30
+cfbd,13353,1923,regular,11,1923-11-29,Texas A&M,Texas,0,6,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,ad098fd140f57d43cd0a514a85615e3a69d629358845db164342bb423f4aaaaa
+cfbd,13354,1923,regular,11,1923-11-29,Rice,TCU,0,6,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,12a5e349be040eefb42d442b331e03876cef3230e556aa8d2d359a6a78e554dc
+cfbd,13355,1923,regular,11,1923-11-29,Tulane,Washington St. Louis,19,8,0,,Southern,Missouri Valley,fbs,fbs,major_college,major_college,1,6bccbd17c242342a3e1d9e0bf5b5137a0931d4a226d7e4803bd5ce696dc8c0ab
+cfbd,13356,1923,regular,11,1923-11-29,Utah,Utah State,13,21,0,,Rocky Mountain,Rocky Mountain,fbs,fbs,major_college,major_college,1,ad6eef02394d8ab0dab7a12baee342d6e29536baa2c1e4ce98d19f0f27ef94b5
+cfbd,13357,1923,regular,11,1923-11-29,Virginia,North Carolina,0,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,d3e069581f224b6af31c6445ecdc5d66f4dd6c1b8dc68bd4bba8a404777c6746
+cfbd,13358,1923,regular,11,1923-11-29,VMI,Virginia Tech,6,0,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,e4fe5a25cf82e8ecc48495e0ed5776d3d3282a064edee2232f53eb34ff195ae3
+cfbd,13359,1923,regular,11,1923-11-29,West Virginia,Washington & Jefferson,2,7,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,2f965ec91aefd3e13eb9b446200f04ff6f58520a7679eaa79df778f7952f02e8
+cfbd,13360,1923,regular,11,1923-11-29,Washington and Lee,NC State,20,12,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,1caf1373d410dec1c71d42a755e634cd5ed60635bace3de498d89a6f51a9be61
+cfbd,13361,1923,regular,11,1923-11-29,Richmond,William & Mary,6,27,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,b1f2467a4d4cb4844940e34d8a04e904cf2d75fd0e29f7bc8f497835c0a0db40
+cfbd,13362,1923,regular,11,1923-12-01,Arkansas,Oklahoma State,13,0,0,,Southwest,Southwest,fbs,fbs,major_college,major_college,1,ea9a85cf5bb7da41e2acab766ff839f627dfe53a3653623f3fe5da4da9475039
+cfbd,13363,1923,regular,11,1923-12-01,Carnegie Mellon,Detroit Mercy,6,6,0,,FBS Independents,,fbs,,major_college,unknown,0,a2ec7dfde514e6adc3a86b366d3884b551682f03a6021c4ff6aada0abc8d3dee
+cfbd,13364,1923,regular,11,1923-12-01,Centre,Georgia,3,3,0,,FBS Independents,Southern,fbs,fbs,major_college,major_college,1,301be12f1edca28ab1bd1eb77eccc1dd6a8ad66d840d72eb68ddfb7371c70061
+cfbd,13365,1923,regular,11,1923-12-01,Grinnell,Creighton,0,14,0,,Missouri Valley,,fbs,,major_college,unknown,0,9179283b676d9305a334286b75e6b8fc326e3501893f039cca22e6796039d152
+cfbd,13366,1923,regular,11,1923-12-01,Duke,Davidson,18,6,0,,FBS Independents,FBS Independents,fbs,fbs,major_college,major_college,1,3d2ec25ea902859bcbaf717eeb3061d55f35c1fddaac73b44fe188201227d1f0
+cfbd,13367,1923,regular,11,1923-12-01,Brown,Lehigh,6,12,0,,FBS Independents,Pre-classification Independents,fbs,ii/iii,major_college,lower_division,0,9fc570079b4fd2adef3d597b94d69fac656da7c777627f4e3ce90f249a5f165f
+cfbd,13368,1923,regular,11,1923-12-01,Fort Benning,Ole Miss,7,19,0,,,Southern,,fbs,unknown,major_college,0,0b7fb70d91660f1988a1098ba99a9c558159a561121e49291deeb0f15193101d
+cfbd,13369,1923,regular,11,1923-12-01,Mississippi State,LSU,14,7,0,,Southern,Southern,fbs,fbs,major_college,major_college,1,f9cc5b3cd6c93907cfeb756e6dd0c0a0b1e9c26b2260e666feeec1ed6cb045a6
+cfbd,13370,1923,regular,11,1923-12-01,Boston University,New York University,0,7,0,,FBS Independents,,fbs,,major_college,unknown,0,2345ed9ad097dc5ef962f7a8ea8a928a983d721851118234c0260bd03cc10bba
+cfbd,13371,1923,regular,11,1923-12-01,Multnomah A.C.,Oregon State,0,12,0,,,Pacific,,fbs,unknown,major_college,0,12638164e5462a377e328b971b1e370345c67b276f416e31ead3d439a16274ba
+cfbd,13372,1923,regular,11,1923-12-01,Newberry,Presbyterian,0,7,0,,FBS Independents,SIAA,fbs,ii/iii,major_college,lower_division,0,be8edab7483358534de24b64ad8afe6e31b71dd644cb589c5c89e2557eb0271b
+cfbd,13373,1923,regular,11,1923-12-01,Washington,Oregon,26,7,0,,Pacific,Pacific,fbs,fbs,major_college,major_college,1,d6a4b5ed891c799e5373e78de908d4df83ef9fff99f606d988d631c9730b0ea4
+cfbd,13374,1923,regular,12,1923-12-25,Hawaii All-Stars,Oregon State,14,9,0,,,Pacific,,fbs,unknown,major_college,0,28b10761e7fd6e892ffca95585e23bc6d777910b07841d20b5e98af480ec4d71
+cfbd,13375,1923,regular,13,1924-01-01,Hawai'i,Oregon State,7,0,0,,Pre-classification Independents,Pacific,ii/iii,fbs,lower_division,major_college,0,e306c248afce06e40f11b2416eb96c60cb66273a68184fde3705691be93439bf
+cfbd,13376,1923,postseason,1,1924-01-01,Washington,Navy,14,14,1,,Pacific,FBS Independents,fbs,fbs,major_college,major_college,1,c9a20c946622b94de05f80ca97fd15dfff17c509745f3bd6872f7859e8573c44
