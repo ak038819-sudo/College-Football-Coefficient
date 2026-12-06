@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1569]={"b":{"first":1977,"i":-1569,"last":1977,"n":"Dean Tolson","s":"Dean Tolson"},"r":[[1977,1547.3,1.893,1.623,0.27,587.0,1,1205.1,"rated"]],"s":[]};

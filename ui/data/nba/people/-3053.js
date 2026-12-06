@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3053]={"b":{"first":1999,"i":-3053,"last":1999,"n":"DeJuan Wheat","s":"DeJuan Wheat"},"r":[[1999,1463.1,-1.478,-0.566,-0.912,590.0,1,1211.3,"rated"]],"s":[]};

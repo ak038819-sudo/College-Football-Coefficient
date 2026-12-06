@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-916]={"b":{"first":1974,"i":-916,"last":1974,"n":"Bob Rule","s":"Bob Rule"},"r":[[1974,1449.2,-2.031,-1.592,-0.439,540.0,1,1108.7,"rated"]],"s":[]};

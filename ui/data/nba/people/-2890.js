@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2890]={"b":{"first":1996,"i":-2890,"last":1996,"n":"Yinka Dare","s":"Yinka Dare"},"r":[[1996,1350.9,-5.963,-6.174,0.211,626.0,1,1285.2,"rated"]],"s":[]};

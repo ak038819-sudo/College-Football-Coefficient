@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2564]={"b":{"first":1991,"i":-2564,"last":1992,"n":"Alec Kessler","s":"Alec Kessler"},"r":[[1991,1378.5,-4.86,-3.712,-1.149,1259.0,1,2584.8,"rated"],[1992,1400.6,-3.978,-2.952,-1.026,1197.0,1,2457.5,"rated"]],"s":[]};

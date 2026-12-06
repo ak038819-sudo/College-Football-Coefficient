@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1862]={"b":{"first":1980,"i":-1862,"last":1980,"n":"Gary Garland","s":"Gary Garland"},"r":[[1980,1456.2,-1.754,-1.728,-0.026,1106.0,1,2270.7,"rated"]],"s":[]};

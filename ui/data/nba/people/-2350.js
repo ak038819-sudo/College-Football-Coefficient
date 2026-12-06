@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2350]={"b":{"first":1989,"i":-2350,"last":1989,"n":"Chris Welp","s":"Chris Welp"},"r":[[1989,1419.8,-3.209,-3.301,0.093,843.0,1,1730.7,"rated"]],"s":[]};

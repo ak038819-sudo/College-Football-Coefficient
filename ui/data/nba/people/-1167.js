@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1167]={"b":{"first":1974,"i":-1167,"last":1974,"n":"Bob Christian","s":"Bob Christian"},"r":[[1974,1468.4,-1.266,-1.181,-0.085,1244.0,1,2554.0,"rated"]],"s":[]};

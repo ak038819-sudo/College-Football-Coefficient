@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1897]={"b":{"first":1980,"i":-1897,"last":1980,"n":"Wiley Peck","s":"Wiley Peck"},"r":[[1980,1428.9,-2.842,-2.344,-0.498,628.0,1,1289.3,"rated"]],"s":[]};

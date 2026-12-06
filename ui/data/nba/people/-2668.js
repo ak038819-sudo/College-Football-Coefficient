@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2668]={"b":{"first":1994,"i":-2668,"last":1994,"n":"LeRon Ellis","s":"LeRon Ellis"},"r":[[1994,1466.6,-1.338,-0.839,-0.498,680.0,1,1396.1,"rated"]],"s":[]};

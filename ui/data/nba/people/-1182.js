@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1182]={"b":{"first":1977,"i":-1182,"last":1977,"n":"Fatty Taylor","s":"Fatty Taylor"},"r":[[1977,1502.7,0.106,-1.523,1.629,1548.0,1,3178.1,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2736]={"b":{"first":1993,"i":-2736,"last":1994,"n":"Marlon Maxey","s":"Marlon Maxey"},"r":[[1993,1449.3,-2.028,-0.702,-1.326,520.0,1,1067.6,"rated"],[1994,1452.9,-1.886,-1.055,-0.831,626.0,1,1285.2,"rated"]],"s":[]};

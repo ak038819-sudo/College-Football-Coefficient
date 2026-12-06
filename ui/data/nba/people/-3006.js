@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3006]={"b":{"first":1998,"i":-3006,"last":1998,"n":"Mark Hendrickson","s":"Mark Hendrickson"},"r":[[1998,1442.0,-2.32,-2.412,0.093,737.0,1,1513.1,"rated"]],"s":[]};

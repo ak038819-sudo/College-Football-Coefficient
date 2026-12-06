@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3068]={"b":{"first":1998,"i":-3068,"last":1998,"n":"Jerald Honeycutt","s":"Jerald Honeycutt"},"r":[[1998,1452.4,-1.903,-1.523,-0.38,530.0,1,1088.1,"rated"]],"s":[]};

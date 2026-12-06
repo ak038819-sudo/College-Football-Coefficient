@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1433]={"b":{"first":1977,"i":-1433,"last":1977,"n":"Claude Terry","s":"Claude Terry"},"r":[[1977,1480.3,-0.787,-0.702,-0.085,545.0,1,1118.9,"rated"]],"s":[]};

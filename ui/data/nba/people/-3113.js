@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3113]={"b":{"first":1999,"i":-3113,"last":1999,"n":"Cory Carr","s":"Cory Carr"},"r":[[1999,1363.7,-5.454,-4.601,-0.853,624.0,1,1281.1,"rated"]],"s":[]};

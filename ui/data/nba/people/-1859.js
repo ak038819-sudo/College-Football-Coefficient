@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1859]={"b":{"first":1980,"i":-1859,"last":1980,"n":"Duck Williams","s":"Duck Williams"},"r":[[1980,1432.4,-2.702,-2.617,-0.085,1794.0,1,3683.2,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2834]={"b":{"first":1995,"i":-2834,"last":1995,"n":"Anthony Miller","s":"Anthony Miller"},"r":[[1995,1466.3,-1.347,-0.908,-0.439,527.0,1,1082.0,"rated"]],"s":[]};

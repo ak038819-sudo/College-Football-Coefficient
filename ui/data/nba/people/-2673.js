@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2673]={"b":{"first":1992,"i":-2673,"last":1993,"n":"Mike Iuzzolino","s":"Mike Iuzzolino"},"r":[[1992,1485.5,-0.58,0.392,-0.971,1280.0,1,2627.9,"rated"],[1993,1468.9,-1.246,0.06,-1.306,1769.0,1,3631.9,"rated"]],"s":[]};

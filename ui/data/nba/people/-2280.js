@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2280]={"b":{"first":1989,"i":-2280,"last":1989,"n":"Adrian Branch","s":"Adrian Branch"},"r":[[1989,1478.8,-0.85,-0.292,-0.558,811.0,1,1665.0,"rated"]],"s":[]};

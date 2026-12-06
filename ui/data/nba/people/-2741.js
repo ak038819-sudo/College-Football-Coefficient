@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2741]={"b":{"first":1995,"i":-2741,"last":1995,"n":"Pat Durham","s":"Pat Durham"},"r":[[1995,1480.4,-0.784,-1.113,0.329,852.0,1,1749.2,"rated"]],"s":[]};

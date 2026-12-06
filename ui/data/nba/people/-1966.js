@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1966]={"b":{"first":1981,"i":-1966,"last":1981,"n":"Sam Worthen","s":"Sam Worthen"},"r":[[1981,1464.6,-1.414,-2.275,0.861,945.0,1,1940.1,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2599]={"b":{"first":1991,"i":-2599,"last":1991,"n":"Kennard Winchester","s":"Kennard Winchester"},"r":[[1991,1431.7,-2.733,-2.412,-0.321,607.0,1,1246.2,"rated"]],"s":[]};

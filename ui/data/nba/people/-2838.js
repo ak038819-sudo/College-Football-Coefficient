@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2838]={"b":{"first":1995,"i":-2838,"last":1995,"n":"B.J. Tyler","s":"B.J. Tyler"},"r":[[1995,1417.6,-3.297,-2.207,-1.09,809.0,1,1660.9,"rated"]],"s":[]};

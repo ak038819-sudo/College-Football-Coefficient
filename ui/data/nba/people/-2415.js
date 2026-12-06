@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2415]={"b":{"first":1989,"i":-2415,"last":1989,"n":"Craig Neal","s":"Craig Neal"},"r":[[1989,1413.6,-3.458,-2.959,-0.498,500.0,1,1026.5,"rated"]],"s":[]};

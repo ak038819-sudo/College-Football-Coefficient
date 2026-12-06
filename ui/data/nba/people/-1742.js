@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1742]={"b":{"first":1978,"i":-1742,"last":1980,"n":"Bo Ellis","s":"Bo Ellis"},"r":[[1978,1450.1,-1.996,-2.207,0.211,1213.0,1,2490.4,"rated"],[1980,1458.0,-1.681,-1.741,0.06,502.0,1,1030.6,"rated"]],"s":[]};

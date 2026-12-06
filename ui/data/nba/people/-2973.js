@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2973]={"b":{"first":1997,"i":-2973,"last":1997,"n":"Brett Szabo","s":"Brett Szabo"},"r":[[1997,1399.2,-4.033,-3.712,-0.321,662.0,1,1359.1,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2485]={"b":{"first":1991,"i":-2485,"last":1991,"n":"Brian Quinnett","s":"Brian Quinnett"},"r":[[1991,1445.0,-2.199,-1.523,-0.676,1011.0,1,2075.6,"rated"]],"s":[]};

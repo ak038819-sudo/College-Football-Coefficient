@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2079]={"b":{"first":1983,"i":-2079,"last":1983,"n":"Linton Townes","s":"Linton Townes"},"r":[[1983,1454.8,-1.807,-1.25,-0.558,516.0,1,1059.4,"rated"]],"s":[]};

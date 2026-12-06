@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1725]={"b":{"first":1981,"i":-1725,"last":1981,"n":"Ron Davis","s":"Ron Davis"},"r":[[1981,1448.0,-2.081,-1.523,-0.558,817.0,1,1677.4,"rated"]],"s":[]};

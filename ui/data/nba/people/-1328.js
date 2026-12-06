@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1328]={"b":{"first":1974,"i":-1328,"last":1974,"n":"Terry Driscoll","s":"Terry Driscoll"},"r":[[1974,1474.8,-1.007,-1.455,0.447,697.0,1,1431.0,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-829]={"b":{"first":1974,"i":-829,"last":1974,"n":"Larry Jones","s":"Larry Jones"},"r":[[1974,1496.5,-0.14,-0.292,0.152,1876.0,1,3851.5,"rated"]],"s":[]};

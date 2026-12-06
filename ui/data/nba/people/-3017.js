@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3017]={"b":{"first":1997,"i":-3017,"last":1997,"n":"Ray Owes","s":"Ray Owes"},"r":[[1997,1421.8,-3.129,-2.275,-0.853,592.0,1,1215.4,"rated"]],"s":[]};

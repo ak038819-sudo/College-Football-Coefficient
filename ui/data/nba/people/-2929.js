@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2929]={"b":{"first":1997,"i":-2929,"last":1997,"n":"Jerome Allen","s":"Jerome Allen"},"r":[[1997,1454.7,-1.813,-1.728,-0.085,943.0,1,1936.0,"rated"]],"s":[]};

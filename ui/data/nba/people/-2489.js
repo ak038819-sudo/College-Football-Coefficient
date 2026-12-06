@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2489]={"b":{"first":1990,"i":-2489,"last":1990,"n":"Charles Smith","s":"Charles Smith"},"r":[[1990,1484.2,-0.631,-1.728,1.097,519.0,1,1065.5,"rated"]],"s":[]};

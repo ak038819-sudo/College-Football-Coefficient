@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2939]={"b":{"first":1996,"i":-2939,"last":1997,"n":"Lawrence Moten","s":"Lawrence Moten"},"r":[[1996,1511.3,0.453,0.597,-0.144,573.0,1,1176.4,"rated"],[1997,1463.9,-1.444,-0.777,-0.666,1214.0,1,2492.4,"rated"]],"s":[]};

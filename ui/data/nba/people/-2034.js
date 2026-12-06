@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2034]={"b":{"first":1982,"i":-2034,"last":1983,"n":"Rudy Macklin","s":"Rudy Macklin"},"r":[[1982,1431.7,-2.733,-2.412,-0.321,1516.0,1,3112.4,"rated"],[1983,1446.6,-2.135,-2.049,-0.086,1171.0,1,2404.1,"rated"]],"s":[]};

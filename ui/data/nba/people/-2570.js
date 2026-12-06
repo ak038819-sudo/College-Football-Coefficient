@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2570]={"b":{"first":1991,"i":-2570,"last":1991,"n":"Brian Oliver","s":"Brian Oliver"},"r":[[1991,1424.6,-3.016,-2.754,-0.262,800.0,1,1642.5,"rated"]],"s":[]};

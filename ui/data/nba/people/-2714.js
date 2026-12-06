@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2714]={"b":{"first":1993,"i":-2714,"last":1993,"n":"Duane Cooper","s":"Duane Cooper"},"r":[[1993,1406.1,-3.757,-2.549,-1.208,645.0,1,1324.2,"rated"]],"s":[]};

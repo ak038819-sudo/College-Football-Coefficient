@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2446]={"b":{"first":1989,"i":-2446,"last":1989,"n":"Michael Anderson","s":"Michael Anderson"},"r":[[1989,1459.8,-1.608,-1.523,-0.085,730.0,1,1498.7,"rated"]],"s":[]};

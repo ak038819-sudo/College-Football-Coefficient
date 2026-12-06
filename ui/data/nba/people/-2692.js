@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2692]={"b":{"first":1992,"i":-2692,"last":1993,"n":"Tracy Moore","s":"Tracy Moore"},"r":[[1992,1457.3,-1.707,-1.386,-0.321,782.0,1,1605.5,"rated"],[1993,1479.0,-0.839,-0.279,-0.56,510.0,1,1047.1,"rated"]],"s":[]};

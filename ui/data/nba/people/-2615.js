@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2615]={"b":{"first":1991,"i":-2615,"last":1991,"n":"Rick Calloway","s":"Rick Calloway"},"r":[[1991,1389.6,-4.415,-3.917,-0.498,678.0,1,1392.0,"rated"]],"s":[]};

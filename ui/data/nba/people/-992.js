@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-992]={"b":{"first":1974,"i":-992,"last":1975,"n":"John Wetzel","s":"John Wetzel"},"r":[[1974,1477.6,-0.895,-1.934,1.038,1232.0,1,2529.4,"rated"],[1975,1487.9,-0.483,-1.588,1.105,785.0,1,1611.7,"rated"]],"s":[]};

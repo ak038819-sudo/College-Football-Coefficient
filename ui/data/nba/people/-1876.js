@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1876]={"b":{"first":1980,"i":-1876,"last":1981,"n":"Larry Demic","s":"Larry Demic"},"r":[[1980,1399.8,-4.008,-3.096,-0.912,1872.0,1,3843.3,"rated"],[1981,1420.2,-3.191,-2.313,-0.878,964.0,1,1979.2,"rated"]],"s":[]};

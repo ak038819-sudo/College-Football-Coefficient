@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1743]={"b":{"first":1978,"i":-1743,"last":1978,"n":"Bob Carrington","s":"Bob Carrington"},"r":[[1978,1448.1,-2.077,-1.934,-0.144,1653.0,1,3393.7,"rated"]],"s":[]};

@@ -1,60 +1,1095 @@
 season_year,conference,coe2_5yr,window_start_year,window_end_year,seasons_counted,external_games,formula_version
-1981,FBS Independents,250.255702,1980,1980,1,160,coe2_bonus_v1
-1981,SEC,89.470053,1980,1980,1,52,coe2_bonus_v1
-1981,Pac-10,57.699917,1980,1980,1,37,coe2_bonus_v1
-1981,ACC,53.674792,1980,1980,1,37,coe2_bonus_v1
-1981,Western Athletic,50.812333,1980,1980,1,42,coe2_bonus_v1
-1981,Big 8,46.336381,1980,1980,1,34,coe2_bonus_v1
-1981,Southwest,46.215445,1980,1980,1,32,coe2_bonus_v1
-1981,Missouri Valley,40.111697,1980,1980,1,31,coe2_bonus_v1
-1981,Big Ten,33.731847,1980,1980,1,31,coe2_bonus_v1
-1981,PCAA,27.673103,1980,1980,1,26,coe2_bonus_v1
-1981,Mid-American,23.133627,1980,1980,1,23,coe2_bonus_v1
-1981,Southland,20.372331,1980,1980,1,27,coe2_bonus_v1
-1981,Ivy,15.805591,1980,1980,1,15,coe2_bonus_v1
-1981,Southern,11.817292,1980,1980,1,17,coe2_bonus_v1
-1982,FBS Independents,439.242203,1980,1981,2,305,coe2_bonus_v1
-1982,SEC,163.806931,1980,1981,2,105,coe2_bonus_v1
-1982,ACC,103.461123,1980,1981,2,73,coe2_bonus_v1
-1982,Pac-10,102.406708,1980,1981,2,74,coe2_bonus_v1
-1982,Big 8,99.228365,1980,1981,2,70,coe2_bonus_v1
-1982,Western Athletic,95.850142,1980,1981,2,78,coe2_bonus_v1
-1982,Southwest,92.729571,1980,1981,2,62,coe2_bonus_v1
-1982,Missouri Valley,74.056902,1980,1981,2,58,coe2_bonus_v1
-1982,Big Ten,72.958325,1980,1981,2,57,coe2_bonus_v1
-1982,PCAA,59.300106,1980,1981,2,55,coe2_bonus_v1
-1982,Southland,50.737359,1980,1981,2,55,coe2_bonus_v1
-1982,Mid-American,40.986464,1980,1981,2,44,coe2_bonus_v1
-1982,Ivy,23.202799,1980,1981,2,30,coe2_bonus_v1
-1982,Southern,23.166441,1980,1981,2,34,coe2_bonus_v1
-1983,FBS Independents,509.122825,1980,1982,3,389,coe2_bonus_v1
-1983,SEC,242.761718,1980,1982,3,158,coe2_bonus_v1
-1983,Pac-10,161.280187,1980,1982,3,109,coe2_bonus_v1
-1983,Western Athletic,140.895125,1980,1982,3,114,coe2_bonus_v1
-1983,ACC,136.516639,1980,1982,3,103,coe2_bonus_v1
-1983,Big 8,134.013848,1980,1982,3,103,coe2_bonus_v1
-1983,Southwest,113.822188,1980,1982,3,87,coe2_bonus_v1
-1983,Big Ten,99.548028,1980,1982,3,84,coe2_bonus_v1
-1983,PCAA,84.616877,1980,1982,3,78,coe2_bonus_v1
-1983,Missouri Valley,83.066411,1980,1982,3,72,coe2_bonus_v1
-1983,Southland,46.67837,1980,1982,2,55,coe2_bonus_v1
-1983,Mid-American,39.967368,1980,1982,3,54,coe2_bonus_v1
-1983,Ivy,21.346575,1980,1982,2,30,coe2_bonus_v1
-1983,Southern,21.313125,1980,1982,2,34,coe2_bonus_v1
-1984,FBS Independents,580.013777,1980,1983,4,464,coe2_bonus_v1
-1984,SEC,323.857619,1980,1983,4,212,coe2_bonus_v1
-1984,Pac-10,185.490487,1980,1983,4,143,coe2_bonus_v1
-1984,Big 8,177.997384,1980,1983,4,138,coe2_bonus_v1
-1984,Western Athletic,172.484589,1980,1983,4,146,coe2_bonus_v1
-1984,ACC,151.225764,1980,1983,4,129,coe2_bonus_v1
-1984,Southwest,130.671259,1980,1983,4,112,coe2_bonus_v1
-1984,Big Ten,128.887818,1980,1983,4,108,coe2_bonus_v1
-1984,PCAA,104.900524,1980,1983,4,101,coe2_bonus_v1
-1984,Missouri Valley,85.817921,1980,1983,4,83,coe2_bonus_v1
-1984,Mid-American,48.757567,1980,1983,4,65,coe2_bonus_v1
-1984,Southland,42.944101,1980,1983,2,55,coe2_bonus_v1
-1984,Ivy,19.638849,1980,1983,2,30,coe2_bonus_v1
-1984,Southern,19.608075,1980,1983,2,34,coe2_bonus_v1
+1889,FBS Independents,2.331875,1888,1888,1,1,coe2_bonus_v1
+1889,Eastern Intercollegiate Football,0.0,1888,1888,1,1,coe2_bonus_v1
+1890,FBS Independents,4.440802,1888,1889,2,2,coe2_bonus_v1
+1890,Eastern Intercollegiate Football,0.0,1888,1889,2,2,coe2_bonus_v1
+1891,FBS Independents,4.085538,1888,1890,2,2,coe2_bonus_v1
+1891,Eastern Intercollegiate Football,0.0,1888,1890,2,2,coe2_bonus_v1
+1892,FBS Independents,6.610322,1888,1891,3,4,coe2_bonus_v1
+1892,Pennsylvania Intercollegiate Football,2.977523,1888,1891,1,2,coe2_bonus_v1
+1892,Eastern Intercollegiate Football,0.0,1888,1891,2,2,coe2_bonus_v1
+1893,FBS Independents,10.40778,1888,1892,4,6,coe2_bonus_v1
+1893,Pennsylvania Intercollegiate Football,2.739321,1888,1892,1,2,coe2_bonus_v1
+1893,Eastern Intercollegiate Football,0.0,1888,1892,2,2,coe2_bonus_v1
+1893,Intercollegiate Athletic Association of the Northwest,0.0,1888,1892,1,2,coe2_bonus_v1
+1894,FBS Independents,16.307048,1889,1893,4,11,coe2_bonus_v1
+1894,Intercollegiate Athletic Association of the Northwest,13.6159,1889,1893,2,7,coe2_bonus_v1
+1894,Indiana Intercollegiate Athletic,3.393347,1889,1893,1,4,coe2_bonus_v1
+1894,Pennsylvania Intercollegiate Football,2.520176,1889,1893,1,2,coe2_bonus_v1
+1894,Eastern Intercollegiate Football,0.0,1889,1893,1,1,coe2_bonus_v1
+1894,Triangular Football League,0.0,1889,1893,1,3,coe2_bonus_v1
+1894,Western Interstate University Football,0.0,1889,1893,1,2,coe2_bonus_v1
+1895,FBS Independents,28.073031,1891,1894,4,19,coe2_bonus_v1
+1895,Intercollegiate Athletic Association of the Northwest,12.526628,1891,1894,2,7,coe2_bonus_v1
+1895,Indiana Intercollegiate Athletic,9.543146,1891,1894,2,7,coe2_bonus_v1
+1895,Middle States Intercollegiate Football,2.755374,1891,1894,1,2,coe2_bonus_v1
+1895,Pennsylvania Intercollegiate Football,2.318562,1891,1894,1,2,coe2_bonus_v1
+1895,Triangular Football League,0.0,1891,1894,2,6,coe2_bonus_v1
+1895,Western Interstate University Football,0.0,1891,1894,2,3,coe2_bonus_v1
+1896,FBS Independents,37.419287,1891,1895,5,24,coe2_bonus_v1
+1896,Intercollegiate Athletic Association of the Northwest,11.524498,1891,1895,2,7,coe2_bonus_v1
+1896,Indiana Intercollegiate Athletic,8.779694,1891,1895,2,7,coe2_bonus_v1
+1896,Middle States Intercollegiate Football,2.534944,1891,1895,1,2,coe2_bonus_v1
+1896,Pennsylvania Intercollegiate Football,2.133077,1891,1895,1,2,coe2_bonus_v1
+1896,Triangular Football League,0.0,1891,1895,3,11,coe2_bonus_v1
+1896,Western Interstate University Football,0.0,1891,1895,2,3,coe2_bonus_v1
+1897,FBS Independents,37.499002,1892,1896,5,26,coe2_bonus_v1
+1897,Intercollegiate Athletic Association of the Northwest,10.602538,1892,1896,2,7,coe2_bonus_v1
+1897,Western,8.467425,1892,1896,1,3,coe2_bonus_v1
+1897,Indiana Intercollegiate Athletic,8.077319,1892,1896,2,7,coe2_bonus_v1
+1897,Middle States Intercollegiate Football,2.332148,1892,1896,1,2,coe2_bonus_v1
+1897,Triangular Football League,1.122215,1892,1896,4,14,coe2_bonus_v1
+1897,Western Interstate University Football,0.0,1892,1896,3,5,coe2_bonus_v1
+1898,FBS Independents,41.336253,1893,1897,5,29,coe2_bonus_v1
+1898,Western,13.725283,1893,1897,2,7,coe2_bonus_v1
+1898,Intercollegiate Athletic Association of the Northwest,9.754335,1893,1897,1,5,coe2_bonus_v1
+1898,Indiana Intercollegiate Athletic,7.431133,1893,1897,2,7,coe2_bonus_v1
+1898,Western Interstate University Football,3.359118,1893,1897,4,7,coe2_bonus_v1
+1898,Middle States Intercollegiate Football,2.145576,1893,1897,1,2,coe2_bonus_v1
+1898,Triangular Football League,1.032438,1893,1897,5,17,coe2_bonus_v1
+1899,FBS Independents,56.889384,1894,1898,5,37,coe2_bonus_v1
+1899,Western,20.219111,1894,1898,3,14,coe2_bonus_v1
+1899,Triangular Football League,5.863466,1894,1898,5,21,coe2_bonus_v1
+1899,Indiana Intercollegiate Athletic,4.60015,1894,1898,1,3,coe2_bonus_v1
+1899,Western Interstate University Football,3.090389,1894,1898,3,5,coe2_bonus_v1
+1899,Middle States Intercollegiate Football,1.97393,1894,1898,1,2,coe2_bonus_v1
+1900,FBS Independents,80.48896,1895,1899,5,55,coe2_bonus_v1
+1900,Western,46.393563,1895,1899,4,34,coe2_bonus_v1
+1900,Triangular Football League,8.239149,1895,1899,5,25,coe2_bonus_v1
+1900,Western Interstate University Football,2.843158,1895,1899,2,4,coe2_bonus_v1
+1901,Western,77.371507,1896,1900,5,51,coe2_bonus_v1
+1901,FBS Independents,77.347067,1896,1900,5,68,coe2_bonus_v1
+1901,Triangular Football League,7.580017,1896,1900,4,20,coe2_bonus_v1
+1901,Western Interstate University Football,2.615705,1896,1900,2,4,coe2_bonus_v1
+1901,Eastern Virginia Intercollegiate Athletic,0.0,1896,1900,1,1,coe2_bonus_v1
+1902,Western,99.158566,1897,1901,5,66,coe2_bonus_v1
+1902,FBS Independents,79.450736,1897,1901,5,83,coe2_bonus_v1
+1902,Triangular Football League,6.233984,1897,1901,3,17,coe2_bonus_v1
+1902,Western Interstate University Football,2.406449,1897,1901,1,2,coe2_bonus_v1
+1902,Eastern Virginia Intercollegiate Athletic,0.0,1897,1901,2,2,coe2_bonus_v1
+1903,Western,114.885001,1898,1902,5,79,coe2_bonus_v1
+1903,FBS Independents,88.640044,1898,1902,5,98,coe2_bonus_v1
+1903,Triangular Football League,5.735266,1898,1902,2,14,coe2_bonus_v1
+1903,Eastern Virginia Intercollegiate Athletic,3.892544,1898,1902,3,4,coe2_bonus_v1
+1903,SIAA,3.73334,1898,1902,1,3,coe2_bonus_v1
+1903,Virginia Intercollegiate Athletic,0.0,1898,1902,1,2,coe2_bonus_v1
+1904,Western,142.224425,1899,1903,5,94,coe2_bonus_v1
+1904,FBS Independents,119.494492,1899,1903,5,144,coe2_bonus_v1
+1904,SIAA,30.544277,1899,1903,2,23,coe2_bonus_v1
+1904,Colorado Football,26.847463,1899,1903,1,12,coe2_bonus_v1
+1904,Eastern Virginia Intercollegiate Athletic,10.678636,1899,1903,4,9,coe2_bonus_v1
+1904,Triangular Football League,2.037966,1899,1903,1,7,coe2_bonus_v1
+1904,Virginia Intercollegiate Athletic,0.0,1899,1903,2,3,coe2_bonus_v1
+1905,Western,156.86757,1900,1904,5,94,coe2_bonus_v1
+1905,FBS Independents,156.864394,1900,1904,5,181,coe2_bonus_v1
+1905,SIAA,64.641032,1900,1904,3,51,coe2_bonus_v1
+1905,Colorado Football,36.340013,1900,1904,2,23,coe2_bonus_v1
+1905,Eastern Virginia Intercollegiate Athletic,21.070772,1900,1904,5,17,coe2_bonus_v1
+1905,Virginia Intercollegiate Athletic,3.118362,1900,1904,3,8,coe2_bonus_v1
+1906,FBS Independents,209.401903,1901,1905,5,223,coe2_bonus_v1
+1906,Western,181.990314,1901,1905,5,103,coe2_bonus_v1
+1906,SIAA,75.217261,1901,1905,4,71,coe2_bonus_v1
+1906,Colorado Football,36.252846,1901,1905,3,32,coe2_bonus_v1
+1906,Eastern Virginia Intercollegiate Athletic,24.833411,1901,1905,5,22,coe2_bonus_v1
+1906,Virginia Intercollegiate Athletic,2.868893,1901,1905,4,11,coe2_bonus_v1
+1907,FBS Independents,258.630678,1902,1906,5,250,coe2_bonus_v1
+1907,Western,159.781693,1902,1906,5,95,coe2_bonus_v1
+1907,SIAA,95.422865,1902,1906,5,95,coe2_bonus_v1
+1907,Colorado Football,40.717918,1902,1906,4,42,coe2_bonus_v1
+1907,Eastern Virginia Intercollegiate Athletic,22.846738,1902,1906,5,24,coe2_bonus_v1
+1907,Virginia Intercollegiate Athletic,2.639382,1902,1906,5,12,coe2_bonus_v1
+1908,FBS Independents,303.128882,1903,1907,5,292,coe2_bonus_v1
+1908,Western,139.446868,1903,1907,5,87,coe2_bonus_v1
+1908,SIAA,132.344906,1903,1907,5,124,coe2_bonus_v1
+1908,Colorado Football,46.758848,1903,1907,5,52,coe2_bonus_v1
+1908,Missouri Valley,18.477978,1903,1907,1,9,coe2_bonus_v1
+1908,Eastern Virginia Intercollegiate Athletic,18.453495,1903,1907,5,25,coe2_bonus_v1
+1908,South Atlantic Intercollegiate Athletic,6.068849,1903,1907,1,5,coe2_bonus_v1
+1908,Virginia Intercollegiate Athletic,2.428231,1903,1907,4,10,coe2_bonus_v1
+1909,FBS Independents,322.050034,1904,1908,5,287,coe2_bonus_v1
+1909,SIAA,154.724367,1904,1908,5,137,coe2_bonus_v1
+1909,Western,109.005105,1904,1908,5,74,coe2_bonus_v1
+1909,Missouri Valley,37.28947,1904,1908,2,21,coe2_bonus_v1
+1909,Colorado Football,31.449126,1904,1908,5,47,coe2_bonus_v1
+1909,South Atlantic Intercollegiate Athletic,14.876321,1904,1908,2,13,coe2_bonus_v1
+1909,Eastern Virginia Intercollegiate Athletic,12.299388,1904,1908,5,24,coe2_bonus_v1
+1909,Virginia Intercollegiate Athletic,2.233973,1904,1908,3,9,coe2_bonus_v1
+1910,FBS Independents,332.29388,1905,1909,5,273,coe2_bonus_v1
+1910,SIAA,142.922767,1905,1909,5,131,coe2_bonus_v1
+1910,Western,84.069096,1905,1909,5,65,coe2_bonus_v1
+1910,Missouri Valley,48.835412,1905,1909,3,33,coe2_bonus_v1
+1910,South Atlantic Intercollegiate Athletic,23.605416,1905,1909,3,20,coe2_bonus_v1
+1910,Colorado Football,21.261258,1905,1909,4,36,coe2_bonus_v1
+1910,Eastern Virginia Intercollegiate Athletic,10.344046,1905,1909,5,22,coe2_bonus_v1
+1910,Texas Intercollegiate Athletic,6.39234,1905,1909,1,6,coe2_bonus_v1
+1910,Rocky Mountain,5.681819,1905,1909,1,6,coe2_bonus_v1
+1910,Virginia Intercollegiate Athletic,0.0,1905,1909,2,4,coe2_bonus_v1
+1911,FBS Independents,309.552911,1906,1910,5,254,coe2_bonus_v1
+1911,SIAA,147.007856,1906,1910,5,134,coe2_bonus_v1
+1911,Missouri Valley,57.786961,1906,1910,4,45,coe2_bonus_v1
+1911,Western,54.623387,1906,1910,5,49,coe2_bonus_v1
+1911,South Atlantic Intercollegiate Athletic,41.40725,1906,1910,4,29,coe2_bonus_v1
+1911,Colorado Football,17.701725,1906,1910,3,27,coe2_bonus_v1
+1911,Texas Intercollegiate Athletic,14.577768,1906,1910,2,12,coe2_bonus_v1
+1911,Eastern Virginia Intercollegiate Athletic,5.925648,1906,1910,5,18,coe2_bonus_v1
+1911,Rocky Mountain,5.227274,1906,1910,2,7,coe2_bonus_v1
+1911,Virginia Intercollegiate Athletic,0.0,1906,1910,1,1,coe2_bonus_v1
+1912,FBS Independents,306.765589,1907,1911,5,255,coe2_bonus_v1
+1912,SIAA,145.917642,1907,1911,5,138,coe2_bonus_v1
+1912,Missouri Valley,57.603842,1907,1911,5,53,coe2_bonus_v1
+1912,Western,53.855949,1907,1911,5,45,coe2_bonus_v1
+1912,South Atlantic Intercollegiate Athletic,53.837868,1907,1911,5,40,coe2_bonus_v1
+1912,Texas Intercollegiate Athletic,27.373019,1907,1911,3,19,coe2_bonus_v1
+1912,Colorado Football,11.431254,1907,1911,2,17,coe2_bonus_v1
+1912,Rocky Mountain,7.19878,1907,1911,3,9,coe2_bonus_v1
+1912,Eastern Virginia Intercollegiate Athletic,5.451596,1907,1911,5,17,coe2_bonus_v1
+1912,Northwest (historical),0.0,1907,1911,1,1,coe2_bonus_v1
+1913,FBS Independents,279.974468,1908,1912,5,242,coe2_bonus_v1
+1913,SIAA,140.302961,1908,1912,5,132,coe2_bonus_v1
+1913,South Atlantic Intercollegiate Athletic,67.379735,1908,1912,5,51,coe2_bonus_v1
+1913,Western,55.229618,1908,1912,5,41,coe2_bonus_v1
+1913,Missouri Valley,47.108907,1908,1912,5,52,coe2_bonus_v1
+1913,Texas Intercollegiate Athletic,36.720174,1908,1912,4,25,coe2_bonus_v1
+1913,Rocky Mountain,9.434093,1908,1912,4,10,coe2_bonus_v1
+1913,Eastern Virginia Intercollegiate Athletic,5.015469,1908,1912,5,15,coe2_bonus_v1
+1913,Colorado Football,4.388374,1908,1912,1,7,coe2_bonus_v1
+1913,Northwest (historical),0.0,1908,1912,1,1,coe2_bonus_v1
+1914,FBS Independents,269.797008,1909,1913,5,236,coe2_bonus_v1
+1914,SIAA,134.284078,1909,1913,5,128,coe2_bonus_v1
+1914,South Atlantic Intercollegiate Athletic,88.969786,1909,1913,5,60,coe2_bonus_v1
+1914,Western,56.130078,1909,1913,5,39,coe2_bonus_v1
+1914,Texas Intercollegiate Athletic,46.68404,1909,1913,5,36,coe2_bonus_v1
+1914,Missouri Valley,42.347692,1909,1913,5,49,coe2_bonus_v1
+1914,Rocky Mountain,8.679366,1909,1913,5,11,coe2_bonus_v1
+1914,Eastern Virginia Intercollegiate Athletic,4.614231,1909,1913,5,12,coe2_bonus_v1
+1914,Northwest (historical),0.0,1909,1913,1,1,coe2_bonus_v1
+1915,FBS Independents,292.413227,1910,1914,5,247,coe2_bonus_v1
+1915,SIAA,132.319141,1910,1914,5,138,coe2_bonus_v1
+1915,South Atlantic Intercollegiate Athletic,96.540854,1910,1914,5,73,coe2_bonus_v1
+1915,Texas Intercollegiate Athletic,63.764514,1910,1914,5,44,coe2_bonus_v1
+1915,Western,51.193092,1910,1914,5,32,coe2_bonus_v1
+1915,Missouri Valley,35.517887,1910,1914,5,44,coe2_bonus_v1
+1915,Rocky Mountain,4.240234,1910,1914,5,6,coe2_bonus_v1
+1915,Eastern Virginia Intercollegiate Athletic,0.0,1910,1914,5,7,coe2_bonus_v1
+1915,Northwest (historical),0.0,1910,1914,1,1,coe2_bonus_v1
+1916,FBS Independents,312.450405,1911,1915,5,266,coe2_bonus_v1
+1916,SIAA,144.622238,1911,1915,5,147,coe2_bonus_v1
+1916,South Atlantic Intercollegiate Athletic,111.09695,1911,1915,5,87,coe2_bonus_v1
+1916,Texas Intercollegiate Athletic,55.988713,1911,1915,5,44,coe2_bonus_v1
+1916,Western,47.855452,1911,1915,5,30,coe2_bonus_v1
+1916,Missouri Valley,34.66636,1911,1915,5,41,coe2_bonus_v1
+1916,Southwest,30.535374,1911,1915,1,20,coe2_bonus_v1
+1916,Rocky Mountain,9.625196,1911,1915,5,8,coe2_bonus_v1
+1916,Eastern Virginia Intercollegiate Athletic,0.0,1911,1915,5,6,coe2_bonus_v1
+1916,Northwest (historical),0.0,1911,1915,1,1,coe2_bonus_v1
+1917,FBS Independents,309.832236,1912,1916,5,269,coe2_bonus_v1
+1917,SIAA,165.33733,1912,1916,5,155,coe2_bonus_v1
+1917,South Atlantic Intercollegiate Athletic,122.45205,1912,1916,5,101,coe2_bonus_v1
+1917,Western,49.380014,1912,1916,5,31,coe2_bonus_v1
+1917,Southwest,49.05811,1912,1916,2,38,coe2_bonus_v1
+1917,Missouri Valley,47.761558,1912,1916,5,44,coe2_bonus_v1
+1917,Texas Intercollegiate Athletic,45.35438,1912,1916,5,45,coe2_bonus_v1
+1917,Rocky Mountain,9.03078,1912,1916,5,9,coe2_bonus_v1
+1917,Pacific,6.384821,1912,1916,1,3,coe2_bonus_v1
+1917,Northwest (historical),2.597605,1912,1916,1,2,coe2_bonus_v1
+1917,Eastern Virginia Intercollegiate Athletic,0.0,1912,1916,5,5,coe2_bonus_v1
+1918,FBS Independents,300.525306,1913,1917,5,272,coe2_bonus_v1
+1918,SIAA,157.251011,1913,1917,5,155,coe2_bonus_v1
+1918,South Atlantic Intercollegiate Athletic,131.385688,1913,1917,5,107,coe2_bonus_v1
+1918,Southwest,70.858099,1913,1917,3,53,coe2_bonus_v1
+1918,Western,63.486571,1913,1917,5,38,coe2_bonus_v1
+1918,Missouri Valley,51.222159,1913,1917,5,45,coe2_bonus_v1
+1918,Texas Intercollegiate Athletic,43.640965,1913,1917,5,44,coe2_bonus_v1
+1918,Pacific,15.750352,1913,1917,2,7,coe2_bonus_v1
+1918,Rocky Mountain,10.225892,1913,1917,5,10,coe2_bonus_v1
+1918,Northwest (historical),5.443779,1913,1917,2,6,coe2_bonus_v1
+1918,Eastern Virginia Intercollegiate Athletic,0.0,1913,1917,5,5,coe2_bonus_v1
+1919,FBS Independents,251.041921,1914,1918,5,241,coe2_bonus_v1
+1919,SIAA,133.921755,1914,1918,5,134,coe2_bonus_v1
+1919,South Atlantic Intercollegiate Athletic,106.559198,1914,1918,5,96,coe2_bonus_v1
+1919,Southwest,73.219053,1914,1918,4,58,coe2_bonus_v1
+1919,Western,69.245825,1914,1918,5,39,coe2_bonus_v1
+1919,Missouri Valley,40.268425,1914,1918,5,40,coe2_bonus_v1
+1919,Texas Intercollegiate Athletic,36.89306,1914,1918,5,36,coe2_bonus_v1
+1919,Pacific,14.490324,1914,1918,2,7,coe2_bonus_v1
+1919,Rocky Mountain,9.407821,1914,1918,4,9,coe2_bonus_v1
+1919,Northwest (historical),5.008277,1914,1918,2,6,coe2_bonus_v1
+1919,Eastern Virginia Intercollegiate Athletic,0.0,1914,1918,4,4,coe2_bonus_v1
+1920,FBS Independents,232.592653,1915,1919,5,241,coe2_bonus_v1
+1920,SIAA,160.345118,1915,1919,5,131,coe2_bonus_v1
+1920,South Atlantic Intercollegiate Athletic,107.811647,1915,1919,5,99,coe2_bonus_v1
+1920,Southwest,94.704544,1915,1919,5,73,coe2_bonus_v1
+1920,Western,78.845876,1915,1919,5,46,coe2_bonus_v1
+1920,Missouri Valley,39.328016,1915,1919,5,40,coe2_bonus_v1
+1920,Pacific,20.355008,1915,1919,3,11,coe2_bonus_v1
+1920,Texas Intercollegiate Athletic,17.445945,1915,1919,5,26,coe2_bonus_v1
+1920,Rocky Mountain,13.849411,1915,1919,4,11,coe2_bonus_v1
+1920,Northwest (historical),4.607615,1915,1919,3,9,coe2_bonus_v1
+1920,Eastern Virginia Intercollegiate Athletic,0.0,1915,1919,3,3,coe2_bonus_v1
+1921,FBS Independents,241.478454,1916,1920,5,252,coe2_bonus_v1
+1921,SIAA,179.921787,1916,1920,5,139,coe2_bonus_v1
+1921,South Atlantic Intercollegiate Athletic,119.964721,1916,1920,5,106,coe2_bonus_v1
+1921,Western,80.289843,1916,1920,5,48,coe2_bonus_v1
+1921,Southwest,72.24371,1916,1920,5,63,coe2_bonus_v1
+1921,Pacific,37.822838,1916,1920,4,20,coe2_bonus_v1
+1921,Missouri Valley,32.879297,1916,1920,5,35,coe2_bonus_v1
+1921,Texas Intercollegiate Athletic,22.764792,1916,1920,5,24,coe2_bonus_v1
+1921,Rocky Mountain,13.873725,1916,1920,4,15,coe2_bonus_v1
+1921,Northwest (historical),7.700734,1916,1920,4,12,coe2_bonus_v1
+1921,Eastern Virginia Intercollegiate Athletic,0.0,1916,1920,2,2,coe2_bonus_v1
+1922,FBS Independents,315.664033,1917,1921,5,297,coe2_bonus_v1
+1922,SIAA,198.585883,1917,1921,5,154,coe2_bonus_v1
+1922,South Atlantic Intercollegiate Athletic,106.510949,1917,1921,5,106,coe2_bonus_v1
+1922,Southwest,82.172094,1917,1921,5,67,coe2_bonus_v1
+1922,Western,75.97485,1917,1921,5,48,coe2_bonus_v1
+1922,Pacific,40.768796,1917,1921,4,24,coe2_bonus_v1
+1922,Missouri Valley,34.515285,1917,1921,5,31,coe2_bonus_v1
+1922,Texas Intercollegiate Athletic,18.935708,1917,1921,4,16,coe2_bonus_v1
+1922,Rocky Mountain,16.361248,1917,1921,4,19,coe2_bonus_v1
+1922,Northwest (historical),12.506513,1917,1921,4,15,coe2_bonus_v1
+1922,Southern,2.601235,1917,1921,1,4,coe2_bonus_v1
+1922,Eastern Virginia Intercollegiate Athletic,0.0,1917,1921,1,1,coe2_bonus_v1
+1923,FBS Independents,351.728353,1918,1922,5,333,coe2_bonus_v1
+1923,SIAA,191.502523,1918,1922,5,148,coe2_bonus_v1
+1923,Southern,99.633624,1918,1922,2,74,coe2_bonus_v1
+1923,Southwest,79.433195,1918,1922,5,64,coe2_bonus_v1
+1923,South Atlantic Intercollegiate Athletic,76.154756,1918,1922,4,84,coe2_bonus_v1
+1923,Western,64.409805,1918,1922,5,45,coe2_bonus_v1
+1923,Pacific,44.440864,1918,1922,4,26,coe2_bonus_v1
+1923,Missouri Valley,38.690977,1918,1922,5,31,coe2_bonus_v1
+1923,Rocky Mountain,17.764719,1918,1922,4,23,coe2_bonus_v1
+1923,Texas Intercollegiate Athletic,11.147215,1918,1922,3,11,coe2_bonus_v1
+1923,Northwest (historical),9.493168,1918,1922,3,11,coe2_bonus_v1
+1924,FBS Independents,389.457159,1919,1923,5,382,coe2_bonus_v1
+1924,SIAA,183.180788,1919,1923,5,156,coe2_bonus_v1
+1924,Southern,157.831949,1919,1923,3,128,coe2_bonus_v1
+1924,Southwest,87.484616,1919,1923,5,70,coe2_bonus_v1
+1924,Western,71.010783,1919,1923,5,48,coe2_bonus_v1
+1924,South Atlantic Intercollegiate Athletic,65.117003,1919,1923,3,78,coe2_bonus_v1
+1924,Pacific,57.017923,1919,1923,5,35,coe2_bonus_v1
+1924,Missouri Valley,43.61311,1919,1923,5,35,coe2_bonus_v1
+1924,Rocky Mountain,22.152713,1919,1923,5,27,coe2_bonus_v1
+1924,Northwest (historical),8.733714,1919,1923,3,11,coe2_bonus_v1
+1924,Texas Intercollegiate Athletic,6.797567,1919,1923,3,10,coe2_bonus_v1
+1925,FBS Independents,398.411559,1920,1924,5,390,coe2_bonus_v1
+1925,Southern,211.131509,1920,1924,4,182,coe2_bonus_v1
+1925,SIAA,159.343807,1920,1924,5,148,coe2_bonus_v1
+1925,Southwest,82.212475,1920,1924,5,64,coe2_bonus_v1
+1925,Pacific,79.517483,1920,1924,5,49,coe2_bonus_v1
+1925,Western,66.253069,1920,1924,5,48,coe2_bonus_v1
+1925,Missouri Valley,51.673969,1920,1924,5,41,coe2_bonus_v1
+1925,South Atlantic Intercollegiate Athletic,44.24326,1920,1924,2,55,coe2_bonus_v1
+1925,Rocky Mountain,19.700976,1920,1924,5,27,coe2_bonus_v1
+1925,Northwest (historical),8.035017,1920,1924,2,8,coe2_bonus_v1
+1925,Texas Intercollegiate Athletic,6.253762,1920,1924,3,8,coe2_bonus_v1
+1926,FBS Independents,362.181438,1921,1925,5,370,coe2_bonus_v1
+1926,Southern,268.266184,1921,1925,5,225,coe2_bonus_v1
+1926,SIAA,127.665876,1921,1925,5,125,coe2_bonus_v1
+1926,Southwest,100.058659,1921,1925,5,72,coe2_bonus_v1
+1926,Pacific,77.705465,1921,1925,5,50,coe2_bonus_v1
+1926,Western,73.267932,1921,1925,5,55,coe2_bonus_v1
+1926,Missouri Valley,59.787605,1921,1925,5,48,coe2_bonus_v1
+1926,Rocky Mountain,21.759741,1921,1925,5,25,coe2_bonus_v1
+1926,South Atlantic Intercollegiate Athletic,11.694228,1921,1925,1,25,coe2_bonus_v1
+1926,Northwest (historical),5.110655,1921,1925,1,5,coe2_bonus_v1
+1926,Texas Intercollegiate Athletic,0.0,1921,1925,3,8,coe2_bonus_v1
+1927,FBS Independents,288.242677,1922,1926,5,304,coe2_bonus_v1
+1927,Southern,274.885874,1922,1926,5,254,coe2_bonus_v1
+1927,SIAA,96.781638,1922,1926,5,84,coe2_bonus_v1
+1927,Southwest,91.873271,1922,1926,5,63,coe2_bonus_v1
+1927,Western,84.996946,1922,1926,5,63,coe2_bonus_v1
+1927,Pacific,73.680948,1922,1926,5,48,coe2_bonus_v1
+1927,Missouri Valley,56.875441,1922,1926,5,54,coe2_bonus_v1
+1927,Rocky Mountain,18.126665,1922,1926,5,22,coe2_bonus_v1
+1927,Texas Intercollegiate Athletic,0.0,1922,1926,4,10,coe2_bonus_v1
+1928,FBS Independents,254.026843,1923,1927,5,260,coe2_bonus_v1
+1928,Southern,234.921352,1923,1927,5,214,coe2_bonus_v1
+1928,Western,108.598918,1923,1927,5,74,coe2_bonus_v1
+1928,Southwest,97.543311,1923,1927,5,61,coe2_bonus_v1
+1928,SIAA,87.243581,1923,1927,5,78,coe2_bonus_v1
+1928,Pacific,74.843843,1923,1927,5,49,coe2_bonus_v1
+1928,Missouri Valley,52.620812,1923,1927,5,60,coe2_bonus_v1
+1928,Rocky Mountain,13.251042,1923,1927,5,23,coe2_bonus_v1
+1928,Texas Intercollegiate Athletic,0.0,1923,1927,5,12,coe2_bonus_v1
+1928,Virginia Conference,0.0,1923,1927,1,5,coe2_bonus_v1
+1929,FBS Independents,243.803375,1924,1928,5,245,coe2_bonus_v1
+1929,Southern,227.606959,1924,1928,5,196,coe2_bonus_v1
+1929,Western,109.38714,1924,1928,5,75,coe2_bonus_v1
+1929,Southwest,95.487277,1924,1928,5,61,coe2_bonus_v1
+1929,SIAA,84.002189,1924,1928,5,75,coe2_bonus_v1
+1929,Pacific,73.319783,1924,1928,5,48,coe2_bonus_v1
+1929,Missouri Valley,65.551132,1924,1928,5,68,coe2_bonus_v1
+1929,Big 6,17.227249,1924,1928,1,16,coe2_bonus_v1
+1929,Rocky Mountain,12.651021,1924,1928,5,26,coe2_bonus_v1
+1929,Virginia Conference,2.431697,1924,1928,2,8,coe2_bonus_v1
+1929,Texas Intercollegiate Athletic,0.0,1924,1928,5,14,coe2_bonus_v1
+1930,FBS Independents,254.795054,1925,1929,5,235,coe2_bonus_v1
+1930,Southern,218.393582,1925,1929,5,179,coe2_bonus_v1
+1930,Western,117.705674,1925,1929,5,79,coe2_bonus_v1
+1930,Southwest,103.149754,1925,1929,5,65,coe2_bonus_v1
+1930,Pacific,63.525426,1925,1929,5,40,coe2_bonus_v1
+1930,SIAA,62.509584,1925,1929,5,66,coe2_bonus_v1
+1930,Missouri Valley,60.137636,1925,1929,5,69,coe2_bonus_v1
+1930,Big 6,32.541593,1925,1929,2,33,coe2_bonus_v1
+1930,Rocky Mountain,25.917907,1925,1929,5,30,coe2_bonus_v1
+1930,Virginia Conference,2.237162,1925,1929,3,12,coe2_bonus_v1
+1930,Texas Intercollegiate Athletic,0.0,1925,1929,5,16,coe2_bonus_v1
+1931,FBS Independents,297.705659,1926,1930,5,252,coe2_bonus_v1
+1931,Southern,210.751291,1926,1930,5,174,coe2_bonus_v1
+1931,Western,128.520327,1926,1930,5,85,coe2_bonus_v1
+1931,Southwest,101.48506,1926,1930,5,63,coe2_bonus_v1
+1931,Pacific,76.316748,1926,1930,5,45,coe2_bonus_v1
+1931,Missouri Valley,61.210617,1926,1930,5,72,coe2_bonus_v1
+1931,SIAA,48.806807,1926,1930,5,57,coe2_bonus_v1
+1931,Big 6,44.557402,1926,1930,3,49,coe2_bonus_v1
+1931,Rocky Mountain,36.577736,1926,1930,5,39,coe2_bonus_v1
+1931,Virginia Conference,3.406521,1926,1930,4,17,coe2_bonus_v1
+1931,Texas Intercollegiate Athletic,0.0,1926,1930,5,15,coe2_bonus_v1
+1932,FBS Independents,345.856255,1927,1931,5,292,coe2_bonus_v1
+1932,Southern,223.395613,1927,1931,5,182,coe2_bonus_v1
+1932,Western,123.527259,1927,1931,5,89,coe2_bonus_v1
+1932,Southwest,117.609162,1927,1931,5,71,coe2_bonus_v1
+1932,Pacific,109.862845,1927,1931,5,60,coe2_bonus_v1
+1932,Big 6,62.058539,1927,1931,4,66,coe2_bonus_v1
+1932,Missouri Valley,59.973917,1927,1931,5,71,coe2_bonus_v1
+1932,Rocky Mountain,40.318518,1927,1931,5,49,coe2_bonus_v1
+1932,SIAA,33.991955,1927,1931,5,51,coe2_bonus_v1
+1932,Virginia Conference,8.893342,1927,1931,5,22,coe2_bonus_v1
+1932,Border,0.0,1927,1931,1,5,coe2_bonus_v1
+1932,Texas Intercollegiate Athletic,0.0,1927,1931,5,16,coe2_bonus_v1
+1933,FBS Independents,367.739811,1928,1932,5,304,coe2_bonus_v1
+1933,Southern,216.455815,1928,1932,5,192,coe2_bonus_v1
+1933,Western,116.198496,1928,1932,5,83,coe2_bonus_v1
+1933,Pacific,115.946604,1928,1932,5,72,coe2_bonus_v1
+1933,Southwest,111.450772,1928,1932,5,78,coe2_bonus_v1
+1933,Big 6,69.116658,1928,1932,5,79,coe2_bonus_v1
+1933,Missouri Valley,63.631853,1928,1932,5,67,coe2_bonus_v1
+1933,Rocky Mountain,40.026389,1928,1932,5,49,coe2_bonus_v1
+1933,SIAA,31.302591,1928,1932,5,45,coe2_bonus_v1
+1933,Virginia Conference,19.298896,1928,1932,5,25,coe2_bonus_v1
+1933,Border,11.574953,1928,1932,2,12,coe2_bonus_v1
+1933,Big Five,9.680133,1928,1932,1,8,coe2_bonus_v1
+1933,Texas Intercollegiate Athletic,0.0,1928,1932,4,14,coe2_bonus_v1
+1934,FBS Independents,393.506291,1929,1933,5,331,coe2_bonus_v1
+1934,Southern,210.250008,1929,1933,5,203,coe2_bonus_v1
+1934,Pacific,147.386543,1929,1933,5,88,coe2_bonus_v1
+1934,Western,131.404937,1929,1933,5,91,coe2_bonus_v1
+1934,Southwest,105.514803,1929,1933,5,86,coe2_bonus_v1
+1934,Big 6,81.730357,1929,1933,5,81,coe2_bonus_v1
+1934,SEC,56.52582,1929,1933,1,35,coe2_bonus_v1
+1934,Missouri Valley,53.778856,1929,1933,5,66,coe2_bonus_v1
+1934,Rocky Mountain,37.659192,1929,1933,5,48,coe2_bonus_v1
+1934,SIAA,25.338151,1929,1933,5,39,coe2_bonus_v1
+1934,Virginia Conference,24.814043,1929,1933,5,32,coe2_bonus_v1
+1934,Big Five,20.392403,1929,1933,2,15,coe2_bonus_v1
+1934,Border,18.865693,1929,1933,3,17,coe2_bonus_v1
+1934,Texas Intercollegiate Athletic,0.0,1929,1933,3,10,coe2_bonus_v1
+1935,FBS Independents,466.356853,1930,1934,5,365,coe2_bonus_v1
+1935,Southern,210.991447,1930,1934,5,206,coe2_bonus_v1
+1935,Pacific,146.976939,1930,1934,5,100,coe2_bonus_v1
+1935,Western,140.126099,1930,1934,5,97,coe2_bonus_v1
+1935,Southwest,114.278395,1930,1934,5,94,coe2_bonus_v1
+1935,SEC,93.668767,1930,1934,2,65,coe2_bonus_v1
+1935,Big 6,87.330305,1930,1934,5,85,coe2_bonus_v1
+1935,Missouri Valley,53.01642,1930,1934,5,72,coe2_bonus_v1
+1935,Virginia Conference,34.135212,1930,1934,5,37,coe2_bonus_v1
+1935,Border,31.601604,1930,1934,4,26,coe2_bonus_v1
+1935,Rocky Mountain,30.8701,1930,1934,5,51,coe2_bonus_v1
+1935,SIAA,25.666308,1930,1934,5,36,coe2_bonus_v1
+1935,Big Five,24.091558,1930,1934,3,22,coe2_bonus_v1
+1935,Texas Intercollegiate Athletic,0.0,1930,1934,2,6,coe2_bonus_v1
+1936,FBS Independents,479.477176,1931,1935,5,379,coe2_bonus_v1
+1936,Southern,202.098506,1931,1935,5,203,coe2_bonus_v1
+1936,Pacific,154.923559,1931,1935,5,108,coe2_bonus_v1
+1936,Western,141.204057,1931,1935,5,92,coe2_bonus_v1
+1936,Southwest,132.026825,1931,1935,5,99,coe2_bonus_v1
+1936,SEC,126.667198,1931,1935,3,92,coe2_bonus_v1
+1936,Big 6,95.930685,1931,1935,5,87,coe2_bonus_v1
+1936,Missouri Valley,48.88355,1931,1935,5,81,coe2_bonus_v1
+1936,Border,36.598349,1931,1935,5,37,coe2_bonus_v1
+1936,Virginia Conference,35.074225,1931,1935,5,41,coe2_bonus_v1
+1936,Big Five,31.580967,1931,1935,4,30,coe2_bonus_v1
+1936,SIAA,30.608717,1931,1935,5,35,coe2_bonus_v1
+1936,Rocky Mountain,22.853554,1931,1935,5,47,coe2_bonus_v1
+1936,Texas Intercollegiate Athletic,0.0,1931,1935,1,3,coe2_bonus_v1
+1937,FBS Independents,520.859493,1932,1936,5,393,coe2_bonus_v1
+1937,SEC,177.184747,1932,1936,4,129,coe2_bonus_v1
+1937,Southern,172.601467,1932,1936,5,189,coe2_bonus_v1
+1937,Western,139.624629,1932,1936,5,93,coe2_bonus_v1
+1937,Southwest,131.904473,1932,1936,5,101,coe2_bonus_v1
+1937,Pacific,129.248667,1932,1936,5,104,coe2_bonus_v1
+1937,Big 6,100.80069,1932,1936,5,88,coe2_bonus_v1
+1937,Border,48.414854,1932,1936,5,44,coe2_bonus_v1
+1937,Missouri Valley,43.057392,1932,1936,5,93,coe2_bonus_v1
+1937,Big Five,29.054489,1932,1936,4,30,coe2_bonus_v1
+1937,Virginia Conference,28.472411,1932,1936,4,36,coe2_bonus_v1
+1937,Rocky Mountain,27.373432,1932,1936,5,43,coe2_bonus_v1
+1937,SIAA,25.297301,1932,1936,4,31,coe2_bonus_v1
+1938,FBS Independents,541.146542,1933,1937,5,413,coe2_bonus_v1
+1938,SEC,214.35149,1933,1937,5,165,coe2_bonus_v1
+1938,Southern,166.297986,1933,1937,5,184,coe2_bonus_v1
+1938,Southwest,144.497371,1933,1937,5,108,coe2_bonus_v1
+1938,Western,127.120453,1933,1937,5,97,coe2_bonus_v1
+1938,Pacific,121.106946,1933,1937,5,97,coe2_bonus_v1
+1938,Big 6,115.909827,1933,1937,5,98,coe2_bonus_v1
+1938,Border,65.875698,1933,1937,5,53,coe2_bonus_v1
+1938,Missouri Valley,43.095396,1933,1937,5,105,coe2_bonus_v1
+1938,Rocky Mountain,30.43483,1933,1937,5,43,coe2_bonus_v1
+1938,Big Five,20.350133,1933,1937,3,22,coe2_bonus_v1
+1938,Virginia Conference,18.867595,1933,1937,3,28,coe2_bonus_v1
+1938,SIAA,15.936025,1933,1937,3,23,coe2_bonus_v1
+1939,FBS Independents,544.512723,1934,1938,5,414,coe2_bonus_v1
+1939,SEC,207.721151,1934,1938,5,160,coe2_bonus_v1
+1939,Southern,156.174604,1934,1938,5,172,coe2_bonus_v1
+1939,Southwest,151.438599,1934,1938,5,113,coe2_bonus_v1
+1939,Big 6,138.134021,1934,1938,5,105,coe2_bonus_v1
+1939,Western,122.727203,1934,1938,5,101,coe2_bonus_v1
+1939,Pacific,110.727846,1934,1938,5,90,coe2_bonus_v1
+1939,Border,81.570512,1934,1938,5,62,coe2_bonus_v1
+1939,Missouri Valley,34.336709,1934,1938,5,108,coe2_bonus_v1
+1939,Rocky Mountain,25.58677,1934,1938,4,37,coe2_bonus_v1
+1939,Virginia Conference,11.649391,1934,1938,2,18,coe2_bonus_v1
+1939,Big Five,11.151464,1934,1938,2,15,coe2_bonus_v1
+1939,SIAA,10.528517,1934,1938,2,16,coe2_bonus_v1
+1939,Mountain State,2.846098,1934,1938,1,9,coe2_bonus_v1
+1940,FBS Independents,523.091021,1935,1939,5,414,coe2_bonus_v1
+1940,SEC,222.959203,1935,1939,5,164,coe2_bonus_v1
+1940,Southern,157.398139,1935,1939,5,173,coe2_bonus_v1
+1940,Southwest,153.204448,1935,1939,5,117,coe2_bonus_v1
+1940,Big 6,145.644096,1935,1939,5,106,coe2_bonus_v1
+1940,Western,113.006507,1935,1939,5,101,coe2_bonus_v1
+1940,Pacific,109.098173,1935,1939,5,87,coe2_bonus_v1
+1940,Border,84.740026,1935,1939,5,67,coe2_bonus_v1
+1940,Missouri Valley,42.138039,1935,1939,5,103,coe2_bonus_v1
+1940,Rocky Mountain,19.040568,1935,1939,3,27,coe2_bonus_v1
+1940,Mountain State,11.949906,1935,1939,2,21,coe2_bonus_v1
+1940,SIAA,7.059462,1935,1939,1,7,coe2_bonus_v1
+1940,Big Five,6.746081,1935,1939,1,8,coe2_bonus_v1
+1940,Virginia Conference,3.265671,1935,1939,1,9,coe2_bonus_v1
+1941,FBS Independents,529.518927,1936,1940,5,431,coe2_bonus_v1
+1941,SEC,230.39785,1936,1940,5,170,coe2_bonus_v1
+1941,Southern,161.186447,1936,1940,5,178,coe2_bonus_v1
+1941,Southwest,160.19669,1936,1940,5,119,coe2_bonus_v1
+1941,Big 6,144.833727,1936,1940,5,111,coe2_bonus_v1
+1941,Western,115.895953,1936,1940,5,104,coe2_bonus_v1
+1941,Border,105.823127,1936,1940,5,75,coe2_bonus_v1
+1941,Pacific,98.202003,1936,1940,5,83,coe2_bonus_v1
+1941,Missouri Valley,43.062535,1936,1940,5,98,coe2_bonus_v1
+1941,Mountain State,27.948474,1936,1940,3,34,coe2_bonus_v1
+1941,Rocky Mountain,13.675844,1936,1940,2,17,coe2_bonus_v1
+1942,FBS Independents,503.072689,1937,1941,5,432,coe2_bonus_v1
+1942,SEC,233.339583,1937,1941,5,166,coe2_bonus_v1
+1942,Southwest,166.348334,1937,1941,5,118,coe2_bonus_v1
+1942,Southern,158.649411,1937,1941,5,180,coe2_bonus_v1
+1942,Big 6,143.589531,1937,1941,5,115,coe2_bonus_v1
+1942,Western,129.56505,1937,1941,5,108,coe2_bonus_v1
+1942,Border,112.235083,1937,1941,5,81,coe2_bonus_v1
+1942,Pacific,99.771962,1937,1941,5,81,coe2_bonus_v1
+1942,Missouri Valley,57.916582,1937,1941,5,93,coe2_bonus_v1
+1942,Mountain State,28.574126,1937,1941,4,41,coe2_bonus_v1
+1942,Rocky Mountain,5.14699,1937,1941,1,7,coe2_bonus_v1
+1943,FBS Independents,465.386437,1938,1942,5,418,coe2_bonus_v1
+1943,SEC,236.778524,1938,1942,5,159,coe2_bonus_v1
+1943,Southwest,165.731361,1938,1942,5,117,coe2_bonus_v1
+1943,Southern,157.893396,1938,1942,5,172,coe2_bonus_v1
+1943,Western,150.545042,1938,1942,5,110,coe2_bonus_v1
+1943,Big 6,125.677151,1938,1942,5,115,coe2_bonus_v1
+1943,Border,100.649308,1938,1942,5,80,coe2_bonus_v1
+1943,Pacific,88.497164,1938,1942,5,83,coe2_bonus_v1
+1943,Missouri Valley,67.981848,1938,1942,5,85,coe2_bonus_v1
+1943,Mountain State,31.394586,1938,1942,5,47,coe2_bonus_v1
+1944,FBS Independents,432.815749,1939,1943,5,382,coe2_bonus_v1
+1944,SEC,214.533479,1939,1943,5,144,coe2_bonus_v1
+1944,Southwest,146.806856,1939,1943,5,108,coe2_bonus_v1
+1944,Western,146.785821,1939,1943,5,108,coe2_bonus_v1
+1944,Southern,141.810237,1939,1943,5,153,coe2_bonus_v1
+1944,Big 6,87.833726,1939,1943,5,102,coe2_bonus_v1
+1944,Border,84.84916,1939,1943,5,73,coe2_bonus_v1
+1944,Missouri Valley,80.962166,1939,1943,5,79,coe2_bonus_v1
+1944,Pacific,75.21334,1939,1943,5,74,coe2_bonus_v1
+1944,Mountain State,29.518052,1939,1943,5,45,coe2_bonus_v1
+1945,FBS Independents,404.827617,1940,1944,5,353,coe2_bonus_v1
+1945,SEC,190.501253,1940,1944,5,135,coe2_bonus_v1
+1945,Western,156.019572,1940,1944,5,112,coe2_bonus_v1
+1945,Southwest,139.151783,1940,1944,5,102,coe2_bonus_v1
+1945,Southern,119.073248,1940,1944,5,136,coe2_bonus_v1
+1945,Missouri Valley,96.739218,1940,1944,5,79,coe2_bonus_v1
+1945,Big 6,71.314969,1940,1944,5,97,coe2_bonus_v1
+1945,Border,68.877954,1940,1944,5,69,coe2_bonus_v1
+1945,Pacific,63.643696,1940,1944,5,63,coe2_bonus_v1
+1945,Mountain State,42.006806,1940,1944,5,44,coe2_bonus_v1
+1946,FBS Independents,392.071316,1941,1945,5,319,coe2_bonus_v1
+1946,SEC,182.357822,1941,1945,5,131,coe2_bonus_v1
+1946,Western,160.597615,1941,1945,5,116,coe2_bonus_v1
+1946,Southwest,126.560354,1941,1945,5,101,coe2_bonus_v1
+1946,Missouri Valley,112.345963,1941,1945,5,82,coe2_bonus_v1
+1946,Southern,99.067077,1941,1945,5,119,coe2_bonus_v1
+1946,Big 6,60.098862,1941,1945,5,92,coe2_bonus_v1
+1946,Border,56.633422,1941,1945,5,64,coe2_bonus_v1
+1946,Pacific,49.245781,1941,1945,5,49,coe2_bonus_v1
+1946,Mountain State,37.163983,1941,1945,5,43,coe2_bonus_v1
+1947,FBS Independents,364.587659,1942,1946,5,299,coe2_bonus_v1
+1947,SEC,191.321307,1942,1946,5,134,coe2_bonus_v1
+1947,Western,160.816953,1942,1946,5,114,coe2_bonus_v1
+1947,Southwest,117.930765,1942,1946,5,104,coe2_bonus_v1
+1947,Missouri Valley,113.722169,1942,1946,5,89,coe2_bonus_v1
+1947,Southern,109.151208,1942,1946,5,117,coe2_bonus_v1
+1947,Big 6,67.332233,1942,1946,5,97,coe2_bonus_v1
+1947,Border,63.587436,1942,1946,5,68,coe2_bonus_v1
+1947,Pacific,49.719993,1942,1946,5,48,coe2_bonus_v1
+1947,Mountain State,48.533079,1942,1946,5,50,coe2_bonus_v1
+1948,FBS Independents,374.887145,1943,1947,5,336,coe2_bonus_v1
+1948,SEC,227.253308,1943,1947,5,151,coe2_bonus_v1
+1948,Western,161.094867,1943,1947,5,119,coe2_bonus_v1
+1948,Southwest,145.082664,1943,1947,5,109,coe2_bonus_v1
+1948,Southern,127.706972,1943,1947,5,132,coe2_bonus_v1
+1948,Missouri Valley,108.686722,1943,1947,5,101,coe2_bonus_v1
+1948,Pacific,86.880179,1943,1947,5,66,coe2_bonus_v1
+1948,Big 6,81.378518,1943,1947,5,101,coe2_bonus_v1
+1948,Border,71.061147,1943,1947,5,73,coe2_bonus_v1
+1948,Mountain State,67.280163,1943,1947,5,61,coe2_bonus_v1
+1948,Middle Three,14.740152,1943,1947,1,7,coe2_bonus_v1
+1948,Mid-American,9.439704,1943,1947,1,4,coe2_bonus_v1
+1948,Rocky Mountain,8.035471,1943,1947,1,8,coe2_bonus_v1
+1949,FBS Independents,416.603461,1944,1948,5,389,coe2_bonus_v1
+1949,SEC,259.438595,1944,1948,5,172,coe2_bonus_v1
+1949,Western,170.468455,1944,1948,5,123,coe2_bonus_v1
+1949,Southwest,166.797313,1944,1948,5,122,coe2_bonus_v1
+1949,Southern,164.157572,1944,1948,5,162,coe2_bonus_v1
+1949,Missouri Valley,112.597509,1944,1948,5,117,coe2_bonus_v1
+1949,Pacific,101.637298,1944,1948,5,86,coe2_bonus_v1
+1949,Border,78.389893,1944,1948,5,86,coe2_bonus_v1
+1949,Big 6,71.056725,1944,1948,4,89,coe2_bonus_v1
+1949,Mountain State,60.2429,1944,1948,4,54,coe2_bonus_v1
+1949,Big 7,37.028389,1944,1948,1,29,coe2_bonus_v1
+1949,Skyline,34.444237,1944,1948,1,22,coe2_bonus_v1
+1949,Middle Three,28.006345,1944,1948,2,15,coe2_bonus_v1
+1949,Mid-American,16.316713,1944,1948,2,14,coe2_bonus_v1
+1949,Rocky Mountain,7.392633,1944,1948,2,12,coe2_bonus_v1
+1950,FBS Independents,460.787894,1945,1949,5,418,coe2_bonus_v1
+1950,SEC,262.537132,1945,1949,5,180,coe2_bonus_v1
+1950,Southwest,187.635477,1945,1949,5,131,coe2_bonus_v1
+1950,Southern,182.289244,1945,1949,5,186,coe2_bonus_v1
+1950,Western,174.469495,1945,1949,5,124,coe2_bonus_v1
+1950,Pacific,128.841998,1945,1949,5,103,coe2_bonus_v1
+1950,Missouri Valley,101.365728,1945,1949,5,125,coe2_bonus_v1
+1950,Border,88.281825,1945,1949,5,95,coe2_bonus_v1
+1950,Big 7,73.541246,1945,1949,2,55,coe2_bonus_v1
+1950,Big 6,56.940678,1945,1949,3,72,coe2_bonus_v1
+1950,Skyline,45.466874,1945,1949,2,42,coe2_bonus_v1
+1950,Mountain State,41.582482,1945,1949,3,43,coe2_bonus_v1
+1950,Middle Three,36.601698,1945,1949,3,22,coe2_bonus_v1
+1950,Mid-American,27.710453,1945,1949,3,22,coe2_bonus_v1
+1950,Rocky Mountain,6.801223,1945,1949,2,12,coe2_bonus_v1
+1951,FBS Independents,471.160135,1946,1950,5,452,coe2_bonus_v1
+1951,SEC,280.628645,1946,1950,5,189,coe2_bonus_v1
+1951,Southwest,201.114728,1946,1950,5,137,coe2_bonus_v1
+1951,Southern,199.327016,1946,1950,5,208,coe2_bonus_v1
+1951,Western,177.01318,1946,1950,5,127,coe2_bonus_v1
+1951,Pacific,158.084141,1946,1950,5,127,coe2_bonus_v1
+1951,Missouri Valley,114.459094,1946,1950,5,127,coe2_bonus_v1
+1951,Big 7,106.161966,1946,1950,3,82,coe2_bonus_v1
+1951,Border,95.971465,1946,1950,5,105,coe2_bonus_v1
+1951,Skyline,59.821498,1946,1950,3,62,coe2_bonus_v1
+1951,Big 6,44.087293,1946,1950,2,54,coe2_bonus_v1
+1951,Middle Three,43.895299,1946,1950,4,29,coe2_bonus_v1
+1951,Mid-American,36.752241,1946,1950,4,30,coe2_bonus_v1
+1951,Mountain State,31.86796,1946,1950,2,31,coe2_bonus_v1
+1951,Rocky Mountain,6.257125,1946,1950,2,12,coe2_bonus_v1
+1952,FBS Independents,520.182046,1947,1951,5,483,coe2_bonus_v1
+1952,SEC,273.9482,1947,1951,5,185,coe2_bonus_v1
+1952,Southwest,217.479355,1947,1951,5,141,coe2_bonus_v1
+1952,Southern,198.217658,1947,1951,5,226,coe2_bonus_v1
+1952,Pacific,180.789669,1947,1951,5,144,coe2_bonus_v1
+1952,Western,180.454154,1947,1951,5,133,coe2_bonus_v1
+1952,Big 7,124.768426,1947,1951,4,107,coe2_bonus_v1
+1952,Missouri Valley,112.018145,1947,1951,5,127,coe2_bonus_v1
+1952,Border,88.245118,1947,1951,5,106,coe2_bonus_v1
+1952,Skyline,76.336002,1947,1951,4,82,coe2_bonus_v1
+1952,Mid-American,49.603857,1947,1951,5,37,coe2_bonus_v1
+1952,Middle Three,48.348872,1947,1951,5,35,coe2_bonus_v1
+1952,Big 6,20.565052,1947,1951,1,27,coe2_bonus_v1
+1952,Mountain State,18.622819,1947,1951,1,17,coe2_bonus_v1
+1952,Rocky Mountain,5.756555,1947,1951,2,12,coe2_bonus_v1
+1953,FBS Independents,568.313347,1948,1952,5,482,coe2_bonus_v1
+1953,SEC,277.0147,1948,1952,5,179,coe2_bonus_v1
+1953,Southwest,190.169337,1948,1952,5,141,coe2_bonus_v1
+1953,Pacific,184.829732,1948,1952,5,140,coe2_bonus_v1
+1953,Southern,183.237802,1948,1952,5,234,coe2_bonus_v1
+1953,Western,160.009805,1948,1952,5,132,coe2_bonus_v1
+1953,Big 7,149.064517,1948,1952,5,131,coe2_bonus_v1
+1953,Missouri Valley,134.735575,1948,1952,5,130,coe2_bonus_v1
+1953,Skyline,87.215161,1948,1952,5,103,coe2_bonus_v1
+1953,Border,80.098335,1948,1952,5,105,coe2_bonus_v1
+1953,Mid-American,50.131574,1948,1952,5,39,coe2_bonus_v1
+1953,Middle Three,34.766,1948,1952,4,28,coe2_bonus_v1
+1953,Rocky Mountain,0.0,1948,1952,1,4,coe2_bonus_v1
+1954,FBS Independents,552.582655,1949,1953,5,472,coe2_bonus_v1
+1954,SEC,264.505981,1949,1953,5,181,coe2_bonus_v1
+1954,Southwest,196.496791,1949,1953,5,142,coe2_bonus_v1
+1954,Pacific,181.678751,1949,1953,5,140,coe2_bonus_v1
+1954,Southern,169.004275,1949,1953,5,223,coe2_bonus_v1
+1954,Big 7,149.708607,1949,1953,5,129,coe2_bonus_v1
+1954,Missouri Valley,141.058212,1949,1953,5,128,coe2_bonus_v1
+1954,Western,119.554672,1949,1953,4,106,coe2_bonus_v1
+1954,Border,87.850429,1949,1953,5,105,coe2_bonus_v1
+1954,Skyline,82.380808,1949,1953,5,101,coe2_bonus_v1
+1954,Big Ten,56.174436,1949,1953,1,29,coe2_bonus_v1
+1954,ACC,50.235996,1949,1953,1,40,coe2_bonus_v1
+1954,Mid-American,41.090816,1949,1953,5,30,coe2_bonus_v1
+1954,Middle Three,22.46402,1949,1953,3,20,coe2_bonus_v1
+1955,FBS Independents,540.17468,1950,1954,5,460,coe2_bonus_v1
+1955,SEC,261.452257,1950,1954,5,180,coe2_bonus_v1
+1955,Southwest,190.325151,1950,1954,5,144,coe2_bonus_v1
+1955,Pacific,173.114341,1950,1954,5,144,coe2_bonus_v1
+1955,Southern,168.620517,1950,1954,5,206,coe2_bonus_v1
+1955,Big 7,149.51842,1950,1954,5,129,coe2_bonus_v1
+1955,Missouri Valley,142.505457,1950,1954,5,132,coe2_bonus_v1
+1955,Border,98.793485,1950,1954,5,105,coe2_bonus_v1
+1955,ACC,98.764213,1950,1954,2,82,coe2_bonus_v1
+1955,Big Ten,98.003391,1950,1954,2,56,coe2_bonus_v1
+1955,Western,82.290207,1950,1954,3,80,coe2_bonus_v1
+1955,Skyline,80.877164,1950,1954,5,103,coe2_bonus_v1
+1955,Mid-American,39.079894,1950,1954,5,26,coe2_bonus_v1
+1955,Middle Three,13.525184,1950,1954,2,13,coe2_bonus_v1
+1956,FBS Independents,501.781636,1951,1955,5,432,coe2_bonus_v1
+1956,SEC,253.462241,1951,1955,5,174,coe2_bonus_v1
+1956,Southwest,187.508767,1951,1955,5,145,coe2_bonus_v1
+1956,Pacific,177.866362,1951,1955,5,146,coe2_bonus_v1
+1956,Southern,151.764844,1951,1955,5,191,coe2_bonus_v1
+1956,ACC,145.753433,1951,1955,3,122,coe2_bonus_v1
+1956,Big 7,141.72885,1951,1955,5,129,coe2_bonus_v1
+1956,Missouri Valley,136.658405,1951,1955,5,136,coe2_bonus_v1
+1956,Big Ten,130.570448,1951,1955,3,81,coe2_bonus_v1
+1956,Border,105.058241,1951,1955,5,102,coe2_bonus_v1
+1956,Skyline,91.452593,1951,1955,5,107,coe2_bonus_v1
+1956,Western,47.312343,1951,1955,2,52,coe2_bonus_v1
+1956,Mid-American,33.727123,1951,1955,5,21,coe2_bonus_v1
+1956,Middle Three,5.706211,1951,1955,1,6,coe2_bonus_v1
+1957,FBS Independents,480.949913,1952,1956,5,424,coe2_bonus_v1
+1957,SEC,254.360162,1952,1956,5,175,coe2_bonus_v1
+1957,Southwest,193.076748,1952,1956,5,146,coe2_bonus_v1
+1957,Pacific,173.089767,1952,1956,5,141,coe2_bonus_v1
+1957,Big Ten,170.946566,1952,1956,4,105,coe2_bonus_v1
+1957,ACC,154.671604,1952,1956,4,153,coe2_bonus_v1
+1957,Missouri Valley,148.412672,1952,1956,5,138,coe2_bonus_v1
+1957,Big 7,146.526492,1952,1956,5,131,coe2_bonus_v1
+1957,Southern,139.153005,1952,1956,5,173,coe2_bonus_v1
+1957,Border,117.691215,1952,1956,5,104,coe2_bonus_v1
+1957,Skyline,87.114138,1952,1956,5,106,coe2_bonus_v1
+1957,Mid-American,23.498889,1952,1956,5,17,coe2_bonus_v1
+1957,Western,15.136253,1952,1956,1,24,coe2_bonus_v1
+1957,Ivy,13.108627,1952,1956,1,11,coe2_bonus_v1
+1958,FBS Independents,489.722894,1953,1957,5,435,coe2_bonus_v1
+1958,SEC,228.117337,1953,1957,5,164,coe2_bonus_v1
+1958,Southwest,208.833634,1953,1957,5,149,coe2_bonus_v1
+1958,Big Ten,198.209122,1953,1957,5,128,coe2_bonus_v1
+1958,ACC,180.327431,1953,1957,5,178,coe2_bonus_v1
+1958,Pacific,157.4225,1953,1957,5,139,coe2_bonus_v1
+1958,Big 7,150.368087,1953,1957,5,135,coe2_bonus_v1
+1958,Southern,137.157975,1953,1957,5,151,coe2_bonus_v1
+1958,Missouri Valley,129.758754,1953,1957,5,133,coe2_bonus_v1
+1958,Border,125.039591,1953,1957,5,106,coe2_bonus_v1
+1958,Skyline,78.179146,1953,1957,5,101,coe2_bonus_v1
+1958,Ivy,25.575874,1953,1957,2,22,coe2_bonus_v1
+1958,Mid-American,17.650006,1953,1957,5,15,coe2_bonus_v1
+1959,FBS Independents,545.868777,1954,1958,5,467,coe2_bonus_v1
+1959,SEC,242.56486,1954,1958,5,162,coe2_bonus_v1
+1959,Southwest,203.130729,1954,1958,5,149,coe2_bonus_v1
+1959,Big Ten,194.660725,1954,1958,5,124,coe2_bonus_v1
+1959,ACC,161.054446,1954,1958,5,167,coe2_bonus_v1
+1959,Missouri Valley,152.607046,1954,1958,5,135,coe2_bonus_v1
+1959,Pacific,150.127961,1954,1958,5,139,coe2_bonus_v1
+1959,Southern,119.802245,1954,1958,5,141,coe2_bonus_v1
+1959,Big 7,113.969774,1954,1958,4,108,coe2_bonus_v1
+1959,Border,112.676277,1954,1958,5,111,coe2_bonus_v1
+1959,Skyline,77.177261,1954,1958,5,105,coe2_bonus_v1
+1959,Big 8,39.091803,1954,1958,1,28,coe2_bonus_v1
+1959,Ivy,33.268284,1954,1958,3,32,coe2_bonus_v1
+1959,Mid-American,27.171748,1954,1958,5,20,coe2_bonus_v1
+1959,Middle Atlantic University,10.468976,1954,1958,1,4,coe2_bonus_v1
+1960,FBS Independents,591.904433,1955,1959,5,522,coe2_bonus_v1
+1960,SEC,269.140413,1955,1959,5,168,coe2_bonus_v1
+1960,Southwest,209.246215,1955,1959,5,150,coe2_bonus_v1
+1960,Big Ten,188.198568,1955,1959,5,120,coe2_bonus_v1
+1960,Missouri Valley,163.796288,1955,1959,5,137,coe2_bonus_v1
+1960,ACC,141.673604,1955,1959,5,154,coe2_bonus_v1
+1960,Pacific,116.253985,1955,1959,4,110,coe2_bonus_v1
+1960,Border,107.683663,1955,1959,5,117,coe2_bonus_v1
+1960,Southern,105.508201,1955,1959,5,134,coe2_bonus_v1
+1960,Skyline,89.610883,1955,1959,5,106,coe2_bonus_v1
+1960,Big 7,79.936387,1955,1959,3,82,coe2_bonus_v1
+1960,Big 8,73.503386,1955,1959,2,55,coe2_bonus_v1
+1960,AAWU,52.72007,1955,1959,1,31,coe2_bonus_v1
+1960,Ivy,42.587328,1955,1959,4,42,coe2_bonus_v1
+1960,Mid-American,23.297458,1955,1959,5,20,coe2_bonus_v1
+1960,Middle Atlantic University,17.05013,1955,1959,2,8,coe2_bonus_v1
+1961,FBS Independents,642.882027,1956,1960,5,578,coe2_bonus_v1
+1961,SEC,278.615599,1956,1960,5,171,coe2_bonus_v1
+1961,Big Ten,199.386275,1956,1960,5,118,coe2_bonus_v1
+1961,Southwest,198.655664,1956,1960,5,148,coe2_bonus_v1
+1961,Missouri Valley,160.909672,1956,1960,5,136,coe2_bonus_v1
+1961,Border,120.651518,1956,1960,5,125,coe2_bonus_v1
+1961,ACC,118.285293,1956,1960,5,142,coe2_bonus_v1
+1961,Big 8,106.450003,1956,1960,3,79,coe2_bonus_v1
+1961,Southern,99.951979,1956,1960,5,128,coe2_bonus_v1
+1961,Skyline,92.004184,1956,1960,5,104,coe2_bonus_v1
+1961,AAWU,86.842183,1956,1960,2,62,coe2_bonus_v1
+1961,Pacific,75.746408,1956,1960,3,79,coe2_bonus_v1
+1961,Big 7,54.06615,1956,1960,2,55,coe2_bonus_v1
+1961,Ivy,50.26445,1956,1960,5,52,coe2_bonus_v1
+1961,Mid-American,36.61318,1956,1960,5,27,coe2_bonus_v1
+1961,Middle Atlantic University,23.898367,1956,1960,3,12,coe2_bonus_v1
+1962,FBS Independents,715.313369,1957,1961,5,627,coe2_bonus_v1
+1962,SEC,285.840163,1957,1961,5,180,coe2_bonus_v1
+1962,Big Ten,204.472624,1957,1961,5,121,coe2_bonus_v1
+1962,Southwest,190.578893,1957,1961,5,144,coe2_bonus_v1
+1962,Missouri Valley,154.114688,1957,1961,5,136,coe2_bonus_v1
+1962,Big 8,137.58898,1957,1961,4,104,coe2_bonus_v1
+1962,ACC,134.879377,1957,1961,5,138,coe2_bonus_v1
+1962,AAWU,114.347489,1957,1961,3,93,coe2_bonus_v1
+1962,Border,108.886808,1957,1961,5,124,coe2_bonus_v1
+1962,Skyline,107.90267,1957,1961,5,111,coe2_bonus_v1
+1962,Southern,98.360437,1957,1961,5,127,coe2_bonus_v1
+1962,Mid-American,49.666857,1957,1961,5,40,coe2_bonus_v1
+1962,Pacific,42.978382,1957,1961,2,54,coe2_bonus_v1
+1962,Ivy,40.790584,1957,1961,5,51,coe2_bonus_v1
+1962,Middle Atlantic University,33.255332,1957,1961,4,16,coe2_bonus_v1
+1962,Big 7,27.334277,1957,1961,1,28,coe2_bonus_v1
+1963,FBS Independents,794.908712,1958,1962,5,685,coe2_bonus_v1
+1963,SEC,289.998817,1958,1962,5,191,coe2_bonus_v1
+1963,Big Ten,202.125058,1958,1962,5,125,coe2_bonus_v1
+1963,Big 8,167.894214,1958,1962,5,130,coe2_bonus_v1
+1963,AAWU,167.869927,1958,1962,4,130,coe2_bonus_v1
+1963,Southwest,166.182348,1958,1962,5,139,coe2_bonus_v1
+1963,Missouri Valley,148.954961,1958,1962,5,137,coe2_bonus_v1
+1963,ACC,121.247352,1958,1962,5,139,coe2_bonus_v1
+1963,Southern,105.858199,1958,1962,5,126,coe2_bonus_v1
+1963,Skyline,93.187579,1958,1962,4,95,coe2_bonus_v1
+1963,Border,82.893365,1958,1962,4,103,coe2_bonus_v1
+1963,Mid-American,77.014236,1958,1962,5,56,coe2_bonus_v1
+1963,Western Athletic,57.172675,1958,1962,1,38,coe2_bonus_v1
+1963,Ivy,40.059703,1958,1962,5,50,coe2_bonus_v1
+1963,Middle Atlantic University,30.594906,1958,1962,4,16,coe2_bonus_v1
+1963,Pacific,19.193506,1958,1962,1,28,coe2_bonus_v1
+1964,FBS Independents,826.746914,1959,1963,5,722,coe2_bonus_v1
+1964,SEC,288.099784,1959,1963,5,192,coe2_bonus_v1
+1964,Big Ten,196.603611,1959,1963,5,124,coe2_bonus_v1
+1964,AAWU,196.095626,1959,1963,5,167,coe2_bonus_v1
+1964,Southwest,175.13612,1959,1963,5,137,coe2_bonus_v1
+1964,Big 8,161.403369,1959,1963,5,125,coe2_bonus_v1
+1964,Missouri Valley,132.498193,1959,1963,5,133,coe2_bonus_v1
+1964,ACC,117.226032,1959,1963,5,138,coe2_bonus_v1
+1964,Southern,101.552356,1959,1963,5,128,coe2_bonus_v1
+1964,Western Athletic,96.308437,1959,1963,2,70,coe2_bonus_v1
+1964,Mid-American,87.04926,1959,1963,5,69,coe2_bonus_v1
+1964,Skyline,71.478653,1959,1963,3,71,coe2_bonus_v1
+1964,Border,66.121989,1959,1963,3,78,coe2_bonus_v1
+1964,Ivy,49.876213,1959,1963,5,48,coe2_bonus_v1
+1964,Middle Atlantic University,21.247405,1959,1963,3,12,coe2_bonus_v1
+1965,FBS Independents,818.379643,1960,1964,5,732,coe2_bonus_v1
+1965,SEC,283.714607,1960,1964,5,195,coe2_bonus_v1
+1965,AAWU,216.877768,1960,1964,5,179,coe2_bonus_v1
+1965,Big Ten,195.490617,1960,1964,5,126,coe2_bonus_v1
+1965,Southwest,163.108846,1960,1964,5,132,coe2_bonus_v1
+1965,Western Athletic,162.854949,1960,1964,3,108,coe2_bonus_v1
+1965,Big 8,148.840613,1960,1964,5,123,coe2_bonus_v1
+1965,Missouri Valley,130.148897,1960,1964,5,132,coe2_bonus_v1
+1965,ACC,119.277391,1960,1964,5,136,coe2_bonus_v1
+1965,Mid-American,109.730398,1960,1964,5,86,coe2_bonus_v1
+1965,Southern,102.682709,1960,1964,5,134,coe2_bonus_v1
+1965,Ivy,48.889508,1960,1964,5,46,coe2_bonus_v1
+1965,Skyline,47.34199,1960,1964,2,48,coe2_bonus_v1
+1965,Border,45.107317,1960,1964,2,53,coe2_bonus_v1
+1965,Middle Atlantic University,14.658103,1960,1964,2,8,coe2_bonus_v1
+1966,FBS Independents,860.036232,1961,1965,5,749,coe2_bonus_v1
+1966,SEC,300.371748,1961,1965,5,206,coe2_bonus_v1
+1966,AAWU,258.058697,1961,1965,5,191,coe2_bonus_v1
+1966,Big Ten,183.790976,1961,1965,5,133,coe2_bonus_v1
+1966,Western Athletic,182.986812,1961,1965,4,139,coe2_bonus_v1
+1966,Southwest,169.428063,1961,1965,5,131,coe2_bonus_v1
+1966,Big 8,137.775082,1961,1965,5,124,coe2_bonus_v1
+1966,ACC,129.562126,1961,1965,5,138,coe2_bonus_v1
+1966,Missouri Valley,126.359894,1961,1965,5,131,coe2_bonus_v1
+1966,Mid-American,109.987782,1961,1965,5,95,coe2_bonus_v1
+1966,Southern,93.363294,1961,1965,5,133,coe2_bonus_v1
+1966,Ivy,55.480359,1961,1965,5,44,coe2_bonus_v1
+1966,Skyline,24.696912,1961,1965,1,26,coe2_bonus_v1
+1966,Border,14.084898,1961,1965,1,24,coe2_bonus_v1
+1966,Middle Atlantic University,8.072914,1961,1965,1,4,coe2_bonus_v1
+1966,Big Sky,5.688302,1961,1965,1,6,coe2_bonus_v1
+1967,FBS Independents,925.99022,1962,1966,5,771,coe2_bonus_v1
+1967,SEC,305.541311,1962,1966,5,210,coe2_bonus_v1
+1967,AAWU,279.307564,1962,1966,5,203,coe2_bonus_v1
+1967,Western Athletic,218.603632,1962,1966,5,170,coe2_bonus_v1
+1967,Big Ten,166.553928,1962,1966,5,136,coe2_bonus_v1
+1967,Southwest,161.86659,1962,1966,5,131,coe2_bonus_v1
+1967,Big 8,131.231674,1962,1966,5,124,coe2_bonus_v1
+1967,Missouri Valley,122.66833,1962,1966,5,126,coe2_bonus_v1
+1967,ACC,114.70213,1962,1966,5,145,coe2_bonus_v1
+1967,Mid-American,114.678243,1962,1966,5,97,coe2_bonus_v1
+1967,Southern,79.543096,1962,1966,5,134,coe2_bonus_v1
+1967,Ivy,56.980681,1962,1966,5,43,coe2_bonus_v1
+1967,Big Sky,7.477143,1962,1966,2,12,coe2_bonus_v1
+1968,FBS Independents,891.257707,1963,1967,5,748,coe2_bonus_v1
+1968,SEC,305.034377,1963,1967,5,214,coe2_bonus_v1
+1968,AAWU,262.118445,1963,1967,5,195,coe2_bonus_v1
+1968,Western Athletic,204.22968,1963,1967,5,162,coe2_bonus_v1
+1968,Big Ten,160.554037,1963,1967,5,139,coe2_bonus_v1
+1968,Southwest,154.357945,1963,1967,5,130,coe2_bonus_v1
+1968,Big 8,139.251949,1963,1967,5,124,coe2_bonus_v1
+1968,Missouri Valley,132.133871,1963,1967,5,124,coe2_bonus_v1
+1968,ACC,122.456093,1963,1967,5,149,coe2_bonus_v1
+1968,Mid-American,112.560675,1963,1967,5,98,coe2_bonus_v1
+1968,Southern,80.980264,1963,1967,5,128,coe2_bonus_v1
+1968,Ivy,65.153889,1963,1967,5,41,coe2_bonus_v1
+1968,Big Sky,6.878971,1963,1967,2,12,coe2_bonus_v1
+1968,Southland,3.133849,1963,1967,1,2,coe2_bonus_v1
+1969,FBS Independents,900.685691,1964,1968,5,732,coe2_bonus_v1
+1969,SEC,329.412404,1964,1968,5,225,coe2_bonus_v1
+1969,AAWU,213.694735,1964,1968,4,158,coe2_bonus_v1
+1969,Western Athletic,188.10899,1964,1968,5,163,coe2_bonus_v1
+1969,Big Ten,161.772091,1964,1968,5,145,coe2_bonus_v1
+1969,Big 8,155.13756,1964,1968,5,128,coe2_bonus_v1
+1969,Southwest,148.479323,1964,1968,5,130,coe2_bonus_v1
+1969,Missouri Valley,129.409719,1964,1968,5,129,coe2_bonus_v1
+1969,ACC,117.73924,1964,1968,5,149,coe2_bonus_v1
+1969,Mid-American,114.368622,1964,1968,5,103,coe2_bonus_v1
+1969,Southern,75.62408,1964,1968,5,125,coe2_bonus_v1
+1969,Ivy,59.753065,1964,1968,5,42,coe2_bonus_v1
+1969,Pac-8,43.751696,1964,1968,1,30,coe2_bonus_v1
+1969,Big Sky,6.328653,1964,1968,2,12,coe2_bonus_v1
+1969,Southland,2.883141,1964,1968,2,3,coe2_bonus_v1
+1970,FBS Independents,913.003045,1965,1969,5,727,coe2_bonus_v1
+1970,SEC,343.124567,1965,1969,5,230,coe2_bonus_v1
+1970,Big 8,176.142841,1965,1969,5,130,coe2_bonus_v1
+1970,Western Athletic,175.927324,1965,1969,5,155,coe2_bonus_v1
+1970,Big Ten,154.302753,1965,1969,5,150,coe2_bonus_v1
+1970,AAWU,149.661601,1965,1969,3,115,coe2_bonus_v1
+1970,Southwest,138.372542,1965,1969,5,130,coe2_bonus_v1
+1970,Mid-American,133.191294,1965,1969,5,109,coe2_bonus_v1
+1970,Missouri Valley,124.760065,1965,1969,5,128,coe2_bonus_v1
+1970,ACC,107.783062,1965,1969,5,153,coe2_bonus_v1
+1970,Pac-8,85.145023,1965,1969,2,59,coe2_bonus_v1
+1970,Southern,59.318786,1965,1969,5,115,coe2_bonus_v1
+1970,Ivy,54.674585,1965,1969,5,43,coe2_bonus_v1
+1970,PCAA,14.620004,1965,1969,1,13,coe2_bonus_v1
+1970,Big Sky,9.278417,1965,1969,3,17,coe2_bonus_v1
+1970,Southland,2.65249,1965,1969,3,4,coe2_bonus_v1
+1971,FBS Independents,900.7404,1966,1970,5,731,coe2_bonus_v1
+1971,SEC,342.664925,1966,1970,5,231,coe2_bonus_v1
+1971,Big 8,205.020179,1966,1970,5,139,coe2_bonus_v1
+1971,Western Athletic,183.501872,1966,1970,5,156,coe2_bonus_v1
+1971,Mid-American,157.020315,1966,1970,5,119,coe2_bonus_v1
+1971,Big Ten,151.589314,1966,1970,5,150,coe2_bonus_v1
+1971,Southwest,141.154083,1966,1970,5,135,coe2_bonus_v1
+1971,Missouri Valley,132.091199,1966,1970,5,132,coe2_bonus_v1
+1971,Pac-8,129.358067,1966,1970,3,91,coe2_bonus_v1
+1971,ACC,112.600003,1966,1970,5,162,coe2_bonus_v1
+1971,AAWU,82.457542,1966,1970,2,72,coe2_bonus_v1
+1971,Ivy,57.444045,1966,1970,5,43,coe2_bonus_v1
+1971,Southern,52.757953,1966,1970,5,116,coe2_bonus_v1
+1971,PCAA,28.433282,1966,1970,2,30,coe2_bonus_v1
+1971,Big Sky,8.38286,1966,1970,3,17,coe2_bonus_v1
+1971,Southland,7.853625,1966,1970,4,6,coe2_bonus_v1
+1972,FBS Independents,873.670503,1967,1971,5,725,coe2_bonus_v1
+1972,SEC,363.353759,1967,1971,5,232,coe2_bonus_v1
+1972,Big 8,239.901273,1967,1971,5,150,coe2_bonus_v1
+1972,Western Athletic,180.924524,1967,1971,5,159,coe2_bonus_v1
+1972,Mid-American,180.865137,1967,1971,5,130,coe2_bonus_v1
+1972,Pac-8,175.286092,1967,1971,4,127,coe2_bonus_v1
+1972,Big Ten,142.408957,1967,1971,5,147,coe2_bonus_v1
+1972,Southwest,137.154355,1967,1971,5,140,coe2_bonus_v1
+1972,ACC,134.733067,1967,1971,5,168,coe2_bonus_v1
+1972,Missouri Valley,129.866711,1967,1971,5,148,coe2_bonus_v1
+1972,Ivy,61.292465,1967,1971,5,43,coe2_bonus_v1
+1972,Southern,50.132979,1967,1971,5,110,coe2_bonus_v1
+1972,PCAA,42.363434,1967,1971,3,52,coe2_bonus_v1
+1972,AAWU,33.283818,1967,1971,1,29,coe2_bonus_v1
+1972,Big Sky,18.207381,1967,1971,3,17,coe2_bonus_v1
+1972,Southland,9.593094,1967,1971,5,7,coe2_bonus_v1
+1973,FBS Independents,864.174286,1968,1972,5,733,coe2_bonus_v1
+1973,SEC,365.46278,1968,1972,5,228,coe2_bonus_v1
+1973,Big 8,253.054255,1968,1972,5,161,coe2_bonus_v1
+1973,Pac-8,217.055633,1968,1972,5,159,coe2_bonus_v1
+1973,Mid-American,193.311071,1968,1972,5,140,coe2_bonus_v1
+1973,Southwest,169.739166,1968,1972,5,148,coe2_bonus_v1
+1973,Western Athletic,166.917452,1968,1972,5,163,coe2_bonus_v1
+1973,ACC,155.601013,1968,1972,5,175,coe2_bonus_v1
+1973,Big Ten,139.027855,1968,1972,5,145,coe2_bonus_v1
+1973,Missouri Valley,130.666301,1968,1972,5,159,coe2_bonus_v1
+1973,PCAA,78.443083,1968,1972,4,75,coe2_bonus_v1
+1973,Ivy,55.053721,1968,1972,5,43,coe2_bonus_v1
+1973,Southern,31.249211,1968,1972,5,108,coe2_bonus_v1
+1973,Big Sky,22.864476,1968,1972,4,23,coe2_bonus_v1
+1973,Southland,12.558398,1968,1972,5,10,coe2_bonus_v1
+1974,FBS Independents,856.955781,1969,1973,5,742,coe2_bonus_v1
+1974,SEC,357.137854,1969,1973,5,226,coe2_bonus_v1
+1974,Big 8,269.809943,1969,1973,5,168,coe2_bonus_v1
+1974,Mid-American,215.663062,1969,1973,5,144,coe2_bonus_v1
+1974,Pac-8,203.325815,1969,1973,5,161,coe2_bonus_v1
+1974,Western Athletic,179.053296,1969,1973,5,163,coe2_bonus_v1
+1974,Southwest,172.971089,1969,1973,5,152,coe2_bonus_v1
+1974,ACC,165.309706,1969,1973,5,184,coe2_bonus_v1
+1974,Big Ten,133.065002,1969,1973,5,144,coe2_bonus_v1
+1974,Missouri Valley,116.958554,1969,1973,5,161,coe2_bonus_v1
+1974,PCAA,95.466462,1969,1973,5,94,coe2_bonus_v1
+1974,Ivy,50.388074,1969,1973,5,40,coe2_bonus_v1
+1974,Southern,43.790328,1969,1973,5,105,coe2_bonus_v1
+1974,Big Sky,23.599857,1969,1973,5,29,coe2_bonus_v1
+1974,Southland,18.691497,1969,1973,5,17,coe2_bonus_v1
+1975,FBS Independents,834.217169,1970,1974,5,765,coe2_bonus_v1
+1975,SEC,377.183466,1970,1974,5,235,coe2_bonus_v1
+1975,Big 8,272.419377,1970,1974,5,175,coe2_bonus_v1
+1975,Mid-American,220.07494,1970,1974,5,147,coe2_bonus_v1
+1975,ACC,200.762361,1970,1974,5,191,coe2_bonus_v1
+1975,Pac-8,197.801089,1970,1974,5,165,coe2_bonus_v1
+1975,Southwest,192.732876,1970,1974,5,161,coe2_bonus_v1
+1975,Western Athletic,163.370772,1970,1974,5,168,coe2_bonus_v1
+1975,Big Ten,146.095377,1970,1974,5,144,coe2_bonus_v1
+1975,PCAA,125.208607,1970,1974,5,109,coe2_bonus_v1
+1975,Missouri Valley,119.378093,1970,1974,5,169,coe2_bonus_v1
+1975,Southern,60.975803,1970,1974,5,108,coe2_bonus_v1
+1975,Ivy,54.193106,1970,1974,5,39,coe2_bonus_v1
+1975,Southland,40.828636,1970,1974,5,32,coe2_bonus_v1
+1975,Big Sky,19.434046,1970,1974,5,30,coe2_bonus_v1
+1976,FBS Independents,849.550692,1971,1975,5,780,coe2_bonus_v1
+1976,SEC,380.696458,1971,1975,5,241,coe2_bonus_v1
+1976,Big 8,283.714635,1971,1975,5,177,coe2_bonus_v1
+1976,Mid-American,209.78529,1971,1975,5,146,coe2_bonus_v1
+1976,Southwest,199.828037,1971,1975,5,165,coe2_bonus_v1
+1976,ACC,197.443607,1971,1975,5,195,coe2_bonus_v1
+1976,Pac-8,194.514101,1971,1975,5,166,coe2_bonus_v1
+1976,Western Athletic,165.083624,1971,1975,5,171,coe2_bonus_v1
+1976,Big Ten,148.727801,1971,1975,5,145,coe2_bonus_v1
+1976,PCAA,142.121242,1971,1975,5,116,coe2_bonus_v1
+1976,Missouri Valley,121.967557,1971,1975,5,172,coe2_bonus_v1
+1976,Southland,69.791737,1971,1975,5,53,coe2_bonus_v1
+1976,Southern,68.996634,1971,1975,5,106,coe2_bonus_v1
+1976,Ivy,47.335609,1971,1975,5,39,coe2_bonus_v1
+1976,Big Sky,18.946262,1971,1975,5,28,coe2_bonus_v1
+1977,FBS Independents,853.770276,1972,1976,5,801,coe2_bonus_v1
+1977,SEC,372.851639,1972,1976,5,245,coe2_bonus_v1
+1977,Big 8,283.0616,1972,1976,5,178,coe2_bonus_v1
+1977,Southwest,214.665015,1972,1976,5,164,coe2_bonus_v1
+1977,ACC,213.162528,1972,1976,5,197,coe2_bonus_v1
+1977,Mid-American,190.531171,1972,1976,5,143,coe2_bonus_v1
+1977,Pac-8,189.626617,1972,1976,5,165,coe2_bonus_v1
+1977,Big Ten,161.195514,1972,1976,5,149,coe2_bonus_v1
+1977,Western Athletic,156.223186,1972,1976,5,173,coe2_bonus_v1
+1977,PCAA,142.573659,1972,1976,5,118,coe2_bonus_v1
+1977,Missouri Valley,131.68393,1972,1976,5,168,coe2_bonus_v1
+1977,Southland,105.970944,1972,1976,5,80,coe2_bonus_v1
+1977,Southern,94.268013,1972,1976,5,107,coe2_bonus_v1
+1977,Ivy,39.060207,1972,1976,5,37,coe2_bonus_v1
+1977,Big Sky,15.887387,1972,1976,5,27,coe2_bonus_v1
+1978,FBS Independents,905.158123,1973,1977,5,813,coe2_bonus_v1
+1978,SEC,376.211295,1973,1977,5,255,coe2_bonus_v1
+1978,Big 8,264.837089,1973,1977,5,175,coe2_bonus_v1
+1978,ACC,216.784361,1973,1977,5,199,coe2_bonus_v1
+1978,Southwest,210.382376,1973,1977,5,162,coe2_bonus_v1
+1978,Pac-8,195.674139,1973,1977,5,168,coe2_bonus_v1
+1978,Mid-American,183.029984,1973,1977,5,141,coe2_bonus_v1
+1978,Big Ten,172.36905,1973,1977,5,152,coe2_bonus_v1
+1978,Western Athletic,170.487367,1973,1977,5,174,coe2_bonus_v1
+1978,Southland,140.264142,1973,1977,5,104,coe2_bonus_v1
+1978,PCAA,130.791156,1973,1977,5,118,coe2_bonus_v1
+1978,Missouri Valley,126.719705,1973,1977,5,173,coe2_bonus_v1
+1978,Southern,94.209074,1973,1977,5,108,coe2_bonus_v1
+1978,Ivy,32.588559,1973,1977,5,38,coe2_bonus_v1
+1978,Big Sky,14.056732,1973,1977,5,26,coe2_bonus_v1
+1979,FBS Independents,921.008612,1974,1978,5,822,coe2_bonus_v1
+1979,SEC,374.189957,1974,1978,5,262,coe2_bonus_v1
+1979,Big 8,254.855858,1974,1978,5,177,coe2_bonus_v1
+1979,ACC,229.988282,1974,1978,5,200,coe2_bonus_v1
+1979,Southwest,213.526586,1974,1978,5,162,coe2_bonus_v1
+1979,Big Ten,171.668344,1974,1978,5,154,coe2_bonus_v1
+1979,Mid-American,164.765517,1974,1978,5,138,coe2_bonus_v1
+1979,Western Athletic,163.916594,1974,1978,5,173,coe2_bonus_v1
+1979,Pac-8,158.619458,1974,1978,4,136,coe2_bonus_v1
+1979,Southland,154.407039,1974,1978,5,124,coe2_bonus_v1
+1979,Missouri Valley,150.820557,1974,1978,5,179,coe2_bonus_v1
+1979,PCAA,130.123868,1974,1978,5,121,coe2_bonus_v1
+1979,Southern,89.334839,1974,1978,5,111,coe2_bonus_v1
+1979,Pac-10,65.636911,1974,1978,1,39,coe2_bonus_v1
+1979,Ivy,37.252288,1974,1978,5,40,coe2_bonus_v1
+1979,Big Sky,11.241952,1974,1978,4,20,coe2_bonus_v1
+1980,FBS Independents,952.288854,1975,1979,5,812,coe2_bonus_v1
+1980,SEC,337.103551,1975,1979,5,260,coe2_bonus_v1
+1980,Big 8,245.085537,1975,1979,5,178,coe2_bonus_v1
+1980,ACC,245.022488,1975,1979,5,201,coe2_bonus_v1
+1980,Southwest,218.556301,1975,1979,5,158,coe2_bonus_v1
+1980,Western Athletic,179.078271,1975,1979,5,174,coe2_bonus_v1
+1980,Big Ten,177.823609,1975,1979,5,156,coe2_bonus_v1
+1980,Southland,166.147782,1975,1979,5,136,coe2_bonus_v1
+1980,Missouri Valley,157.855128,1975,1979,5,182,coe2_bonus_v1
+1980,Mid-American,140.921397,1975,1979,5,128,coe2_bonus_v1
+1980,Pac-8,119.34928,1975,1979,3,103,coe2_bonus_v1
+1980,Pac-10,115.194749,1975,1979,2,79,coe2_bonus_v1
+1980,PCAA,112.224939,1975,1979,5,116,coe2_bonus_v1
+1980,Southern,83.070764,1975,1979,5,110,coe2_bonus_v1
+1980,Ivy,31.01118,1975,1979,5,39,coe2_bonus_v1
+1980,Big Sky,10.342596,1975,1979,3,14,coe2_bonus_v1
+1981,FBS Independents,986.748808,1976,1980,5,809,coe2_bonus_v1
+1981,SEC,341.514868,1976,1980,5,259,coe2_bonus_v1
+1981,ACC,254.631099,1976,1980,5,195,coe2_bonus_v1
+1981,Big 8,223.774361,1976,1980,5,176,coe2_bonus_v1
+1981,Southwest,214.22452,1976,1980,5,155,coe2_bonus_v1
+1981,Western Athletic,186.923804,1976,1980,5,181,coe2_bonus_v1
+1981,Big Ten,172.602864,1976,1980,5,156,coe2_bonus_v1
+1981,Pac-10,163.679085,1976,1980,3,116,coe2_bonus_v1
+1981,Missouri Valley,161.907998,1976,1980,5,181,coe2_bonus_v1
+1981,Southland,149.635003,1976,1980,5,140,coe2_bonus_v1
+1981,Mid-American,126.882502,1976,1980,5,123,coe2_bonus_v1
+1981,PCAA,106.663038,1976,1980,5,118,coe2_bonus_v1
+1981,Pac-8,79.373851,1976,1980,2,70,coe2_bonus_v1
+1981,Southern,77.017253,1976,1980,5,105,coe2_bonus_v1
+1981,Ivy,37.796895,1976,1980,5,46,coe2_bonus_v1
+1981,Big Sky,7.250027,1976,1980,2,10,coe2_bonus_v1
+1982,FBS Independents,974.001048,1977,1981,5,781,coe2_bonus_v1
+1982,SEC,338.579402,1977,1981,5,261,coe2_bonus_v1
+1982,ACC,247.853967,1977,1981,5,189,coe2_bonus_v1
+1982,Big 8,216.900967,1977,1981,5,175,coe2_bonus_v1
+1982,Southwest,213.833897,1977,1981,5,155,coe2_bonus_v1
+1982,Pac-10,199.907543,1977,1981,4,153,coe2_bonus_v1
+1982,Western Athletic,198.56275,1977,1981,5,181,coe2_bonus_v1
+1982,Big Ten,173.815883,1977,1981,5,151,coe2_bonus_v1
+1982,Missouri Valley,161.940647,1977,1981,5,173,coe2_bonus_v1
+1982,Southland,141.105568,1977,1981,5,140,coe2_bonus_v1
+1982,PCAA,117.139923,1977,1981,5,123,coe2_bonus_v1
+1982,Mid-American,115.013913,1977,1981,5,118,coe2_bonus_v1
+1982,Southern,59.826665,1977,1981,5,100,coe2_bonus_v1
+1982,Pac-8,41.543205,1977,1981,1,35,coe2_bonus_v1
+1982,Ivy,40.423565,1977,1981,5,54,coe2_bonus_v1
+1982,Big Sky,2.485706,1977,1981,1,5,coe2_bonus_v1
+1983,FBS Independents,840.708824,1978,1982,5,701,coe2_bonus_v1
+1983,SEC,350.108746,1978,1982,5,264,coe2_bonus_v1
+1983,Pac-10,250.980955,1978,1982,5,188,coe2_bonus_v1
+1983,ACC,232.944374,1978,1982,5,180,coe2_bonus_v1
+1983,Big 8,212.211644,1978,1982,5,174,coe2_bonus_v1
+1983,Western Athletic,205.86982,1978,1982,5,182,coe2_bonus_v1
+1983,Southwest,191.628171,1978,1982,5,149,coe2_bonus_v1
+1983,Big Ten,163.161415,1978,1982,5,147,coe2_bonus_v1
+1983,Missouri Valley,145.706526,1978,1982,5,147,coe2_bonus_v1
+1983,PCAA,120.932968,1978,1982,5,123,coe2_bonus_v1
+1983,Southland,99.108953,1978,1982,4,111,coe2_bonus_v1
+1983,Mid-American,82.963637,1978,1982,5,99,coe2_bonus_v1
+1983,Southern,47.514113,1978,1982,4,80,coe2_bonus_v1
+1983,Ivy,34.171792,1978,1982,4,45,coe2_bonus_v1
+1984,FBS Independents,737.9852,1979,1983,5,618,coe2_bonus_v1
+1984,SEC,368.461834,1979,1983,5,265,coe2_bonus_v1
+1984,Pac-10,224.755119,1979,1983,5,183,coe2_bonus_v1
+1984,Big 8,212.572784,1979,1983,5,173,coe2_bonus_v1
+1984,Western Athletic,208.220517,1979,1983,5,182,coe2_bonus_v1
+1984,ACC,204.141226,1979,1983,5,168,coe2_bonus_v1
+1984,Southwest,170.331102,1979,1983,5,143,coe2_bonus_v1
+1984,Big Ten,164.373906,1979,1983,5,140,coe2_bonus_v1
+1984,PCAA,121.734221,1979,1983,5,124,coe2_bonus_v1
+1984,Missouri Valley,113.997785,1979,1983,5,121,coe2_bonus_v1
+1984,Southland,71.362709,1979,1983,3,83,coe2_bonus_v1
+1984,Mid-American,66.762606,1979,1983,5,85,coe2_bonus_v1
+1984,Southern,31.870467,1979,1983,3,56,coe2_bonus_v1
+1984,Ivy,23.145339,1979,1983,3,37,coe2_bonus_v1
 1985,FBS Independents,655.023453,1980,1984,5,551,coe2_bonus_v1
 1985,SEC,394.105102,1980,1984,5,266,coe2_bonus_v1
 1985,Pac-10,233.752947,1980,1984,5,179,coe2_bonus_v1
@@ -564,14 +1599,14 @@ season_year,conference,coe2_5yr,window_start_year,window_end_year,seasons_counte
 2026,Pac-12,163.204195,2021,2025,5,141,coe2_bonus_v1
 2026,Mid-American,147.539549,2021,2025,5,215,coe2_bonus_v1
 2026,Conference USA,141.230738,2021,2025,5,185,coe2_bonus_v1
-2027,SEC,425.755561,2022,2026,5,265,coe2_bonus_v1
-2027,Big Ten,376.156154,2022,2026,5,242,coe2_bonus_v1
-2027,ACC,344.754363,2022,2026,5,270,coe2_bonus_v1
-2027,Big 12,268.35913,2022,2026,5,178,coe2_bonus_v1
-2027,American Athletic,233.152661,2022,2026,5,229,coe2_bonus_v1
-2027,FBS Independents,226.716666,2022,2026,5,185,coe2_bonus_v1
-2027,Sun Belt,218.94652,2022,2026,5,236,coe2_bonus_v1
-2027,Mountain West,183.767659,2022,2026,5,209,coe2_bonus_v1
-2027,Pac-12,156.28163,2022,2026,5,133,coe2_bonus_v1
-2027,Mid-American,129.149387,2022,2026,5,205,coe2_bonus_v1
-2027,Conference USA,120.993743,2022,2026,5,164,coe2_bonus_v1
+2027,SEC,425.774174,2022,2026,5,265,coe2_bonus_v1
+2027,Big Ten,376.171315,2022,2026,5,242,coe2_bonus_v1
+2027,ACC,344.760779,2022,2026,5,270,coe2_bonus_v1
+2027,Big 12,268.371966,2022,2026,5,178,coe2_bonus_v1
+2027,American Athletic,233.164534,2022,2026,5,229,coe2_bonus_v1
+2027,FBS Independents,226.72258,2022,2026,5,185,coe2_bonus_v1
+2027,Sun Belt,218.951604,2022,2026,5,236,coe2_bonus_v1
+2027,Mountain West,183.771212,2022,2026,5,209,coe2_bonus_v1
+2027,Pac-12,156.28259,2022,2026,5,133,coe2_bonus_v1
+2027,Mid-American,129.152098,2022,2026,5,205,coe2_bonus_v1
+2027,Conference USA,120.995461,2022,2026,5,164,coe2_bonus_v1

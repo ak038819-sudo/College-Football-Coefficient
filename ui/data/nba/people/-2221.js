@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2221]={"b":{"first":1987,"i":-2221,"last":1988,"n":"Ben McDonald","s":"Ben McDonald"},"r":[[1987,1423.8,-3.047,-2.549,-0.498,1284.0,1,2636.1,"rated"],[1988,1431.4,-2.746,-1.798,-0.948,2039.0,1,4186.2,"rated"]],"s":[]};

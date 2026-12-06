@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2907]={"b":{"first":1998,"i":-2907,"last":1998,"n":"Corey Beck","s":"Corey Beck"},"r":[[1998,1448.9,-2.043,-2.549,0.506,738.0,1,1515.2,"rated"]],"s":[]};

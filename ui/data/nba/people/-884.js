@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-884]={"b":{"first":1974,"i":-884,"last":1974,"n":"Joe Ellis","s":"Joe Ellis"},"r":[[1974,1428.9,-2.845,-3.233,0.388,515.0,1,1057.3,"rated"]],"s":[]};

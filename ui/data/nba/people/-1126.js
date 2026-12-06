@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1126]={"b":{"first":1974,"i":-1126,"last":1974,"n":"Manny Leaks","s":"Manny Leaks"},"r":[[1974,1442.2,-2.31,-2.344,0.034,845.0,1,1734.8,"rated"]],"s":[]};

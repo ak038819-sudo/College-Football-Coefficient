@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1523]={"b":{"first":1974,"i":-1523,"last":1974,"n":"Luke Witte","s":"Luke Witte"},"r":[[1974,1458.0,-1.68,-1.181,-0.498,728.0,1,1494.6,"rated"]],"s":[]};

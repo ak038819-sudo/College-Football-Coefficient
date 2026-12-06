@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2068]={"b":{"first":1983,"i":-2068,"last":1983,"n":"Jeff Taylor","s":"Jeff Taylor"},"r":[[1983,1445.5,-2.179,-2.686,0.506,774.0,1,1589.1,"rated"]],"s":[]};

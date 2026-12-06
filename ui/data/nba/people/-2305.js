@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2305]={"b":{"first":1987,"i":-2305,"last":1987,"n":"Grant Gondrezick","s":"Grant Gondrezick"},"r":[[1987,1447.0,-2.121,-1.386,-0.735,836.0,1,1716.4,"rated"]],"s":[]};

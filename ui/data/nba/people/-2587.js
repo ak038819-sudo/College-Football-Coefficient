@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2587]={"b":{"first":1991,"i":-2587,"last":1991,"n":"Gerald Paddio","s":"Gerald Paddio"},"r":[[1991,1397.2,-4.111,-2.549,-1.562,1181.0,1,2424.7,"rated"]],"s":[]};

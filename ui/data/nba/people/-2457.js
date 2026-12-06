@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2457]={"b":{"first":1989,"i":-2457,"last":1989,"n":"Ricky Berry","s":"Ricky Berry"},"r":[[1989,1473.6,-1.055,-0.497,-0.558,1406.0,1,2886.6,"rated"]],"s":[]};

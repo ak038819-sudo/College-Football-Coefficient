@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1527]={"b":{"first":1974,"i":-1527,"last":1975,"n":"Mike D'Antoni","s":"Mike D'Antoni"},"r":[[1974,1470.6,-1.178,-2.275,1.097,989.0,1,2030.5,"rated"],[1975,1479.5,-0.819,-2.436,1.617,759.0,1,1558.3,"rated"]],"s":[]};

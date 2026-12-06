@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1608]={"b":{"first":1975,"i":-1608,"last":1975,"n":"Phil Lumpkin","s":"Phil Lumpkin"},"r":[[1975,1452.3,-1.907,-1.113,-0.794,792.0,1,1626.0,"rated"]],"s":[]};

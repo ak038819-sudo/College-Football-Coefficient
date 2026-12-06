@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1736]={"b":{"first":1978,"i":-1736,"last":1978,"n":"Alonzo Bradley","s":"Alonzo Bradley"},"r":[[1978,1429.3,-2.827,-1.797,-1.03,798.0,1,1638.3,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1820]={"b":{"first":1979,"i":-1820,"last":1979,"n":"Marlon Redmond","s":"Marlon Redmond"},"r":[[1979,1454.6,-1.816,-1.318,-0.498,759.0,1,1558.3,"rated"]],"s":[]};

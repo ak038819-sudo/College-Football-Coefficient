@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3070]={"b":{"first":1999,"i":-3070,"last":1999,"n":"Johnny Taylor","s":"Johnny Taylor"},"r":[[1999,1450.5,-1.981,-1.66,-0.321,724.0,1,1486.4,"rated"]],"s":[]};

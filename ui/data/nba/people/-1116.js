@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1116]={"b":{"first":1977,"i":-1116,"last":1977,"n":"Jim Eakins","s":"Jim Eakins"},"r":[[1977,1499.4,-0.022,-0.292,0.27,1338.0,1,2747.0,"rated"]],"s":[]};

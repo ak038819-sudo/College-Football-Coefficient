@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2641]={"b":{"first":1992,"i":-2641,"last":1992,"n":"Chris Corchiani","s":"Chris Corchiani"},"r":[[1992,1468.0,-1.281,-1.728,0.447,741.0,1,1521.3,"rated"]],"s":[]};

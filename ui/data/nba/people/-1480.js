@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1480]={"b":{"first":1974,"i":-1480,"last":1974,"n":"Steve Bracey","s":"Steve Bracey"},"r":[[1974,1462.2,-1.512,-1.25,-0.262,1463.0,1,3003.6,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1633]={"b":{"first":1976,"i":-1633,"last":1976,"n":"Clyde Mayes","s":"Clyde Mayes"},"r":[[1976,1440.2,-2.391,-2.07,-0.321,948.0,1,1946.3,"rated"]],"s":[]};

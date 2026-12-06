@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1530]={"b":{"first":1975,"i":-1530,"last":1976,"n":"Nate Hawthorne","s":"Nate Hawthorne"},"r":[[1975,1462.8,-1.49,-1.523,0.034,618.0,1,1268.8,"rated"],[1976,1441.7,-2.333,-1.63,-0.704,1144.0,1,2348.7,"rated"]],"s":[]};

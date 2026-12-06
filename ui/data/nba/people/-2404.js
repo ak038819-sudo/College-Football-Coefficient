@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2404]={"b":{"first":1992,"i":-2404,"last":1992,"n":"Anthony Frederick","s":"Anthony Frederick"},"r":[[1992,1463.1,-1.474,-0.976,-0.498,852.0,1,1749.2,"rated"]],"s":[]};

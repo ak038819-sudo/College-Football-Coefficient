@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-822]={"b":{"first":1974,"i":-822,"last":1974,"n":"Howard Komives","s":"Howard Komives"},"r":[[1974,1432.7,-2.693,-2.549,-0.144,830.0,1,1704.0,"rated"]],"s":[]};

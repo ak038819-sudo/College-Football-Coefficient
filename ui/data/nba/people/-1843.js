@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1843]={"b":{"first":1979,"i":-1843,"last":1979,"n":"Wayne Radford","s":"Wayne Radford"},"r":[[1979,1461.8,-1.527,-1.797,0.27,649.0,1,1332.4,"rated"]],"s":[]};

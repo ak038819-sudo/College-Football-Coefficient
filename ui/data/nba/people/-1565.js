@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1565]={"b":{"first":1976,"i":-1565,"last":1976,"n":"Connie Norman","s":"Connie Norman"},"r":[[1976,1465.5,-1.378,-0.702,-0.676,818.0,1,1679.4,"rated"]],"s":[]};

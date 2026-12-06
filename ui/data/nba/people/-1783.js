@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1783]={"b":{"first":1978,"i":-1783,"last":1978,"n":"Tate Armstrong","s":"Tate Armstrong"},"r":[[1978,1457.7,-1.692,-0.839,-0.853,716.0,1,1470.0,"rated"]],"s":[]};

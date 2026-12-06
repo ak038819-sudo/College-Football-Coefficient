@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2154]={"b":{"first":1984,"i":-2154,"last":1984,"n":"Stewart Granger","s":"Stewart Granger"},"r":[[1984,1434.1,-2.637,-2.139,-0.498,738.0,1,1515.2,"rated"]],"s":[]};

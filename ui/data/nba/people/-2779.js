@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2779]={"b":{"first":1996,"i":-2779,"last":1996,"n":"Chris King","s":"Chris King"},"r":[[1996,1460.0,-1.599,-1.455,-0.144,1930.0,1,3962.4,"rated"]],"s":[]};

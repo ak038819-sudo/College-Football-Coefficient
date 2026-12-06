@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2454]={"b":{"first":1990,"i":-2454,"last":1990,"n":"Randy Allen","s":"Randy Allen"},"r":[[1990,1415.3,-3.389,-2.891,-0.498,746.0,1,1531.6,"rated"]],"s":[]};

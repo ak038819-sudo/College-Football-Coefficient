@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2157]={"b":{"first":1985,"i":-2157,"last":1985,"n":"Wallace Bryant","s":"Wallace Bryant"},"r":[[1985,1485.6,-0.575,-1.318,0.743,860.0,1,1765.6,"rated"]],"s":[]};

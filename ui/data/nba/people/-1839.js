@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1839]={"b":{"first":1980,"i":-1839,"last":1980,"n":"Stan Pietkiewicz","s":"Stan Pietkiewicz"},"r":[[1980,1492.7,-0.293,0.323,-0.617,577.0,1,1184.6,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1951]={"b":{"first":1982,"i":-1951,"last":1982,"n":"Mike Harper","s":"Mike Harper"},"r":[[1982,1469.7,-1.213,-1.66,0.447,1433.0,1,2942.0,"rated"]],"s":[]};

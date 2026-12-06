@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2262]={"b":{"first":1989,"i":-2262,"last":1989,"n":"Mike Smrek","s":"Mike Smrek"},"r":[[1989,1421.6,-3.137,-3.643,0.506,623.0,1,1279.1,"rated"]],"s":[]};

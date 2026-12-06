@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2072]={"b":{"first":1984,"i":-2072,"last":1984,"n":"Joe Kopicki","s":"Joe Kopicki"},"r":[[1984,1497.0,-0.122,-0.155,0.034,678.0,1,1392.0,"rated"]],"s":[]};

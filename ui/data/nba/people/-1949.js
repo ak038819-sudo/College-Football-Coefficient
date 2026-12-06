@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1949]={"b":{"first":1982,"i":-1949,"last":1982,"n":"Michael Wiley","s":"Michael Wiley"},"r":[[1982,1500.8,0.03,0.529,-0.498,1013.0,1,2079.8,"rated"]],"s":[]};

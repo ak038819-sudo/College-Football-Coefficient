@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1924]={"b":{"first":1981,"i":-1924,"last":1981,"n":"Hawkeye Whitney","s":"Hawkeye Whitney"},"r":[[1981,1485.9,-0.566,-1.25,0.684,782.0,1,1605.5,"rated"]],"s":[]};

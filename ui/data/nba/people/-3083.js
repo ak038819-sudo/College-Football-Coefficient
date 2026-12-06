@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3083]={"b":{"first":1998,"i":-3083,"last":1998,"n":"Michael Stewart","s":"Michael Stewart"},"r":[[1998,1472.0,-1.119,-2.275,1.157,1761.0,1,3615.4,"rated"]],"s":[]};

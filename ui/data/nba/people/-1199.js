@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1199]={"b":{"first":1974,"i":-1199,"last":1974,"n":"John Brisker","s":"John Brisker"},"r":[[1974,1514.4,0.577,1.076,-0.498,717.0,1,1472.0,"rated"]],"s":[]};

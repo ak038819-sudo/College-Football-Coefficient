@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1383]={"b":{"first":1974,"i":-1383,"last":1974,"n":"Kenny McIntosh","s":"Kenny McIntosh"},"r":[[1974,1446.6,-2.136,-1.934,-0.203,2056.0,1,4221.1,"rated"]],"s":[]};

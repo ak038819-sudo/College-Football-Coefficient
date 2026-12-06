@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2835]={"b":{"first":1995,"i":-2835,"last":1995,"n":"Anthony Tucker","s":"Anthony Tucker"},"r":[[1995,1445.7,-2.17,-2.617,0.447,982.0,1,2016.1,"rated"]],"s":[]};

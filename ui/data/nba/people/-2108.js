@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2108]={"b":{"first":1985,"i":-2108,"last":1985,"n":"Carlos Clark","s":"Carlos Clark"},"r":[[1985,1459.7,-1.61,-2.412,0.802,562.0,1,1153.8,"rated"]],"s":[]};

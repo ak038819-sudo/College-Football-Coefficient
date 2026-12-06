@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1458]={"b":{"first":1975,"i":-1458,"last":1975,"n":"John Tschogl","s":"John Tschogl"},"r":[[1975,1460.4,-1.582,-2.207,0.625,623.0,1,1279.1,"rated"]],"s":[]};

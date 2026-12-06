@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1571]={"b":{"first":1975,"i":-1571,"last":1975,"n":"Don Smith","s":"Don Smith"},"r":[[1975,1447.2,-2.112,-1.318,-0.794,538.0,1,1104.5,"rated"]],"s":[]};

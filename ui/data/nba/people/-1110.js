@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1110]={"b":{"first":1974,"i":-1110,"last":1975,"n":"Greg Smith","s":"Greg Smith"},"r":[[1974,1453.7,-1.854,-1.592,-0.262,878.0,1,1802.6,"rated"],[1975,1450.6,-1.977,-1.86,-0.117,519.0,1,1065.5,"rated"]],"s":[]};

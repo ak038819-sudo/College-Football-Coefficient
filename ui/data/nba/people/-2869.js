@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2869]={"b":{"first":1995,"i":-2869,"last":1995,"n":"Jamie Watson","s":"Jamie Watson"},"r":[[1995,1471.0,-1.159,-2.139,0.979,673.0,1,1381.7,"rated"]],"s":[]};

@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3086]={"b":{"first":1998,"i":-3086,"last":1998,"n":"Rodrick Rhodes","s":"Rodrick Rhodes"},"r":[[1998,1407.3,-3.709,-3.507,-0.203,1070.0,1,2196.8,"rated"]],"s":[]};

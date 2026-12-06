@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1908]={"b":{"first":1981,"i":-1908,"last":1982,"n":"Carl Nicks","s":"Carl Nicks"},"r":[[1981,1432.1,-2.715,-2.275,-0.439,1109.0,1,2276.8,"rated"],[1982,1421.6,-3.137,-2.478,-0.658,1322.0,1,2714.2,"rated"]],"s":[]};

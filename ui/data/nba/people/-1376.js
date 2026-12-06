@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1376]={"b":{"first":1978,"i":-1376,"last":1978,"n":"Jim McDaniels","s":"Jim McDaniels"},"r":[[1978,1445.9,-2.164,-2.139,-0.026,694.0,1,1424.8,"rated"]],"s":[]};
