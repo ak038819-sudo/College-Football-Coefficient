@@ -588,7 +588,9 @@ def sizer():
     return module
 
 
-REPORT = {'games_stored': 10, 'counts': {'plays': 5150},
+REPORT = {'games_stored': 10, 'keep': 'measured',
+          'counts': {'plays': 5150, 'plays_in_feed': 15450,
+                     'plays_dropped': 10300},
           'files': [{'month': '2025-11', 'games': 10, 'bytes': 53_240}]}
 
 
@@ -642,3 +644,148 @@ class TestTheSizing:
                                              in range(2006, 2028)})
         assert measured['everything_fits'] is True
         assert 'The whole archive fits.' in module.render(measured)
+
+
+def other_play(sequence, kind_id='155', kind='Defensive Rebound'):
+    """A play that neither scored nor shot: what the narrowing drops."""
+    body = play(sequence, scoring=False, shooting=False, coordinate=False)
+    body['type'] = {'id': kind_id, 'text': kind}
+    body.pop('scoreValue', None)
+    body.pop('pointsAttempted', None)
+    return body
+
+
+class TestOnlyWhatAMeasureReads:
+    """Austin's call, 2026-12-07: store shots, scores and the players
+    involved, and drop the rest, because the whole archive does not fit."""
+
+    def test_a_rebound_is_not_stored_and_is_tallied_by_name(self):
+        payload = summary(plays=1)
+        payload['plays'].append(other_play(2))
+        reduced = espn_source.reduce_summary(payload)
+        assert reduced['counts']['plays'] == 1, 'only the shot is stored'
+        assert reduced['counts']['plays_in_feed'] == 2
+        assert reduced['counts']['plays_dropped'] == 1
+        assert reduced['counts']['dropped_by_type'] == {
+            'Defensive Rebound': 1}, (
+            'a saving reported only as a percentage does not say what the '
+            'archive can no longer answer')
+
+    def test_a_missed_shot_is_kept_even_though_it_scored_nothing(self):
+        payload = summary(plays=1, scoring=False)
+        reduced = espn_source.reduce_summary(payload)
+        assert reduced['counts']['plays'] == 1
+        assert reduced['counts']['plays_dropped'] == 0
+        assert reduced['counts']['shooting'] == 1
+        assert reduced['counts']['scoring'] == 0, (
+            'a miss is the half of a shot chart that shows what was tried')
+
+    def test_a_score_that_is_not_a_shot_is_kept(self):
+        payload = summary(plays=1, shooting=False, scoring=True)
+        reduced = espn_source.reduce_summary(payload)
+        assert reduced['counts']['plays'] == 1, (
+            'every change to the score has to survive or the score cannot '
+            'be rebuilt from the rows'
+        )
+
+    def test_keeping_everything_is_still_possible(self):
+        payload = summary(plays=1)
+        payload['plays'].append(other_play(2))
+        reduced = espn_source.reduce_summary(
+            payload, keep=espn_source.KEEP_EVERYTHING)
+        assert reduced['counts']['plays'] == 2
+        assert reduced['counts']['plays_dropped'] == 0
+        assert reduced['counts']['dropped_by_type'] == {}
+        assert reduced['keep'] == 'everything'
+
+    def test_a_keep_this_module_does_not_know_is_refused(self):
+        with pytest.raises(ValueError):
+            espn_source.reduce_summary(summary(plays=1), keep='some')
+
+    def test_the_contract_still_runs_on_a_play_that_is_dropped(self):
+        """The filter is applied AFTER the contract, never instead of it: a
+        feed that changes the shape of its rebounds has still changed."""
+        payload = summary(plays=1)
+        broken = other_play(2)
+        broken.pop('clock')
+        payload['plays'].append(broken)
+        with pytest.raises(espn_source.PlayShapeError):
+            espn_source.reduce_summary(payload)
+
+    def test_the_legend_names_only_the_kinds_that_are_stored(self):
+        payload = summary(plays=1)
+        payload['plays'].append(other_play(2))
+        reduced = espn_source.reduce_summary(payload)
+        assert reduced['type_names'] == {92: 'JumpShot'}, (
+            'a reader of the file should not be given a legend for rows '
+            'that are not in it')
+
+    def test_the_placeholder_count_is_about_the_stored_plays(self):
+        payload = summary(plays=1)
+        dropped = other_play(2)
+        dropped['coordinate'] = {'x': -214748365, 'y': -214748365}
+        payload['plays'].append(dropped)
+        counts = espn_source.reduce_summary(payload)['counts']
+        assert counts['placeholder_coordinate'] == 0, (
+            'a count beside with_coordinate has to be measured over the '
+            'same rows')
+
+    def test_the_file_says_it_holds_a_narrowed_archive(self, database,
+                                                       tmp_path):
+        def fetcher(event_id):
+            payload = summary(plays=2)
+            payload['plays'].append(other_play(3))
+            return payload, 240_000
+
+        report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                                    root=tmp_path / 'plays')
+        assert report['keep'] == 'measured'
+        assert report['counts']['plays'] == 2
+        assert report['dropped_by_type'] == {'Defensive Rebound': 1}
+        written = tmp_path / 'plays' / '2027' / '2025-11.json.gz'
+        payload = json.loads(gzip.open(written, 'rb').read())
+        assert payload['keep'] == 'measured', (
+            'a narrowed archive that does not say so reads, years later, as '
+            'a season where nobody fouled')
+        stored = payload['games']['ncaambb:cbbd:game:209753']['plays']
+        assert len(stored) == 2
+
+    def test_the_report_says_what_was_dropped_and_what_it_costs(self,
+                                                               database,
+                                                               tmp_path):
+        def fetcher(event_id):
+            payload = summary(plays=1)
+            payload['plays'] += [other_play(2),
+                                 other_play(3, '598', 'Turnover')]
+            return payload, 240_000
+
+        report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                                    root=tmp_path / 'plays')
+        text = espn_plays.render(report)
+        assert '1 plays stored' in text
+        assert 'The feed carried 3 plays and 2 were dropped (66.7%)' in text
+        assert 'only a play that scored or was a shot is stored' in text, (
+            'the report has to say what the rule is, not only how much it '
+            'saved')
+        assert '| Defensive Rebound | 1 |' in text
+        assert '| Turnover | 1 |' in text
+        assert 'box scores' in text, (
+            'what the drop does not cost belongs beside what it does')
+
+    def test_keeping_everything_says_nothing_about_dropping(self, database,
+                                                            tmp_path):
+        def fetcher(event_id):
+            return summary(plays=2), 240_000
+
+        report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
+                                    root=tmp_path / 'plays',
+                                    keep=espn_source.KEEP_EVERYTHING)
+        assert 'were dropped' not in espn_plays.render(report)
+
+    def test_the_projection_says_which_rule_it_measured(self):
+        module = sizer()
+        text = module.render(module.summarize(REPORT, {2027: (6000, 6000)}))
+        assert 'only the plays a measure reads' in text
+        assert '67% of what the feed carried' in text, (
+            'a cost a game means nothing without the rule it was measured '
+            'under')

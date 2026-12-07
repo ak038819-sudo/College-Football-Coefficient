@@ -26,6 +26,17 @@
 name: College basketball plays (ESPN)
 
 on:
+  # TEMPORARY, and removed again once this has run: `workflow_dispatch`
+  # answers 404 for a workflow that has never been on the default branch, so
+  # a measurement from a feature branch has to be triggered by a push.
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'src/ncaambb/espn_source.py'
+      - 'src/ncaambb/espn_plays.py'
+      - 'scripts/size_cbb_play_archive.py'
+      - '.github/workflows/cbb-plays.yml'
   workflow_dispatch:
     inputs:
       season:

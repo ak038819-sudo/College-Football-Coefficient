@@ -68,6 +68,9 @@ def summarize(report, counts):
     per_game, measured_games, on_disk = bytes_a_game(report)
     if per_game is None:
         return None
+    # A cost a game is only comparable to another one under the same rule
+    # about which plays are stored, so the projection carries it.
+    keep = report.get('keep', 'measured')
     seasons = {}
     for season, (scheduled, final) in sorted(counts.items()):
         games = scheduled if final < scheduled * 0.9 else final
@@ -79,6 +82,10 @@ def summarize(report, counts):
     older = max(0, earliest - FIRST_SEASON_WITH_PLAYS)
     headroom = PAGES_CAP_BYTES - PAYLOAD_BYTES
     return {
+        'keep': keep,
+        'plays_dropped_share': (
+            report['counts'].get('plays_dropped', 0)
+            / max(report['counts'].get('plays_in_feed', 0), 1)),
         'bytes_a_game': per_game,
         'measured_over_games': measured_games,
         'measured_bytes': on_disk,
@@ -108,6 +115,11 @@ def render(sizing):
         f"{sizing['bytes_a_game'] / 1024:.1f} KB a game gzipped"
         + (f", {sizing['plays_a_game']:.0f} plays a game."
            if sizing['plays_a_game'] else '.'),
+        '',
+        ('Storing only the plays a measure reads, which dropped '
+         f"{100 * sizing['plays_dropped_share']:.0f}% of what the feed "
+         'carried.' if sizing['keep'] != 'everything'
+         else 'Storing every play the feed carried.'),
         '',
         '| season | games | stored |',
         '| --- | --- | --- |',
@@ -146,10 +158,14 @@ def render(sizing):
                        'NOT**.')
     else:
         verdict.append('The whole archive fits.')
-    verdict.append(
-        'Carrying this in git is not the only option, and at this size it is '
-        'worth a decision: fewer seasons, only the play kinds a measure '
-        'reads, or an archive that lives outside the published repository.')
+    if not sizing['everything_fits']:
+        verdict.append(
+            'Narrowing to the plays a measure reads is already applied, so '
+            'what is left to give is seasons, or an archive outside the '
+            'published repository.'
+            if sizing['keep'] != 'everything' else
+            'Storing only the plays a measure reads is the first thing to '
+            'try: measure it with `--keep measured`.')
     lines += [' '.join(verdict), '']
     return '\n'.join(lines)
 

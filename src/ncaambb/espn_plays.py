@@ -12,6 +12,13 @@ without asking ESPN anything again. The raw summary is never stored: 25 GB of
 it across four leagues is what the probe measured, against a repository whose
 published payload is already 461 MB of a 1 GB ceiling.
 
+AND ONLY THE PLAYS A MEASURE READS -- shots and scores, with the players
+involved -- because the whole feed does not fit (`espn_source.KEEP_RULE` has
+the rule and what it costs). The report says how many plays the feed carried,
+how many were stored, and WHICH KINDS were dropped, so the saving is never a
+percentage with nothing behind it. `--keep everything` stores the lot, for
+measuring that choice again.
+
 RESUMABLE, AND IDEMPOTENT. A game that already holds plays is skipped unless
 asked for again, and re-collecting a game overwrites its own rows rather than
 adding a second copy. So a run that dies halfway is continued by running it
@@ -77,8 +84,13 @@ def store_path(season, month, root=None):
     return base / str(season) / f'{month}.json.gz'
 
 
-def write_month(season, month, games, root=None, *, label=None):
-    """One month's reduced plays, gzipped. Returns the path and its size."""
+def write_month(season, month, games, root=None, *, label=None,
+                keep=espn_source.KEEP_RULE):
+    """One month's reduced plays, gzipped. Returns the path and its size.
+
+    `keep` is recorded IN the file: a narrowed archive that does not say it
+    is narrowed reads, years later, as a season where nobody fouled.
+    """
     path = store_path(season, month, root)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -87,6 +99,7 @@ def write_month(season, month, games, root=None, *, label=None):
         'month': month,
         'source': 'espn',
         'fields': list(espn_source.PLAY_FIELDS),
+        'keep': keep,
         'games': games,
     }
     raw = json.dumps(payload, sort_keys=True, separators=(',', ':')).encode()
@@ -118,7 +131,8 @@ def games_in_files(season, root=None):
 
 def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
             root=None, fetcher=None, sleeper=None, refetch=False,
-            snapshot_id=None, log=print, flush_every=FLUSH_EVERY):
+            snapshot_id=None, log=print, flush_every=FLUSH_EVERY,
+            keep=espn_source.KEEP_RULE):
     """Fetch, reduce and store the plays of a season's finished games.
 
     Returns a report. Every number in it is counted, including the bytes, so
@@ -137,9 +151,11 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
 
     months, faults, touched = {}, [], set()
     raw_bytes = stored_rows = 0
-    counts = {'plays': 0, 'with_athlete': 0, 'with_coordinate': 0,
+    counts = {'plays': 0, 'plays_in_feed': 0, 'plays_dropped': 0,
+              'with_athlete': 0, 'with_coordinate': 0,
               'placeholder_coordinate': 0, 'scoring': 0, 'shooting': 0,
               'shots_with_coordinate': 0}
+    dropped_by_type = {}
     unknown_keys = set()
     for index, game in enumerate(games_in(pending), start=1):
         key, event = game['game_key'], game['espn_event_id']
@@ -149,7 +165,8 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
             # summary has to be a finished one. Trusting the feed's own flag
             # alone let an empty response pass as a game still in progress.
             reduced = espn_source.reduce_summary(payload, event_id=event,
-                                                 expect_complete=True)
+                                                 expect_complete=True,
+                                                 keep=keep)
         except (espn_source.EspnError, espn_source.PlayShapeError) as exc:
             faults.append({'game_key': key, 'event_id': event,
                            'reason': str(exc)})
@@ -161,6 +178,8 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         unknown_keys.update(reduced['unknown_play_keys'])
         for name in counts:
             counts[name] += reduced['counts'][name]
+        for label, number in reduced['counts']['dropped_by_type'].items():
+            dropped_by_type[label] = dropped_by_type.get(label, 0) + number
         stored_rows += upsert_plays(connection, key, reduced,
                                     snapshot_id=snapshot_id,
                                     team_keys=team_keys)
@@ -172,16 +191,17 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         }
         touched.add(month)
         if flush_every and index % flush_every == 0:
-            written = flush(season, months, touched, root)
+            written = flush(season, months, touched, root, keep=keep)
             log(f'  {index}/{len(pending)} games, {counts["plays"]} plays, '
                 f'{sum(file["bytes"] for file in written) / 1e6:.2f} MB kept')
         if pause:
             sleep(pause)
 
-    written = flush(season, months, touched, root)
+    written = flush(season, months, touched, root, keep=keep)
 
     return {
         'season': season,
+        'keep': keep,
         'games_in_archive': len(games),
         'games_already_held': len(done),
         'games_attempted': len(pending),
@@ -189,13 +209,15 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         'faults': faults,
         'rows_stored': stored_rows,
         'counts': counts,
+        'dropped_by_type': dropped_by_type,
         'raw_bytes_fetched': raw_bytes,
         'files': written,
         'unknown_play_keys': sorted(unknown_keys),
     }
 
 
-def flush(season, months, touched, root=None):
+def flush(season, months, touched, root=None, *,
+          keep=espn_source.KEEP_RULE):
     """Write the months this run has added to, merging with what is on disk.
 
     A month already on disk is EXTENDED, never replaced: a second run over a
@@ -213,7 +235,8 @@ def flush(season, months, touched, root=None):
             kept = read_month(existing).get('games') or {}
             kept.update(merged)
             merged = kept
-        path, on_disk, uncompressed = write_month(season, month, merged, root)
+        path, on_disk, uncompressed = write_month(season, month, merged,
+                                                  root, keep=keep)
         written.append({'month': month, 'path': str(path),
                         'games': len(merged), 'bytes': on_disk,
                         'uncompressed_bytes': uncompressed})
@@ -262,7 +285,8 @@ def render(report):
         f"collected ({report['games_already_held']} were already held, "
         f"{report['games_in_archive']} finished games in the archive).",
         '',
-        f"**{counts['plays']} plays**, {counts['with_athlete']} naming a "
+        f"**{counts['plays']} plays stored**, {counts['with_athlete']} "
+        f"naming a "
         f"player ({100 * counts['with_athlete'] / plays:.1f}%), "
         f"{counts['scoring']} scoring, {counts['shooting']} shots.",
         '',
@@ -275,6 +299,23 @@ def render(report):
         'off the court.',
         '',
     ]
+    if report.get('keep') != espn_source.KEEP_EVERYTHING:
+        seen = counts.get('plays_in_feed') or 0
+        gone = counts.get('plays_dropped') or 0
+        lines += [
+            f'The feed carried {seen} plays and {gone} were dropped '
+            f'({100 * gone / max(seen, 1):.1f}%): only a play that scored or '
+            'was a shot is stored. The box scores this archive already holds '
+            'still count the rest, so what is lost is when in the game they '
+            'happened, not that they did.',
+            '',
+        ]
+        if report.get('dropped_by_type'):
+            lines += ['| dropped kind | plays |', '| --- | --- |']
+            lines += [f'| {label} | {number} |' for label, number
+                      in sorted(report['dropped_by_type'].items(),
+                                key=lambda pair: (-pair[1], pair[0]))]
+            lines.append('')
     if report['games_stored']:
         stored = sum(file['bytes'] for file in report['files'])
         lines += [
@@ -317,6 +358,10 @@ def main(argv=None):
                         help='Where the reduced files go. Default '
                              'data/ncaambb/plays.')
     parser.add_argument('--db', default=None)
+    parser.add_argument('--keep', choices=espn_source.KEEP_CHOICES,
+                        default=espn_source.KEEP_RULE,
+                        help='"measured" (default) stores only plays that '
+                             'scored or shot; "everything" stores the lot.')
     parser.add_argument('--refetch', action='store_true',
                         help='Collect games that already hold plays.')
     parser.add_argument('--load-only', action='store_true',
@@ -341,7 +386,7 @@ def main(argv=None):
         season=args.season, notes='ESPN play-by-play collection')
     report = collect(connection, args.season, limit=args.limit,
                      pause=args.pause, root=args.root, refetch=args.refetch,
-                     snapshot_id=snapshot_id)
+                     snapshot_id=snapshot_id, keep=args.keep)
     text = render(report)
     print(text)
     if args.report:

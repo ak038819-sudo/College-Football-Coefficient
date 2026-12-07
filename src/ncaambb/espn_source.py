@@ -21,6 +21,12 @@ scored and for how much, the score after it, and the shot coordinate. ESPN's
 prose description is NOT kept: it is their editorial copy, it is the bulkiest
 field by far, and nothing we would compute reads it.
 
+AND ONLY THE PLAYS A MEASURE READS, which is Austin's call of 2026-12-07. The
+whole archive does not fit: 415 MB for the thirteen seasons we hold and about
+703 MB to reach 2006, against roughly 539 MB of headroom under the Pages
+ceiling. So a play is stored when it SCORED or was a SHOT -- see `KEEP_RULE`
+below for what that costs and what it does not.
+
 THE CONTRACT FAILS LOUDLY. These endpoints are undocumented and unversioned,
 so a reduction that quietly tolerates a missing field writes a column of
 nulls and calls it data. Every play must carry the fields in `REQUIRED`, and a
@@ -193,6 +199,35 @@ PLAY_FIELDS = ('sequence', 'period', 'clock_seconds', 'team_id', 'athlete_ids',
                'points_attempted', 'home_score', 'away_score', 'x', 'y')
 
 
+# WHAT A MEASURE READS. Austin chose this on 2026-12-07, over keeping fewer
+# seasons and over an archive outside the published repository: store shots,
+# scores and the players involved, and drop the rest.
+#
+# THE RULE: a play is kept when it SCORED or was a SHOT. That keeps every
+# field-goal attempt and every free throw, with the shooter and the location
+# it was taken from, and every change to the score with the clock it happened
+# on -- which is what a rating, a shot chart and a win-probability curve
+# read. It drops rebounds, turnovers, fouls, steals as their own rows,
+# substitutions, timeouts, jump balls and period boundaries.
+#
+# WHAT THE DROP DOES NOT COST: the possession estimate. It is built from
+# field-goal attempts, free-throw attempts, turnovers and offensive rebounds,
+# and this archive ALREADY holds team and player box scores for every one of
+# these games -- so the two inputs this rule drops are still counted there.
+# What is lost is WHEN in the game a rebound or a turnover happened, not that
+# it happened. Anything that needs that has to refetch, which is the cost
+# Austin accepted.
+KEEP_RULE = 'measured'
+KEEP_EVERYTHING = 'everything'
+KEEP_CHOICES = (KEEP_RULE, KEEP_EVERYTHING)
+
+
+def is_measured(row):
+    """Whether a reduced row is one a measure reads: it scored, or it shot."""
+    return bool(row[PLAY_FIELDS.index('scoring')]
+                or row[PLAY_FIELDS.index('shooting')])
+
+
 def reduce_play(play):
     """One play as a positional row. Raises PlayShapeError on a missing field."""
     missing = [name for name in REQUIRED if play.get(name) in (None, '')]
@@ -235,7 +270,8 @@ def play_type_names(plays):
     return names
 
 
-def reduce_summary(payload, *, event_id=None, expect_complete=False):
+def reduce_summary(payload, *, event_id=None, expect_complete=False,
+                   keep=KEEP_RULE):
     """A game summary reduced to what we would compute from.
 
     Returns a dict with the rows, the play-kind names, the unknown keys the
@@ -243,7 +279,15 @@ def reduce_summary(payload, *, event_id=None, expect_complete=False):
     PlayShapeError when a play does not match the contract, and when a
     FINISHED game carries no plays at all -- a final with an empty
     play-by-play is a feed problem, not a game nobody played.
+
+    `keep` is `KEEP_RULE` ('measured', the default: shots and scores only) or
+    `KEEP_EVERYTHING`. EVERY play is reduced either way, so a change in the
+    feed's shape still stops the run even where the changed play would not
+    have been stored -- the filter is applied after the contract, never
+    instead of it.
     """
+    if keep not in KEEP_CHOICES:
+        raise ValueError(f'keep must be one of {KEEP_CHOICES}, not {keep!r}')
     if not isinstance(payload, dict):
         raise PlayShapeError('A summary must be an object')
     plays = [play for play in _rows(payload.get('plays'))
@@ -277,10 +321,30 @@ def reduce_summary(payload, *, event_id=None, expect_complete=False):
 
     unknown = sorted({key for play in plays for key in play}
                      - KNOWN_PLAY_KEYS)
-    rows = [reduce_play(play) for play in plays]
+    # Each reduced row stays paired with the play it came from, so a count
+    # about the feed and a count about the archive are never mixed up once
+    # the filter has removed rows.
+    pairs = [(reduce_play(play), play) for play in plays]
     # Out of order is not a fault -- the feed is ordered already -- but it is
     # worth storing sorted, so a reader never has to trust that.
-    rows.sort(key=lambda row: (row[0] if row[0] is not None else 0))
+    pairs.sort(key=lambda pair: (pair[0][0] if pair[0][0] is not None else 0))
+    every = [row for row, _ in pairs]
+    names = play_type_names(plays)
+    if keep == KEEP_EVERYTHING:
+        held, dropped = pairs, []
+    else:
+        held = [pair for pair in pairs if is_measured(pair[0])]
+        dropped = [row for row, _ in pairs if not is_measured(row)]
+    rows = [row for row, _ in held]
+    # WHAT WENT, BY NAME. A size saving reported as a percentage says nothing
+    # about what the archive can no longer answer; a tally by play kind says
+    # exactly what was given up, so the next idea can be checked against it
+    # before anyone refetches a season.
+    dropped_by_type = {}
+    kind_of = PLAY_FIELDS.index('type_id')
+    for row in dropped:
+        label = names.get(row[kind_of]) or f'type {row[kind_of]}'
+        dropped_by_type[label] = dropped_by_type.get(label, 0) + 1
     with_athlete = sum(1 for row in rows if row[4])
     located = [row for row in rows
                if row[12] is not None and row[13] is not None]
@@ -289,8 +353,10 @@ def reduce_summary(payload, *, event_id=None, expect_complete=False):
     # share is reported against the SHOTS, not against every play.
     shots_located = sum(1 for row in shots
                         if row[12] is not None and row[13] is not None)
+    # Counted over the plays that are STORED, so it sits beside
+    # `with_coordinate` and not beside a number about the whole feed.
     placeholder = sum(
-        1 for play in plays
+        1 for _, play in held
         if isinstance(play.get('coordinate'), dict)
         and plausible_coordinate(_int(play['coordinate'].get('x')),
                                  _int(play['coordinate'].get('y')))
@@ -300,11 +366,18 @@ def reduce_summary(payload, *, event_id=None, expect_complete=False):
         'state': state,
         'completed': completed,
         'fields': list(PLAY_FIELDS),
+        'keep': keep,
         'plays': rows,
-        'type_names': play_type_names(plays),
+        # Only the kinds actually stored, so a reader of the file is never
+        # given a legend for rows that are not in it.
+        'type_names': {identifier: text for identifier, text in names.items()
+                       if identifier in {row[kind_of] for row in rows}},
         'unknown_play_keys': unknown,
         'counts': {
             'plays': len(rows),
+            'plays_in_feed': len(every),
+            'plays_dropped': len(dropped),
+            'dropped_by_type': dropped_by_type,
             'with_athlete': with_athlete,
             'with_coordinate': len(located),
             'placeholder_coordinate': placeholder,
