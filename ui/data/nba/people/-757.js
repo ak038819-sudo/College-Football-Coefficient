@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-757]={"b":{"first":1974,"i":-757,"last":1974,"n":"Bill Bridges","s":"Bill Bridges"},"r":[[1974,1471.8,-1.129,-1.044,-0.085,1812.0,1,3720.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-757]={"b":{"first":1974,"i":-757,"last":1974,"n":"Bill Bridges","s":"Bill Bridges"},"r":[[1974,1471.8,-1.129,-1.044,-0.085,1812.0,1,3720.1,"rated"]],"s":[]};

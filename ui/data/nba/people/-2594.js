@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2594]={"b":{"first":1991,"i":-2594,"last":1992,"n":"Jerrod Mustaf","s":"Jerrod Mustaf"},"r":[[1991,1416.3,-3.349,-3.028,-0.321,825.0,1,1693.8,"rated"],[1992,1448.5,-2.06,-2.075,0.015,545.0,1,1118.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2594]={"b":{"first":1991,"i":-2594,"last":1992,"n":"Jerrod Mustaf","s":"Jerrod Mustaf"},"r":[[1991,1416.3,-3.349,-3.028,-0.321,825.0,1,1693.8,"rated"],[1992,1448.5,-2.06,-2.075,0.014,545.0,1,1118.9,"rated"]],"s":[]};

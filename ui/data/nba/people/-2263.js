@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2263]={"b":{"first":1987,"i":-2263,"last":1987,"n":"Nick Vanos","s":"Nick Vanos"},"r":[[1987,1432.2,-2.711,-2.686,-0.026,640.0,1,1314.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2263]={"b":{"first":1987,"i":-2263,"last":1987,"n":"Nick Vanos","s":"Nick Vanos"},"r":[[1987,1432.2,-2.711,-2.686,-0.026,640.0,1,1313.9,"rated"]],"s":[]};

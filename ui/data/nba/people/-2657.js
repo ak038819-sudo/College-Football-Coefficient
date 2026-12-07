@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2657]={"b":{"first":1994,"i":-2657,"last":1994,"n":"Jimmy Oliver","s":"Jimmy Oliver"},"r":[[1994,1430.1,-2.796,-2.002,-0.794,540.0,1,1108.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2657]={"b":{"first":1994,"i":-2657,"last":1994,"n":"Jimmy Oliver","s":"Jimmy Oliver"},"r":[[1994,1430.1,-2.796,-2.002,-0.794,540.0,1,1108.6,"rated"]],"s":[]};

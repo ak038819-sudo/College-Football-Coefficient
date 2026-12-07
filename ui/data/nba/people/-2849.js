@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2849]={"b":{"first":1995,"i":-2849,"last":1996,"n":"Derrick Alston","s":"Derrick Alston"},"r":[[1995,1456.2,-1.754,-1.728,-0.026,1032.0,1,2118.8,"rated"],[1996,1455.0,-1.802,-1.728,-0.073,1614.0,1,3313.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2849]={"b":{"first":1995,"i":-2849,"last":1996,"n":"Derrick Alston","s":"Derrick Alston"},"r":[[1995,1456.2,-1.754,-1.728,-0.026,1032.0,1,2118.7,"rated"],[1996,1455.0,-1.802,-1.728,-0.073,1614.0,1,3313.6,"rated"]],"s":[]};

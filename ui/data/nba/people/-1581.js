@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1581]={"b":{"first":1975,"i":-1581,"last":1975,"n":"Greg Jackson","s":"Greg Jackson"},"r":[[1975,1421.7,-3.131,-3.165,0.034,802.0,1,1646.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1581]={"b":{"first":1975,"i":-1581,"last":1975,"n":"Greg Jackson","s":"Greg Jackson"},"r":[[1975,1421.7,-3.131,-3.165,0.034,802.0,1,1646.5,"rated"]],"s":[]};

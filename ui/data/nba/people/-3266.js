@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3266]={"b":{"first":2001,"i":-3266,"last":2001,"n":"Khalid El-Amin","s":"Khalid El-Amin"},"r":[[2001,1461.0,-1.561,-1.181,-0.38,936.0,1,1921.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3266]={"b":{"first":2001,"i":-3266,"last":2001,"n":"Khalid El-Amin","s":"Khalid El-Amin"},"r":[[2001,1461.0,-1.561,-1.181,-0.38,936.0,1,1921.6,"rated"]],"s":[]};

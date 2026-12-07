@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1927]={"b":{"first":1981,"i":-1927,"last":1982,"n":"James Wilkes","s":"James Wilkes"},"r":[[1981,1465.5,-1.381,-1.592,0.211,540.0,1,1108.7,"rated"],[1982,1471.0,-1.162,-1.244,0.082,862.0,1,1769.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1927]={"b":{"first":1981,"i":-1927,"last":1982,"n":"James Wilkes","s":"James Wilkes"},"r":[[1981,1465.5,-1.381,-1.592,0.211,540.0,1,1108.6,"rated"],[1982,1471.0,-1.162,-1.244,0.082,862.0,1,1769.7,"rated"]],"s":[]};

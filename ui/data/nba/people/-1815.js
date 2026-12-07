@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1815]={"b":{"first":1979,"i":-1815,"last":1979,"n":"John Rudd","s":"John Rudd"},"r":[[1979,1437.3,-2.51,-2.07,-0.439,723.0,1,1484.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1815]={"b":{"first":1979,"i":-1815,"last":1979,"n":"John Rudd","s":"John Rudd"},"r":[[1979,1437.3,-2.51,-2.07,-0.439,723.0,1,1484.3,"rated"]],"s":[]};

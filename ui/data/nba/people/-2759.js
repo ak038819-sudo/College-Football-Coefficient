@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2759]={"b":{"first":1993,"i":-2759,"last":1994,"n":"Walter Bond","s":"Walter Bond"},"r":[[1993,1416.3,-3.349,-3.028,-0.321,1578.0,1,3239.7,"rated"],[1994,1434.1,-2.637,-2.539,-0.098,559.0,1,1147.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2759]={"b":{"first":1993,"i":-2759,"last":1994,"n":"Walter Bond","s":"Walter Bond"},"r":[[1993,1416.3,-3.349,-3.028,-0.321,1578.0,1,3239.7,"rated"],[1994,1434.1,-2.637,-2.539,-0.098,559.0,1,1147.6,"rated"]],"s":[]};

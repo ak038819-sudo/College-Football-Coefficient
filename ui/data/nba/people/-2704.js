@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2704]={"b":{"first":1993,"i":-2704,"last":1994,"n":"Byron Houston","s":"Byron Houston"},"r":[[1993,1439.8,-2.407,-2.617,0.211,1274.0,1,2615.6,"rated"],[1994,1431.1,-2.756,-3.141,0.385,866.0,1,1778.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2704]={"b":{"first":1993,"i":-2704,"last":1994,"n":"Byron Houston","s":"Byron Houston"},"r":[[1993,1439.8,-2.407,-2.617,0.211,1274.0,1,2615.6,"rated"],[1994,1431.1,-2.756,-3.141,0.385,866.0,1,1777.9,"rated"]],"s":[]};

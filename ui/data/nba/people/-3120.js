@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3120]={"b":{"first":2000,"i":-3120,"last":2001,"n":"Gerard King","s":"Gerard King"},"r":[[2000,1485.2,-0.591,-0.566,-0.026,1060.0,1,2176.2,"rated"],[2001,1463.2,-1.472,-1.283,-0.189,706.0,1,1449.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3120]={"b":{"first":2000,"i":-3120,"last":2001,"n":"Gerard King","s":"Gerard King"},"r":[[2000,1485.2,-0.591,-0.566,-0.026,1060.0,1,2176.2,"rated"],[2001,1463.2,-1.472,-1.283,-0.189,706.0,1,1449.4,"rated"]],"s":[]};

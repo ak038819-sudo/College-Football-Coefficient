@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1492]={"b":{"first":1977,"i":-1492,"last":1978,"n":"Bird Averitt","s":"Bird Averitt"},"r":[[1977,1398.9,-4.043,-2.481,-1.562,1136.0,1,2332.3,"rated"],[1978,1416.4,-3.346,-2.064,-1.282,1085.0,1,2227.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1492]={"b":{"first":1977,"i":-1492,"last":1978,"n":"Bird Averitt","s":"Bird Averitt"},"r":[[1977,1398.9,-4.043,-2.481,-1.562,1136.0,1,2332.3,"rated"],[1978,1416.4,-3.346,-2.064,-1.282,1085.0,1,2227.5,"rated"]],"s":[]};

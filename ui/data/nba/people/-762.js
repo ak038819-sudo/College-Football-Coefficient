@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-762]={"b":{"first":1974,"i":-762,"last":1975,"n":"Chet Walker","s":"Chet Walker"},"r":[[1974,1543.6,1.743,1.828,-0.085,2661.0,1,5463.2,"rated"],[1975,1544.6,1.783,2.118,-0.335,2452.0,1,5034.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-762]={"b":{"first":1974,"i":-762,"last":1975,"n":"Chet Walker","s":"Chet Walker"},"r":[[1974,1543.6,1.743,1.828,-0.085,2661.0,1,5463.1,"rated"],[1975,1544.6,1.783,2.118,-0.335,2452.0,1,5034.1,"rated"]],"s":[]};

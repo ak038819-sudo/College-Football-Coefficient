@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1807]={"b":{"first":1979,"i":-1807,"last":1980,"n":"Jack Givens","s":"Jack Givens"},"r":[[1979,1490.6,-0.377,-0.292,-0.085,1347.0,1,2765.5,"rated"],[1980,1478.6,-0.856,-0.771,-0.085,1254.0,1,2574.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1807]={"b":{"first":1979,"i":-1807,"last":1980,"n":"Jack Givens","s":"Jack Givens"},"r":[[1979,1490.6,-0.377,-0.292,-0.085,1347.0,1,2765.4,"rated"],[1980,1478.6,-0.856,-0.771,-0.085,1254.0,1,2574.5,"rated"]],"s":[]};

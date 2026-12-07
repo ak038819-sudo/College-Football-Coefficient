@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1646]={"b":{"first":1976,"i":-1646,"last":1976,"n":"Glenn Hansen","s":"Glenn Hansen"},"r":[[1976,1449.2,-2.031,-1.592,-0.439,1145.0,1,2350.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1646]={"b":{"first":1976,"i":-1646,"last":1976,"n":"Glenn Hansen","s":"Glenn Hansen"},"r":[[1976,1449.2,-2.031,-1.592,-0.439,1145.0,1,2350.7,"rated"]],"s":[]};

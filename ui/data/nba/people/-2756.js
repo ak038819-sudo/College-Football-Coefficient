@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2756]={"b":{"first":1993,"i":-2756,"last":1994,"n":"Tony Bennett","s":"Tony Bennett"},"r":[[1993,1449.0,-2.04,-1.66,-0.38,857.0,1,1759.5,"rated"],[1994,1460.0,-1.601,-1.424,-0.177,983.0,1,2018.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2756]={"b":{"first":1993,"i":-2756,"last":1994,"n":"Tony Bennett","s":"Tony Bennett"},"r":[[1993,1449.0,-2.04,-1.66,-0.38,857.0,1,1759.5,"rated"],[1994,1460.0,-1.601,-1.424,-0.177,983.0,1,2018.1,"rated"]],"s":[]};

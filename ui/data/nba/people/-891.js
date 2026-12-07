@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-891]={"b":{"first":1974,"i":-891,"last":1974,"n":"Toby Kimball","s":"Toby Kimball"},"r":[[1974,1479.1,-0.837,-0.634,-0.203,1592.0,1,3268.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-891]={"b":{"first":1974,"i":-891,"last":1974,"n":"Toby Kimball","s":"Toby Kimball"},"r":[[1974,1479.1,-0.837,-0.634,-0.203,1592.0,1,3268.4,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-793]={"b":{"first":1974,"i":-793,"last":1974,"n":"Don Kojis","s":"Don Kojis"},"r":[[1974,1502.5,0.099,0.597,-0.498,2091.0,1,4293.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-793]={"b":{"first":1974,"i":-793,"last":1974,"n":"Don Kojis","s":"Don Kojis"},"r":[[1974,1502.5,0.099,0.597,-0.498,2091.0,1,4292.9,"rated"]],"s":[]};

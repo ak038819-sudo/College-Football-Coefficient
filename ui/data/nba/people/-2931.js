@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2931]={"b":{"first":1996,"i":-2931,"last":1996,"n":"Jimmy King","s":"Jimmy King"},"r":[[1996,1423.2,-3.073,-1.865,-1.208,868.0,1,1782.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2931]={"b":{"first":1996,"i":-2931,"last":1996,"n":"Jimmy King","s":"Jimmy King"},"r":[[1996,1423.2,-3.073,-1.865,-1.208,868.0,1,1782.0,"rated"]],"s":[]};

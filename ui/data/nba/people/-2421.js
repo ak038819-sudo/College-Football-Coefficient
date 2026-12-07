@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2421]={"b":{"first":1989,"i":-2421,"last":1990,"n":"Derrick Chievous","s":"Derrick Chievous"},"r":[[1989,1448.2,-2.071,-1.455,-0.617,1539.0,1,3159.7,"rated"],[1990,1458.3,-1.669,-1.365,-0.305,591.0,1,1213.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2421]={"b":{"first":1989,"i":-2421,"last":1990,"n":"Derrick Chievous","s":"Derrick Chievous"},"r":[[1989,1448.2,-2.071,-1.455,-0.617,1539.0,1,3159.6,"rated"],[1990,1458.3,-1.669,-1.365,-0.305,591.0,1,1213.3,"rated"]],"s":[]};

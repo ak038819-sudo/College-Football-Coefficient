@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1973]={"b":{"first":1981,"i":-1973,"last":1981,"n":"Wayne Robinson","s":"Wayne Robinson"},"r":[[1981,1455.8,-1.767,-1.386,-0.38,1592.0,1,3268.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1973]={"b":{"first":1981,"i":-1973,"last":1981,"n":"Wayne Robinson","s":"Wayne Robinson"},"r":[[1981,1455.8,-1.767,-1.386,-0.38,1592.0,1,3268.4,"rated"]],"s":[]};

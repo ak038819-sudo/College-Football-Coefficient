@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2882]={"b":{"first":1995,"i":-2882,"last":1995,"n":"Ryan Lorthridge","s":"Ryan Lorthridge"},"r":[[1995,1460.2,-1.593,-0.976,-0.617,672.0,1,1379.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2882]={"b":{"first":1995,"i":-2882,"last":1995,"n":"Ryan Lorthridge","s":"Ryan Lorthridge"},"r":[[1995,1460.2,-1.593,-0.976,-0.617,672.0,1,1379.6,"rated"]],"s":[]};
