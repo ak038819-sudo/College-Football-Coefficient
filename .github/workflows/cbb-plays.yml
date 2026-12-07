@@ -14,11 +14,16 @@
 # afford to carry is a measured question -- the published payload is already
 # 461 MB of a 1 GB ceiling -- and it is Austin's call, not this workflow's.
 #
-# MEASURED on 2026-12-06: 60 games of the 2026-27 season gave 30,893 plays,
-# 93.4% of them naming a player and 9,859 of 9,862 shots carrying a location,
-# for 5.2 KB a game gzipped. The seasons this archive holds (2015-2027) would
-# therefore cost about 415 MB and reaching 2006 about 703 MB, against roughly
-# 539 MB of headroom -- so what to carry is Austin's decision.
+# WHAT IT STORES, Austin's call of 2026-12-07: only the plays a measure reads
+# -- a play that scored or was a shot. Storing every play did not fit (415 MB
+# for the seasons we hold, about 703 MB to reach 2006, against roughly 539 MB
+# of headroom).
+#
+# MEASURED on the same 60 games of 2026-27, run 47930656437: 9,862 of the
+# feed's 30,893 plays stored, 68.1% dropped, 2.1 KB a game gzipped. That is
+# 172 MB for the thirteen seasons this archive holds and about 292 MB to
+# reach 2006 -- so the whole archive now fits. The report names every play
+# kind it dropped, and `--keep everything` measures the other choice again.
 #
 # It ran from a branch behind a temporary `push:` trigger, since a workflow
 # that has never been on the default branch cannot be dispatched. Dispatch it
@@ -26,17 +31,6 @@
 name: College basketball plays (ESPN)
 
 on:
-  # TEMPORARY, and removed again once this has run: `workflow_dispatch`
-  # answers 404 for a workflow that has never been on the default branch, so
-  # a measurement from a feature branch has to be triggered by a push.
-  push:
-    branches:
-      - 'claude/**'
-    paths:
-      - 'src/ncaambb/espn_source.py'
-      - 'src/ncaambb/espn_plays.py'
-      - 'scripts/size_cbb_play_archive.py'
-      - '.github/workflows/cbb-plays.yml'
   workflow_dispatch:
     inputs:
       season:
@@ -51,6 +45,11 @@ on:
         description: "Seconds between requests."
         type: string
         default: "0.25"
+      keep:
+        description: "Which plays to store."
+        type: choice
+        options: ["measured", "everything"]
+        default: "measured"
 
 concurrency:
   group: cbb-plays
@@ -67,6 +66,7 @@ jobs:
       SEASON: ${{ inputs.season || '2027' }}
       LIMIT: ${{ inputs.limit || '60' }}
       PAUSE: ${{ inputs.pause || '0.25' }}
+      KEEP: ${{ inputs.keep || 'measured' }}
       REPORT: ${{ github.workspace }}/report
     steps:
       - uses: actions/checkout@v4
@@ -100,6 +100,7 @@ jobs:
             --season "$SEASON" \
             --pause "$PAUSE" \
             --report "$REPORT/cbb_plays_$SEASON.json" \
+            --keep "$KEEP" \
             $LIMIT_ARG \
             | tee -a "$GITHUB_STEP_SUMMARY"
 

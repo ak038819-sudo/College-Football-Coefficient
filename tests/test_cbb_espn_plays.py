@@ -14,6 +14,7 @@ import gzip
 import json
 import sqlite3
 import urllib.error
+from pathlib import Path
 
 import pytest
 
@@ -789,3 +790,40 @@ class TestOnlyWhatAMeasureReads:
         assert '67% of what the feed carried' in text, (
             'a cost a game means nothing without the rule it was measured '
             'under')
+
+
+class TestTheWorkflow:
+    """The collector only ever runs in CI, because this container's proxy
+    refuses every espn.com host, so the workflow is part of the layer."""
+
+    @staticmethod
+    def workflow():
+        import yaml
+        return yaml.safe_load(
+            Path('.github/workflows/cbb-plays.yml').read_text())
+
+    def test_the_run_asks_cbbd_for_nothing(self):
+        steps = self.workflow()['jobs']['collect']['steps']
+        build = [step for step in steps if '--schedule-only'
+                 in (step.get('run') or '')]
+        assert build, (
+            'without --schedule-only the ingest step fetches rosters, and '
+            'this run is supposed to read the committed cache only')
+
+    def test_the_keep_rule_is_passed_and_defaults_to_measured(self):
+        job = self.workflow()['jobs']['collect']
+        assert job['env']['KEEP'] == "${{ inputs.keep || 'measured' }}"
+        collect = [step.get('run') or '' for step in job['steps']
+                   if 'espn_plays' in (step.get('run') or '')]
+        assert collect and '--keep "$KEEP"' in collect[0], (
+            'a run that cannot say which rule it stored under cannot be '
+            'compared with another one')
+
+    def test_it_commits_nothing_and_cannot(self):
+        workflow = self.workflow()
+        assert workflow['permissions'] == {'contents': 'read'}
+        runs = ' '.join(step.get('run') or '' for step
+                        in workflow['jobs']['collect']['steps'])
+        assert 'git push' not in runs and 'git commit' not in runs, (
+            "nothing of ESPN's enters the repository until the "
+            'redistribution question is settled')

@@ -42,13 +42,12 @@ Runs 47665168271 and 47665452557, 60 finished games of the 2026-27 season:
 | fetched | 26.0 MB of summaries |
 | **kept** | **0.32 MB gzipped, 81x smaller** |
 
-At 5.2 KB a game a season is about **32 MB**, so the thirteen seasons this
-archive holds (2015-2027) come to **415 MB**, and reaching back to 2006 where
-ESPN's play-by-play starts would be about **703 MB** in all — against roughly
-539 MB of headroom under the 1 GB Pages cap. So the seasons we already have
-fit and the full archive does not.
+At 5.2 KB a game that is about **32 MB** a season, so the thirteen seasons
+this archive holds (2015-2027) came to **415 MB** and reaching back to 2006
+where ESPN's play-by-play starts to about **703 MB** — against roughly 539 MB
+of headroom under the 1 GB Pages cap. **Storing every play does not fit.**
 
-**That corrects a figure this document first carried.** The first projection
+**That corrected a figure this document first carried.** The first projection
 said 80 MB, because it multiplied by 654 games a season — the number ESPN's
 own season event list returns for men's college basketball. That endpoint is
 not a census of the league: our archive has about 6,000 games for the same
@@ -56,16 +55,67 @@ season, nine times as many. The projection now counts the games season by
 season out of the archive itself, which is what this layer would actually
 collect. Found by Codex on PR #275.
 
-So **where the archive lives is a real decision**, not a formality: fewer
-seasons, or only the play kinds a measure reads, or an archive kept outside
-the published repository.
+## Austin's call: only the plays a measure reads
+
+Asked whether to carry fewer seasons, to store only what a measure reads, or
+to keep the archive outside the published repository, Austin chose the second
+on 2026-12-07. A play is stored when it **scored or was a shot**.
+
+Run 47930656437 re-measured the same 60 games under that rule:
+
+| | every play | shots and scores |
+| --- | --- | --- |
+| plays stored | 30,893 | **9,862** (164 a game) |
+| naming a player | 93.4% | 99.96% |
+| kept, gzipped | 0.32 MB | **0.13 MB** |
+| a game | 5.2 KB | **2.1 KB** |
+| the 13 seasons we hold | 415 MB | **172 MB** |
+| back to 2006 | 703 MB | **292 MB** |
+
+So **the whole 2006-onward archive now fits** inside the ~539 MB of headroom,
+with room left for the other three leagues to be considered on their own
+merits.
+
+68.1% of the feed goes. What goes, by kind, over those 60 games:
+
+| dropped kind | plays | | dropped kind | plays |
+| --- | --- | --- | --- | --- |
+| Substitution | 9,704 | | Dead Ball Rebound | 466 |
+| Defensive Rebound | 3,041 | | Block Shot | 433 |
+| PersonalFoul | 2,234 | | ShortTimeOut | 232 |
+| Lost Ball Turnover | 1,615 | | Jumpball | 180 |
+| Offensive Rebound | 1,452 | | End Period | 120 |
+| Steal | 924 | | End Game | 60 |
+| OfficialTVTimeOut | 487 | | the rest | 83 |
+
+**What the drop does not cost is the possession estimate.** It is built from
+field-goal attempts, free-throw attempts, turnovers and offensive rebounds,
+and this archive already holds team and player box scores for every one of
+these games — so the two inputs the rule drops are still counted there. What
+is lost is *when in the game* a rebound or a turnover happened, not that it
+happened. Anything that needs that has to refetch the season, which is the
+cost of this choice and was named on the card.
+
+Three things about how the rule is applied are deliberate:
+
+* **Every play is still reduced**, and only then filtered. A feed that changes
+  the shape of its rebounds has still changed, and still stops the run.
+* **The report tallies what went by play kind**, as above, because a saving
+  given only as a percentage says nothing about what the archive can no
+  longer answer.
+* **Each stored file records the rule it was written under.** A narrowed
+  archive that does not say it is narrowed reads, years later, as a season
+  where nobody fouled.
+
+`--keep everything` still collects the lot, so this choice can be measured
+again rather than argued about.
 
 ## What is stored, and what is thrown away
 
-One positional row a play (`game_play`, schema 6): sequence, period, the clock
-in seconds remaining, the side, the athletes named, the kind of play with its
-name, whether it scored and for how much, the score after it, and the shot
-coordinate.
+One positional row a *stored* play (`game_play`, schema 6): sequence, period,
+the clock in seconds remaining, the side, the athletes named, the kind of play
+with its name, whether it scored and for how much, the score after it, and the
+shot coordinate. Which plays are stored is the rule above.
 
 The raw summary is **never stored**. ESPN's prose description of a play is
 dropped too: it is their editorial copy, it is the bulkiest field in the feed,
