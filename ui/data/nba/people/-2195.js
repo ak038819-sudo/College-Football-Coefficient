@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2195]={"b":{"first":1985,"i":-2195,"last":1987,"n":"Othell Wilson","s":"Othell Wilson"},"r":[[1985,1468.9,-1.244,-1.455,0.211,1260.0,1,2586.8,"rated"],[1987,1482.2,-0.713,-0.957,0.244,789.0,1,1619.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2195]={"b":{"first":1985,"i":-2195,"last":1987,"n":"Othell Wilson","s":"Othell Wilson"},"r":[[1985,1468.9,-1.244,-1.455,0.211,1260.0,1,2586.8,"rated"],[1987,1482.2,-0.713,-0.957,0.244,789.0,1,1619.9,"rated"]],"s":[]};

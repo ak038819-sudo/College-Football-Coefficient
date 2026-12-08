@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2348]={"b":{"first":1989,"i":-2348,"last":1990,"n":"Brian Rowsom","s":"Brian Rowsom"},"r":[[1989,1488.2,-0.471,0.323,-0.794,517.0,1,1061.4,"rated"],[1990,1474.4,-1.025,-0.558,-0.468,559.0,1,1147.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2348]={"b":{"first":1989,"i":-2348,"last":1990,"n":"Brian Rowsom","s":"Brian Rowsom"},"r":[[1989,1488.2,-0.471,0.323,-0.794,517.0,1,1061.4,"rated"],[1990,1474.4,-1.025,-0.558,-0.468,559.0,1,1147.7,"rated"]],"s":[]};

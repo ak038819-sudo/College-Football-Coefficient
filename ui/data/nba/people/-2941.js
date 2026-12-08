@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2941]={"b":{"first":1996,"i":-2941,"last":1997,"n":"Loren Meyer","s":"Loren Meyer"},"r":[[1996,1401.1,-3.955,-3.575,-0.38,1266.0,1,2599.1,"rated"],[1997,1380.4,-4.784,-3.969,-0.814,708.0,1,1453.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2941]={"b":{"first":1996,"i":-2941,"last":1997,"n":"Loren Meyer","s":"Loren Meyer"},"r":[[1996,1401.1,-3.955,-3.575,-0.38,1266.0,1,2599.2,"rated"],[1997,1380.4,-4.784,-3.969,-0.814,708.0,1,1453.6,"rated"]],"s":[]};
