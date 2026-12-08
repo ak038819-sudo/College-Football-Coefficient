@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2437]={"b":{"first":1989,"i":-2437,"last":1991,"n":"John Shasky","s":"John Shasky"},"r":[[1989,1461.3,-1.546,-0.634,-0.912,944.0,1,1938.1,"rated"],[1991,1444.4,-2.223,-1.506,-0.717,510.0,1,1047.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2437]={"b":{"first":1989,"i":-2437,"last":1991,"n":"John Shasky","s":"John Shasky"},"r":[[1989,1461.3,-1.546,-0.634,-0.912,944.0,1,1938.1,"rated"],[1991,1444.4,-2.223,-1.506,-0.717,510.0,1,1047.0,"rated"]],"s":[]};

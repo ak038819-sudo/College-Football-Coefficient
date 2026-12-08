@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2228]={"b":{"first":1986,"i":-2228,"last":1987,"n":"Carey Scurry","s":"Carey Scurry"},"r":[[1986,1491.4,-0.345,-1.797,1.452,1168.0,1,2398.0,"rated"],[1987,1529.1,1.165,-0.616,1.781,753.0,1,1545.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2228]={"b":{"first":1986,"i":-2228,"last":1987,"n":"Carey Scurry","s":"Carey Scurry"},"r":[[1986,1491.4,-0.345,-1.797,1.452,1168.0,1,2397.9,"rated"],[1987,1529.1,1.165,-0.616,1.781,753.0,1,1545.9,"rated"]],"s":[]};

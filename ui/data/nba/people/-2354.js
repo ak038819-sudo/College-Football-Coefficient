@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2354]={"b":{"first":1988,"i":-2354,"last":1989,"n":"Dave Hoppen","s":"Dave Hoppen"},"r":[[1988,1425.1,-2.995,-1.728,-1.267,642.0,1,1318.1,"rated"],[1989,1441.0,-2.36,-1.728,-0.632,1419.0,1,2913.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2354]={"b":{"first":1988,"i":-2354,"last":1989,"n":"Dave Hoppen","s":"Dave Hoppen"},"r":[[1988,1425.1,-2.995,-1.728,-1.267,642.0,1,1318.0,"rated"],[1989,1441.0,-2.36,-1.728,-0.632,1419.0,1,2913.3,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-767]={"b":{"first":1974,"i":-767,"last":1974,"n":"Dave DeBusschere","s":"Dave DeBusschere"},"r":[[1974,1526.1,1.044,0.597,0.447,2699.0,1,5541.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-767]={"b":{"first":1974,"i":-767,"last":1974,"n":"Dave DeBusschere","s":"Dave DeBusschere"},"r":[[1974,1526.1,1.044,0.597,0.447,2699.0,1,5541.1,"rated"]],"s":[]};

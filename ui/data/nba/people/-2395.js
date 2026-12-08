@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2395]={"b":{"first":1989,"i":-2395,"last":1989,"n":"Steve Alford","s":"Steve Alford"},"r":[[1989,1457.1,-1.717,-1.455,-0.262,906.0,1,1860.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2395]={"b":{"first":1989,"i":-2395,"last":1989,"n":"Steve Alford","s":"Steve Alford"},"r":[[1989,1457.1,-1.717,-1.455,-0.262,906.0,1,1860.0,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2541]={"b":{"first":1990,"i":-2541,"last":1990,"n":"Scott Haffner","s":"Scott Haffner"},"r":[[1990,1416.0,-3.362,-2.686,-0.676,559.0,1,1147.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2541]={"b":{"first":1990,"i":-2541,"last":1990,"n":"Scott Haffner","s":"Scott Haffner"},"r":[[1990,1416.0,-3.362,-2.686,-0.676,559.0,1,1147.6,"rated"]],"s":[]};

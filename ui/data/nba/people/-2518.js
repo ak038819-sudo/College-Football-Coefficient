@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2518]={"b":{"first":1990,"i":-2518,"last":1991,"n":"Jeff Martin","s":"Jeff Martin"},"r":[[1990,1436.2,-2.55,-1.934,-0.617,1351.0,1,2773.7,"rated"],[1991,1453.7,-1.852,-1.491,-0.362,1334.0,1,2738.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2518]={"b":{"first":1990,"i":-2518,"last":1991,"n":"Jeff Martin","s":"Jeff Martin"},"r":[[1990,1436.2,-2.55,-1.934,-0.617,1351.0,1,2773.6,"rated"],[1991,1453.7,-1.852,-1.491,-0.362,1334.0,1,2738.7,"rated"]],"s":[]};
