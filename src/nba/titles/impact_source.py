@@ -70,9 +70,10 @@ SELECT g.game_key       AS game_id,
        g.home_team_key  AS home_team_id,
        g.away_team_key  AS away_team_id
   FROM game g
- WHERE g.season = ? AND g.season_type IN ('regular', 'postseason')
-   AND EXISTS (SELECT 1 FROM player_net_points n
-                WHERE n.game_key = g.game_key)
+ WHERE g.season = :season AND g.season_type IN ('regular', 'postseason')
+   AND (:graded_only = 0
+        OR EXISTS (SELECT 1 FROM player_net_points n
+                    WHERE n.game_key = g.game_key))
  ORDER BY g.game_date, g.game_key
 """
 
@@ -123,16 +124,29 @@ def evidence_of(connection, season):
                if name in TIERS else len(TIERS))
 
 
-def schedule(connection, season):
-    """The season's graded games, in the archive's own row shape.
+def schedule(connection, season, *, graded_only=True):
+    """The season's games, in the archive's own row shape.
 
     The two sides are the game's own `home_team_key` and `away_team_key`,
     which is what the grades carry in `team_key` as well, so a game's
     sides and its grades are named in one scheme. See the note above
     SCHEDULE_SQL for why it cannot be the source's ids.
+
+    `graded_only=False` RETURNS THE WHOLE SCHEDULE, ungraded games
+    included, and that is the difference between a shortfall the pilot can
+    bound and one it cannot see. Sixteen of the twenty-four stored seasons
+    are short of their own schedule by one to thirty-two games; with the
+    graded games alone those games are simply absent, the game count comes
+    out low, and `season_trial` refuses the season for a reason it cannot
+    quantify. Handed the whole schedule, `inspect_games` REJECTS each
+    ungraded game, `missing_sample_bound` bounds what it might have held
+    from `official_logs` below, and the season gets a ranking with its
+    uncertainty stated instead of no ranking at all.
     """
     out = []
-    for row in connection.execute(SCHEDULE_SQL, (int(season),)):
+    for row in connection.execute(SCHEDULE_SQL,
+                                  {'season': int(season),
+                                   'graded_only': 1 if graded_only else 0}):
         out.append({
             'game_id': row['game_id'],
             'season': int(row['season']),
@@ -168,6 +182,43 @@ def grades(connection, season):
             'd_net_pts': row['d_net_pts'],
             'o_team_poss': row['o_team_poss'],
             'd_team_poss': row['d_team_poss'],
+        })
+    return out
+
+
+LOGS_SQL = """
+SELECT pg.game_key AS game_id,
+       pg.person_key AS player_id,
+       pg.team_key   AS team_id,
+       pg.minutes    AS min
+  FROM person_game pg
+  JOIN game g ON g.game_key = pg.game_key
+ WHERE pg.season = ? AND pg.season_type = 'regular'
+   AND pg.played = 1 AND pg.minutes > 0 AND g.completed = 1
+ ORDER BY pg.game_key, pg.person_key
+"""
+
+
+def official_logs(connection, season):
+    """Who played, and for how long, from OUR OWN box scores.
+
+    `impact.missing_sample_bound` was written to take the NBA's own game
+    logs as a ceiling on grades the Parquet path was missing. The database
+    path has the same need and a nearer source: `person_game` carries
+    minutes for every appearance of every completed game, graded or not.
+    So an ungraded game is bounded by the appearances it actually held,
+    which is the tightest honest bound available.
+
+    `min` is MINUTES, not seconds, because that is the column name and the
+    unit `missing_sample_bound` multiplies by 60.
+    """
+    out = []
+    for row in connection.execute(LOGS_SQL, (int(season),)):
+        out.append({
+            'game_id': row['game_id'],
+            'player_id': row['player_id'],
+            'team_id': row['team_id'],
+            'min': float(row['min']),
         })
     return out
 
@@ -240,9 +291,13 @@ def crosswalk(connection):
     return [seen[key] for key in sorted(seen)], sorted(duplicates)
 
 
-def season_inputs(connection, season):
-    """`(schedule, grades, evidence)` for one season, or None where none."""
+def season_inputs(connection, season, *, graded_only=True):
+    """`(schedule, grades, evidence)` for one season, or None where none.
+
+    `graded_only=False` hands back the whole schedule; see `schedule`.
+    """
     tier = evidence_of(connection, season)
     if tier is None:
         return None
-    return schedule(connection, season), grades(connection, season), tier
+    return (schedule(connection, season, graded_only=graded_only),
+            grades(connection, season), tier)

@@ -63,6 +63,9 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
     manifests = {}
     rankings, campaigns, coverage, reviews, sensitivity = [], [], [], [], []
     reconciled, comparison, game_differences = [], [], []
+    # How many of a season's own regular games carry no grade at all. A
+    # bounded ranking is only readable beside this number.
+    shortfall = {}
     scenarios = (
         ("baseline", Fraction(7, 10), 24, 90, 10),
         ("lower_eligibility", Fraction(65, 100), 20, 90, 10),
@@ -74,11 +77,17 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
     evidence_by_season = {}
     for season in seasons:
         if database is not None:
-            inputs = impact_source.season_inputs(database, season)
+            inputs = impact_source.season_inputs(database, season,
+                                                 graded_only=False)
             if inputs is None:
                 raise ValueError(f"No stored grade for season {season}")
             schedule, grades, tier = inputs
             evidence_by_season[season] = tier
+            # THE WHOLE SCHEDULE, not the graded part of it, and our own
+            # box scores as the ceiling on what the ungraded games held.
+            # That turns a shortfall the pilot could only refuse on into
+            # one it can bound; see impact_source.schedule.
+            official = impact_source.official_logs(database, season)
             # MEASURED IN THIS RUN, not a constant: see
             # impact_source.expected.
             wanted = impact_source.expected(database, season)
@@ -96,29 +105,20 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
             if any(row["season"] != season for row in [*schedule, *grades]):
                 raise ValueError(f"Unexpected source season in {season}")
             wanted = None
+            official = None
         if wanted is not None:
-            # ONE THIN SEASON MUST NOT ABORT TWENTY-FOUR. `season_trial`
-            # refuses a schedule its grades do not cover, and it is right
-            # to -- a league-wide ranking taken from part of a season
-            # ranks nobody. But a season two games short of 1,230 is not a
-            # reason to throw away the other twenty-three, and the whole
-            # point of reading the database is a sample wide enough to
-            # calibrate on. So the shortfall is MEASURED AND RECORDED and
-            # the season is set aside, rather than the run ending on the
-            # first one.
-            graded = sum(row["game_type"] == impact_source.REGULAR
-                         for row in schedule)
-            clubs = {side for row in schedule
-                     if row["game_type"] == impact_source.REGULAR
-                     for side in (row["home_team_id"], row["away_team_id"])}
-            if (graded, len(clubs)) != wanted:
-                coverage.append(dict(
-                    season=season, evidence=evidence_by_season[season],
-                    rank_status="incomplete_schedule",
-                    regular_games=graded, expected_regular_games=wanted[0],
-                    missing_regular_games=wanted[0] - graded,
-                    clubs=len(clubs), expected_clubs=wanted[1]))
-                continue
+            # A THIN SEASON IS NOW RANKED, NOT SET ASIDE. The schedule
+            # above is the season's whole one, so `inspect_games` rejects
+            # each ungraded game and `missing_sample_bound` bounds it from
+            # `official` -- and sixteen of the twenty-four seasons that
+            # used to come back `incomplete_schedule` get a ranking with
+            # their uncertainty stated. The count is still recorded,
+            # because a reader has to know how thin a season was.
+            has_grade = {row["game_id"] for row in grades}
+            regular_games = [row["game_id"] for row in schedule
+                             if row["game_type"] == impact_source.REGULAR]
+            shortfall[season] = sum(one not in has_grade
+                                    for one in regular_games)
         alternate = None
         if reconciliation and database is None:
             paths = {kind: reconciliation / f"{season}-{kind}.parquet" for kind in ("nba-logs", "totals")}
@@ -135,8 +135,9 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
             ranked, runs, report, review = impact.season_trial(
                 season, schedule, grades, participation=participation, minutes=minutes,
                 elite_percentile=percentile, playoff_minimum=length,
-                official_logs=alternate[0] if alternate else None,
+                official_logs=(alternate[0] if alternate else official),
                 expected=wanted,
+                allow_incomplete=database is not None,
             )
             if alternate and label in {"baseline", "lower_eligibility", "higher_eligibility"}:
                 recovered, audit = impact.season_totals_trial(
@@ -253,10 +254,13 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
                    crosswalk_ambiguous=ambiguous,
                    baseline_sha256=fingerprint(baseline),
                    evaluated_seasons=[row["season"] for row in coverage if row["rank_status"] in {"evaluated", "reconciled_season_totals"}],
-                   incomplete_seasons={
-                       str(row["season"]): row["missing_regular_games"]
-                       for row in coverage
-                       if row["rank_status"] == "incomplete_schedule"},
+                   bounded_seasons=[row["season"] for row in coverage
+                                    if row["rank_status"] == "bounded"],
+                   # Short of its own schedule, and ranked anyway with the
+                   # cutoff bounded. See impact_source.schedule.
+                   incomplete_seasons={str(year): missing for year, missing
+                                       in sorted(shortfall.items())
+                                       if missing},
                    ranked_player_seasons=len(rankings),
                    campaign_status=dict(sorted(Counter(row["status"] for row in campaigns).items())),
                    positive_impact_paths=dict(sorted(Counter(

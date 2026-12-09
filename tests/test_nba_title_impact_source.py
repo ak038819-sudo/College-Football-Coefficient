@@ -296,17 +296,21 @@ class TestTheCrosswalkComesOutOfTheGrades:
                          '--baseline', str(baseline)])
 
 
-class TestAThinSeasonIsSetAsideAndNotFatal:
+class TestAThinSeasonIsRankedAndBounded:
     def baseline(self, tmp_path):
         path = tmp_path / 'baseline.csv'
         path.write_text('person_key,norm\n', encoding='utf-8')
         return path
 
-    def test_a_season_short_of_its_own_schedule_is_recorded(self, tmp_path):
-        # 2004-05 has two of its 1,230 games with no grade at all, and the
-        # first real run ended there. One thin season must not abort
-        # twenty-four: the whole point of reading the database is a sample
-        # wide enough to calibrate on.
+    def test_a_season_short_of_its_own_schedule_is_ranked_and_bounded(self, tmp_path):
+        """It used to be set aside, and sixteen of twenty-four were.
+
+        A season two games short of 1,230 is not a reason to publish no
+        ranking for it. The whole schedule goes to `season_trial`, so the
+        ungraded game arrives REJECTED rather than absent, our own box
+        scores bound what it might have held, and the season is ranked
+        with its cutoff bounded instead of thrown away.
+        """
         from scripts import backtest_nba_gm_impact as script
         connection = database(tmp_path)
         # A scheduled game nothing graded, which is the real defect.
@@ -322,20 +326,106 @@ class TestAThinSeasonIsSetAsideAndNotFatal:
         summary = script.pilot(
             None, tmp_path / 'out', None, self.baseline(tmp_path),
             [2005, 2020], database=connection)
-        # 2004-05 set aside WITH ITS SHORTFALL NAMED, 2019-20 measured.
+        # The shortfall is still named -- a reader has to know how thin a
+        # season was -- but the season is no longer set aside.
         assert summary['incomplete_seasons'] == {'2005': 1}
+        assert summary['bounded_seasons'] == [2005]
         assert summary['evaluated_seasons'] == [2020]
         rows = list(csv_rows(tmp_path / 'out' / 'season_coverage.csv'))
         thin = next(row for row in rows if row['season'] == '2005')
-        assert thin['rank_status'] == 'incomplete_schedule'
-        assert thin['missing_regular_games'] == '1'
-        assert thin['expected_regular_games'] == '2'
-        # And the tier is still named, because an incomplete season is
-        # still a season somebody will ask about.
+        assert thin['rank_status'] == 'bounded'
+        assert thin['rejected_regular_games'] == '1'
+        # And the tier is still named, because a bounded season is still a
+        # season somebody will ask about.
         assert thin['evidence'] == 'estimated-box'
+
+    def test_a_complete_season_is_still_evaluated_and_not_bounded(self, tmp_path):
+        """The flag must not turn every season into a bounded one."""
+        from scripts import backtest_nba_gm_impact as script
+        connection = database(tmp_path)
+        summary = script.pilot(
+            None, tmp_path / 'out2', None, self.baseline(tmp_path),
+            [2005, 2020], database=connection)
+        assert summary['incomplete_seasons'] == {}
+        assert summary['bounded_seasons'] == []
+        assert summary['evaluated_seasons'] == [2005, 2020]
 
 
 def csv_rows(path):
     import csv
     with path.open(encoding='utf-8', newline='') as file:
         return list(csv.DictReader(file))
+
+
+class TestOurOwnBoxScoresBoundTheUngradedGames:
+    """`missing_sample_bound` needs a ceiling; `person_game` is the nearest."""
+
+    def logged(self, connection, season=2005):
+        """The same appearances, in `person_game`, where the grades are not.
+
+        The shared fixture stores grades only. These are our own box
+        scores, which exist for a game whether anything graded it or not
+        -- which is the whole reason they can bound an ungraded one.
+        """
+        rows = connection.execute(
+            'SELECT person_key, game_key, team_key FROM player_net_points'
+            ' WHERE season = ?', (season,)).fetchall()
+        for row in rows:
+            stage = connection.execute(
+                'SELECT season_type, game_date FROM game WHERE game_key = ?',
+                (row['game_key'],)).fetchone()
+            connection.execute(
+                'INSERT INTO person_game (person_key, game_key, season,'
+                ' season_type, game_date, team_key, opponent_key,'
+                ' home_away, played, started, minutes) VALUES (?, ?, ?, ?,'
+                " ?, ?, ?, 'home', 1, 1, 48.0)",
+                (row['person_key'], row['game_key'], season,
+                 stage['season_type'], stage['game_date'],
+                 row['team_key'] or HOME,
+                 AWAY if (row['team_key'] or HOME) == HOME else HOME))
+        connection.commit()
+        return connection
+
+    def test_participation_comes_back_in_minutes_for_regular_games_only(self, tmp_path):
+        from src.nba.titles import impact_source
+        connection = self.logged(database(tmp_path))
+        rows = impact_source.official_logs(connection, 2005)
+        # The fixture logs a regular game AND a playoff game; only the
+        # regular one bounds a regular-season sample.
+        assert {row['game_id'] for row in rows} == {'nba:espn:game:20050000'}
+        assert rows, 'the fixture logs appearances'
+        assert {row['min'] for row in rows} == {48.0}
+        assert all(isinstance(row['min'], float) for row in rows)
+        # Every row names a game, a player and a club, which is what
+        # missing_sample_bound reads.
+        assert all(row['game_id'] and row['player_id'] and row['team_id']
+                   for row in rows)
+
+    def test_a_did_not_play_is_not_participation(self, tmp_path):
+        from src.nba.titles import impact_source
+        connection = self.logged(database(tmp_path))
+        before = len(impact_source.official_logs(connection, 2005))
+        connection.execute(
+            'UPDATE person_game SET played = 0 WHERE season = 2005')
+        connection.commit()
+        assert impact_source.official_logs(connection, 2005) == []
+        assert before > 0
+
+    def test_the_whole_schedule_is_wider_than_the_graded_part(self, tmp_path):
+        from src.nba.titles import impact_source
+        connection = database(tmp_path)
+        connection.execute(
+            'INSERT INTO game (game_key, provider_id, season,'
+            ' season_label, season_type, game_date, home_team_key,'
+            ' away_team_key, home_team_id, away_team_id, home_points,'
+            ' away_points, completed, rateable)'
+            " VALUES ('nba:espn:game:20059999', '20059999', 2005,"
+            " '2004-05', 'regular', '2005-01-09', ?, ?, 1, 2, 99, 98,"
+            ' 1, 1)', (HOME, AWAY))
+        connection.commit()
+        graded = impact_source.schedule(connection, 2005)
+        whole = impact_source.schedule(connection, 2005, graded_only=False)
+        assert len(whole) == len(graded) + 1
+        added = {row['game_id'] for row in whole} - {row['game_id']
+                                                     for row in graded}
+        assert added == {'nba:espn:game:20059999'}

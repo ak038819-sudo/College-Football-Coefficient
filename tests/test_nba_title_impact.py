@@ -146,3 +146,125 @@ def test_missing_sample_bound_needs_both_official_teams():
     assert missing_sample_bound({"g"}, game, rows) == 10
     assert missing_sample_bound({"g"}, game, rows[:-1]) is None
     assert missing_sample_bound({"g"}, game, [*rows, rows[0]]) is None
+
+
+# --- a season short of its own schedule ----------------------------------
+
+def two_club_season(games=12, ungraded=()):
+    """Twelve games between two clubs, five players a side at a full game.
+
+    `ungraded` names games the schedule holds and no grade covers, which
+    is the real defect in sixteen of the twenty-four stored seasons.
+    """
+    schedule, grades = [], []
+    for number in range(games):
+        game = f"g{number:02d}"
+        schedule.append(dict(game_id=game, game_type="regular_season",
+                             home_team_id="h", away_team_id="a"))
+        if game in ungraded:
+            continue
+        for team in ("h", "a"):
+            for slot in range(5):
+                grades.append(dict(
+                    game_id=game, player_id=f"{team}{slot}", team_id=team,
+                    home=(team == "h"), played=True, seconds_played=2880,
+                    # One man is the league's best, so a ranking has an
+                    # order a reader can check.
+                    o_net_pts=20 if f"{team}{slot}" == "h0" else 0,
+                    d_net_pts=0, o_team_poss=90, d_team_poss=90))
+    return schedule, grades
+
+
+def half_loaded(games=12, game="g05"):
+    """One game graded on ONE SIDE ONLY, which inspect_games rejects.
+
+    Different from an ungraded game and the only shape that tests the
+    filter: the rows exist, so dropping the filter would let them into a
+    player's own average as evidence from a game the pilot rejected.
+    """
+    schedule, grades = two_club_season(games=games, ungraded={game})
+    grades.extend(dict(
+        game_id=game, player_id=f"h{slot}", team_id="h", home=True,
+        played=True, seconds_played=2880, o_net_pts=0, d_net_pts=0,
+        o_team_poss=90, d_team_poss=90) for slot in range(5))
+    return schedule, grades
+
+
+def participation_logs(schedule, ungraded):
+    """Who played the ungraded games, as our own box scores would say."""
+    return [dict(game_id=game, player_id=f"{team}{slot}", team_id=team,
+                 min=48.0)
+            for game in ungraded for team in ("h", "a")
+            for slot in range(5)]
+
+
+def test_one_ungraded_game_refuses_the_whole_season_by_default():
+    """The published behaviour, which is why only four seasons ranked."""
+    from src.nba.titles.impact import season_trial
+
+    schedule, grades = two_club_season(ungraded={"g05"})
+    ranked, runs, report, review = season_trial(
+        2005, schedule, grades, expected=(12, 2),
+        official_logs=participation_logs(schedule, {"g05"}))
+    assert report["rank_status"] == "insufficient_data"
+    assert report["rejected_regular_games"] == 1
+    assert ranked == []
+
+
+def test_the_same_season_is_ranked_and_bounded_when_it_is_allowed():
+    from src.nba.titles.impact import season_trial
+
+    schedule, grades = two_club_season(ungraded={"g05"})
+    ranked, runs, report, review = season_trial(
+        2005, schedule, grades, expected=(12, 2), allow_incomplete=True,
+        official_logs=participation_logs(schedule, {"g05"}))
+    assert report["rank_status"] == "bounded"
+    assert report["rejected_regular_games"] == 1
+    # Ten men, and the one with the net points is first.
+    assert len(ranked) == 10
+    assert ranked[0]["nba_id"] == "h0"
+    # Eleven graded games, so eleven appearances each -- the ungraded one
+    # is not evidence for anybody.
+    assert {row["games"] for row in ranked} == {11}
+    # And the cutoff carries a bound, because ten grades are unaccounted.
+    assert report["unknown_threshold_games_upper_bound"] == 10
+    assert report["elite_grade_lower"] != report["elite_grade_upper"]
+
+
+def test_a_complete_season_is_unchanged_by_the_flag():
+    from src.nba.titles.impact import season_trial
+
+    schedule, grades = two_club_season()
+    plain = season_trial(2005, schedule, grades, expected=(12, 2))
+    allowed = season_trial(2005, schedule, grades, expected=(12, 2),
+                           allow_incomplete=True)
+    assert plain[2]["rank_status"] == "evaluated"
+    assert allowed[2] == plain[2]
+    assert allowed[0] == plain[0]
+
+
+def test_an_unbounded_shortfall_still_refuses_whatever_the_flag_says():
+    """No participation rows for the missing game, so nothing bounds it."""
+    from src.nba.titles.impact import season_trial
+
+    schedule, grades = two_club_season(ungraded={"g05"})
+    ranked, runs, report, review = season_trial(
+        2005, schedule, grades, expected=(12, 2), allow_incomplete=True,
+        official_logs=())
+    assert report["playoff_status"] == "regular_sample_unbounded"
+    assert ranked == []
+
+
+def test_a_rejected_game_s_own_grades_are_not_evidence_for_anybody():
+    """Half-loaded, so the rows exist and must still not count."""
+    from src.nba.titles.impact import season_trial
+
+    schedule, grades = half_loaded()
+    ranked, runs, report, review = season_trial(
+        2005, schedule, grades, expected=(12, 2), allow_incomplete=True,
+        official_logs=participation_logs(schedule, {"g05"}))
+    assert report["rank_status"] == "bounded"
+    assert report["rejected_regular_games"] == 1
+    # Eleven for everyone, home side included, even though five home
+    # grades exist for the twelfth.
+    assert {row["games"] for row in ranked} == {11}

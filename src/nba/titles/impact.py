@@ -138,8 +138,21 @@ ESPN_CLUBS = 30
 
 def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), minutes=24,
                  elite_percentile=90, playoff_minimum=10, official_logs=None,
-                 expected=None):
+                 expected=None, allow_incomplete=False):
     """One season's ranking and playoff runs.
+
+    `allow_incomplete` lets a season whose grades do not cover every game
+    be RANKED ANYWAY, from the games that are graded, with the uncertainty
+    stated rather than the season thrown away. It DEFAULTS TO FALSE, so
+    the Parquet path and every committed result are unchanged.
+
+    It is only honest where the shortfall is bounded: a rejected game's
+    grades are bounded by `official_logs` through
+    `missing_sample_bound`, and where that returns None this function
+    still refuses, whatever the flag says. What the flag buys is a
+    ranking plus `elite_grade_lower`/`elite_grade_upper`, which say how
+    far the cutoff could move if every missing grade went the worst way.
+    A reader can then judge the ranking instead of being handed nothing.
 
     `expected` is `(regular games, clubs)` and overrides the archive's own
     table above. The DATABASE source passes the season's own counts,
@@ -165,6 +178,12 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
             f"of {want_clubs}")
     appearance_rows = defaultdict(list)
     for game in regular:
+        if game in rejected:
+            # A REJECTED GAME IS NOT EVIDENCE. With a complete season
+            # there are none, so this changes nothing there; under
+            # `allow_incomplete` it is what keeps an ungraded game from
+            # entering a player's own average as a game he did not play.
+            continue
         for row in rows[game]:
             appearance_rows[row["player_id"]].append(row)
     review = [
@@ -175,6 +194,7 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
         for game in sorted(repaired)
     ]
     valid_regular = not (set(regular) & rejected.keys())
+    rankable = valid_regular or allow_incomplete
     report = dict(season=season, regular_games=len(regular), playoff_games=len(playoffs),
                   rejected_regular_games=sum(game in rejected for game in regular),
                   rejected_playoff_games=sum(game in rejected for game in playoffs),
@@ -182,7 +202,9 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
                   omitted_short_regular_grades=sum(not usable(row) for game in regular for row in rows[game]
                                                    if row["seconds_played"] is not None
                                                    and 0 <= row["seconds_played"] <= 60),
-                  rank_status="evaluated" if valid_regular else "insufficient_data")
+                  rank_status=("evaluated" if valid_regular
+                               else "bounded" if allow_incomplete
+                               else "insufficient_data"))
     bad_regular = set(regular) & rejected.keys()
     unknown_sample = 0
     if bad_regular:
@@ -192,7 +214,7 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
             return [], [], report, review
 
     scores, sample = {}, []
-    for player, appearances in (appearance_rows.items() if valid_regular else ()):
+    for player, appearances in (appearance_rows.items() if rankable else ()):
         schedule_length = max(teams[row["team_id"]] for row in appearances)
         minutes_played = sum(row["seconds_played"] for row in appearances)
         if (len(appearances) < participation * schedule_length
@@ -204,7 +226,7 @@ def season_trial(season, schedule, grades, *, participation=Fraction(7, 10), min
         for row in appearances:
             if row["game_id"] not in bad_regular and row["seconds_played"] >= 60 * minutes:
                 sample.append(sum(aggregate_games([row])))
-    if (valid_regular and not scores) or not sample:
+    if (rankable and not scores) or not sample:
         raise ValueError(f"{season} has no eligible impact sample")
     ranks = [competitive_ranks({player: row[index] for player, row in scores.items()})
              for index in range(3)]
