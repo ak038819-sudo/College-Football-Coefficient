@@ -69,6 +69,13 @@ is, which is the most each can be out by when the roundings do not cancel.
 A missing starter is thirty minutes, far outside either. Mutation-checked
 four ways, including per-club rather than pooled slack.
 
+**FLAGGED FOR FURTHER REVIEW** (Austin, 2026-12-09: "good enough for now").
+Half a minute a man is the worst case, where no two roundings cancel, so
+the tolerance is loose by design and a measured bound would be tighter.
+See [the doc](../../../docs/nba-grand-master-v1.md#flagged-for-further-review-the-appearance-precision-tolerance)
+for the four open questions. Nothing certifies on it; what it affects is
+the cutoffs below and the two provisional third norms.
+
 ### What the twenty-six seasons actually look like
 
 Measured in

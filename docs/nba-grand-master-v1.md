@@ -72,3 +72,38 @@ The historical follow-up begins the official awards cross-check and player cross
 ## Owner review
 
 The [provisional GM review roster](../reports/nba_titles/review/README.md) reconciles the historical research ledger with the modern impact pilot and identifies the players whose third norm depends on modern impact. [EAN's elite-game benchmark is flagged for recalibration](../reports/nba_titles/ean/README.md#calibration-status).
+
+### Flagged for further review: the appearance-precision tolerance
+
+**Austin, 2026-12-09: "good enough for now, but flag it for further review."**
+
+`impact.minute_slack` allows a club half a minute a man where every
+appearance in the game is a whole number of minutes, and thirty seconds
+flat otherwise. It replaced a flat thirty seconds, which rejected 985 of
+1,218 games in 2005-06 and 950 to 996 a season through 2017-18 for a
+rounding artefact rather than a missing player, and it is what lets all
+twenty-six stored seasons reach the ranking stage. It is NOT settled:
+
+- **Half a minute a man is the worst case, not the measured case.** It is
+  the bound where no two roundings cancel; with eleven independent
+  roundings the real spread is much tighter, so the tolerance is loose by
+  design. A measured bound (or a per-club residual distribution) would be
+  tighter and would say what it is actually admitting.
+- **It scales with the number of appearances.** A club that played
+  fifteen men buys 7.5 minutes; a club that played eight buys four. That
+  is the right direction but the slope has not been checked against the
+  data.
+- **It reads precision per game, per club.** A game where one club's rows
+  are exact and the other's are whole minutes gets two different
+  tolerances, which is correct for the input and worth confirming is
+  correct for the claim.
+- **It admits games it should perhaps bound instead.** `season_trial`
+  already distinguishes `evaluated` from `bounded`; a game inside the
+  generous tolerance but outside the exact one could be admitted as a
+  bounded observation rather than a clean one.
+
+Nothing certifies on it — every certification gate is disabled — so the
+exposure is confined to the research reports' cutoffs and to the two
+provisional third norms (Jokić ASC/STD, Giannis STD) that the wider
+sample produces. Those two should be re-read once the tolerance is
+settled.
