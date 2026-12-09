@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2858]={"b":{"first":1995,"i":-2858,"last":1996,"n":"Eric Mobley","s":"Eric Mobley"},"r":[[1995,1482.3,-0.709,-0.566,-0.144,587.0,1,1205.1,"rated"],[1996,1438.4,-2.465,-2.283,-0.182,676.0,1,1387.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2858]={"b":{"first":1995,"i":-2858,"last":1996,"n":"Eric Mobley","s":"Eric Mobley"},"r":[[1995,1482.3,-0.709,-0.566,-0.144,587.0,1,1205.1,"rated"],[1996,1438.4,-2.465,-2.283,-0.182,676.0,1,1387.8,"rated"]],"s":[]};
