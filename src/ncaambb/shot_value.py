@@ -84,7 +84,7 @@ def shots(connection, seasons=None):
     distance). Read-only: this module never writes to `game_play`."""
     query = ('SELECT g.season AS season, p.game_key AS game_key,'
              ' p.team_key AS team_key, p.espn_team_id AS espn_team_id,'
-             ' p.points_attempted AS attempted, p.score_value AS scored,'
+             ' p.points_attempted AS attempted, p.scoring AS scoring,'
              ' p.shot_x AS shot_x, p.shot_y AS shot_y'
              ' FROM game_play p JOIN game g ON g.game_key = p.game_key'
              ' WHERE p.shooting = 1')
@@ -112,12 +112,76 @@ def shots(connection, seasons=None):
             'team_key': row['team_key'],
             'espn_team_id': row['espn_team_id'],
             'attempted': attempted,
-            'made': (row['scored'] or 0) >= attempted,
+            # A MAKE IS `scoring`, NOT `score_value`. ESPN's `scoreValue`
+            # is the value of the shot ATTEMPTED and it is sent on a miss
+            # too, so reading it as points scored made every one of 9,862
+            # measured shots a make and every band 100% (run 48331750965).
+            # `scoringPlay` is the field that says the score changed.
+            'made': bool(row['scoring']),
             'distance': distance_feet(row['shot_x'], row['shot_y']),
             'band': band_of(attempted,
                             distance_feet(row['shot_x'], row['shot_y'])),
         })
     return rows
+
+
+def finals(connection, seasons=None):
+    """The archive's own final score for each game, by side.
+
+    This is the corroboration the whole layer rests on: every point in
+    basketball comes from a shot or a free throw, so the points this module
+    attributes to a side have to add up to the score the archive already
+    holds. They did not, and that is how the `score_value` mistake above was
+    caught.
+    """
+    query = ('SELECT game_key, home_team_key, away_team_key, home_points,'
+             ' away_points FROM game WHERE home_points IS NOT NULL'
+             ' AND away_points IS NOT NULL')
+    parameters = []
+    if seasons:
+        query += ' AND season IN (%s)' % ','.join('?' for _ in seasons)
+        parameters = list(seasons)
+    scores = {}
+    for row in connection.execute(query, parameters):
+        sides = {}
+        if row['home_team_key']:
+            sides[row['home_team_key']] = row['home_points']
+        if row['away_team_key']:
+            sides[row['away_team_key']] = row['away_points']
+        scores[row['game_key']] = sides
+    return scores
+
+
+def score_check(games, scores):
+    """Whether the points this layer attributes match the archive's scores.
+
+    Only a side the archive carries AND whose game has a stored final score
+    can be checked. A game whose plays were collected in part would differ,
+    so the share that match is reported rather than asserted.
+    """
+    checked = matched = 0
+    worst = None
+    for row in games:
+        expected = scores.get(row['game_key'], {}).get(row['team_key'])
+        if row['team_key'] is None or expected is None:
+            continue
+        checked += 1
+        difference = row['points'] - expected
+        if difference == 0:
+            matched += 1
+        if worst is None or abs(difference) > abs(worst['difference']):
+            worst = {'game_key': row['game_key'], 'side': row['team_key'],
+                     'attributed': row['points'], 'archive': expected,
+                     'difference': difference}
+    return {
+        'sides_checked': checked,
+        'sides_matching': matched,
+        'matching_share': matched / checked if checked else None,
+        'worst': worst,
+        # Nothing to check is not a pass. A run that checked no side says so,
+        # and the caller does not get to read silence as agreement.
+        'holds': bool(checked) and matched / checked >= 0.9,
+    }
 
 
 def fit(rows):
@@ -247,12 +311,14 @@ def summarize(connection, seasons=None):
     """The whole measurement: the geometry check, the fit, the per-game rows."""
     rows = shots(connection, seasons)
     model = fit(rows)
+    games = per_game(rows, model)
     return {
         'seasons': sorted(seasons) if seasons else None,
         'shots': len(rows),
         'geometry': geometry_check(rows),
         'model': model,
-        'games': per_game(rows, model),
+        'games': games,
+        'scores': score_check(games, finals(connection, seasons)),
     }
 
 
@@ -308,6 +374,27 @@ def render(measured):
         'and not a finding -- a held-out season is what tests it.',
         '',
     ]
+    scores = measured['scores']
+    if scores['sides_checked']:
+        worst = scores['worst']
+        lines += [
+            ('**It agrees with the archive\'s own scores**: '
+             if scores['holds'] else
+             '**IT DISAGREES WITH THE ARCHIVE\'S OWN SCORES, so these '
+             'numbers are not usable:** ')
+            + f"{scores['sides_matching']} of {scores['sides_checked']} "
+            'sides were attributed exactly the points the archive already '
+            f"holds for them ({100 * scores['matching_share']:.1f}%). The "
+            f"furthest out is {worst['side']} in {worst['game_key']}: "
+            f"{worst['attributed']} attributed against {worst['archive']} "
+            f"on record, {worst['difference']:+d}. Every point in basketball "
+            'comes from a shot or a free throw, so this is the check that '
+            'the shots were read right.',
+            '',
+        ]
+    else:
+        lines += ['No side could be checked against the archive\'s own '
+                  'scores, so nothing here is corroborated.', '']
     return '\n'.join(lines)
 
 
@@ -328,6 +415,7 @@ def main(argv=None):
         path.write_text(json.dumps(
             {'seasons': measured['seasons'], 'shots': measured['shots'],
              'geometry': measured['geometry'],
+             'scores': measured['scores'],
              'model': {'rates': {f'{points}|{band}': rate for (points, band),
                                  rate in measured['model']['rates'].items()},
                        'attempts': {f'{points}|{band}': attempts
@@ -340,6 +428,14 @@ def main(argv=None):
     if measured['shots'] and not measured['geometry']['holds']:
         print('::error::the coordinate geometry check failed, so these '
               'rates are not usable')
+        return 1
+    if measured['shots'] and not measured['scores']['sides_checked']:
+        print('::error::no side could be checked against the archive\'s own '
+              'final scores, so nothing measured here is corroborated')
+        return 1
+    if measured['shots'] and not measured['scores']['holds']:
+        print('::error::the points attributed to a side do not match the '
+              "archive's own final scores, so these rates are not usable")
         return 1
     return 0
 

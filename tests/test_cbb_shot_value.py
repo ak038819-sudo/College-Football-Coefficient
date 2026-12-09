@@ -43,6 +43,12 @@ def database(tmp_path):
     return connection
 
 
+def set_final(connection, home, away, game=GAME):
+    connection.execute('UPDATE game SET home_points = ?, away_points = ?'
+                       ' WHERE game_key = ?', (home, away, game))
+    connection.commit()
+
+
 def add_shots(connection, *, count, attempted, made, x, y, team=HOME,
               game=GAME, start=1, shooting=1, espn_team_id=2305):
     for index in range(count):
@@ -104,6 +110,7 @@ class TestTheGeometryIsCheckedNotAssumed:
         add_shots(database, count=1, attempted=3, made=True, x=25, y=7)
         add_shots(database, count=1, attempted=2, made=True, x=25, y=50,
                   start=2)
+        set_final(database, 5, 0)
         database.commit()
         code = shot_value.main(['--db', str(tmp_path / 'cbb.db')])
         assert code == 1, (
@@ -135,13 +142,17 @@ class TestTheRatesAreMeasured:
             'one miss from fifteen feet is not a made share, so the band '
             'has to borrow rather than publish a rate of zero')
 
-    def test_a_make_is_the_points_it_was_worth_not_merely_a_score(self,
-                                                                  database):
-        """A three that scored two would be a feed fault, not a make."""
+    def test_a_miss_carrying_espns_score_value_is_still_a_miss(self,
+                                                                database):
+        """ESPN's `scoreValue` is the value of the shot ATTEMPTED and it is
+        sent on a miss too. Reading it as points scored made every one of
+        9,862 real shots a make and every band 100% (run 48331750965)."""
         add_shots(database, count=1, attempted=3, made=False, x=25, y=30)
-        database.execute('UPDATE game_play SET score_value = 2, scoring = 1')
+        database.execute('UPDATE game_play SET score_value = 3')
         database.commit()
-        assert shot_value.shots(database)[0]['made'] is False
+        assert shot_value.shots(database)[0]['made'] is False, (
+            'a shot is made when the SCORE CHANGED, not when the feed said '
+            'what the shot was worth')
 
     def test_a_shooting_play_with_no_point_value_is_unusable_not_zero(
             self, database):
@@ -204,6 +215,85 @@ class TestWhatASidesShotsWereWorth:
         assert side['located'] == 1
 
 
+class TestItIsCorroboratedAgainstTheArchivesOwnScores:
+    """Every point in basketball comes from a shot or a free throw, so the
+    points this layer attributes to a side have to add up to the score the
+    archive already holds. They did not, and that is how `score_value` being
+    read as points scored was caught on a real run."""
+
+    def test_attributed_points_matching_the_archive_is_said_plainly(
+            self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        add_shots(database, count=5, attempted=3, made=True, x=25, y=30,
+                  team=AWAY, espn_team_id=44, start=100)
+        set_final(database, 20, 15)
+        measured = shot_value.summarize(database)
+        assert measured['scores']['sides_checked'] == 2
+        assert measured['scores']['sides_matching'] == 2
+        assert measured['scores']['holds'] is True
+        assert "agrees with the archive's own scores" in shot_value.render(
+            measured)
+
+    def test_a_disagreement_is_named_with_the_game_and_the_gap(self,
+                                                               database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        set_final(database, 44, 0)
+        measured = shot_value.summarize(database)
+        assert measured['scores']['holds'] is False
+        assert measured['scores']['worst']['difference'] == -24
+        text = shot_value.render(measured)
+        assert 'IT DISAGREES' in text
+        assert GAME in text, (
+            'a disagreement nobody can look up is not a finding')
+
+    def test_a_side_the_archive_does_not_carry_is_not_checked(self,
+                                                              database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7,
+                  team=None, espn_team_id=99)
+        set_final(database, 20, 15)
+        assert shot_value.summarize(database)['scores'][
+            'sides_checked'] == 0, (
+            'an unresolved side has no score in the archive to check it '
+            'against, and guessing one would invent agreement')
+
+    def test_a_game_with_no_stored_score_is_not_checked(self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        assert shot_value.summarize(database)['scores'][
+            'sides_checked'] == 0
+
+    def test_the_worst_gap_is_the_worst_one_not_the_first(self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7,
+                  team=AWAY, espn_team_id=44, start=100)
+        set_final(database, 21, 60)
+        worst = shot_value.summarize(database)['scores']['worst']
+        assert worst['side'] == AWAY, (
+            'reporting the first disagreement instead of the largest hides '
+            'the one worth looking at')
+        assert worst['difference'] == -40
+
+    def test_nothing_checked_is_not_a_pass(self, database, tmp_path, capsys):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        add_shots(database, count=10, attempted=3, made=False, x=25, y=30,
+                  start=100)
+        assert shot_value.summarize(database)['scores']['holds'] is False
+        assert shot_value.main(['--db', str(tmp_path / 'cbb.db')]) == 1, (
+            'a run that corroborated nothing must not read as a run that '
+            'agreed')
+        assert 'no side could be checked' in capsys.readouterr().out, (
+            'a run that checked nothing and a run that disagreed are '
+            'different faults and have to say which happened')
+
+    def test_a_disagreement_makes_the_run_fail(self, database, tmp_path,
+                                               capsys):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        add_shots(database, count=10, attempted=3, made=False, x=25, y=30,
+                  start=100)
+        set_final(database, 44, 0)
+        assert shot_value.main(['--db', str(tmp_path / 'cbb.db')]) == 1
+        assert 'do not match' in capsys.readouterr().out
+
+
 class TestTheReport:
     def test_it_says_when_the_geometry_holds(self, database):
         add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
@@ -242,6 +332,7 @@ class TestTheEntryPoint:
         add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
         add_shots(database, count=10, attempted=3, made=False, x=25, y=30,
                   start=100)
+        set_final(database, 20, 0)
         report = tmp_path / 'out' / 'shots.json'
         code = shot_value.main(['--db', str(tmp_path / 'cbb.db'),
                                 '--season', '2027',
