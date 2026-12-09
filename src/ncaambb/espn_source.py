@@ -75,6 +75,18 @@ class EspnError(RuntimeError):
     """A request to ESPN failed. Never carries a response body."""
 
 
+class NoPlaysPublished(RuntimeError):
+    """ESPN calls the game final and publishes no play-by-play for it.
+
+    SEPARATE FROM A FAULT, because it is not one. Measured over the whole
+    2025-26 season (run 48335525693): 25 of 6,300 finished games, 0.4%. No
+    retry and no fix gets those plays, so treating each one as a failure
+    makes every season collection red and teaches a reader to ignore red.
+    It is a GAP IN THE FEED: counted, named, and reported as such, and only
+    a share of them above `espn_plays.TOLERATED_GAP_SHARE` fails a run.
+    """
+
+
 class PlayShapeError(RuntimeError):
     """A game's plays did not match the contract this module reduces.
 
@@ -309,10 +321,10 @@ def reduce_summary(payload, *, event_id=None, expect_complete=False,
     # no plays, and then be skipped by every later run. Found by Codex on
     # PR #275.
     if (completed or expect_complete) and not plays:
-        raise PlayShapeError(
-            f'Event {event_id} is finished and carries no plays; an empty '
-            'play-by-play on a finished game is a feed fault, not a game '
-            'without possessions')
+        raise NoPlaysPublished(
+            f'Event {event_id} is finished and ESPN publishes no plays for '
+            'it; no retry recovers them, so this is a gap in the feed '
+            'rather than a game without possessions')
     if expect_complete and not completed:
         raise PlayShapeError(
             f'Event {event_id} is final in our archive but ESPN does not '

@@ -126,12 +126,23 @@ stored rows.
 
 * **The contract fails loudly.** These endpoints are undocumented and
   unversioned. A play missing a field this reduces stops the game rather than
-  writing nulls; a FINAL game carrying no plays is a fault, not a game without
-  possessions; and a field the feed has never sent before is reported in the
-  run's own summary.
+  writing nulls; a FINAL game carrying no plays is a gap in the feed, never
+  silently a game without possessions; and a field the feed has never sent
+  before is reported in the run's own summary.
 * **A fault is never a gap.** A game that could not be collected is counted,
   named, and the run exits non-zero. A season silently 90% collected is a lie
   about an archive.
+* **And a gap is never a fault either.** A game ESPN calls final and
+  publishes no plays for is not a failure of ours, and no retry recovers it:
+  measured over the whole of 2025-26 (run 48335525693), **25 of 6,300 games,
+  0.4%**. Counting each one as a fault made a complete season collection exit
+  red over four tenths of a percent, which teaches a reader that red means
+  nothing. Those games raise `espn_source.NoPlaysPublished`, are counted and
+  named in their own block of the report, and the run stays green with a
+  warning. Only a share above `espn_plays.TOLERATED_GAP_SHARE` (2.5%, one in
+  forty -- twenty times what the feed does on a normal day) fails the run,
+  because that is a feed that has stopped publishing plays rather than a
+  handful of missing games.
 * **Resumable and idempotent.** A game that already holds plays is skipped,
   re-collecting one overwrites its own rows, and a month already on disk is
   extended rather than replaced.

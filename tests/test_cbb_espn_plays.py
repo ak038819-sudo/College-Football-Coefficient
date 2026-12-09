@@ -118,10 +118,13 @@ class TestTheContractFailsLoudly:
             espn_source.reduce_summary(summary(drop=field))
         assert field in str(raised.value)
 
-    def test_a_final_game_with_no_plays_is_a_fault_not_an_empty_game(self):
-        with pytest.raises(espn_source.PlayShapeError) as raised:
+    def test_a_final_game_with_no_plays_is_a_gap_not_an_empty_game(self):
+        """It is not a game nobody played, and it is not a fault of ours
+        either: ESPN publishes no plays for 0.4% of finished games and no
+        retry recovers them."""
+        with pytest.raises(espn_source.NoPlaysPublished) as raised:
             espn_source.reduce_summary(summary(plays=0), event_id=401817527)
-        assert 'feed fault' in str(raised.value)
+        assert 'gap in the feed' in str(raised.value)
 
     def test_an_unplayed_game_with_no_plays_is_fine(self):
         reduced = espn_source.reduce_summary(
@@ -409,18 +412,19 @@ class TestCollectingASeason:
         assert report['games_attempted'] == 0
 
 
-    def test_a_summary_with_no_completion_metadata_is_a_fault(self,
-                                                              database,
-                                                              tmp_path):
-        """Our archive called the game final, so an empty answer is a fault."""
+    def test_a_summary_with_no_completion_metadata_is_still_not_stored(
+            self, database, tmp_path):
+        """Our archive called the game final, so an empty answer cannot pass
+        as a game in progress and be skipped by every later run."""
         def fetcher(event_id):
             return {}, 20
 
         report = espn_plays.collect(database, 2027, fetcher=fetcher, pause=0,
                                     root=tmp_path / 'plays')
         assert report['games_stored'] == 0
-        assert len(report['faults']) == 1
-        assert 'carries no plays' in report['faults'][0]['reason']
+        assert len(report['games_without_plays']) == 1
+        assert 'no plays' in report['games_without_plays'][0]['reason']
+        assert report['faults'] == []
         assert report['files'] == []
 
     def test_a_game_espn_has_not_finished_is_not_stored_half(self, database,
@@ -827,3 +831,100 @@ class TestTheWorkflow:
         assert 'git push' not in runs and 'git commit' not in runs, (
             "nothing of ESPN's enters the repository until the "
             'redistribution question is settled')
+
+
+class TestAGapInTheFeedIsNotAFailureOfOurs:
+    """Measured over the whole 2025-26 season (run 48335525693): ESPN calls
+    25 of 6,300 games final and publishes no plays for them, 0.4%. Counting
+    each as a fault made a season collection exit red over four tenths of a
+    percent, which teaches a reader that red means nothing."""
+
+    @staticmethod
+    def feed(missing):
+        def fetcher(event_id):
+            if event_id in missing:
+                return summary(plays=0), 20
+            return summary(plays=2), 240_000
+        return fetcher
+
+    def test_a_handful_of_missing_games_does_not_fail_the_run(
+            self, database, tmp_path):
+        for index in range(40):
+            add_game(database, provider_id=900 + index,
+                     event_id=500000 + index)
+        report = espn_plays.collect(
+            database, 2027, fetcher=self.feed({500003}), pause=0,
+            root=tmp_path / 'plays')
+        assert len(report['games_without_plays']) == 1
+        assert report['faults'] == []
+        assert report['gaps_tolerated'] is True
+        assert report['games_stored'] == report['games_attempted'] - 1
+
+    def test_a_feed_that_has_stopped_publishing_plays_does_fail_it(
+            self, database, tmp_path):
+        events = set()
+        for index in range(40):
+            add_game(database, provider_id=900 + index,
+                     event_id=500000 + index)
+            events.add(500000 + index)
+        report = espn_plays.collect(
+            database, 2027, fetcher=self.feed(events), pause=0,
+            root=tmp_path / 'plays')
+        assert report['gaps_tolerated'] is False, (
+            'a few games missing is the feed; every game missing is a '
+            'change at their end and must not pass quietly')
+
+    def test_every_missing_game_is_named(self, database, tmp_path):
+        for index in range(40):
+            add_game(database, provider_id=900 + index,
+                     event_id=500000 + index)
+        report = espn_plays.collect(
+            database, 2027, fetcher=self.feed({500007}), pause=0,
+            root=tmp_path / 'plays')
+        text = espn_plays.render(report)
+        assert 'GAP IN THE FEED' in text
+        assert 'ncaambb:cbbd:game:907' in text, (
+            'an archive that skips a game without naming it is the thing '
+            'this layer exists not to be')
+        assert 'the run is not failed for it' in text
+
+    @staticmethod
+    def report(gaps, tolerated):
+        return {
+            'season': 2027, 'games_in_archive': 40, 'games_already_held': 0,
+            'games_attempted': 40, 'games_stored': 40 - gaps, 'faults': [],
+            'games_without_plays': [{'game_key': f'g{index}',
+                                     'event_id': index,
+                                     'reason': 'no plays'}
+                                    for index in range(gaps)],
+            'gap_share': gaps / 40, 'gaps_tolerated': tolerated,
+            'rows_stored': 0, 'counts': {'plays': 0, 'with_athlete': 0,
+                                         'with_coordinate': 0,
+                                         'placeholder_coordinate': 0,
+                                         'scoring': 0, 'shooting': 0,
+                                         'shots_with_coordinate': 0,
+                                         'plays_in_feed': 0,
+                                         'plays_dropped': 0},
+            'dropped_by_type': {}, 'raw_bytes_fetched': 0, 'files': [],
+            'unknown_play_keys': [], 'keep': 'measured',
+        }
+
+    def test_a_tolerated_gap_leaves_the_run_green(self, monkeypatch,
+                                                  tmp_path, database,
+                                                  capsys):
+        monkeypatch.setattr(espn_plays, 'collect',
+                            lambda *a, **k: self.report(1, True))
+        code = espn_plays.main(['--season', '2027',
+                                '--db', str(tmp_path / 'cbb.db')])
+        assert code == 0
+        assert '::warning::' in capsys.readouterr().out, (
+            'green, but it has to say what is missing')
+
+    def test_a_feed_wide_gap_fails_the_run(self, monkeypatch, tmp_path,
+                                           database, capsys):
+        monkeypatch.setattr(espn_plays, 'collect',
+                            lambda *a, **k: self.report(40, False))
+        code = espn_plays.main(['--season', '2027',
+                                '--db', str(tmp_path / 'cbb.db')])
+        assert code == 1
+        assert '::error::' in capsys.readouterr().out
