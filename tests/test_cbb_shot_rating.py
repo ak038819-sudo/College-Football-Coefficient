@@ -521,3 +521,75 @@ class TestWhichGamesReachTheComparison:
                    'late': self.elo_row('late')}, {}, '2026-02-01')
         assert [s['game_key'] for s in samples['train']] == ['early']
         assert [s['game_key'] for s in samples['test']] == ['late']
+
+
+class TestEloExpectationsIsDrivenForReal:
+    """`elo_expectations` reached the real archive with the WRONG CONFIG
+    SHAPE and raised `KeyError: 'k'` (run 48391884675) after the collection
+    it depended on had already taken an hour. `build_ratings.load_config`
+    returns the whole payload and `elo.replay` wants its fitted `elo`
+    section. Nothing drove this function, so the suite was green -- the same
+    shape of miss as the two src/nfl modules that reached main with a broken
+    `main()`. So it is driven here, against a real database and the
+    repository's own committed config."""
+
+    @staticmethod
+    def database(tmp_path):
+        import sqlite3
+        from src.ncaambb import store
+        connection = sqlite3.connect(tmp_path / 'cbb.db')
+        connection.row_factory = sqlite3.Row
+        connection.executescript(
+            store.SCHEMA_SQL.read_text(encoding='utf-8'))
+        for provider_id in (342, 8):
+            connection.execute(
+                'INSERT INTO team (team_key, provider_id, school)'
+                ' VALUES (?, ?, ?)',
+                (f'ncaambb:cbbd:team:{provider_id}', provider_id,
+                 f'School {provider_id}'))
+        for index, (home_points, away_points) in enumerate(
+                ((70, 65), (60, 72), (81, 79)), start=1):
+            connection.execute(
+                'INSERT INTO game (game_key, provider_id, season,'
+                ' season_label, season_type, status, start_date,'
+                ' start_date_utc, playing_date, home_team_key,'
+                ' away_team_key, home_points, away_points, neutral_site,'
+                ' rateable, division_one, exclusions)'
+                ' VALUES (?, ?, 2026, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, 1,'
+                ' ?)',
+                (f'ncaambb:cbbd:game:{index}', index, '2025-26', 'regular',
+                 'final', f'2026-01-0{index}', f'2026-01-0{index}T23:00Z',
+                 f'2026-01-0{index}', 'ncaambb:cbbd:team:342',
+                 'ncaambb:cbbd:team:8', home_points, away_points, '[]'))
+        connection.commit()
+        return connection
+
+    def test_it_returns_an_expectation_a_game(self, tmp_path):
+        connection = self.database(tmp_path)
+        rows = shot_rating.elo_expectations(connection)
+        assert set(rows) == {f'ncaambb:cbbd:game:{index}'
+                             for index in (1, 2, 3)}, (
+            'every rateable game the archive holds needs Elo\'s own pregame '
+            'number, or the blend has nothing to beat')
+
+    def test_each_row_carries_what_the_blend_reads(self, tmp_path):
+        connection = self.database(tmp_path)
+        row = shot_rating.elo_expectations(
+            connection)['ncaambb:cbbd:game:1']
+        for field in ('home_expected', 'home_points', 'away_points'):
+            assert field in row, (
+                f'{field} is read by blend_samples; without it the '
+                'comparison with Elo cannot be made'
+            )
+        assert 0.0 < row['home_expected'] < 1.0
+
+    def test_the_committed_config_is_the_one_it_reads(self, tmp_path):
+        """The bug was a config SHAPE, so pin the shape rather than the call:
+        what `replay` is handed must carry the fitted parameters it refuses
+        to default."""
+        from src.ncaambb.build_ratings import load_config
+        section = load_config()['elo']
+        for key in ('k', 'home_advantage', 'offseason_retention'):
+            assert key in section, (
+                f'elo.replay reads config[{key!r}] and defaults nothing'
+            )

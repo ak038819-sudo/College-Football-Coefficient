@@ -440,7 +440,13 @@ def elo_expectations(connection):
     from .build_ratings import load_config
     from .fit_elo import load_games
     games = load_games(connection)
-    rows, _ = elo.replay(games, load_config())
+    # `load_config` returns the WHOLE payload and `replay` wants the fitted
+    # `elo` section of it, as `build_ratings.build` does. Handing it the
+    # payload raised KeyError: 'k' on the real archive (run 48391884675)
+    # after the collection had already taken an hour, and no test caught it
+    # because nothing drove this function -- the same shape of miss as the
+    # two src/nfl modules that reached main with a broken main().
+    rows, _ = elo.replay(games, load_config()['elo'])
     return {row['game_key']: row for row in rows}
 
 
