@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2567]={"b":{"first":1991,"i":-2567,"last":1991,"n":"Anthony Cook","s":"Anthony Cook"},"r":[[1991,1434.8,-2.609,-1.934,-0.676,1121.0,1,2301.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2567]={"b":{"first":1991,"i":-2567,"last":1991,"n":"Anthony Cook","s":"Anthony Cook"},"r":[[1991,1434.8,-2.609,-1.934,-0.676,1121.0,1,2301.4,"rated"]],"s":[]};

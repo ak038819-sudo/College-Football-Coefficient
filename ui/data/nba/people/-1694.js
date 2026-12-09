@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1694]={"b":{"first":1977,"i":-1694,"last":1977,"n":"Andre McCarter","s":"Andre McCarter"},"r":[[1977,1460.4,-1.583,-0.908,-0.676,725.0,1,1488.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1694]={"b":{"first":1977,"i":-1694,"last":1977,"n":"Andre McCarter","s":"Andre McCarter"},"r":[[1977,1460.4,-1.583,-0.908,-0.676,725.0,1,1488.4,"rated"]],"s":[]};

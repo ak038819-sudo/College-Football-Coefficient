@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2898]={"b":{"first":1996,"i":-2898,"last":1996,"n":"Ashraf Amaya","s":"Ashraf Amaya"},"r":[[1996,1421.8,-3.129,-2.275,-0.853,1104.0,1,2266.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2898]={"b":{"first":1996,"i":-2898,"last":1996,"n":"Ashraf Amaya","s":"Ashraf Amaya"},"r":[[1996,1421.8,-3.129,-2.275,-0.853,1104.0,1,2266.5,"rated"]],"s":[]};

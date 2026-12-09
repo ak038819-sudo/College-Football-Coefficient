@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2888]={"b":{"first":1996,"i":-2888,"last":1996,"n":"Trevor Ruffin","s":"Trevor Ruffin"},"r":[[1996,1472.9,-1.084,0.597,-1.681,1551.0,1,3184.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2888]={"b":{"first":1996,"i":-2888,"last":1996,"n":"Trevor Ruffin","s":"Trevor Ruffin"},"r":[[1996,1472.9,-1.084,0.597,-1.681,1551.0,1,3184.2,"rated"]],"s":[]};

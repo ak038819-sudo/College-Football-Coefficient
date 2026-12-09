@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2231]={"b":{"first":1986,"i":-2231,"last":1987,"n":"Chris McNealy","s":"Chris McNealy"},"r":[[1986,1497.4,-0.102,-1.318,1.216,627.0,1,1287.3,"rated"],[1987,1459.1,-1.638,-2.072,0.434,972.0,1,1995.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2231]={"b":{"first":1986,"i":-2231,"last":1987,"n":"Chris McNealy","s":"Chris McNealy"},"r":[[1986,1497.4,-0.102,-1.318,1.216,627.0,1,1287.2,"rated"],[1987,1459.1,-1.638,-2.072,0.434,972.0,1,1995.5,"rated"]],"s":[]};

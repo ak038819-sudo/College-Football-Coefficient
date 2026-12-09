@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2629]={"b":{"first":1994,"i":-2629,"last":1994,"n":"Trevor Wilson","s":"Trevor Wilson"},"r":[[1994,1447.0,-2.121,-1.386,-0.735,1221.0,1,2506.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2629]={"b":{"first":1994,"i":-2629,"last":1994,"n":"Trevor Wilson","s":"Trevor Wilson"},"r":[[1994,1447.0,-2.121,-1.386,-0.735,1221.0,1,2506.7,"rated"]],"s":[]};

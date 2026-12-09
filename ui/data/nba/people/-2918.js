@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2918]={"b":{"first":1996,"i":-2918,"last":1997,"n":"Ed O'Bannon","s":"Ed O'Bannon"},"r":[[1996,1442.2,-2.31,-2.344,0.034,1253.0,1,2572.5,"rated"],[1997,1440.7,-2.372,-2.305,-0.067,809.0,1,1660.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2918]={"b":{"first":1996,"i":-2918,"last":1997,"n":"Ed O'Bannon","s":"Ed O'Bannon"},"r":[[1996,1442.2,-2.31,-2.344,0.034,1253.0,1,2572.4,"rated"],[1997,1440.7,-2.372,-2.305,-0.067,809.0,1,1660.9,"rated"]],"s":[]};
