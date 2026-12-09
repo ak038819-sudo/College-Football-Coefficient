@@ -106,7 +106,7 @@ change to `net_points` and not to the estimator.
 **It would not clear Conqueror on its own.** Sixteen of the twenty-four
 stored seasons are short of their own regular schedule, and
 `season_trial` publishes no ranking for a season with any rejected
-regular game, so four seasons rank today. Playoff grades for the other
+regular game, so four seasons ranked when this was written (twelve are evaluated and fourteen bounded since the floor-time fix of 2026-12-09). Playoff grades for the other
 twenty would still be unranked until that is dealt with. See
 [the wider impact sample](../impact_wider/README.md).
 

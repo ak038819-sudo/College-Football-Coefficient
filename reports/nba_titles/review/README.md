@@ -15,7 +15,7 @@ The review roster carries the earliest observed qualifying season from these inp
 ## Owner review
 
 - Start with the 17 players whose recorded routes already reach the threshold through awards or statistics. Verify each candidate's source records, canonical identity, the three qualifying norms and their earliest supported season. An earlier unresolved season may affect dating.
-- Review the two impact-dependent players with the model sensitivity report. Giannis falls to two qualifying norms under the looser cohort, while Jokić remains above the GM threshold in all three trials.
+- Review the two impact-dependent players with the model sensitivity report. On ESPN's eight Parquet seasons Giannis fell to two qualifying norms under the looser cohort while Jokić remained above the GM threshold in all three trials. On the twenty-six stored seasons ([run 48344683289](https://github.com/ak038819-sudo/College-Football-Coefficient/actions/runs/48344683289), after the floor-time fix) both reach a third provisional norm: Jokić ASC and STD, Giannis STD.
 - Keep Conqueror and EAN pending their calibration reviews. Any future pathway approval needs a versioned rule and model, reviewable evidence, and explicit certification authorization.
 
 ## Evidence

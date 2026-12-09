@@ -1,14 +1,20 @@
 # What the wider impact sample actually found
 
 Conqueror and EAN are flagged for recalibration and the reports blamed the
-thresholds. The thresholds are not the problem. The sample is, and it is
-smaller than it looks in two ways that nothing had measured.
+thresholds. The thresholds are not the problem. The sample was, in two
+ways that nothing had measured — and one of the two turned out to be a
+bug in the pilot, now fixed.
 
 The pilot now reads our own `player_net_points` instead of ESPN's
 published Parquet (`src/nba/titles/impact_source.py`), so every stored
-season enters it rather than the eight ESPN carries. Run 47643533523 on
-`research/nba-grand-master-v1`, against the archive that run built, with
-no certification issued and nothing written.
+season enters it rather than the eight ESPN carries. Runs 47643533523
+and 48344683289 on `research/nba-grand-master-v1`, against the archive
+each run built, with no certification issued and nothing written.
+
+**Where it stands after the fix: twenty-six seasons rank instead of four,
+2,465 ranked player-seasons instead of 577, and both Jokić and Giannis
+reach a third norm. Conqueror is still uncalibratable, because no playoff
+game is graded in any season.** Finding 2 has the measurement.
 
 ## Finding 1: there is not one PLAYOFF grade in the table, in any season
 
@@ -38,50 +44,77 @@ game to count. The earlier Parquet runs could evaluate playoff runs
 because they read ESPN's archive directly. Neither can EAN's elite-game
 component reach further back than the rankings do.
 
-## Finding 2: sixteen of twenty-four seasons are short of their own schedule
+## Finding 2: a thirty-second tolerance was rejecting four seasons in five
 
-Measured against each season's own `game` rows, counting the regular-season
-games that carry no grade at all:
+**CORRECTED 2026-12-09.** This section first reported that sixteen of
+twenty-four seasons were short of their own schedule and that only four
+seasons could be ranked. The shortfall was real but tiny; what cost the
+other twenty seasons was a guard in the pilot, not missing data.
 
-| season | missing | season | missing |
-| --- | ---: | --- | ---: |
-| 2004-05 | 2 | 2019-20 | 3 |
-| 2005-06 | 12 | 2020-21 | 32 |
-| 2006-07 | 2 | 2021-22 | 11 |
-| 2010-11 | 1 | 2022-23 | 1 |
-| 2012-13 | 5 | 2023-24 | 2 |
-| 2013-14 | 1 | 2024-25 | 5 |
-| 2016-17 | 1 | 2025-26 | 6 |
-| 2017-18 | 1 | 2026-27 | 898 (in progress) |
+`impact.inspect_games` allowed a club's floor time thirty seconds either
+side of a full game. ESPN's measured grades carry real seconds, but
+`person_game.minutes` is WHOLE MINUTES from 2005-06 on, so an estimated
+season's eleven-man club adds to 240 minutes give or take a couple and
+the guard threw the game out as `team_minutes_disagree`. Measured in
+[run 48338260667](https://github.com/ak038819-sudo/College-Football-Coefficient/actions/runs/48338260667)
+and reproduced from the committed people export: **985 of 1,218 games in
+2005-06, 772 of 990 in 2011-12, and 950 to 996 a season from 2005-06 to
+2017-18** — and none at all in 2001-02..2003-04 or 2018-19, which is
+exactly the set of seasons that used to rank. The offsets were 60, 120
+and 180 seconds: roundings, not absent players.
 
-The other eight seasons are complete. `impact.season_trial` treats ANY
-rejected regular-season game as grounds to publish no ranking at all
-(`valid_regular`), so of the twenty-four seasons **four** come out ranked:
-2001-02, 2002-03, 2003-04 and 2018-19, carrying 577 ranked player-seasons
-between them.
+`minute_slack` now reads its input's precision — thirty seconds where any
+appearance is not a multiple of sixty, half a minute a man where every one
+is, which is the most each can be out by when the roundings do not cancel.
+A missing starter is thirty minutes, far outside either. Mutation-checked
+four ways, including per-club rather than pooled slack.
 
-That rule is defensible — a league-wide ranking taken from part of a
-season ranks nobody — but it means the impact norms that read rankings
-stand on four seasons, not eight and not twenty-four, and the committed
-results do not say so because the Parquet path never saw a season it
-could not complete.
+### What the twenty-six seasons actually look like
+
+Measured in
+[run 48344683289](https://github.com/ak038819-sudo/College-Football-Coefficient/actions/runs/48344683289),
+after the fix. `season_trial` ranks a season outright when every regular
+game carries a grade (`evaluated`), and otherwise bounds the missing
+observations' effect on the elite cutoff (`bounded`):
+
+| | seasons | |
+| --- | ---: | --- |
+| evaluated | 12 | 2002, 2003, 2004, 2008, 2009, 2010, 2012, 2015, 2016, 2019, 2021, 2023 |
+| bounded | 14 | 2005, 2006, 2007, 2011, 2013, 2014, 2017, 2018, 2020, 2022, 2024, 2025, 2026, 2027 |
+
+**2,465 ranked player-seasons, against 577 before.** Every one of the
+twenty-six seasons now reaches the ranking stage and carries a measured
+elite-grade cutoff, from 5.06 in 2001-02 to 9.56 in 2026-27. The
+remaining regular-game rejections are 0 to 12 a season: twelve in 2005-06
+and one to eight elsewhere, half of them `missing_or_unexpected_team` and
+half genuine minute disagreements.
+
+### What it does to the standing GM result
+
+Both of the two players the earlier runs could not settle now reach a
+third norm from the impact pilot on the wider sample:
+
+- **Nikola Jokić** — prior norms CNS, SOV, plus provisional **ASC and STD**.
+- **Giannis Antetokounmpo** — prior norms CNS, SOV, plus provisional **STD**.
+
+Giannis dropped to two norms under the looser cohort in the Parquet runs;
+on twenty-six seasons he does not. Positive impact paths across the whole
+roster: ASC 3, BAS 2, STD 4.
+
+**Finding 1 is untouched by any of this.** No playoff game is graded in
+any season — every one is rejected as `playoffs:missing_or_unexpected_team`,
+now visible game by game — so Conqueror still cannot be calibrated from
+the database path, and EAN's elite-game component still has no postseason
+to read. That is a data question, settled in
+[the postseason measurement](../postseason/README.md), and it is Austin's
+call.
 
 ## What this changes about the calibration question
 
-Asking for a Conqueror threshold or an EAN benchmark now would be asking
-for a number fitted on 2018-19 alone. Two things have to happen first,
-and the first of them is a decision:
-
-1. **Estimate the postseason.** `player_impact` would read playoff
-   appearances with the same features and the same committed
-   coefficients. It gives Conqueror seventeen more seasons of playoff
-   runs and it also repairs the published inconsistency above — at the
-   cost of moving every player rating from 2001-02 to 2017-18.
-2. **Decide what an incomplete season may still be used for.** The pilot
-   already bounds a missing observation's effect on the elite cutoff
-   (`missing_sample_bound`); it does not use that machinery to admit a
-   season whose ranking is a game or two short. A season missing one game
-   of 1,230 and a season missing 32 are not the same claim.
+Asking for an EAN elite-game benchmark is now a reasonable question: the
+cutoff is measured in all twenty-six seasons rather than one. Asking for a
+Conqueror threshold is still asking for a guess, because the postseason is
+ungraded everywhere.
 
 ## Where the numbers above are
 
@@ -89,7 +122,7 @@ Nothing is committed under this directory but this page. The run writes
 its CSVs to the runner's temporary directory and prints the summary and
 the full `sensitivity.csv` into the job's step summary, which is where
 the per-scenario cutoffs are:
-[run 47643533523](https://github.com/ak038819-sudo/College-Football-Coefficient/actions/runs/47643533523).
+[run 48344683289](https://github.com/ak038819-sudo/College-Football-Coefficient/actions/runs/48344683289).
 They are not committed because they would be committed generated data
 that no gate rebuilds, and because the two findings above say the
 measurement should be rerun once the postseason question is settled
