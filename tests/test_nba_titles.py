@@ -7,7 +7,7 @@ import pytest
 from scripts.backtest_nba_gm import run
 from src.nba import store
 from src.nba.titles import evaluation as ev
-from src.nba.titles.certification import certify, revoke_norm
+from src.nba.titles.certification import certify, replace_norm, revoke_norm
 from src.nba.titles.definitions import NORMS, VERSION
 from src.nba.titles.research import open_ledger
 
@@ -149,14 +149,31 @@ def test_distinct_norm_count_idempotency_permanence_and_audit():
                    "SELECT person_key,title_id,earned_season,date_precision,rule_version FROM player_titles")
     norm_id = db.execute("SELECT player_norm_id FROM player_norms WHERE qualifying_pathway = 'extraordinary'").fetchone()[0]
     revoke_norm(db, norm_id, enabled=True, actor="admin", reason="Invalid source record")
+    # The man still holds BAS 1999, SOV 2000 and CNS 2002, so he KEEPS the
+    # title and it is re-adjudicated onto the three that remain. The old
+    # behaviour withdrew it from someone who still qualified.
+    title = dict(db.execute("SELECT * FROM player_titles").fetchone())
+    assert (title["certification_status"], title["earned_season"], title["earned_date"]) == (
+        "CERTIFIED", 2002, "2002-06-01")
+    assert db.execute("SELECT COUNT(*) FROM certification_audit "
+                      "WHERE event_type = 'REVOKE_TITLE'").fetchone()[0] == 0
+    moved = db.execute("SELECT * FROM certification_audit "
+                       "WHERE event_type = 'READJUDICATE_TITLE'").fetchall()
+    assert len(moved) == 1
+    assert json.loads(moved[0]["previous_values"])["earned_season"] == 2005
+    assert json.loads(moved[0]["revised_values"])["earned_season"] == 2002
+    assert moved[0]["responsible_actor"] == "admin"
+    revoked = db.execute("SELECT * FROM certification_audit "
+                         "WHERE event_type = 'REVOKE_NORM'").fetchall()
+    assert len(revoked) == 1
+    assert json.loads(revoked[0]["previous_values"])["certification_status"] == "CERTIFIED"
+    # The withdrawn norm keeps its evidence, and re-certifying it is a
+    # no-op: the row is still there, revoked.
+    assert db.execute("SELECT COUNT(*) FROM norm_evidence WHERE player_norm_id = ?",
+                      (norm_id,)).fetchone()[0] == 1
     apply(db, ean)
-    assert db.execute("SELECT certification_status FROM player_titles").fetchone()[0] == "REVOKED"
-    corrections = db.execute(
-        "SELECT * FROM certification_audit WHERE event_type LIKE 'REVOKE_%'"
-    ).fetchall()
-    assert len(corrections) == 2
-    assert all(json.loads(row["previous_values"])["certification_status"] == "CERTIFIED"
-               and row["responsible_actor"] == "admin" for row in corrections)
+    assert db.execute("SELECT certification_status FROM player_norms "
+                      "WHERE player_norm_id = ?", (norm_id,)).fetchone()[0] == "REVOKED"
 
 
 def test_bad_candidate_rolls_back_norms_and_evidence():
@@ -348,3 +365,168 @@ Seventh, Team 80 500 400 1400 17.5
                                statistical_ranks={"SCR": (finishes, career)})
     assert paths["SCR", "titles_and_top_five"].earned_season == 1986
     assert paths["SCR", "top_three"].status == ev.NOT_QUALIFIED
+
+
+# --- administrative correction and re-adjudication -----------------------
+
+def three_norms(db):
+    """A certified title on exactly the required three norms."""
+    approve_for_test(db)
+    apply(db, candidate("SOV", "two_mvp", 2000, "2000-06-01"),
+          candidate("BAS", "two_dpoy", 2001, "2001-05-10"),
+          candidate("CNS", "ten", 2002, "2002-05-08"))
+    return db
+
+
+def norm_id(db, pathway):
+    return db.execute("SELECT player_norm_id FROM player_norms WHERE qualifying_pathway = ?",
+                      (pathway,)).fetchone()[0]
+
+
+def title_row(db):
+    return dict(db.execute("SELECT * FROM player_titles").fetchone())
+
+
+def events(db, kind):
+    return db.execute("SELECT COUNT(*) FROM certification_audit WHERE event_type = ?",
+                      (kind,)).fetchone()[0]
+
+
+def test_losing_one_of_exactly_three_norms_withdraws_the_title():
+    """The count is the whole basis. Three minus one is not a Grand Master."""
+    db = three_norms(make_db())
+    revoke_norm(db, norm_id(db, "two_dpoy"), enabled=True, actor="admin",
+                reason="Award record withdrawn by the league")
+    assert title_row(db)["certification_status"] == "REVOKED"
+    assert events(db, "REVOKE_TITLE") == 1
+    assert events(db, "READJUDICATE_TITLE") == 0
+    # And the title's links to the norms it stood on survive the
+    # withdrawal, because the reason may itself be disputed.
+    assert db.execute("SELECT COUNT(*) FROM title_norm_evidence").fetchone()[0] == 3
+
+
+def test_a_revoked_title_returns_when_the_count_is_restored():
+    """A later certification re-adjudicates a title that was withdrawn."""
+    db = three_norms(make_db())
+    revoke_norm(db, norm_id(db, "two_dpoy"), enabled=True, actor="admin", reason="Withdrawn")
+    assert title_row(db)["certification_status"] == "REVOKED"
+    apply(db, candidate("ASC", "first", 2004, "2004-04-20"))
+    restored = title_row(db)
+    assert (restored["certification_status"], restored["earned_season"],
+            restored["earned_date"]) == ("CERTIFIED", 2004, "2004-04-20")
+    # One live row, not a second one: the ledger holds current state and
+    # the audit holds the history.
+    assert db.execute("SELECT COUNT(*) FROM player_titles").fetchone()[0] == 1
+    assert events(db, "READJUDICATE_TITLE") == 1
+    # The withdrawn norm is NOT among the three the title now stands on.
+    supporting = {row[0] for row in db.execute(
+        "SELECT player_norm_id FROM title_norm_evidence")}
+    assert norm_id(db, "two_dpoy") not in supporting
+    assert len(supporting) == 3
+
+
+def test_certifying_a_further_norm_never_re_dates_a_held_title():
+    """Permanence. An addition is not a finding that the award was wrong."""
+    db = three_norms(make_db())
+    before = title_row(db)
+    assert before["earned_season"] == 2002
+    # Earned three seasons EARLIER than the title, and certified after it.
+    apply(db, candidate("ASC", "first", 1999, "1999-04-20"))
+    assert title_row(db) == before
+    assert events(db, "READJUDICATE_TITLE") == 0
+    # A correction, on the other hand, re-adjudicates on the whole record,
+    # and the 1999 norm is then part of it.
+    revoke_norm(db, norm_id(db, "ten"), enabled=True, actor="admin", reason="Source retracted")
+    after = title_row(db)
+    assert (after["certification_status"], after["earned_season"]) == ("CERTIFIED", 2001)
+
+
+def test_replacing_a_norm_corrects_it_in_place_and_keeps_the_old_hashes():
+    db = three_norms(make_db())
+    target = norm_id(db, "ten")
+    old_hash = db.execute("SELECT evidence_hash FROM norm_evidence WHERE player_norm_id = ?",
+                          (target,)).fetchone()[0]
+    # The same norm, on a different approved pathway, in an earlier season.
+    corrected = candidate("CNS", "six_consecutive", 1998, "1998-05-08")
+    replace_norm(db, target, corrected, enabled=True, actor="admin",
+                 reason="Selection count misread from the source")
+    row = dict(db.execute("SELECT * FROM player_norms WHERE player_norm_id = ?", (target,)).fetchone())
+    assert (row["qualifying_pathway"], row["earned_season"], row["earned_date"],
+            row["certification_status"]) == ("six_consecutive", 1998, "1998-05-08", "CERTIFIED")
+    # One row a person a norm, still.
+    assert db.execute("SELECT COUNT(*) FROM player_norms").fetchone()[0] == 3
+    # The superseded evidence is gone from the ledger and recoverable from
+    # the audit event, which is where this layer keeps its history.
+    hashes = [row[0] for row in db.execute(
+        "SELECT evidence_hash FROM norm_evidence WHERE player_norm_id = ?", (target,))]
+    assert hashes != [old_hash] and len(hashes) == 1
+    event = db.execute("SELECT * FROM certification_audit WHERE event_type = 'REPLACE_NORM'").fetchone()
+    assert json.loads(event["previous_values"])["evidence_hashes"] == [old_hash]
+    assert json.loads(event["previous_values"])["qualifying_pathway"] == "ten"
+    assert json.loads(event["revised_values"])["evidence_hashes"] == hashes
+    assert event["reason"] == "Selection count misread from the source"
+    # The title moves with it: the third norm is now 2001, not 2002.
+    assert (title_row(db)["earned_season"], title_row(db)["earned_date"]) == (2001, "2001-05-10")
+
+
+def test_a_replacement_is_checked_as_strictly_as_a_certification():
+    db = three_norms(make_db())
+    target = norm_id(db, "ten")
+    for bad, error in (
+        (dict(candidate("CNS", "ten", 2002), evaluation_status=ev.NOT_QUALIFIED), PermissionError),
+        (dict(candidate("CNS", "ten", 2002), rule_version="2.0"), PermissionError),
+        (dict(candidate("CNS", "ten", 2002), model_version="other"), PermissionError),
+        (dict(candidate("CNS", "ten", 2002), evidence=[]), ValueError),
+        # A date outside the season it claims.
+        (candidate("CNS", "ten", 2002, "2004-05-08"), ValueError),
+        # A different norm is a revocation and a certification, not one
+        # correction.
+        (candidate("SOV", "two_mvp", 2002), ValueError),
+        # And a different person is not a correction at all.
+        (dict(candidate("CNS", "ten", 2002), person_key="nba:espn:player:other"), ValueError),
+    ):
+        with pytest.raises(error):
+            replace_norm(db, target, bad, enabled=True, actor="admin", reason="Correction")
+    # Nothing moved, and nothing was audited.
+    assert dict(db.execute("SELECT * FROM player_norms WHERE player_norm_id = ?",
+                           (target,)).fetchone())["qualifying_pathway"] == "ten"
+    assert events(db, "REPLACE_NORM") == 0
+    assert title_row(db)["earned_season"] == 2002
+
+
+def test_a_correction_needs_authorization_a_reason_and_a_live_norm():
+    db = three_norms(make_db())
+    target = norm_id(db, "ten")
+    good = candidate("CNS", "six_consecutive", 1998)
+    for kwargs in (dict(enabled=False, actor="admin", reason="Correction"),
+                   dict(enabled=True, actor="   ", reason="Correction"),
+                   dict(enabled=True, actor="admin", reason="  ")):
+        with pytest.raises(PermissionError):
+            revoke_norm(db, target, **kwargs)
+        with pytest.raises(PermissionError):
+            replace_norm(db, target, good, **kwargs)
+    with pytest.raises(ValueError, match="No certified norm"):
+        revoke_norm(db, 9999, enabled=True, actor="admin", reason="Correction")
+    # A norm already withdrawn cannot be withdrawn twice, so a second
+    # revocation cannot re-adjudicate a title on a stale basis.
+    revoke_norm(db, target, enabled=True, actor="admin", reason="Correction")
+    with pytest.raises(ValueError, match="No certified norm"):
+        revoke_norm(db, target, enabled=True, actor="admin", reason="Correction")
+    with pytest.raises(ValueError, match="No certified norm"):
+        replace_norm(db, target, good, enabled=True, actor="admin", reason="Correction")
+    assert events(db, "REVOKE_NORM") == 1
+
+
+def test_one_season_precision_norm_makes_the_completing_day_unknown():
+    """The title claims a day only where the completing season is exact."""
+    db = make_db()
+    approve_for_test(db)
+    apply(db, candidate("SOV", "two_mvp", 2000, "2000-06-01"),
+          candidate("BAS", "two_dpoy", 2002, "2002-05-10"),
+          candidate("CNS", "ten", 2002))
+    assert (title_row(db)["earned_date"], title_row(db)["date_precision"]) == (None, "season")
+    # Correcting the undated norm into another season leaves the
+    # completing season exact, so the day is claimed.
+    replace_norm(db, norm_id(db, "ten"), candidate("CNS", "ten", 1999, "1999-05-08"),
+                 enabled=True, actor="admin", reason="Season misread")
+    assert (title_row(db)["earned_date"], title_row(db)["date_precision"]) == ("2002-05-10", "day")
