@@ -1,0 +1,283 @@
+"""A team rating from what its shots were worth.
+
+The fit is checked by recovering an attack and defence this test CHOSE, and
+the rating is only worth publishing if it beats the Elo this project already
+has, so the held-out comparison is here too.
+"""
+from __future__ import annotations
+
+import math
+import random
+
+import pytest
+
+from src.ncaambb import shot_rating
+
+
+def synthetic(attack, defence, *, home=1.5, mean=70.0, noise=0.0, seed=1):
+    """Two sides a game, every team playing every other home and away."""
+    generator = random.Random(seed)
+    rows, teams = [], sorted(attack)
+    day = 0
+    for host in teams:
+        for guest in teams:
+            if host == guest:
+                continue
+            day += 1
+            date = f'2026-01-{day % 28 + 1:02d}'
+            for team, opponent, at_home in ((host, guest, 1),
+                                            (guest, host, 0)):
+                value = (mean + attack[team] - defence[opponent]
+                         + home * at_home)
+                if noise:
+                    value += generator.gauss(0, noise)
+                rows.append({'game_key': f'g{day}-{team}',
+                             'season': 2026, 'start_date': date,
+                             'team_key': team, 'opponent_key': opponent,
+                             'at_home': at_home, 'shot_value': value})
+    return rows
+
+
+class TestTheFitRecoversWhatItWasGiven:
+    def test_the_gaps_between_teams_come_back_out(self):
+        """The LEVEL is not identified -- adding a constant to every attack
+        and every defence changes no prediction -- so what the fit has to
+        recover is the gaps, and `fit` centres the level so it is at least
+        the same every run."""
+        attack = {'a': 6.0, 'b': 0.0, 'c': -6.0, 'd': 2.0}
+        defence = {'a': 3.0, 'b': -3.0, 'c': 0.0, 'd': 1.0}
+        rows = synthetic(attack, defence)
+        model = shot_rating.fit(rows, ridge=0.0, passes=400)
+        table = shot_rating.ratings(model)
+        truth = {team: attack[team] + defence[team] for team in attack}
+        for team in attack:
+            assert table[team] - table['b'] == pytest.approx(
+                truth[team] - truth['b'], abs=0.05), (
+                f'{team} should sit the right distance from b')
+
+    def test_the_level_is_pinned_and_not_a_matter_of_how_long_it_ran(self):
+        attack = {'a': 6.0, 'b': 0.0, 'c': -6.0, 'd': 2.0}
+        defence = {'a': 3.0, 'b': -3.0, 'c': 0.0, 'd': 1.0}
+        rows = synthetic(attack, defence)
+        short = shot_rating.fit(rows, ridge=0.0, passes=80)
+        long = shot_rating.fit(rows, ridge=0.0, passes=400)
+        assert sum(short['attack'].values()) == pytest.approx(0, abs=1e-9)
+        for team in attack:
+            assert short['attack'][team] == pytest.approx(
+                long['attack'][team], abs=0.01), (
+                'a published rating whose level drifts with the number of '
+                'passes is not a rating')
+
+    def test_the_home_advantage_is_recovered_not_assumed(self):
+        rows = synthetic({'a': 2.0, 'b': -2.0, 'c': 0.0},
+                         {'a': 0.0, 'b': 1.0, 'c': -1.0}, home=2.25)
+        model = shot_rating.fit(rows, ridge=0.0, passes=400)
+        assert model['home'] == pytest.approx(2.25, abs=0.05)
+
+    def test_a_perfect_fit_leaves_no_residual(self):
+        rows = synthetic({'a': 3.0, 'b': -3.0, 'c': 0.0},
+                         {'a': 1.0, 'b': 0.0, 'c': -1.0})
+        model = shot_rating.fit(rows, ridge=0.0, passes=400)
+        assert shot_rating.residual_spread(model, rows) == pytest.approx(
+            0, abs=0.01)
+
+    def test_noise_shows_up_as_residual_and_not_as_rating(self):
+        attack = {'a': 4.0, 'b': 0.0, 'c': -4.0, 'd': 1.0, 'e': -1.0}
+        defence = {team: 0.0 for team in attack}
+        rows = synthetic(attack, defence, noise=3.0)
+        model = shot_rating.fit(rows, ridge=0.0, passes=400)
+        table = shot_rating.ratings(model)
+        assert shot_rating.residual_spread(model, rows) > 1.5
+        assert table['a'] > table['d'] > table['b'] > table['e'] > table['c']
+
+    def test_ridge_pulls_a_team_with_little_evidence_towards_average(self):
+        rows = synthetic({'a': 10.0, 'b': 0.0, 'c': -10.0},
+                         {team: 0.0 for team in 'abc'})
+        thin = [row for row in rows
+                if row['team_key'] != 'a' or row['game_key'].endswith('a')][:2]
+        rows = [row for row in rows if 'a' not in (row['team_key'],
+                                                   row['opponent_key'])]
+        rows += thin
+        shrunk = shot_rating.fit(rows, ridge=20.0)
+        free = shot_rating.fit(rows, ridge=0.0, passes=400)
+        assert abs(shrunk['attack']['a']) < abs(free['attack']['a']), (
+            "a team with two games should have its ATTACK pulled in, since "
+            'that is the side of it the two games measured')
+        assert abs(shot_rating.ratings(shrunk)['a']) < abs(
+            shot_rating.ratings(free)['a']), (
+            'a team with two games should be reported near average, not at '
+            'the top of the table')
+
+    def test_nothing_to_fit_is_not_a_model_of_zeroes(self):
+        model = shot_rating.fit([])
+        assert model['rows_fitted'] == 0
+        assert model['passes'] == 0
+        assert shot_rating.ratings(model) == {}
+        assert shot_rating.residual_spread(model, []) is None
+
+
+class TestTheSmallSolve:
+    def test_it_solves_a_system_it_can(self):
+        assert shot_rating.solve([[2.0, 0.0], [0.0, 4.0]],
+                                 [6.0, 8.0]) == pytest.approx([3.0, 2.0])
+
+    def test_it_refuses_a_singular_one_rather_than_dividing_by_nothing(self):
+        assert shot_rating.solve([[1.0, 2.0], [2.0, 4.0]],
+                                 [3.0, 6.0]) is None, (
+            'two identical equations have no one answer, and returning some '
+            'number anyway would put it in a published rating')
+
+    def test_why_the_minimum_exists_at_all(self):
+        """With the guard taken off, one game walks the intercept away and
+        the weight on Elo to zero. That is the failure MIN_BLEND_SAMPLES
+        exists to prevent, and it is worth having written down."""
+        samples = [{'elo_logit': 0.0, 'shot_gap': 0.0, 'home_won': 1.0}]
+        unguarded = shot_rating.fit_blend(samples, minimum=0)
+        assert unguarded[0] > 10, 'the intercept walks off on its own'
+        assert unguarded[1] == pytest.approx(0.0, abs=1e-6), (
+            'it does not beat Elo on one game, it stops being Elo')
+
+
+class TestTheBlendStartsFromEloAndHasToBeatIt:
+    def test_weights_of_zero_one_zero_reproduce_elo(self):
+        assert shot_rating.fit_blend([]) == [0.0, 1.0, 0.0], (
+            'the fit has to start from the model it is trying to beat, or a '
+            'bad fit can look like an improvement')
+
+    def test_too_few_games_is_not_fitted_at_all(self):
+        """Driven with ONE game it walked the intercept to +11.4 and the
+        weight on Elo to zero: a blend fitted on a handful of games does not
+        beat Elo, it just stops being Elo."""
+        samples = [{'elo_logit': 0.3, 'shot_gap': 1.0, 'home_won': 1.0}
+                   for _ in range(shot_rating.MIN_BLEND_SAMPLES - 1)]
+        assert shot_rating.fit_blend(samples) == [0.0, 1.0, 0.0]
+
+    def test_the_report_says_when_the_blend_fell_back(self):
+        measured = TestTheReport.measured(blend_fitted=False,
+                                          blend_trained_on=12)
+        text = shot_rating.render(measured)
+        assert 'fell back on Elo' in text
+        assert 'Nothing below is a measurement of what the shots add' in text
+
+    def test_a_signal_elo_does_not_have_earns_a_weight(self):
+        samples = []
+        for index in range(400):
+            gap = (index % 21 - 10) / 2.0
+            samples.append({'elo_logit': 0.0, 'shot_gap': gap,
+                            'home_won': 1.0 if gap > 0 else 0.0})
+        weights = shot_rating.fit_blend(samples)
+        assert weights[2] > 0.5, (
+            'where the shot gap decides every game and Elo says nothing, '
+            'the fit must put weight on it')
+
+    def test_noise_earns_almost_nothing(self):
+        generator = random.Random(7)
+        samples = [{'elo_logit': 0.0,
+                    'shot_gap': generator.gauss(0, 5),
+                    'home_won': float(generator.random() < 0.5)}
+                   for _ in range(600)]
+        weights = shot_rating.fit_blend(samples)
+        assert abs(weights[2]) < 0.1, (
+            'a weight on noise is how a rating that adds nothing gets '
+            'published as an improvement')
+
+    def test_the_weight_does_not_depend_on_the_units(self):
+        """On a fixed step size the same rating in different units gave
+        different weights, and on noise one froze at +0.37 that more
+        iterations never moved. A Newton step is scale free."""
+        generator = random.Random(3)
+        samples = []
+        for index in range(600):
+            gap = (index % 21 - 10) / 2.0
+            chance = shot_rating.sigmoid(0.3 * gap)
+            samples.append({'elo_logit': 0.0, 'shot_gap': gap,
+                            'home_won': float(generator.random() < chance)})
+        rescaled = [dict(sample, shot_gap=sample['shot_gap'] * 100)
+                    for sample in samples]
+        points = shot_rating.fit_blend(samples)
+        hundreds = shot_rating.fit_blend(rescaled)
+        assert hundreds[2] * 100 == pytest.approx(points[2], rel=1e-3)
+        assert hundreds[0] == pytest.approx(points[0], abs=1e-6)
+        assert points[2] == pytest.approx(0.3, abs=0.1), (
+            'and it should recover the weight the samples were drawn with')
+
+    def test_a_probability_is_never_exactly_certain(self):
+        assert shot_rating.sigmoid(-1000) == 0.0
+        assert shot_rating.sigmoid(1000) == 1.0
+        assert 0 < shot_rating.sigmoid(0) < 1
+        assert math.isfinite(shot_rating.logit(0.0))
+        assert math.isfinite(shot_rating.logit(1.0)), (
+            'an expectation of exactly 1 would make the blend infinite'
+        )
+
+
+class TestTheReport:
+    @staticmethod
+    def measured(**overrides):
+        base = {
+            'seasons': [2026], 'shots': 9862, 'geometry_holds': True,
+            'scores_hold': True, 'sides': 200, 'cutoff': '2026-02-01',
+            'fitted_on': 160, 'scored_on': 40, 'teams': 20,
+            'model': {'home': 1.5, 'mean': 70.0, 'games': {'x': 12}},
+            'ratings': {'x': 4.5, 'y': -4.5},
+            'fit_spread_in_sample': 5.0, 'fit_spread_held_out': 6.0,
+            'blend_weights': [0.0, 1.0, 0.05], 'games_scored': 40,
+            'brier_elo': 0.19, 'brier_with_shots': 0.18,
+        }
+        base.update(overrides)
+        return base
+
+    def test_an_improvement_is_stated_with_both_scores(self):
+        text = shot_rating.render(self.measured())
+        assert 'it beats Elo alone' in text
+        assert '0.19000' in text and '0.18000' in text
+
+    def test_no_improvement_is_stated_just_as_plainly(self):
+        text = shot_rating.render(self.measured(brier_with_shots=0.21))
+        assert 'does NOT beat Elo alone' in text, (
+            'a rating that does not help has to say so in the same words it '
+            'would have used to claim it did')
+
+    def test_a_failed_shot_check_makes_the_whole_thing_unusable(self):
+        text = shot_rating.render(self.measured(scores_hold=False))
+        assert 'nothing below is usable' in text
+
+    def test_it_says_the_comparison_was_held_out(self):
+        assert 'held-out comparison' in shot_rating.render(self.measured())
+
+    def test_nothing_scored_is_not_an_improvement(self):
+        text = shot_rating.render(self.measured(games_scored=0))
+        assert 'still unmeasured' in text
+
+    def test_nothing_to_fit_is_said_plainly(self):
+        assert 'no rating can be fitted' in shot_rating.render(None)
+
+
+class TestTheWorkflowRunsIt:
+    """A module a workflow invokes needs a test that invokes it."""
+
+    def test_the_collector_run_also_rates_and_compares(self):
+        import yaml
+        from pathlib import Path
+        workflow = yaml.safe_load(
+            Path('.github/workflows/cbb-plays.yml').read_text())
+        runs = [step.get('run') or '' for step
+                in workflow['jobs']['collect']['steps']]
+        rated = [run for run in runs if 'shot_rating' in run]
+        assert rated, (
+            'collecting and measuring without ever comparing to Elo leaves '
+            'the only question that matters unanswered')
+        assert '--report' in rated[0]
+
+    def test_main_runs_on_an_archive_with_no_plays(self, tmp_path):
+        """It must not fall over where there is nothing to rate: the first
+        run on a fresh season has no plays at all."""
+        import sqlite3
+        from src.ncaambb.store import SCHEMA_SQL, SCHEMA_VERSION
+        connection = sqlite3.connect(tmp_path / 'cbb.db')
+        connection.executescript(SCHEMA_SQL.read_text(encoding='utf-8'))
+        connection.execute('INSERT INTO schema_version (version) VALUES (?)',
+                           (SCHEMA_VERSION,))
+        connection.commit()
+        connection.close()
+        assert shot_rating.main(['--db', str(tmp_path / 'cbb.db')]) == 0
