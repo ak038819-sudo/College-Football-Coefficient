@@ -458,6 +458,26 @@ def test_the_coverage_table_reaches_stdout_and_not_only_a_csv(tmp_path, capsys):
         assert key in first
 
 
+def test_the_expected_count_ignores_an_unplayed_fixture_too(tmp_path):
+    """It has to match `schedule`, or the guard refuses every season.
+
+    2019-20 has three regular fixtures that were scheduled and never
+    played. Counting them asked the grades to cover a game the league
+    abandoned, and the run died on "1059 graded regular games of 1062".
+    """
+    from src.nba.titles import impact_source
+    connection = database(tmp_path)
+    before = impact_source.expected(connection, 2005)
+    connection.execute(
+        'INSERT INTO game (game_key, provider_id, season, season_label,'
+        ' season_type, game_date, home_team_key, away_team_key,'
+        ' home_team_id, away_team_id, completed, rateable)'
+        " VALUES ('nba:espn:game:20059997', '20059997', 2005, '2004-05',"
+        " 'regular', '2005-04-09', ?, ?, 1, 2, 0, 1)", (HOME, AWAY))
+    connection.commit()
+    assert impact_source.expected(connection, 2005) == before
+
+
 def test_an_unplayed_fixture_is_not_an_ungraded_game(tmp_path):
     """A season in progress has a schedule, not a shortfall.
 

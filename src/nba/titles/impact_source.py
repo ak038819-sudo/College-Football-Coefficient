@@ -235,11 +235,13 @@ SELECT COUNT(*) AS games,
        (SELECT COUNT(DISTINCT team_key) FROM (
             SELECT home_team_key AS team_key FROM game
              WHERE season = ? AND season_type = 'regular'
+               AND completed = 1
             UNION
             SELECT away_team_key AS team_key FROM game
-             WHERE season = ? AND season_type = 'regular')) AS clubs
+             WHERE season = ? AND season_type = 'regular'
+               AND completed = 1)) AS clubs
   FROM game
- WHERE season = ? AND season_type = 'regular'
+ WHERE season = ? AND season_type = 'regular' AND completed = 1
 """
 
 
@@ -253,6 +255,10 @@ def expected(connection, season):
     revised a schedule. Measured here, the guard says "the grades do not
     cover the season this database holds", which is the thing worth
     refusing on.
+
+    COMPLETED GAMES ONLY, to match `schedule`. 2019-20 has three regular
+    fixtures that were scheduled and never played, and counting them made
+    the guard ask the grades to cover a game the league abandoned.
     """
     row = connection.execute(EXPECTED_SQL, (int(season),) * 3).fetchone()
     return int(row['games']), int(row['clubs'])
