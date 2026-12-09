@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1629]={"b":{"first":1977,"i":-1629,"last":1977,"n":"Bubbles Hawkins","s":"Bubbles Hawkins"},"r":[[1977,1509.9,0.394,0.597,-0.203,1481.0,1,3040.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1629]={"b":{"first":1977,"i":-1629,"last":1977,"n":"Bubbles Hawkins","s":"Bubbles Hawkins"},"r":[[1977,1509.9,0.394,0.597,-0.203,1481.0,1,3040.5,"rated"]],"s":[]};

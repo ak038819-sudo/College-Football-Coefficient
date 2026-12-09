@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3131]={"b":{"first":1999,"i":-3131,"last":1999,"n":"Korn\u00e9l D\u00e1vid","s":"Korn\u00e9l D\u00e1vid"},"r":[[1999,1461.4,-1.543,-1.044,-0.498,902.0,1,1851.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3131]={"b":{"first":1999,"i":-3131,"last":1999,"n":"Korn\u00e9l D\u00e1vid","s":"Korn\u00e9l D\u00e1vid"},"r":[[1999,1461.4,-1.543,-1.044,-0.498,902.0,1,1851.8,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3019]={"b":{"first":1997,"i":-3019,"last":1997,"n":"Roy Rogers","s":"Roy Rogers"},"r":[[1997,1437.8,-2.488,-2.344,-0.144,1848.0,1,3794.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3019]={"b":{"first":1997,"i":-3019,"last":1997,"n":"Roy Rogers","s":"Roy Rogers"},"r":[[1997,1437.8,-2.488,-2.344,-0.144,1848.0,1,3794.0,"rated"]],"s":[]};

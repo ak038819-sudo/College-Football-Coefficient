@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3060]={"b":{"first":1998,"i":-3060,"last":1999,"n":"Eric Washington","s":"Eric Washington"},"r":[[1998,1435.9,-2.563,-1.592,-0.971,1539.0,1,3159.7,"rated"],[1999,1449.9,-2.003,-1.307,-0.695,761.0,1,1562.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3060]={"b":{"first":1998,"i":-3060,"last":1999,"n":"Eric Washington","s":"Eric Washington"},"r":[[1998,1435.9,-2.563,-1.592,-0.971,1539.0,1,3159.6,"rated"],[1999,1449.9,-2.003,-1.307,-0.695,761.0,1,1562.4,"rated"]],"s":[]};

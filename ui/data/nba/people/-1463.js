@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1463]={"b":{"first":1977,"i":-1463,"last":1977,"n":"Mike Barr","s":"Mike Barr"},"r":[[1977,1485.5,-0.579,-0.908,0.329,1224.0,1,2513.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1463]={"b":{"first":1977,"i":-1463,"last":1977,"n":"Mike Barr","s":"Mike Barr"},"r":[[1977,1485.5,-0.579,-0.908,0.329,1224.0,1,2512.9,"rated"]],"s":[]};

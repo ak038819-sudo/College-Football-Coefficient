@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2484]={"b":{"first":1993,"i":-2484,"last":1996,"n":"Bob McCann","s":"Bob McCann"},"r":[[1993,1445.1,-2.196,-1.934,-0.262,1536.0,1,3153.5,"rated"],[1996,1434.7,-2.613,-2.545,-0.067,653.0,1,1340.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2484]={"b":{"first":1993,"i":-2484,"last":1996,"n":"Bob McCann","s":"Bob McCann"},"r":[[1993,1445.1,-2.196,-1.934,-0.262,1536.0,1,3153.5,"rated"],[1996,1434.7,-2.613,-2.545,-0.067,653.0,1,1340.6,"rated"]],"s":[]};

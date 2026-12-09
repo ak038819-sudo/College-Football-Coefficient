@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2848]={"b":{"first":1996,"i":-2848,"last":1996,"n":"Darrin Hancock","s":"Darrin Hancock"},"r":[[1996,1437.5,-2.5,-2.002,-0.498,838.0,1,1720.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2848]={"b":{"first":1996,"i":-2848,"last":1996,"n":"Darrin Hancock","s":"Darrin Hancock"},"r":[[1996,1437.5,-2.5,-2.002,-0.498,838.0,1,1720.4,"rated"]],"s":[]};

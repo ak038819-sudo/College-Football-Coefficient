@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2040]={"b":{"first":1984,"i":-2040,"last":1985,"n":"Audie Norris","s":"Audie Norris"},"r":[[1984,1436.2,-2.553,-2.823,0.27,1157.0,1,2375.4,"rated"],[1985,1442.0,-2.319,-2.589,0.27,1117.0,1,2293.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2040]={"b":{"first":1984,"i":-2040,"last":1985,"n":"Audie Norris","s":"Audie Norris"},"r":[[1984,1436.2,-2.553,-2.823,0.27,1157.0,1,2375.4,"rated"],[1985,1442.0,-2.319,-2.589,0.27,1117.0,1,2293.2,"rated"]],"s":[]};

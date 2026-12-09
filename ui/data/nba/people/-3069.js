@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3069]={"b":{"first":1998,"i":-3069,"last":1999,"n":"John Thomas","s":"John Thomas"},"r":[[1998,1412.6,-3.495,-3.233,-0.262,535.0,1,1098.4,"rated"],[1999,1449.0,-2.041,-1.484,-0.557,593.0,1,1217.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3069]={"b":{"first":1998,"i":-3069,"last":1999,"n":"John Thomas","s":"John Thomas"},"r":[[1998,1412.6,-3.495,-3.233,-0.262,535.0,1,1098.4,"rated"],[1999,1449.0,-2.041,-1.484,-0.557,593.0,1,1217.4,"rated"]],"s":[]};

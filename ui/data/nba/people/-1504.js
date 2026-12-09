@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1504]={"b":{"first":1974,"i":-1504,"last":1975,"n":"Gary Melchionni","s":"Gary Melchionni"},"r":[[1974,1485.6,-0.576,-0.019,-0.558,1251.0,1,2568.4,"rated"],[1975,1476.6,-0.935,-0.65,-0.285,1529.0,1,3139.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1504]={"b":{"first":1974,"i":-1504,"last":1975,"n":"Gary Melchionni","s":"Gary Melchionni"},"r":[[1974,1485.6,-0.576,-0.019,-0.558,1251.0,1,2568.3,"rated"],[1975,1476.6,-0.935,-0.65,-0.285,1529.0,1,3139.1,"rated"]],"s":[]};

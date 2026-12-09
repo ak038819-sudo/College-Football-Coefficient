@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1356]={"b":{"first":1974,"i":-1356,"last":1976,"n":"Dick Gibbs","s":"Dick Gibbs"},"r":[[1974,1455.7,-1.77,-0.976,-0.794,1528.0,1,3137.1,"rated"],[1976,1441.3,-2.347,-1.553,-0.794,866.0,1,1778.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1356]={"b":{"first":1974,"i":-1356,"last":1976,"n":"Dick Gibbs","s":"Dick Gibbs"},"r":[[1974,1455.7,-1.77,-0.976,-0.794,1528.0,1,3137.0,"rated"],[1976,1441.3,-2.347,-1.553,-0.794,866.0,1,1777.9,"rated"]],"s":[]};

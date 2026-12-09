@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1597]={"b":{"first":1976,"i":-1597,"last":1976,"n":"Leon Benbow","s":"Leon Benbow"},"r":[[1976,1458.9,-1.645,-1.797,0.152,1586.0,1,3256.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1597]={"b":{"first":1976,"i":-1597,"last":1976,"n":"Leon Benbow","s":"Leon Benbow"},"r":[[1976,1458.9,-1.645,-1.797,0.152,1586.0,1,3256.1,"rated"]],"s":[]};

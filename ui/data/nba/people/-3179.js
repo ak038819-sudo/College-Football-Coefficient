@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3179]={"b":{"first":2000,"i":-3179,"last":2000,"n":"Dedric Willoughby","s":"Dedric Willoughby"},"r":[[2000,1484.2,-0.632,-0.429,-0.203,508.0,1,1043.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3179]={"b":{"first":2000,"i":-3179,"last":2000,"n":"Dedric Willoughby","s":"Dedric Willoughby"},"r":[[2000,1484.2,-0.632,-0.429,-0.203,508.0,1,1042.9,"rated"]],"s":[]};

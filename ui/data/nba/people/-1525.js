@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1525]={"b":{"first":1975,"i":-1525,"last":1977,"n":"Mel Davis","s":"Mel Davis"},"r":[[1975,1448.4,-2.062,-1.386,-0.676,903.0,1,1853.9,"rated"],[1977,1430.5,-2.78,-2.02,-0.76,1094.0,1,2246.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1525]={"b":{"first":1975,"i":-1525,"last":1977,"n":"Mel Davis","s":"Mel Davis"},"r":[[1975,1448.4,-2.062,-1.386,-0.676,903.0,1,1853.9,"rated"],[1977,1430.5,-2.78,-2.02,-0.76,1094.0,1,2246.0,"rated"]],"s":[]};

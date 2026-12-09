@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2769]={"b":{"first":1995,"i":-2769,"last":1996,"n":"Antonio Harvey","s":"Antonio Harvey"},"r":[[1995,1428.3,-2.867,-2.959,0.093,572.0,1,1174.4,"rated"],[1996,1411.9,-3.523,-3.2,-0.323,821.0,1,1685.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2769]={"b":{"first":1995,"i":-2769,"last":1996,"n":"Antonio Harvey","s":"Antonio Harvey"},"r":[[1995,1428.3,-2.867,-2.959,0.093,572.0,1,1174.3,"rated"],[1996,1411.9,-3.523,-3.2,-0.323,821.0,1,1685.5,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1760]={"b":{"first":1978,"i":-1760,"last":1978,"n":"John Kuester","s":"John Kuester"},"r":[[1978,1475.0,-1.002,-0.976,-0.026,1215.0,1,2494.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1760]={"b":{"first":1978,"i":-1760,"last":1978,"n":"John Kuester","s":"John Kuester"},"r":[[1978,1475.0,-1.002,-0.976,-0.026,1215.0,1,2494.4,"rated"]],"s":[]};

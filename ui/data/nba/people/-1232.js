@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1232]={"b":{"first":1977,"i":-1232,"last":1978,"n":"Wil Jones","s":"Wil Jones"},"r":[[1977,1477.4,-0.905,-0.702,-0.203,2709.0,1,5561.8,"rated"],[1978,1461.1,-1.557,-1.658,0.102,1711.0,1,3512.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1232]={"b":{"first":1977,"i":-1232,"last":1978,"n":"Wil Jones","s":"Wil Jones"},"r":[[1977,1477.4,-0.905,-0.702,-0.203,2709.0,1,5561.7,"rated"],[1978,1461.1,-1.557,-1.658,0.102,1711.0,1,3512.7,"rated"]],"s":[]};

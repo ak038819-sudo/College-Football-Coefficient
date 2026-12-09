@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1734]={"b":{"first":1980,"i":-1734,"last":1980,"n":"Willie Smith","s":"Willie Smith"},"r":[[1980,1498.8,-0.05,-0.497,0.447,1051.0,1,2157.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1734]={"b":{"first":1980,"i":-1734,"last":1980,"n":"Willie Smith","s":"Willie Smith"},"r":[[1980,1498.8,-0.05,-0.497,0.447,1051.0,1,2157.7,"rated"]],"s":[]};

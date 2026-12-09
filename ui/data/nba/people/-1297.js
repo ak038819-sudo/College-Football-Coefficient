@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1297]={"b":{"first":1974,"i":-1297,"last":1975,"n":"John Hummer","s":"John Hummer"},"r":[[1974,1487.5,-0.501,-0.771,0.27,1119.0,1,2297.4,"rated"],[1975,1455.3,-1.786,-1.747,-0.039,568.0,1,1166.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1297]={"b":{"first":1974,"i":-1297,"last":1975,"n":"John Hummer","s":"John Hummer"},"r":[[1974,1487.5,-0.501,-0.771,0.27,1119.0,1,2297.3,"rated"],[1975,1455.3,-1.786,-1.747,-0.039,568.0,1,1166.1,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-752]={"b":{"first":1974,"i":-752,"last":1974,"n":"Walt Bellamy","s":"Walt Bellamy"},"r":[[1974,1499.0,-0.038,0.46,-0.498,2440.0,1,5009.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-752]={"b":{"first":1974,"i":-752,"last":1974,"n":"Walt Bellamy","s":"Walt Bellamy"},"r":[[1974,1499.0,-0.038,0.46,-0.498,2440.0,1,5009.4,"rated"]],"s":[]};

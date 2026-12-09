@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2342]={"b":{"first":1987,"i":-2342,"last":1991,"n":"William Bedford","s":"William Bedford"},"r":[[1987,1390.3,-4.387,-3.712,-0.676,979.0,1,2010.0,"rated"],[1991,1438.4,-2.464,-2.256,-0.208,562.0,1,1153.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2342]={"b":{"first":1987,"i":-2342,"last":1991,"n":"William Bedford","s":"William Bedford"},"r":[[1987,1390.3,-4.387,-3.712,-0.676,979.0,1,2009.9,"rated"],[1991,1438.4,-2.464,-2.256,-0.208,562.0,1,1153.8,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1675]={"b":{"first":1977,"i":-1675,"last":1978,"n":"Mike Flynn","s":"Mike Flynn"},"r":[[1977,1484.1,-0.635,-0.019,-0.617,1324.0,1,2718.3,"rated"],[1978,1486.9,-0.524,-0.271,-0.253,955.0,1,1960.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1675]={"b":{"first":1977,"i":-1675,"last":1978,"n":"Mike Flynn","s":"Mike Flynn"},"r":[[1977,1484.1,-0.635,-0.019,-0.617,1324.0,1,2718.2,"rated"],[1978,1486.9,-0.524,-0.271,-0.253,955.0,1,1960.6,"rated"]],"s":[]};

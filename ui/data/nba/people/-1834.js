@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1834]={"b":{"first":1979,"i":-1834,"last":1979,"n":"Rick Wilson","s":"Rick Wilson"},"r":[[1979,1469.7,-1.213,-1.66,0.447,589.0,1,1209.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1834]={"b":{"first":1979,"i":-1834,"last":1979,"n":"Rick Wilson","s":"Rick Wilson"},"r":[[1979,1469.7,-1.213,-1.66,0.447,589.0,1,1209.2,"rated"]],"s":[]};

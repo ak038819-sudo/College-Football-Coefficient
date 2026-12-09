@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2102]={"b":{"first":1983,"i":-2102,"last":1987,"n":"Walker Russell","s":"Walker Russell"},"r":[[1983,1390.7,-4.372,-3.165,-1.208,757.0,1,1554.2,"rated"],[1987,1420.2,-3.19,-2.498,-0.692,511.0,1,1049.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2102]={"b":{"first":1983,"i":-2102,"last":1987,"n":"Walker Russell","s":"Walker Russell"},"r":[[1983,1390.7,-4.372,-3.165,-1.208,757.0,1,1554.1,"rated"],[1987,1420.2,-3.19,-2.498,-0.692,511.0,1,1049.1,"rated"]],"s":[]};

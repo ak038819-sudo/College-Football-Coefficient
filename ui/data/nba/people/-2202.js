@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2202]={"b":{"first":1985,"i":-2202,"last":1985,"n":"Ron Cavenall","s":"Ron Cavenall"},"r":[[1985,1399.8,-4.007,-4.396,0.388,653.0,1,1340.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2202]={"b":{"first":1985,"i":-2202,"last":1985,"n":"Ron Cavenall","s":"Ron Cavenall"},"r":[[1985,1399.8,-4.007,-4.396,0.388,653.0,1,1340.6,"rated"]],"s":[]};

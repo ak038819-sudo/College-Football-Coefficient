@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2603]={"b":{"first":1993,"i":-2603,"last":1993,"n":"Lance Blanks","s":"Lance Blanks"},"r":[[1993,1441.4,-2.345,-1.728,-0.617,642.0,1,1318.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2603]={"b":{"first":1993,"i":-2603,"last":1993,"n":"Lance Blanks","s":"Lance Blanks"},"r":[[1993,1441.4,-2.345,-1.728,-0.617,642.0,1,1318.0,"rated"]],"s":[]};

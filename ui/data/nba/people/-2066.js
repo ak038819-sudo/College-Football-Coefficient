@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2066]={"b":{"first":1983,"i":-2066,"last":1983,"n":"J.J. Anderson","s":"J.J. Anderson"},"r":[[1983,1483.3,-0.669,-0.702,0.034,1202.0,1,2467.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2066]={"b":{"first":1983,"i":-2066,"last":1983,"n":"J.J. Anderson","s":"J.J. Anderson"},"r":[[1983,1483.3,-0.669,-0.702,0.034,1202.0,1,2467.7,"rated"]],"s":[]};

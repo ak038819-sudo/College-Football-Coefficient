@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-842]={"b":{"first":1975,"i":-842,"last":1976,"n":"Billy Cunningham","s":"Billy Cunningham"},"r":[[1975,1538.8,1.551,1.281,0.27,2859.0,1,5869.7,"rated"],[1976,1531.2,1.247,0.954,0.294,640.0,1,1314.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-842]={"b":{"first":1975,"i":-842,"last":1976,"n":"Billy Cunningham","s":"Billy Cunningham"},"r":[[1975,1538.8,1.551,1.281,0.27,2859.0,1,5869.6,"rated"],[1976,1531.2,1.247,0.954,0.294,640.0,1,1313.9,"rated"]],"s":[]};

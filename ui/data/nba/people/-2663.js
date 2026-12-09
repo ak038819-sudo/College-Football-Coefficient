@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2663]={"b":{"first":1992,"i":-2663,"last":1992,"n":"Kevin Lynch","s":"Kevin Lynch"},"r":[[1992,1420.5,-3.181,-3.096,-0.085,819.0,1,1681.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2663]={"b":{"first":1992,"i":-2663,"last":1992,"n":"Kevin Lynch","s":"Kevin Lynch"},"r":[[1992,1420.5,-3.181,-3.096,-0.085,819.0,1,1681.4,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1686]={"b":{"first":1977,"i":-1686,"last":1977,"n":"Ticky Burden","s":"Ticky Burden"},"r":[[1977,1447.4,-2.105,-2.139,0.034,608.0,1,1248.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1686]={"b":{"first":1977,"i":-1686,"last":1977,"n":"Ticky Burden","s":"Ticky Burden"},"r":[[1977,1447.4,-2.105,-2.139,0.034,608.0,1,1248.2,"rated"]],"s":[]};

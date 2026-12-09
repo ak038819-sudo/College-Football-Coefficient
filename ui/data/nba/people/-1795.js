@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1795]={"b":{"first":1979,"i":-1795,"last":1979,"n":"Butch Lee","s":"Butch Lee"},"r":[[1979,1484.9,-0.604,-0.224,-0.38,1779.0,1,3652.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1795]={"b":{"first":1979,"i":-1795,"last":1979,"n":"Butch Lee","s":"Butch Lee"},"r":[[1979,1484.9,-0.604,-0.224,-0.38,1779.0,1,3652.3,"rated"]],"s":[]};
