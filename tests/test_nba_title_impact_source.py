@@ -456,3 +456,51 @@ def test_the_coverage_table_reaches_stdout_and_not_only_a_csv(tmp_path, capsys):
     for key in ('rank_status', 'playoff_status', 'eligible_players',
                 'rejected_regular_games', 'elite_grade_upper'):
         assert key in first
+
+
+def test_an_unplayed_fixture_is_not_an_ungraded_game(tmp_path):
+    """A season in progress has a schedule, not a shortfall.
+
+    Without the `completed` filter the whole schedule of 2026-27 arrived
+    with its unplayed fixtures in it, and 889 of them read as games
+    nothing had graded.
+    """
+    from src.nba.titles import impact_source
+    connection = database(tmp_path)
+    connection.execute(
+        'INSERT INTO game (game_key, provider_id, season, season_label,'
+        ' season_type, game_date, home_team_key, away_team_key,'
+        ' home_team_id, away_team_id, completed, rateable)'
+        " VALUES ('nba:espn:game:20059998', '20059998', 2005, '2004-05',"
+        " 'regular', '2005-04-09', ?, ?, 1, 2, 0, 1)", (HOME, AWAY))
+    connection.commit()
+    whole = impact_source.schedule(connection, 2005, graded_only=False)
+    assert 'nba:espn:game:20059998' not in {row['game_id'] for row in whole}
+
+
+def test_the_rejection_reasons_are_tallied_to_stdout(tmp_path, capsys):
+    """"997 of 1,230 rejected" is not a finding; the reason is."""
+    from scripts import backtest_nba_gm_impact as script
+    baseline = tmp_path / 'baseline.csv'
+    baseline.write_text('person_key,norm\n', encoding='utf-8')
+    connection = database(tmp_path)
+    connection.execute(
+        'INSERT INTO game (game_key, provider_id, season, season_label,'
+        ' season_type, game_date, home_team_key, away_team_key,'
+        ' home_team_id, away_team_id, home_points, away_points,'
+        ' completed, rateable)'
+        " VALUES ('nba:espn:game:20059999', '20059999', 2005, '2004-05',"
+        " 'regular', '2005-01-09', ?, ?, 1, 2, 99, 98, 1, 1)",
+        (HOME, AWAY))
+    connection.commit()
+    script.pilot(None, tmp_path / 'out', None, baseline, [2005],
+                 database=connection)
+    printed = capsys.readouterr().out
+    assert 'rejection_reasons' in printed
+    after = printed.split('rejection_reasons', 1)[1]
+    tally = [json.loads(line) for line in after.splitlines() if line.strip()]
+    assert len(tally) == 1
+    # The ungraded game has no grades on either side, so the gate that
+    # catches it is the one that looks for both clubs' floor time.
+    assert tally[0] == {'season': 2005,
+                        'regular_season:missing_or_unexpected_team': 1}

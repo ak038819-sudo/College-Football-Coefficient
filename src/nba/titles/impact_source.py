@@ -71,6 +71,7 @@ SELECT g.game_key       AS game_id,
        g.away_team_key  AS away_team_id
   FROM game g
  WHERE g.season = :season AND g.season_type IN ('regular', 'postseason')
+   AND g.completed = 1
    AND (:graded_only = 0
         OR EXISTS (SELECT 1 FROM player_net_points n
                     WHERE n.game_key = g.game_key))
@@ -131,6 +132,12 @@ def schedule(connection, season, *, graded_only=True):
     which is what the grades carry in `team_key` as well, so a game's
     sides and its grades are named in one scheme. See the note above
     SCHEDULE_SQL for why it cannot be the source's ids.
+
+    COMPLETED GAMES ONLY, either way. With the graded games alone that
+    was implied -- nothing grades a game that has not been played -- and
+    without it the whole schedule of a season in progress arrives with
+    its unplayed fixtures in it, which read as 889 ungraded games in
+    2026-27 rather than as a season two-thirds done.
 
     `graded_only=False` RETURNS THE WHOLE SCHEDULE, ungraded games
     included, and that is the difference between a shortfall the pilot can

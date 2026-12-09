@@ -290,6 +290,17 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
     print("season_coverage")
     for row in sorted(coverage, key=lambda one: one["season"]):
         print(json.dumps({key: row.get(key) for key in COVERAGE_KEYS}))
+    # WHY a game was rejected, tallied. "997 of 1,230 rejected" is not a
+    # finding; "997 team_minutes_disagree" is, and it is the difference
+    # between a sample that can be bounded and a defect in the grades.
+    print("rejection_reasons")
+    reasons = defaultdict(Counter)
+    for row in reviews:
+        reasons[row["season"]][row["stage"], row["problem"]] += 1
+    for season in sorted(reasons):
+        print(json.dumps({"season": season, **{
+            f"{stage}:{problem}": count for (stage, problem), count
+            in sorted(reasons[season].items())}}))
     return summary
 
 
