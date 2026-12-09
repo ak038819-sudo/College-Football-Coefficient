@@ -11,8 +11,9 @@ a game.
 
 AND THEN THE QUESTION THAT MATTERS: does it beat what we already have? The
 archive already carries an Elo that was fitted and held out
-([[cbb-team-elo]], Brier 0.18656). A new number is worth publishing only if
-it predicts games Elo got wrong, so this module fits on the games before a
+(`docs/basketball-elo.md`, Brier 0.18656). A new number is worth publishing
+only if it predicts games Elo got wrong, so this module fits on the games
+before a
 cutoff and scores the games after it, against Elo's own expectation on
 exactly the same games. A rating that does not improve that is reported as
 not improving it.
