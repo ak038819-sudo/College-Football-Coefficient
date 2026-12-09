@@ -672,6 +672,11 @@
   /* A schedule row the league does not count in the standings. Dimmed, not
      hidden: it happened. */
   tr.uncounted td { color: var(--ink-dim); }
+  /* A rating taken from too few minutes to rank a man on. Dimmed rather
+     than hidden: the number is real and the cell's title says what it is.
+     `prov` and nothing shorter -- `.p` would be one letter away from three
+     other rules in this file. */
+  td.prov { color: var(--ink-dim); }
 </style>
 <!-- The game-page design, shared with every league page and with
      ui/dashboard_shell.html. Linked after this page's own rules because it
@@ -787,9 +792,9 @@
   </section>
 </div>
 
-<script src="nba_loader.js?v=7122c7977481"></script>
+<script src="nba_loader.js?v=85d4bdda5400"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
-<script src="nba_app.js?v=632c6b97b104"></script>
+<script src="nba_app.js?v=ace071bc37fd"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <!-- The football site's table comparator, for the boards on this page. It is
      loaded for `CfbStats.enhanceTable` and the per-cell sort keys behind it;
@@ -2578,6 +2583,151 @@
     host.appendChild(node('p', 'note', basis ? note + ' ' + basis : note));
   }
 
+  /* ---------------------------------------------------------- the squad
+   *
+   * Who played for this club in this season, with his slash line and his
+   * Player Elo beside him. The numbers are not new: every one of them is
+   * in the people layer already, and the squad file is the same rows
+   * indexed by club rather than by player, so a club page lists fifteen
+   * men with one fetch instead of fifteen.
+   *
+   * ONE FETCH, ASKED FOR ONCE, for the reason the people index is: a
+   * render is how the answer is shown, so a render that re-fetched would
+   * re-render and re-fetch.
+   */
+  var rosterState = {};
+
+  function rosterPayload(season) {
+    var all = window.NBA_ROSTERS || {};
+    return all[Number(season)] || null;
+  }
+
+  function ensureRoster(season) {
+    var url = loader.rosterSource(state.manifest, season, BASE);
+    if (!url) return 'absent';
+    if (rosterPayload(season)) return 'ready';
+    if (rosterState[url] === 'done') return 'missing';
+    if (rosterState[url]) return 'pending';
+    rosterState[url] = 'asked';
+    fetchScript(url).then(function () {
+      rosterState[url] = 'done';
+      render();
+    }, function () {
+      // A season the manifest names and the disk does not is the reader's
+      // answer, not a broken page: recorded as answered, so the panel says
+      // so instead of spinning for ever.
+      rosterState[url] = 'done';
+      render();
+    });
+    return 'pending';
+  }
+
+  /* A man's per-game average, drawn to one decimal, with the total behind
+   * it in `data-sort` so the column orders on the measurement. */
+  function perGameCell(total, games) {
+    return numCell(app.perGameText(total, games), app.perGame(total, games));
+  }
+
+  /* One shooting percentage of the slash line. Taken from the two counts
+   * and never from a stored rate, which the export deliberately does not
+   * carry: there is one place in this project each quotient is taken. A
+   * man with no attempt has no percentage and draws a dash — 0.0% would be
+   * a claim about shooting he never did. */
+  function shotPctCell(made, attempted) {
+    return numCell(app.shotPctText(made, attempted),
+                   app.shotPct(made, attempted));
+  }
+
+  function squadTable(rows) {
+    var wrap = node('div', 'scroll');
+    // A class of its own, because the club page already has a table: the
+    // schedule. A test asking for "the table" would read the schedule and
+    // pass while the squad was still arriving, which is exactly what it did
+    // before this class existed.
+    var table = node('table', 'squad');
+    var head = document.createElement('thead');
+    var headRow = document.createElement('tr');
+    [['No.', 'num'], ['Player', ''], ['Pos', ''], ['Elo', 'num'],
+      ['G', 'num'], ['GS', 'num'], ['MIN', 'num'], ['PTS', 'num'],
+      ['REB', 'num'], ['AST', 'num'], ['FG%', 'num'], ['3P%', 'num'],
+      ['FT%', 'num']].forEach(function (pair) {
+        headRow.appendChild(node('th', pair[1], pair[0]));
+      });
+    head.appendChild(headRow);
+    table.appendChild(head);
+    var body = document.createElement('tbody');
+    rows.forEach(function (row) {
+      var line = document.createElement('tr');
+      line.appendChild(numCell(row.jersey === null
+        || row.jersey === undefined || row.jersey === '' ? '' : row.jersey,
+        row.jersey));
+      var who = node('td', '');
+      who.appendChild(linkTo(row.name || String(row.player_id),
+        function () { openPlayer(row.player_id); }));
+      line.appendChild(who);
+      line.appendChild(node('td', '', row.position || ''));
+      // THE WORD, NOT A FLAG, on a rating drawn from eighty minutes: the
+      // rule the Player Elo board keeps. A man with no rating at all draws
+      // a dash and is not called provisional.
+      var elo = numCell(app.playerEloText(row.elo), row.elo);
+      if (row.status === app.RATING_STATUS.provisional) {
+        elo.className = 'num prov';
+        elo.title = 'Provisional: under the season\u2019s minutes cutoff.';
+      }
+      line.appendChild(elo);
+      line.appendChild(numCell(row.games, row.games));
+      line.appendChild(numCell(row.starts, row.starts));
+      line.appendChild(perGameCell(row.minutes, row.games));
+      line.appendChild(perGameCell(row.points, row.games));
+      line.appendChild(perGameCell(row.rebounds, row.games));
+      line.appendChild(perGameCell(row.assists, row.games));
+      line.appendChild(shotPctCell(row.field_goals_made,
+                                   row.field_goals_attempted));
+      line.appendChild(shotPctCell(row.threes_made, row.threes_attempted));
+      line.appendChild(shotPctCell(row.free_throws_made,
+                                   row.free_throws_attempted));
+      body.appendChild(line);
+    });
+    table.appendChild(body);
+    sortable(table);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function squadPanel(host, key, payload) {
+    var entry = teamIndex()[key];
+    var id = entry && entry.id;
+    if (id === null || id === undefined) return;
+    var status = ensureRoster(payload.season);
+    if (status === 'absent') return;
+    host.appendChild(node('h3', 'section', 'Squad'));
+    if (status === 'pending') {
+      host.appendChild(node('p', 'note', 'Loading the squad\u2026'));
+      return;
+    }
+    if (status !== 'ready') {
+      host.appendChild(node('p', 'note', 'The squad file for '
+        + loader.seasonLabel(payload.season) + ' could not be loaded.'));
+      return;
+    }
+    var rows = app.rosterFor(rosterPayload(payload.season), id);
+    if (!rows.length) {
+      host.appendChild(node('p', 'note', 'No player played a counted game '
+        + 'for this club in ' + loader.seasonLabel(payload.season) + '.'));
+      return;
+    }
+    host.appendChild(squadTable(rows));
+    host.appendChild(node('p', 'note', rows.length
+      + (rows.length === 1 ? ' man' : ' men')
+      + ' took the floor in the regular season, most playing time first. '
+      + 'Points, rebounds, assists and minutes are PER GAME; the three '
+      + 'percentages are the season\u2019s own made and attempted, never a '
+      + 'stored rate. Elo is his Player Elo for this season, the rating of '
+      + 'a player and not of a club. A number and a position come from his '
+      + 'own profile rather than from this season, because the archive '
+      + 'stores neither season by season.'));
+  }
+
   function teamPage(host, key, payload) {
     var back = node('p', 'back');
     back.appendChild(linkTo('← All clubs', function () {
@@ -2620,6 +2770,10 @@
         toggleFavorite(key);
         render();
       }));
+    // ABOVE THE SCHEDULE, which is 82 rows long: a squad underneath it is a
+    // squad nobody scrolls to.
+    squadPanel(host, key, payload);
+    host.appendChild(node('h3', 'section', 'Schedule'));
     var table = document.createElement('table');
     var head = document.createElement('thead');
     head.innerHTML = '<tr><th>Date</th><th>Opponent</th><th></th>'

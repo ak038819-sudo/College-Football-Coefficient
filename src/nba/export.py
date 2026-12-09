@@ -726,11 +726,28 @@ def build(connection, *, model_name=None, seasons=None, now=None):
     # loader has never run. Absent is said out loud for the same reason the
     # game layer's absence is: see people_export.has_people.
     people = people_export.build(connection)
-    return manifest, payloads, index, history, detail or None, people
+    # THE SQUADS, indexed by club instead of by player, over the seasons
+    # this export actually writes a payload for. A season before 2001-02
+    # has no board and no club page, so a squad for it would be a file
+    # nothing can open. Absent where the people layer is.
+    squads = people_export.rosters(people[1], wanted) if people else None
+    return (manifest, payloads, index, history, detail or None, people,
+            squads or None)
+
+
+def stamp(text):
+    """A file's cache token: the first ten hex digits of its own bytes.
+
+    Module level rather than a closure inside `write`, because the one-off
+    that rebuilds the squad files from an export already on disk has to
+    produce the same token for the same bytes or the manifest would name a
+    URL that no cache could match.
+    """
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:10]
 
 
 def write(manifest, payloads, team_index, history=None, out_dir=OUT_DIR, *,
-          gate=check, games=None, people=None):
+          gate=check, games=None, people=None, rosters=None):
     """Write the export, but only if the gate passes, then check the disk."""
     out_dir = Path(out_dir)
     staged = {}
@@ -760,8 +777,9 @@ def write(manifest, payloads, team_index, history=None, out_dir=OUT_DIR, *,
                 f'window.NBA_PLAYER[{athlete_id}]='
                 f'{people_export.body(payload)};\n')
 
-    def stamp(text):
-        return hashlib.sha256(text.encode('utf-8')).hexdigest()[:10]
+    for season, squads in (rosters or {}).items():
+        staged[f'rosters/{season}.js'] = people_export.roster_file(
+            season, squads)
 
     manifest = dict(manifest)
     manifest['seasons'] = {
@@ -803,6 +821,15 @@ def write(manifest, payloads, team_index, history=None, out_dir=OUT_DIR, *,
                          if payload.get('aw')),
             v=stamp(''.join(staged[f'people/{athlete_id}.js']
                             for athlete_id in sorted(people[1]))))
+    if rosters:
+        # ONE PATH PER SEASON, named in full rather than behind a single
+        # token the way the player files are. There are 26 of them, not
+        # 3,705, and naming them means the gate can check every one is on
+        # disk -- which is the whole reason the manifest names files.
+        manifest['files']['rosters'] = {
+            str(season):
+                f'rosters/{season}.js?v={stamp(staged[f"rosters/{season}.js"])}'
+            for season in sorted(rosters)}
     reasons = gate(manifest, root=None)
     if reasons:
         raise PublishRefused(reasons)
@@ -878,6 +905,13 @@ def summarise(manifest, out_dir):
     else:
         lines += ['', 'People layer: ABSENT. This database carries no '
                       'player box scores; run `python -m src.nba.people`.']
+    rosters = (manifest.get('files') or {}).get('rosters')
+    if rosters:
+        lines += ['', f'Squads: {len(rosters)} seasons, one file each.']
+    else:
+        # Said out loud, like every other absent layer: a run that wrote no
+        # squad file is not the same as a run that was never asked to.
+        lines += ['', 'Squads: ABSENT. No season carries a roster file.']
     lines += ['', 'Publish gate PASSED.']
     return '\n'.join(lines)
 
@@ -897,13 +931,14 @@ def main(argv=None):
                if args.seasons else None)
     connection = connect(args.database)
     try:
-        manifest, payloads, team_index, history, detail, folk = build(
-            connection, seasons=seasons, model_name=args.model)
+        manifest, payloads, team_index, history, detail, folk, squads = \
+            build(connection, seasons=seasons, model_name=args.model)
     finally:
         connection.close()
     try:
         manifest = write(manifest, payloads, team_index, history,
-                         Path(args.out), games=detail, people=folk)
+                         Path(args.out), games=detail, people=folk,
+                         rosters=squads)
     except PublishRefused as refused:
         print(str(refused))
         return 1

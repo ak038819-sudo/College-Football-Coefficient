@@ -300,8 +300,26 @@
     return (base || 'data/nba/') + 'people/' + id + '.js?v=' + people.v;
   }
 
+  /* THE SQUADS: one file a season, holding every club's roster for it.
+   *
+   * Named in full in the manifest, unlike the player files: there are
+   * twenty-odd of them rather than 3,705, and a path the manifest names is
+   * a path the publish gate has checked is on disk.
+   *
+   * An export written before the squads existed carries no `files.rosters`
+   * and this yields null rather than a URL that 404s, which is how a club
+   * page knows to leave the squad panel out instead of drawing an empty
+   * table. */
+  function rosterSource(manifest, season, base) {
+    var rosters = manifest && manifest.files && manifest.files.rosters;
+    var url = rosters && rosters[String(season)];
+    if (typeof url !== 'string' || !url) return null;
+    return (base || 'data/nba/') + url;
+  }
+
   var api = {
     SUPPORTED_SCHEMA_VERSIONS: SUPPORTED_SCHEMA_VERSIONS,
+    rosterSource: rosterSource,
     gameMonthKey: gameMonthKey,
     gameMonthSource: gameMonthSource,
     peopleIndexSource: peopleIndexSource,

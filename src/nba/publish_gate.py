@@ -40,7 +40,12 @@ from pathlib import Path
 # no manifest key: a player with an honour gains an `aw` entry in his own
 # payload and a player without one gains nothing, so an export written
 # before `awards.py` ran is still a complete export of what it claims.
-SCHEMA_VERSION = 7
+# Schema 8 adds the squads: `files.rosters`, and a file per season under
+# `rosters/`. Everything in them is derived from the people layer, so an
+# export written before this bump is complete in the same sense the earlier
+# ones are -- a club page learns the squads are absent from the missing
+# manifest entry and draws the rest.
+SCHEMA_VERSION = 8
 SUPPORTED_SCHEMA_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8)
 
 # The Charlotte expansion team arrived in 2004-05, taking the league from 29
@@ -337,6 +342,13 @@ def check_files(manifest, root):
         named.append(url)
     files = manifest.get('files') or {}
     for value in files.values():
+        if isinstance(value, str):
+            named.append(value)
+    # The squads name one path a season rather than hiding behind a single
+    # token, so every one of them is checked. `games` and `people` are
+    # dicts too and are deliberately NOT walked here: their strings are
+    # cache tokens and month names, not paths.
+    for value in (files.get('rosters') or {}).values():
         if isinstance(value, str):
             named.append(value)
     for url in named:
