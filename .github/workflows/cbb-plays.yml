@@ -25,12 +25,30 @@
 # reach 2006 -- so the whole archive now fits. The report names every play
 # kind it dropped, and `--keep everything` measures the other choice again.
 #
+# WHAT IT DERIVES. Austin's call of 2026-12-09 is that ESPN's plays may go
+# into our ratings and nowhere else, so this run also measures what a shot
+# from each distance is worth (`src.ncaambb.shot_value`) and what each side's
+# shots in a game were worth at those rates. That number is ours; the rows it
+# was read from are still not committed.
+#
 # It ran from a branch behind a temporary `push:` trigger, since a workflow
 # that has never been on the default branch cannot be dispatched. Dispatch it
 # by hand once merged.
 name: College basketball plays (ESPN)
 
 on:
+  # TEMPORARY, out again once this has run: `workflow_dispatch` answers 404
+  # for a workflow that has never been on the default branch, so a
+  # measurement from a feature branch has to be triggered by a push.
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'src/ncaambb/espn_source.py'
+      - 'src/ncaambb/espn_plays.py'
+      - 'src/ncaambb/shot_value.py'
+      - 'scripts/size_cbb_play_archive.py'
+      - '.github/workflows/cbb-plays.yml'
   workflow_dispatch:
     inputs:
       season:
@@ -102,6 +120,15 @@ jobs:
             --report "$REPORT/cbb_plays_$SEASON.json" \
             --keep "$KEEP" \
             $LIMIT_ARG \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure what a shot was worth
+        if: always()
+        run: |
+          set -o pipefail
+          python -m src.ncaambb.shot_value \
+            --season "$SEASON" \
+            --report "$REPORT/cbb_shot_value_$SEASON.json" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Say what the archive would cost to carry
