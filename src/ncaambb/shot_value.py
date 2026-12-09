@@ -83,6 +83,7 @@ def shots(connection, seasons=None):
     """Every stored shot, as (season, game, side, points attempted, made,
     distance). Read-only: this module never writes to `game_play`."""
     query = ('SELECT g.season AS season, p.game_key AS game_key,'
+             ' g.start_date_utc AS start_date,'
              ' p.team_key AS team_key, p.espn_team_id AS espn_team_id,'
              ' p.points_attempted AS attempted, p.scoring AS scoring,'
              ' p.shot_x AS shot_x, p.shot_y AS shot_y'
@@ -101,6 +102,7 @@ def shots(connection, seasons=None):
             # A shooting play the feed gave no point value is not a shot we
             # can value. Counted as unusable rather than guessed at.
             rows.append({'season': row['season'], 'game_key': row['game_key'],
+                         'start_date': row['start_date'],
                          'team_key': row['team_key'],
                          'espn_team_id': row['espn_team_id'],
                          'attempted': None, 'made': None, 'distance': None,
@@ -109,6 +111,7 @@ def shots(connection, seasons=None):
         rows.append({
             'season': row['season'],
             'game_key': row['game_key'],
+            'start_date': row['start_date'],
             'team_key': row['team_key'],
             'espn_team_id': row['espn_team_id'],
             'attempted': attempted,

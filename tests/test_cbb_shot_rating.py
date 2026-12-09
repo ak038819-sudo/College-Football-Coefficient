@@ -227,6 +227,13 @@ class TestTheReport:
         base.update(overrides)
         return base
 
+    def test_it_says_the_rates_were_frozen_at_the_cutoff(self):
+        text = shot_rating.render(self.measured(
+            shots_fitting_the_rates=7000))
+        assert '7000 shots up to the cutoff, out of 9862' in text, (
+            'a held-out comparison whose inputs read the future is not held '
+            'out, and the report has to show that they did not')
+
     def test_an_improvement_is_stated_with_both_scores(self):
         text = shot_rating.render(self.measured())
         assert 'it beats Elo alone' in text
@@ -281,3 +288,236 @@ class TestTheWorkflowRunsIt:
         connection.commit()
         connection.close()
         assert shot_rating.main(['--db', str(tmp_path / 'cbb.db')]) == 0
+
+
+HOME = 'ncaambb:cbbd:team:342'
+AWAY = 'ncaambb:cbbd:team:8'
+
+
+@pytest.fixture()
+def archive(tmp_path):
+    """A database with two teams and games we can date and place."""
+    import sqlite3
+    from src.ncaambb.store import SCHEMA_SQL, SCHEMA_VERSION
+    connection = sqlite3.connect(tmp_path / 'cbb.db')
+    connection.row_factory = sqlite3.Row
+    connection.executescript(SCHEMA_SQL.read_text(encoding='utf-8'))
+    connection.execute('INSERT INTO schema_version (version) VALUES (?)',
+                       (SCHEMA_VERSION,))
+    for key, provider_id in ((HOME, 342), (AWAY, 8)):
+        connection.execute(
+            'INSERT INTO team (team_key, provider_id, school) VALUES'
+            ' (?, ?, ?)', (key, provider_id, f'School {provider_id}'))
+    connection.commit()
+    return connection
+
+
+def add_game(connection, key, date, *, neutral=0, home=HOME, away=AWAY,
+             home_points=None, away_points=None):
+    connection.execute(
+        'INSERT INTO game (game_key, provider_id, season, season_label,'
+        ' season_type, status, start_date, start_date_utc, playing_date,'
+        ' home_team_key, away_team_key, neutral_site, home_points,'
+        ' away_points, rateable, division_one, exclusions) VALUES'
+        ' (?, ?, 2026, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        (key, abs(hash(key)) % 10 ** 6, '2025-26', 'regular', 'final',
+         f'{date}T01:00:00.000Z', date, date, home, away, neutral,
+         home_points, away_points, 1, 1, '[]'))
+    connection.commit()
+
+
+def add_shot(connection, game, sequence, team, *, attempted=2, made=True,
+             x=25, y=7):
+    connection.execute(
+        'INSERT INTO game_play (game_key, sequence, period, clock_seconds,'
+        ' team_key, espn_team_id, athlete_ids, type_id, type_name, scoring,'
+        ' shooting, score_value, points_attempted, home_score, away_score,'
+        ' shot_x, shot_y) VALUES (?, ?, 1, 600, ?, 1, ?, 92, ?, ?, 1, ?, ?,'
+        ' 0, 0, ?, ?)',
+        (game, sequence, team, '[7]', 'JumpShot', 1 if made else 0,
+         attempted if made else 0, attempted, x, y))
+    connection.commit()
+
+
+class TestTheHeldOutTestDoesNotReadTheFuture:
+    """The shooting rates are part of the model, so fitting them on the whole
+    season and then splitting by date leaks the scored games into the thing
+    being tested. Found by Codex on PR #276."""
+
+    def test_the_rates_are_fitted_only_on_shots_before_the_cutoff(self,
+                                                                  archive):
+        add_game(archive, 'early', '2026-01-01')
+        add_game(archive, 'late', '2026-03-01')
+        for index in range(10):
+            add_shot(archive, 'early', index + 1, HOME, made=True)
+        for index in range(10):
+            add_shot(archive, 'late', index + 1, HOME, made=False)
+        every = shot_rating.measure(archive)
+        frozen = shot_rating.measure(archive, cutoff='2026-01-01')
+        assert every['shots_fitting_the_rates'] == 20
+        assert frozen['shots_fitting_the_rates'] == 10
+        assert every['model']['pooled'][2] == pytest.approx(0.5)
+        assert frozen['model']['pooled'][2] == pytest.approx(1.0), (
+            'the frozen model must only know the shots before the cutoff')
+
+    def test_a_shot_after_the_cutoff_is_valued_at_the_frozen_rate(self,
+                                                                 archive):
+        add_game(archive, 'early', '2026-01-01')
+        add_game(archive, 'late', '2026-03-01')
+        for index in range(10):
+            add_shot(archive, 'early', index + 1, HOME, made=True)
+        add_shot(archive, 'late', 1, HOME, made=False)
+        frozen = shot_rating.measure(archive, cutoff='2026-01-01')
+        late = [row for row in frozen['games']
+                if row['game_key'] == 'late'][0]
+        assert late['expected_points'] == pytest.approx(2.0), (
+            'valued at the pre-cutoff rate of one, not at a rate that knows '
+            'how this shot turned out')
+
+    def test_the_cutoff_comes_from_the_dates_that_occur(self):
+        dates = ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01']
+        assert shot_rating.cutoff_date(dates, 0.5) == '2026-02-01'
+        assert shot_rating.cutoff_date(dates, 1.0) == '2026-04-01'
+        assert shot_rating.cutoff_date(['2026-01-01'], 0.8) is None
+        assert shot_rating.cutoff_date([None, None], 0.8) is None
+
+
+class TestANeutralSiteGameIsStillCompared:
+    """`at_home` is zero for both sides at a neutral site, so selecting a
+    sample on it dropped every conference and NCAA tournament game -- most
+    of March. Found by Codex on PR #276."""
+
+    def test_both_sides_of_a_neutral_game_lack_home_advantage(self, archive):
+        add_game(archive, 'neutral', '2026-03-15', neutral=1,
+                 home_points=70, away_points=68)
+        add_shot(archive, 'neutral', 1, HOME)
+        add_shot(archive, 'neutral', 2, AWAY)
+        rows, _ = shot_rating.sides_of_games(archive)
+        assert [row['at_home'] for row in rows] == [0, 0]
+
+    def test_one_side_is_still_the_designated_home_side(self, archive):
+        add_game(archive, 'neutral', '2026-03-15', neutral=1,
+                 home_points=70, away_points=68)
+        add_shot(archive, 'neutral', 1, HOME)
+        add_shot(archive, 'neutral', 2, AWAY)
+        rows, _ = shot_rating.sides_of_games(archive)
+        designated = [row['team_key'] for row in rows
+                      if row['designated_home']]
+        assert designated == [HOME], (
+            'a neutral game has a home side on the schedule, and Elo rates '
+            'it; dropping the game loses the games that matter most')
+
+    def test_a_home_game_has_both(self, archive):
+        add_game(archive, 'ordinary', '2026-01-15', home_points=70,
+                 away_points=68)
+        add_shot(archive, 'ordinary', 1, HOME)
+        add_shot(archive, 'ordinary', 2, AWAY)
+        rows, _ = shot_rating.sides_of_games(archive)
+        host = [row for row in rows if row['team_key'] == HOME][0]
+        assert (host['at_home'], host['designated_home']) == (1, 1)
+
+
+class TestTheNewtonStepHasToImproveTheFit:
+    """Codex's case: with Elo's logits overconfident against the outcomes, an
+    unrestricted step ran to weights near 10,000,000 while the training
+    deviance got WORSE, and those weights were reported as fitted."""
+
+    @staticmethod
+    def codex_samples():
+        generator = random.Random(1)
+        samples = []
+        for _ in range(600):
+            elo_logit = generator.gauss(0, 3)
+            samples.append({
+                'elo_logit': elo_logit,
+                'shot_gap': generator.gauss(0, 5),
+                'home_won': float(generator.random()
+                                  < shot_rating.sigmoid(0.3 * elo_logit))})
+        return samples
+
+    def test_it_converges_instead_of_running_away(self):
+        samples = self.codex_samples()
+        weights = shot_rating.fit_blend(samples)
+        assert all(abs(weight) < 10 for weight in weights), (
+            f'weights ran away: {weights}')
+        assert weights[1] == pytest.approx(0.3, abs=0.15), (
+            'and it should land near the weight the samples were drawn with')
+
+    def test_the_fit_is_never_worse_than_where_it_started(self):
+        samples = self.codex_samples()
+        design = [(1.0, sample['elo_logit'], sample['shot_gap'])
+                  for sample in samples]
+        outcomes = [sample['home_won'] for sample in samples]
+        started = shot_rating.deviance([0.0, 1.0, 0.0], design, outcomes)
+        ended = shot_rating.deviance(shot_rating.fit_blend(samples), design,
+                                     outcomes)
+        assert ended < started, (
+            'a step is only taken if it improves the fit, so the answer can '
+            'never be worse than Elo was')
+
+    def test_the_deviance_is_the_thing_being_improved(self):
+        design = [(1.0, 0.0, 0.0)] * 2
+        outcomes = [1.0, 0.0]
+        even = shot_rating.deviance([0.0, 0.0, 0.0], design, outcomes)
+        assert even == pytest.approx(4 * math.log(2))
+        certain_and_wrong = shot_rating.deviance([50.0, 0.0, 0.0], design,
+                                                outcomes)
+        assert certain_and_wrong > even, (
+            'being sure and wrong has to cost more than saying nothing')
+
+
+class TestWhichGamesReachTheComparison:
+    @staticmethod
+    def elo_row(game_key, expected=0.6, home_points=70, away_points=68,
+                counted=1):
+        return {'game_key': game_key, 'home_expected': expected,
+                'home_points': home_points, 'away_points': away_points,
+                'counted': counted}
+
+    @staticmethod
+    def side(game_key, date, *, at_home, designated_home, team=HOME,
+             opponent=AWAY):
+        return {'game_key': game_key, 'start_date': date, 'team_key': team,
+                'opponent_key': opponent, 'at_home': at_home,
+                'designated_home': designated_home, 'shot_value': 70.0}
+
+    def test_a_neutral_game_is_scored(self):
+        rows = [self.side('march', '2026-03-20', at_home=0,
+                          designated_home=1),
+                self.side('march', '2026-03-20', at_home=0,
+                          designated_home=0, team=AWAY, opponent=HOME)]
+        samples = shot_rating.blend_samples(
+            rows, {'march': self.elo_row('march')}, {HOME: 2.0, AWAY: -1.0},
+            '2026-01-01')
+        assert [sample['game_key'] for sample in samples['test']] == ['march'], (
+            'a neutral game has no home advantage and still has a home '
+            'side; dropping it loses most of March')
+        assert samples['test'][0]['shot_gap'] == pytest.approx(3.0)
+
+    def test_only_one_sample_a_game(self):
+        rows = [self.side('g', '2026-03-20', at_home=1, designated_home=1),
+                self.side('g', '2026-03-20', at_home=0, designated_home=0,
+                          team=AWAY, opponent=HOME)]
+        samples = shot_rating.blend_samples(rows, {'g': self.elo_row('g')},
+                                            {}, '2026-01-01')
+        assert len(samples['test']) == 1, (
+            'both sides of one game are the same game scored twice'
+        )
+
+    def test_a_game_elo_did_not_count_is_left_out(self):
+        rows = [self.side('g', '2026-03-20', at_home=1, designated_home=1)]
+        samples = shot_rating.blend_samples(
+            rows, {'g': self.elo_row('g', counted=0)}, {}, '2026-01-01')
+        assert samples['test'] == [], (
+            'Elo declined to score it, so there is nothing to compare with')
+
+    def test_the_cutoff_decides_training_from_scoring(self):
+        rows = [self.side('early', '2026-01-01', at_home=1,
+                          designated_home=1),
+                self.side('late', '2026-03-01', at_home=1,
+                          designated_home=1)]
+        samples = shot_rating.blend_samples(
+            rows, {'early': self.elo_row('early'),
+                   'late': self.elo_row('late')}, {}, '2026-02-01')
+        assert [s['game_key'] for s in samples['train']] == ['early']
+        assert [s['game_key'] for s in samples['test']] == ['late']

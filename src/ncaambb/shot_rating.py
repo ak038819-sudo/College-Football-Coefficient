@@ -46,14 +46,49 @@ PASSES = 60
 HELD_OUT_FROM = 0.8
 
 
-def sides_of_games(connection, seasons=None):
+def cutoff_date(dates, share):
+    """The date the season is cut at, from the dates that actually occur."""
+    ordered = sorted({date for date in dates if date})
+    if len(ordered) < 2:
+        return None
+    return ordered[max(1, int(len(ordered) * share)) - 1]
+
+
+def measure(connection, seasons=None, *, cutoff=None):
+    """What every side's shots were worth, at rates fitted BEFORE the cutoff.
+
+    THE RATES ARE PART OF THE MODEL, so fitting them on the whole season and
+    then splitting by date leaks the held-out games into the thing being
+    tested: a shot's value would depend on how the rest of the season shot,
+    including the games the comparison is scored on. Found by Codex on
+    PR #276. With a cutoff the bands are fitted on the shots up to it and
+    that frozen model values every shot, before and after.
+    """
+    rows = shot_value.shots(connection, seasons)
+    fitted_on = ([row for row in rows if (row['start_date'] or '') <= cutoff]
+                 if cutoff else rows)
+    model = shot_value.fit(fitted_on)
+    games = shot_value.per_game(rows, model)
+    return {
+        'shots': len(rows),
+        'shots_fitting_the_rates': len(fitted_on),
+        'geometry': shot_value.geometry_check(rows),
+        'model': model,
+        'games': games,
+        'scores': shot_value.score_check(
+            games, shot_value.finals(connection, seasons)),
+    }
+
+
+def sides_of_games(connection, seasons=None, *, cutoff=None):
     """Each side of each game: what its shots were worth, and the context.
 
-    Two rows a game, one a side, carrying the opponent and whether the side
-    was at home -- which is what an opponent adjustment needs and what
-    `shot_value.per_game` on its own does not say.
+    Two rows a game, one a side, carrying the opponent, whether the side had
+    home advantage, and whether it was the DESIGNATED home side -- which are
+    not the same thing at a neutral site, and conflating them dropped every
+    conference and NCAA tournament game from the comparison.
     """
-    measured = shot_value.summarize(connection, seasons)
+    measured = measure(connection, seasons, cutoff=cutoff)
     by_game = {}
     for row in measured['games']:
         by_game.setdefault(row['game_key'], []).append(row)
@@ -86,8 +121,14 @@ def sides_of_games(connection, seasons=None):
                 'start_date': game['start_date_utc'],
                 'team_key': side['team_key'],
                 'opponent_key': other['team_key'],
+                # Home ADVANTAGE: nobody has it at a neutral site.
                 'at_home': int(side['team_key'] == game['home_team_key']
                                and not game['neutral_site']),
+                # Home IDENTITY: which side the archive and Elo call home,
+                # neutral or not. Used only to take one sample a game, so a
+                # tournament game is compared rather than thrown away.
+                'designated_home': int(side['team_key']
+                                       == game['home_team_key']),
                 'shot_value': side['expected_points'],
             })
     return sorted(rows, key=lambda row: (row['start_date'] or '',
@@ -247,6 +288,7 @@ def fit_blend(samples, *, steps=BLEND_STEPS, ridge=BLEND_RIDGE,
     design = [(1.0, sample['elo_logit'], sample['shot_gap'])
               for sample in samples]
     outcomes = [sample['home_won'] for sample in samples]
+    cost = deviance(weights, design, outcomes)
     for _ in range(steps):
         gradient = [0.0, 0.0, 0.0]
         hessian = [[ridge if row == column else 0.0 for column in range(3)]
@@ -264,10 +306,39 @@ def fit_blend(samples, *, steps=BLEND_STEPS, ridge=BLEND_RIDGE,
         step = solve(hessian, gradient)
         if step is None:
             break
-        weights = [w - s for w, s in zip(weights, step)]
-        if max(abs(s) for s in step) < 1e-10:
+        # BACKTRACK RATHER THAN TRUST THE STEP. Where Elo's own logits are
+        # overconfident against the training outcomes, a full Newton step
+        # overshoots: Codex drove it to weights near 10,000,000 with the
+        # training deviance going the WRONG WAY, and those weights were then
+        # reported as fitted. A step is taken only if it improves the fit,
+        # halved up to `HALVINGS` times, and otherwise the last weights that
+        # did stand.
+        improved = False
+        for halving in range(HALVINGS):
+            scale = 0.5 ** halving
+            candidate = [w - scale * s for w, s in zip(weights, step)]
+            trial = deviance(candidate, design, outcomes)
+            if trial <= cost:
+                moved = max(abs(scale * s) for s in step)
+                weights, cost, improved = candidate, trial, True
+                break
+        if not improved or moved < 1e-10:
             break
     return weights
+
+
+HALVINGS = 30
+
+
+def deviance(weights, design, outcomes):
+    """Minus twice the log likelihood: what a Newton step has to improve."""
+    total = 0.0
+    for features, outcome in zip(design, outcomes):
+        guess = sigmoid(sum(w * f for w, f in zip(weights, features)))
+        guess = min(max(guess, 1e-12), 1 - 1e-12)
+        total -= (outcome * math.log(guess)
+                  + (1 - outcome) * math.log(1 - guess))
+    return 2 * total
 
 
 def logit(probability, *, floor=1e-6):
@@ -283,36 +354,23 @@ def held_out(connection, seasons=None, *, ridge=RIDGE,
     over the archive's own games, so the baseline is the model this project
     already publishes rather than a coin.
     """
-    rows, measured = sides_of_games(connection, seasons)
+    # The cutoff is settled FIRST, off the dates alone, so that everything
+    # fitted afterwards -- the shooting rates included -- sees only the games
+    # before it.
+    dated, _ = sides_of_games(connection, seasons)
+    cutoff = cutoff_date((row['start_date'] for row in dated), held_out_from)
+    if cutoff is None:
+        return None
+    rows, measured = sides_of_games(connection, seasons, cutoff=cutoff)
     if not rows:
         return None
-    dates = sorted({row['start_date'] for row in rows if row['start_date']})
-    if len(dates) < 2:
-        return None
-    cutoff = dates[max(1, int(len(dates) * held_out_from)) - 1]
     before = [row for row in rows if (row['start_date'] or '') <= cutoff]
     after = [row for row in rows if (row['start_date'] or '') > cutoff]
     model = fit(before, ridge=ridge)
     table = ratings(model)
 
     elo_rows = elo_expectations(connection)
-    samples = {'train': [], 'test': []}
-    for row in rows:
-        if row['at_home'] != 1:
-            continue
-        elo_row = elo_rows.get(row['game_key'])
-        if elo_row is None or not elo_row['counted']:
-            continue
-        gap = (table.get(row['team_key'], 0.0)
-               - table.get(row['opponent_key'], 0.0))
-        sample = {'game_key': row['game_key'],
-                  'elo_expected': elo_row['home_expected'],
-                  'elo_logit': logit(elo_row['home_expected']),
-                  'shot_gap': gap,
-                  'home_won': 1.0 if elo_row['home_points']
-                  > elo_row['away_points'] else 0.0}
-        where = 'train' if (row['start_date'] or '') <= cutoff else 'test'
-        samples[where].append(sample)
+    samples = blend_samples(rows, elo_rows, table, cutoff)
     weights = fit_blend(samples['train'])
     blend_fitted = len(samples['train']) >= MIN_BLEND_SAMPLES
     scored = []
@@ -328,6 +386,7 @@ def held_out(connection, seasons=None, *, ridge=RIDGE,
     return {
         'seasons': sorted(seasons) if seasons else None,
         'shots': measured['shots'],
+        'shots_fitting_the_rates': measured['shots_fitting_the_rates'],
         'geometry_holds': measured['geometry']['holds'],
         'scores_hold': measured['scores']['holds'],
         'sides': len(rows),
@@ -346,6 +405,34 @@ def held_out(connection, seasons=None, *, ridge=RIDGE,
         'brier_elo': elo.brier(elo_only) if elo_only else None,
         'brier_with_shots': elo.brier(scored) if scored else None,
     }
+
+
+def blend_samples(rows, elo_rows, table, cutoff):
+    """One sample a game, split by the cutoff, for the comparison with Elo.
+
+    The sample is taken from the side the archive calls home -- NOT from the
+    side with home ADVANTAGE, which at a neutral site is neither of them.
+    Selecting on advantage dropped every neutral game, which is most of
+    March. Found by Codex on PR #276.
+    """
+    samples = {'train': [], 'test': []}
+    for row in rows:
+        if row['designated_home'] != 1:
+            continue
+        elo_row = elo_rows.get(row['game_key'])
+        if elo_row is None or not elo_row['counted']:
+            continue
+        gap = (table.get(row['team_key'], 0.0)
+               - table.get(row['opponent_key'], 0.0))
+        sample = {'game_key': row['game_key'],
+                  'elo_expected': elo_row['home_expected'],
+                  'elo_logit': logit(elo_row['home_expected']),
+                  'shot_gap': gap,
+                  'home_won': 1.0 if elo_row['home_points']
+                  > elo_row['away_points'] else 0.0}
+        where = 'train' if (row['start_date'] or '') <= cutoff else 'test'
+        samples[where].append(sample)
+    return samples
 
 
 def elo_expectations(connection):
@@ -369,6 +456,11 @@ def render(measured):
         f"{measured['sides']} game sides over {measured['teams']} teams, "
         f"fitted on {measured['fitted_on']} up to {measured['cutoff']} and "
         f"scored on {measured['scored_on']} after it.",
+        '',
+        f"The shooting rates behind those values were themselves fitted on "
+        f"the {measured.get('shots_fitting_the_rates', 0)} shots up to the "
+        f"cutoff, out of {measured['shots']} in all, so what a shot was "
+        'worth does not depend on how the scored games turned out.',
         '',
         f"The fit is {measured['fit_spread_in_sample']:.2f} points out per "
         'side in sample and '
