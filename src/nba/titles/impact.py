@@ -38,6 +38,40 @@ def usable(row):
     })
 
 
+# A club's floor time is five men for forty-eight minutes, plus five for
+# each five-minute overtime. How far from that it may sit depends on how
+# precisely the appearances were recorded.
+FULL_GAME_SECONDS = 14400
+OVERTIME_SECONDS = 1500
+EXACT_SLACK = 30
+
+
+def minute_slack(rows):
+    """How far a club's floor time may sit from a full game's.
+
+    Thirty seconds where the appearances are exact. WHERE EVERY ONE IS A
+    WHOLE NUMBER OF MINUTES, half a minute a man, because that is the
+    most each can be out by and the errors do not have to cancel.
+
+    This is not a loosening of the guard, it is the guard reading its own
+    input. `person_game.minutes` is whole minutes from 2005-06 on, so the
+    estimated grades carry whole-minute appearances and a club of eleven
+    men adds to 240 give or take a couple. At thirty seconds that
+    REJECTED EIGHTY PER CENT OF EVERY ESTIMATED SEASON -- 985 of 1,218
+    games in 2005-06, 772 of 990 in 2011-12, 950 to 996 a season from
+    2005-06 to 2017-18 -- for a rounding artefact and not a missing
+    player. Only four of twenty-six seasons published a ranking because
+    of it. The measured tier carries ESPN's own seconds, which are not
+    multiples of sixty, so it keeps the exact tolerance; and a missing
+    starter is thirty minutes, far outside either.
+    """
+    if not rows:
+        return EXACT_SLACK
+    if any((row["seconds_played"] or 0) % 60 for row in rows):
+        return EXACT_SLACK
+    return EXACT_SLACK * len(rows)
+
+
 def inspect_games(schedule, grades):
     games = {row["game_id"]: row for row in schedule
              if row["game_type"] in {"regular_season", "playoffs"}}
@@ -77,9 +111,17 @@ def inspect_games(schedule, grades):
             reason = "unusable_appearance"
         else:
             # Five players times 48 minutes, plus five times each five-minute
-            # overtime period. Allow minor rounding from integer seconds.
-            target = 14400 + 1500 * max(0, round((max(seconds.values()) - 14400) / 1500))
-            reason = "team_minutes_disagree" if any(abs(n - target) > 30 for n in seconds.values()) else None
+            # overtime period, and `minute_slack` for how precisely the
+            # appearances were recorded.
+            target = (FULL_GAME_SECONDS + OVERTIME_SECONDS
+                      * max(0, round((max(seconds.values()) - FULL_GAME_SECONDS)
+                                     / OVERTIME_SECONDS)))
+            reason = None
+            for team, total in seconds.items():
+                allowed = minute_slack([row for row in players
+                                        if row["team_id"] == team])
+                if abs(total - target) > allowed:
+                    reason = "team_minutes_disagree"
         if reason:
             rejected[game] = reason
     return games, per_game, rejected, repaired

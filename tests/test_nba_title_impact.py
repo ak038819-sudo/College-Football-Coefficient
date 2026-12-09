@@ -268,3 +268,93 @@ def test_a_rejected_game_s_own_grades_are_not_evidence_for_anybody():
     # Eleven for everyone, home side included, even though five home
     # grades exist for the twelfth.
     assert {row["games"] for row in ranked} == {11}
+
+
+# --- how precisely the appearances were recorded -------------------------
+
+def club(team, seconds):
+    """One club's appearances in one game, at the seconds given."""
+    return [dict(game_id="g", player_id=f"{team}{slot}", team_id=team,
+                 home=(team == "h"), played=True, seconds_played=value,
+                 o_net_pts=0, d_net_pts=0, o_team_poss=90, d_team_poss=90)
+            for slot, value in enumerate(seconds)]
+
+
+def one_game(home_seconds, away_seconds):
+    from src.nba.titles.impact import inspect_games
+
+    schedule = [dict(game_id="g", game_type="regular_season",
+                     home_team_id="h", away_team_id="a")]
+    grades = club("h", home_seconds) + club("a", away_seconds)
+    return inspect_games(schedule, grades)[2]
+
+
+def test_exact_seconds_keep_the_thirty_second_tolerance():
+    """ESPN's own seconds are not multiples of sixty, so nothing changes."""
+    exact = [2881, 2879, 2880, 2880, 2880]      # 14,400 on the nose
+    assert one_game(exact, exact) == {}
+    # Forty seconds out, with one appearance not a whole minute, is still
+    # a game whose floor time does not add up.
+    assert one_game([2881, 2879, 2880, 2880, 2840], exact) == {
+        "g": "team_minutes_disagree"}
+
+
+def test_whole_minute_appearances_get_half_a_minute_a_man():
+    """2005-06 on, `person_game.minutes` is whole minutes.
+
+    Eleven men rounded to the minute add to 240 give or take a couple,
+    and at thirty seconds that rejected 985 of 1,218 games in 2005-06.
+    """
+    # Eleven whole-minute appearances two minutes short of 240.
+    short = [32 * 60, 30 * 60, 28 * 60, 26 * 60, 24 * 60, 22 * 60,
+             20 * 60, 18 * 60, 16 * 60, 14 * 60, 8 * 60]
+    assert sum(short) == 238 * 60
+    exact = [2880] * 5
+    assert one_game(short, exact) == {}
+    # Half a minute a man is 5.5 minutes for eleven; seven minutes out is
+    # still rejected, because a missing man is minutes and not seconds.
+    too_short = short[:-1] + [1 * 60]
+    assert sum(too_short) == 231 * 60
+    assert one_game(too_short, exact) == {"g": "team_minutes_disagree"}
+
+
+def test_a_missing_starter_is_still_caught_at_either_precision():
+    from src.nba.titles.impact import minute_slack
+
+    whole = [dict(seconds_played=30 * 60) for _ in range(11)]
+    # Eleven men buy 5.5 minutes of slack. A starter is thirty.
+    assert minute_slack(whole) == 330
+    assert minute_slack([dict(seconds_played=1801)]) == 30
+    assert minute_slack([]) == 30
+    # A zero-second cameo is a whole number of minutes, not an exception.
+    assert minute_slack([dict(seconds_played=0)]) == 30
+
+
+def test_one_club_recorded_exactly_does_not_lend_the_other_its_slack():
+    """The tolerance is per club, because the precision is per club."""
+    whole_short = [32 * 60, 30 * 60, 28 * 60, 26 * 60, 24 * 60, 22 * 60,
+                   20 * 60, 18 * 60, 16 * 60, 14 * 60, 8 * 60]
+    # The away club is exact AND two minutes short, which is a real
+    # disagreement however precise the home club's rows are.
+    exact_short = [2881, 2879, 2880, 2880, 2880 - 120]
+    assert one_game(whole_short, exact_short) == {
+        "g": "team_minutes_disagree"}
+
+
+def test_an_exact_club_does_not_take_the_whole_minute_club_s_slack_away():
+    """The other half of per-club: pooling the rows would REJECT a good game.
+
+    The home club is recorded in whole minutes and two minutes short of
+    240, which half a minute a man covers. The away club carries ESPN's
+    own seconds, which are not multiples of sixty. Read per club the game
+    is fine; read over both clubs' rows at once the tolerance collapses to
+    thirty seconds and a sound game is thrown away -- which is how 985 of
+    1,218 games in 2005-06 were lost.
+    """
+    whole_short = [32 * 60, 30 * 60, 28 * 60, 26 * 60, 24 * 60, 22 * 60,
+                   20 * 60, 18 * 60, 16 * 60, 14 * 60, 8 * 60]
+    assert sum(whole_short) == 238 * 60
+    exact_full = [2881, 2879, 2880, 2880, 2880]
+    assert sum(exact_full) == 14400
+    assert any(value % 60 for value in exact_full)
+    assert one_game(whole_short, exact_full) == {}
