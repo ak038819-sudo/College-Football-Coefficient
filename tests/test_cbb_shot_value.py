@@ -320,6 +320,9 @@ class TestTheReport:
         assert 'not a finding' in text, (
             'a fit reported on the shots it was fitted to has to say so'
         )
+        assert 'pooled bands cost' in text, (
+            'the sum does not come out exactly zero, and the reason is the '
+            'bands that borrowed a rate rather than anything measured')
 
     def test_nothing_to_measure_is_said_plainly(self, database):
         assert 'nothing to measure' in shot_value.render(

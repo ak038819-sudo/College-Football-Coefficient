@@ -370,8 +370,9 @@ def render(measured):
         f'Over these games the sides scored {scored} points from shots and '
         f'those shots were worth {worth:.0f} at the measured rates, a '
         f'difference of {scored - worth:+.0f}. Fitted on the same shots it '
-        'is reporting, so that difference is an arithmetic check on the fit '
-        'and not a finding -- a held-out season is what tests it.',
+        'is reporting, so that difference is not a finding: it is what the '
+        'pooled bands cost, since a band that borrowed a rate is not valued '
+        'at its own. A held-out season is what tests the fit.',
         '',
     ]
     scores = measured['scores']

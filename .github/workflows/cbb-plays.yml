@@ -31,24 +31,17 @@
 # shots in a game were worth at those rates. That number is ours; the rows it
 # was read from are still not committed.
 #
+# MEASURED on 60 games, run 48332807147: free throws 68.8%, at the rim 56.2%,
+# 4-10 ft 51.0%, 10-16 ft 34.0%, threes 30.9-31.7%, and 117 of 119 sides
+# attributed exactly the points the archive already holds. See
+# docs/cbb-shot-value.md.
+#
 # It ran from a branch behind a temporary `push:` trigger, since a workflow
 # that has never been on the default branch cannot be dispatched. Dispatch it
 # by hand once merged.
 name: College basketball plays (ESPN)
 
 on:
-  # TEMPORARY, out again once this has run: `workflow_dispatch` answers 404
-  # for a workflow that has never been on the default branch, so a
-  # measurement from a feature branch has to be triggered by a push.
-  push:
-    branches:
-      - 'claude/**'
-    paths:
-      - 'src/ncaambb/espn_source.py'
-      - 'src/ncaambb/espn_plays.py'
-      - 'src/ncaambb/shot_value.py'
-      - 'scripts/size_cbb_play_archive.py'
-      - '.github/workflows/cbb-plays.yml'
   workflow_dispatch:
     inputs:
       season:
