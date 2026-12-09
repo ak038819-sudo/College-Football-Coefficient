@@ -1,0 +1,5 @@
+scenario,nba_id,player,norm,pathway,season,evidence_seasons,person_key
+baseline,203507,Giannis Antetokounmpo,STD,top_ten,2025,2019;2020;2021;2022;2023;2024;2025,nba:espn:player:3032977
+baseline,203999,Nikola Jokić,ASC,first,2024,2022;2023;2024,nba:espn:player:3112335
+baseline,203999,Nikola Jokić,STD,top_ten,2025,2019;2020;2021;2022;2023;2024;2025;2026,nba:espn:player:3112335
+baseline,203999,Nikola Jokić,ASC,consecutive_top_three,2025,2021;2022;2023;2024;2025,nba:espn:player:3112335

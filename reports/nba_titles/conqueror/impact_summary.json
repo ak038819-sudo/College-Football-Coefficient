@@ -1,0 +1,163 @@
+{
+  "model": "espn-net-points-season-reset-pilot-v1",
+  "source_files": {
+    "2019": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2019/data.parquet",
+        "sha256": "d01b969a0628bee6d8843fc81bdfc23c1370b9cdd16d189b6458a7f07e968301"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2019/data.parquet",
+        "sha256": "07699fce501306667f5c6714201578bcd3c5566fa8cff7b2acd7de81e4f02fb0"
+      }
+    },
+    "2020": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2020/data.parquet",
+        "sha256": "96b6f42ef5780f189778b3936ae2cd615eebc66212ede9045ae1bc6edefadba0"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2020/data.parquet",
+        "sha256": "85b21338ed08e6ba9a705ab2b627964fe4a254024bed38097f6ed93e5914c5dd"
+      }
+    },
+    "2021": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2021/data.parquet",
+        "sha256": "65021098ddffa9bea2913b9e6dacfddae0cf4dbadf26eb2639bdb5f68b490382"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2021/data.parquet",
+        "sha256": "c4f81f08741068469e094c3b8315ec842b34924f2c7c97b535d814bf1c0a791a"
+      }
+    },
+    "2022": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2022/data.parquet",
+        "sha256": "f8a86c2669c69c9cf52a829c269bd98901ddc9329163f4718ac10e0e34e92258"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2022/data.parquet",
+        "sha256": "d09ada9943d56c7c8f4fe6a845f07fbf147291fc8f5857105da478ca53ea7787"
+      }
+    },
+    "2023": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2023/data.parquet",
+        "sha256": "4bce16eac5995856c06fdddfd73b170a42ee2bcd115cf1fb1feb0369f061133c"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2023/data.parquet",
+        "sha256": "56bee34862c6fd04faf716a9b850d7caa67201752ced3fdf5ee6933a7fbbfab6"
+      },
+      "nba-logs": {
+        "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2023/data.parquet",
+        "sha256": "5f378f06b35f36bf2aa928d2fb77c4d14ed87a4f43161f43b4e4de30c601638e"
+      },
+      "totals": {
+        "url": "https://basketball-data.billmill.org/nba/espn/net_pts_season/season=2023/data.parquet",
+        "sha256": "4e44d2b1d9a09638d3f26c06042700a21a9e7bb4852a5333e6eead133a550a8a"
+      }
+    },
+    "2024": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2024/data.parquet",
+        "sha256": "10f16dd89c5edd5ea38c3c8aa0eaba36fa719e61be3621bed6133a60f705a241"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2024/data.parquet",
+        "sha256": "dd0360e4cabecef267a66296283c982691811847a92ed4fa382d2ecaa61bf17d"
+      },
+      "nba-logs": {
+        "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2024/data.parquet",
+        "sha256": "73ad4a13099b63e3ba4d3bc3d8b2da0b400aea556b265af5004fc1a17452e851"
+      },
+      "totals": {
+        "url": "https://basketball-data.billmill.org/nba/espn/net_pts_season/season=2024/data.parquet",
+        "sha256": "924ce9471934176fd57178e911d36ca364b38ad6af8a02599df619bde15baca8"
+      }
+    },
+    "2025": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2025/data.parquet",
+        "sha256": "55733084f7edc4a8229c0799efde0fa6735a0e9468f80c6082cb832a86107e76"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2025/data.parquet",
+        "sha256": "8292e3b67cb9f46b6a8ea64d177aea0379be28b5cb48febe967905055ce4ee32"
+      },
+      "nba-logs": {
+        "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2025/data.parquet",
+        "sha256": "e974d0e94025b1bbb00af90441f943938230122304c9677c850dc134cff1d3bb"
+      },
+      "totals": {
+        "url": "https://basketball-data.billmill.org/nba/espn/net_pts_season/season=2025/data.parquet",
+        "sha256": "70b7ed9d7ca3ab7ce7d1a4e51937f52c5167cd51ca2ecde3265c3143148a1fca"
+      }
+    },
+    "2026": {
+      "games": {
+        "url": "https://basketball-data.billmill.org/nba/stats/games/season=2026/data.parquet",
+        "sha256": "6d0fff15e167bb8aee7b2eb25cc77ed4fdd39f4daa58d95e7b23f9e55ab180e9"
+      },
+      "grades": {
+        "url": "https://basketball-data.billmill.org/nba/espn/player_box/season=2026/data.parquet",
+        "sha256": "aa97943404d82f4d5817dda638f114691edededa08d173faa5447efc95b5f82b"
+      },
+      "nba-logs": {
+        "url": "https://basketball-data.billmill.org/nba/stats/player_game_logs/season=2026/data.parquet",
+        "sha256": "df9cd24ad752c306a08ef2dbd7bd9160335db507b96efa9ce1650d951392f801"
+      },
+      "totals": {
+        "url": "https://basketball-data.billmill.org/nba/espn/net_pts_season/season=2026/data.parquet",
+        "sha256": "e65efe90987953e25fe060d5b5d9d69a420db344b0333edb63e5dd64374fd99f"
+      }
+    }
+  },
+  "crosswalk_sha256": "2793e8a48c82007432a140bfe642f11c9c01c2d4b71ea78afc4f9f6852048efb",
+  "baseline_sha256": "d7595e5d1a7582ef204c901c686a87fac45f50ef01a0acb6be2293ab9cfff923",
+  "evaluated_seasons": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "ranked_player_seasons": 1131,
+  "campaign_status": {
+    "below_threshold": 897
+  },
+  "positive_impact_paths": {
+    "ASC": 2,
+    "BAS": 1,
+    "STD": 2
+  },
+  "additional_provisional_gm_cases": [
+    {
+      "nba_id": "203507",
+      "player": "Giannis Antetokounmpo",
+      "prior_norms": [
+        "CNS",
+        "SOV"
+      ],
+      "provisional_impact_norms": [
+        "STD"
+      ]
+    },
+    {
+      "nba_id": "203999",
+      "player": "Nikola Joki\u0107",
+      "prior_norms": [
+        "CNS",
+        "SOV"
+      ],
+      "provisional_impact_norms": [
+        "ASC",
+        "STD"
+      ]
+    }
+  ]
+}

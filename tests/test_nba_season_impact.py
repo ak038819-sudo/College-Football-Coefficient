@@ -494,7 +494,13 @@ class TestWhatThePageIsTold:
         assert bpm_impact.ESTIMATED_FROM_BPM == 'estimated-season-bpm'
 
     def test_the_schema_the_gate_and_the_loader_agree(self):
-        assert store.SCHEMA_VERSION == 8
+        # THIS LAYER ARRIVED AT STORAGE 8, and storage has moved past it
+        # since: 9 is the Grand Master layer, which publishes nothing. What
+        # has to hold is that a database carrying 8 is still one the gate
+        # and the page will read, which is what the two lines below say.
+        # Pinned to literals so that bumping a constant cannot make this
+        # pass on its own.
+        assert store.SCHEMA_VERSION >= 8
         from src.nba import publish_gate
         assert 8 in publish_gate.SUPPORTED_SCHEMA_VERSIONS
         loader = open('ui/nba_loader.js', encoding='utf-8').read()

@@ -128,6 +128,23 @@ on:
           committed by hand. OFF by default."
         type: boolean
         default: false
+      gm_impact:
+        description: "Run the Grand Master impact trials over EVERY stored
+          season instead of the eight ESPN measured, and print the
+          Conqueror and EAN cutoffs. Research only: NOTHING is written to
+          the archive or committed, and no certification is issued. OFF by
+          default."
+        type: boolean
+        default: false
+      postseason_measure:
+        description: "Measure what estimating the postseason would do to the
+          player rating, and change nothing. Checks the estimate against the
+          measured postseason from 2018-19, counts the evidence it would add
+          back to 2001-02, and replays the whole archive twice to report how
+          far published ratings would move. Opens the database READ-ONLY and
+          writes nothing. OFF by default."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -403,10 +420,83 @@ jobs:
           set -o pipefail
           python -m src.nba.player_elo | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Measure the Grand Master impact trials over every season
+        if: ${{ inputs.gm_impact }}
+        run: |
+          # WHY THIS RUNS HERE AT ALL. Every Conqueror and EAN measurement
+          # in reports/nba_titles/ stands on the eight seasons ESPN's
+          # Parquet archive carries, and BOTH RULES ARE FLAGGED for
+          # recalibration because eight seasons cannot settle a
+          # career-defining threshold. Our own `player_net_points` holds an
+          # estimated grade for every appearance back to 2001-02, in the
+          # same unit, and the pilot could not see it because it read the
+          # archive rather than the table. Reading the table makes it
+          # twenty-four seasons, and it covers the Shaq, Duncan, Kobe and
+          # early LeBron postseasons -- which is where a rule about
+          # postseason dominance should be calibrated.
+          #
+          # It writes nothing and certifies nothing. The results go into
+          # the log and a person reads them; `src/nba/titles/` keeps every
+          # certification gate disabled regardless.
+          #
+          # AFTER the replay, so the rating the report quotes is the one
+          # the run built. The database is the only input: the crosswalk
+          # comes out of the grades themselves, which is what makes this
+          # reproducible from the archive and the earlier runs were not.
+          set -o pipefail
+          python -m scripts.backtest_nba_gm_impact \
+            --db db/nba.db \
+            --baseline reports/nba_titles/norm_recipients.csv \
+            --output "${RUNNER_TEMP}/gm-impact" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### Conqueror and EAN cutoffs, every stored season'
+            echo '```'
+            cat "${RUNNER_TEMP}/gm-impact/sensitivity.csv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Replay the archive with the committed model
         run: |
           set -o pipefail
           python -m src.nba.build_ratings | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure what estimating the postseason would do
+        if: ${{ inputs.postseason_measure }}
+        run: |
+          # `player_net_points` HOLDS NOT ONE PLAYOFF GRADE, IN ANY
+          # SEASON. `src/nba/player_impact.py` estimates regular-season
+          # appearances only and `net_points.crosswalk_games` imports
+          # regular-season games only, so no career's postseason counts in
+          # any era, and Conqueror -- what share of a playoff run a man was
+          # elite in -- cannot be calibrated from the table at all.
+          #
+          # Austin's ruling on 2026-12-06 was MEASURE IT FIRST, CHANGE
+          # NOTHING. This step is that measurement and nothing else: it
+          # opens db/nba.db READ-ONLY, estimates the postseason in memory,
+          # checks the estimate against ESPN's own playoff grades in the
+          # Parquet archive -- the only measured ones reachable -- and
+          # reports how much evidence it would add and how far published
+          # ratings would move.
+          #
+          # AFTER the replay, so the published rating it measures against is
+          # the one this run built.
+          set -o pipefail
+          python -m scripts.measure_nba_postseason_impact \
+            --db db/nba.db \
+            --output "${RUNNER_TEMP}/postseason" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### Would the estimate hold in the postseason?'
+            echo '```'
+            cat "${RUNNER_TEMP}/postseason/validation.csv"
+            echo '```'
+            echo '### What it would add, and who would move'
+            echo '```'
+            cat "${RUNNER_TEMP}/postseason/coverage.csv"
+            cat "${RUNNER_TEMP}/postseason/biggest_movers.csv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build the export, which refuses rather than writes
         run: |

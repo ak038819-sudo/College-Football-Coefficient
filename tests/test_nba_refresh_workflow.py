@@ -259,3 +259,76 @@ def test_the_season_level_grades_are_not_gated_on_an_input(steps):
     step = next(step for step in steps
                 if 'src.nba.season_impact' in (step.get('run') or ''))
     assert 'if' not in step
+
+
+def test_the_grand_master_trials_are_gated_and_write_nothing(steps):
+    # RESEARCH ONLY, like the fit above it. It must be asked for, it must
+    # not be part of a scheduled run, and it must not touch the published
+    # archive: the measurement feeds a calibration decision that is
+    # Austin's, and nothing in src/nba/titles/ may certify on its own.
+    step = next(step for step in steps
+                if 'backtest_nba_gm_impact' in (step.get('run') or ''))
+    assert step['if'] == '${{ inputs.gm_impact }}'
+    run = step['run']
+    assert '--output "${RUNNER_TEMP}/gm-impact"' in run
+    assert 'ui/data' not in run and 'git ' not in run
+
+
+def test_the_trials_read_the_database_and_no_uncommitted_file(steps):
+    # THE WHOLE POINT of the database path: the crosswalk CSV the Parquet
+    # runs needed is not in this repository, which is why the committed
+    # impact results cannot be reproduced from a checkout. A run that
+    # named --source or --crosswalk here would reintroduce that.
+    step = next(step for step in steps
+                if 'backtest_nba_gm_impact' in (step.get('run') or ''))
+    lines = [line for line in step['run'].splitlines()
+             if not line.strip().startswith('#')]
+    body = '\n'.join(lines)
+    assert '--db db/nba.db' in body
+    assert '--source' not in body
+    assert '--crosswalk' not in body
+    # The baseline it compares against IS committed.
+    assert '--baseline reports/nba_titles/norm_recipients.csv' in body
+
+
+def test_the_trials_run_after_the_replay_they_quote(steps):
+    runs = [step.get('run') or '' for step in steps]
+    def position(fragment):
+        return next(i for i, run in enumerate(runs) if fragment in run)
+    assert position('src.nba.player_elo') < position('backtest_nba_gm_impact')
+
+
+def test_the_postseason_measurement_is_gated_and_writes_nothing(steps):
+    # MEASURE IT FIRST, CHANGE NOTHING -- Austin's ruling on 2026-12-06.
+    # The step must be asked for, must not join a scheduled run, and must
+    # not reach the published archive or the repository.
+    step = next(step for step in steps
+                if 'measure_nba_postseason_impact' in (step.get('run') or ''))
+    assert step['if'] == '${{ inputs.postseason_measure }}'
+    run = step['run']
+    assert '--output "${RUNNER_TEMP}/postseason"' in run
+    assert 'ui/data' not in run and 'git ' not in run
+    body = '\n'.join(line for line in run.splitlines()
+                     if not line.strip().startswith('#'))
+    assert '--db db/nba.db' in body
+
+
+def test_the_postseason_measurement_runs_after_the_rating_it_measures(steps):
+    runs = [step.get('run') or '' for step in steps]
+
+    def position(fragment):
+        return next(i for i, run in enumerate(runs) if fragment in run)
+
+    assert position('src.nba.player_elo') < position(
+        'measure_nba_postseason_impact')
+    # And before the export, so a reader of one run's summary sees both.
+    assert position('measure_nba_postseason_impact') < position(
+        'src.nba.export')
+
+
+def test_the_postseason_measurement_is_off_unless_asked(workflow):
+    # YAML 1.1 reads a bare `on` as the boolean True, so the key is True
+    # and not the string 'on'.
+    inputs = workflow[True]['workflow_dispatch']['inputs']
+    assert inputs['postseason_measure']['type'] == 'boolean'
+    assert inputs['postseason_measure']['default'] is False

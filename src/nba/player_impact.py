@@ -83,6 +83,12 @@ MEASURED = 'espn-net-points'
 ESTIMATED_WITH_PLUS_MINUS = 'estimated-box-and-plus-minus'
 ESTIMATED_FROM_BOX = 'estimated-box'
 
+# `person_game.season_type`. The published layer estimates the regular
+# season only; the measurement script reads the postseason to say what
+# estimating it would do.
+REGULAR = 'regular'
+POSTSEASON = 'postseason'
+
 # The first season of the archive. Before 2001-02 there is no box-score
 # line here to read, so there is nothing to estimate from.
 FIRST_SEASON = 2002
@@ -212,13 +218,18 @@ def load(path=None):
     return config
 
 
-def appearances(connection, season):
+def appearances(connection, season, *, season_type=REGULAR):
     """Every appearance of a season, with the box scores it is rated from.
 
     One row holds the player's own line and both teams' box scores, which
     is everything the estimate needs. A game with no team box score on
     either side is left out rather than estimated from a possession count
     nobody has.
+
+    `season_type` defaults to the regular season, which is the only stage
+    the published layer estimates. `scripts/measure_nba_postseason_impact`
+    asks for `'postseason'` to measure what estimating it would do; see
+    `docs/nba-postseason-impact-measurement.md`.
     """
     rows = connection.execute(
         'SELECT pg.person_key, pg.game_key, pg.season, pg.team_key, '
@@ -242,9 +253,10 @@ def appearances(connection, season):
         '                      AND own.team_key = pg.team_key '
         'JOIN team_game_box foe ON foe.game_key = pg.game_key '
         '                      AND foe.team_key = pg.opponent_key '
-        "WHERE pg.season = ? AND pg.played = 1 AND pg.minutes > 0 "
-        "  AND pg.season_type = 'regular' AND g.completed = 1 "
-        'ORDER BY pg.game_date, pg.game_key, pg.person_key', (int(season),))
+        'WHERE pg.season = ? AND pg.played = 1 AND pg.minutes > 0 '
+        '  AND pg.season_type = ? AND g.completed = 1 '
+        'ORDER BY pg.game_date, pg.game_key, pg.person_key',
+        (int(season), str(season_type)))
     return [dict(row) for row in rows]
 
 
@@ -262,9 +274,22 @@ def evidence_for(season, config):
     return ESTIMATED_FROM_BOX
 
 
-def estimate_season(connection, season, config):
-    """One season's estimated grades, in the shape the grades table takes."""
-    evidence = evidence_for(season, config)
+def estimate_season(connection, season, config, *, season_type=REGULAR,
+                    evidence=None):
+    """One season's estimated grades, in the shape the grades table takes.
+
+    `season_type` is the published regular season unless a measurement
+    asks otherwise. Nothing stores a stage other than the default: see
+    `replace_season`, which is the only writer.
+
+    `evidence` names a model instead of letting the season choose one.
+    That is how a measured season can be estimated at all --
+    `evidence_for` returns None there, because the published layer must
+    never estimate over a measurement -- and it is the only way to check
+    an estimate against the grades it is trying to reproduce.
+    """
+    evidence = evidence if evidence is not None else evidence_for(season,
+                                                                  config)
     if evidence is None:
         return [], evidence
     with_plus_minus = evidence == ESTIMATED_WITH_PLUS_MINUS
@@ -272,7 +297,7 @@ def estimate_season(connection, season, config):
                              else 'box_only']
     offense, defense = model['offense'], model['defense']
     rows = []
-    for row in appearances(connection, season):
+    for row in appearances(connection, season, season_type=season_type):
         values = features(row, with_plus_minus)
         made = exposure(row, 'own')
         allowed = exposure(row, 'foe')

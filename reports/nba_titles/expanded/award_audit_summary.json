@@ -1,0 +1,570 @@
+{
+  "run_id": "bf5c33e7ad19821e689a724b2200fc51042f23c54d39faec04672ce2853843f0",
+  "rules": "1.0",
+  "source": {
+    "award_source": "https://raw.githubusercontent.com/jsierrahoopshype/nba-player-data/c8681d1dbc35cb4b00bb4bbda1d7172f7779d3ad/awards.json",
+    "identity_version": "d168d58df7dfeca171961293c05add82cd70a1af",
+    "identity_kind": "people_export",
+    "nba_roster_sha256": "656d716226ad3a9a466698298a2c8f44d762a09e0d7b8faf62af0109fd959502",
+    "reviewed_aliases_sha256": "6d63b1cf0ba37f1027d4612bb1ba435d9853bb4ca475e3f623d74f2af7b5f4e2",
+    "nba_mvp_sha256": "f2023b4f0deaa7773fe34041c24e5e7fb8827160d6f70d168f1454dc2ee6c09a",
+    "nba_dpoy_sha256": "9ff0d05ac20d840c671daa4155bf68248d9a22d827dd4d8b4b34a6499b74d882",
+    "nba_all_nba_sha256": "8f3bae870ef5e5e77ae5e0ca53e0de989d2fcb2ece41817e6d21f23ad590e15e",
+    "nba_all_defense_sha256": "43d9ead63dc0a66aa857a17497bb00fba2e5d0925679d0c2126046833a172924",
+    "ballot_manifest": {
+      "1956": "f251b4fcccef17034bbf83c5584557ab9783fcb9d564e769d4471ab64bbc3cda",
+      "1957": "a03eef834408770797b6c32afef5b6bfb21e692be842f39d21b0161fd2bb4975",
+      "1958": "9dec9a242d32ef0d7c301bea48dcbb900e2d331281b3a596c5140a7a35867b9a",
+      "1959": "d231cae475766578dc30c5da2893314097f6b8d2ee3d10e997567421a4f1a91b",
+      "1960": "89970dd75eccf7ed6d0e21260d52b39ee1edb6db8e6ff7bae398746a3b796f27",
+      "1961": "6b35344d56a3fae225ec7a6bc66318c40c7da18043889702f8d4a8b0d293c1d8",
+      "1962": "7d9145bba5c088bbb66aa42c311d3f69aca21cea4ac535ec25e3d0bf604056bc",
+      "1963": "1e2c1f514a1179e3d1310b6276920fd9baeaefdd0cbda9a82d724d2c76ff58c1",
+      "1964": "7e24b8e194cf36c506e73df4349410078b0780b70bd5e89e60801cf2514a96af",
+      "1965": "2b29ccd887e37e1ce27cac9f09dad27fe3c0c1b9d9121ca89b828c9b3ee9b9a8",
+      "1966": "2da70d4b461e8fca551a301b1cdcab113a864c76bb16d8db8375a4c0189dd06d",
+      "1967": "ea933a05cfd1f8ed0742b2209a1b5796d542156e67fccd3d5c28b85723df22be",
+      "1968": "6b76ed2b163f90b5313003b00ddb12a8bd2e1be85fc4bfdcb5b718f5ffa6bcbc",
+      "1969": "05bf68976f9b9d1be8ae30619cff4cbff7619af4a5e501ee001f9f2234d706b9",
+      "1970": "ff016e43cc958234f0e53981362b5a8fbcba42b38771948ed33b4a9bf6bd8bb5",
+      "1971": "b231500e4419bd4ded29927da334ca7bc13923327cac12a11d3e8c9ea2a42b22",
+      "1972": "3bb6e1bda529d5a71d5109acb30041b7d58918d0619a0f46f07b44530189c777",
+      "1973": "ef8025701acb74cc2d881a8e2c46d4d1ad904c42c793c272fb7d71c17d2b48e4",
+      "1974": "2f894e9cd8638d8a74e27137310357a18e7b5227d3e7bd24b942655ad30546c5",
+      "1975": "77827ea9e89915240b510e85d4c90b46757a30783bf6307c4a9290c5a8ed76b9",
+      "1976": "aea9bdd978ffc2694c220c9654d3c18bac24afca5c710af1edf93409226d242f",
+      "1977": "ed1bd376938b50e0eaecdc8ed7a99b1b4b16f4fe82ad66638a4e95c487be01ec",
+      "1978": "a1d6999873eeb78e87282ca967a89596fc8da266ea7ba93ca071aa2a1e075980",
+      "1979": "c2cc599765c9b391cd98aa7164c28ee4391d82a1ea5a045c2aaa30da1bd5fea5",
+      "1980": "7e4d7f5be042b86117970cd8e3de428fc48ce818f13b208ba197427e92373258",
+      "1981": "bcd18b70eb90cd54117a2316f9b38281bab46a0f54bfb5a1678738622b93bde9",
+      "1982": "7d73b80457f343c3547ba587ab84101847c2cc584b661aca6ca63bcff31f611b",
+      "1983": "9dcecb32aa50f57e4748692279f77460e0b58ef31dfa0e067468ab901f4a0d0d",
+      "1984": "8e5f866f1c32f7e7edd762ee4e391d17ff27a9bf457be17a9e51766c47a693b7",
+      "1985": "b1dee3de8d01d99c2003d91dd3e9993c6331358bd31b9fe36720b4c9ed256819",
+      "1986": "76ac8699d26334d9ca994e494a690cb32370293b7d0daf826e50f039256fa355",
+      "1987": "96c76b21d61f43c02c07d0234f47b6eecf1f00ab80a1a6246902e51e776e446f",
+      "1988": "e20c9f766077e77a5ba10df0815d7f90d91468b835fcc643baf3132457cb956d",
+      "1989": "d981b406066bebe47090839457cb7b11143c13f9831a4dfe0e5318228ccf3e6a",
+      "1990": "4779f3e3deb75d20f4d26a77398cf2fa775d9bcdfa96736b263e33730c95db91",
+      "1991": "fc262f36b537039d7d417ac3a21772aa4c3c32ddb97ce16d2622aa70358a391c",
+      "1992": "aea95ca43854c8e83969c576958bfd62f10312151088eddfd0b7a33f7614a45b",
+      "1993": "9353c28006c392810015542c887dcc77bda21e19e107c0e0443089e7bf199863",
+      "1994": "2293f8f938744daf153be56747af45798499203692e4709aa0b893ac380b7581",
+      "1995": "9a06b195be5335f833af5de146bfd17c9324fbe10a1fe4cbd4a6d49d94969a20",
+      "1996": "a6d6fd99e1d3aada24898fb5019799016c7c4371331e3db4c70cf788b4183425",
+      "1997": "ddd2a3302b4dcf581346481a2c7baedd013353a8328df4caddbd87818769d06e",
+      "1998": "ff9de2974642afec02d8928df822e85133ff9a09f2c33530f5990434433d6b4f",
+      "1999": "170ff25cb34f28371d17e02d6a7494274de39028ff0c59391d09c813167f139d",
+      "2000": "0cf0326560a1bf2dd3072334b386a611a897b4a3eb2b6ffeef7ce810374ddbbc",
+      "2001": "3543f2250fc54446b361db1b9a9c4ec4d0c8ff873ef57160af865714e3ae1434",
+      "2002": "f846ca2034b1ca5833e6ec7ad54f2be311e1c9e5b40b6dc70aabc0c706908d68",
+      "2003": "f9658211f9dbd1d86b00a8fd22f517cebdbd921bca3b40997ad272aa79a2dcd3",
+      "2004": "43572ab9c9be8ca6756b730c1cdc5eefbc8fe33a429c8e8c6e2bb4b7c9445863",
+      "2005": "8a0b172f6ea2ca8582efaf8d5447e3a6ec02bdb22825699887208e9b2160376e",
+      "2006": "67d1288eba75b7b0674fe089ad96897ecf35b5b46f09298c322b5445648b6e80",
+      "2007": "6fa69d4aa9e4b4b36b353d3a4a4c0f92dd35ca3aecf37facf61653fcc3647b42",
+      "2008": "577bc4cf00182f66120965a35b43f8a3c779277eaa095075893e2c21f807aefb",
+      "2009": "d531200291b335d7325216cb281e219f3debc3a0a632f4e48dd3887060a05f9e",
+      "2010": "2e97565192c737b65807c7f59627ea55b4d9a6c3f846e16e8119b600d01a19aa",
+      "2011": "3d574c27bb816379c31963009ab8dac05910c9c8aba8cbf701677d86b3a07027",
+      "2012": "025fa6f4c606ca886692e7745d151668fe1ad0b75cdba3e17a42bc4710944806",
+      "2013": "2317d4c55f4158289c63ff2e4fbac8a86c0ed18f0adcf96d9d6b01082fdfa6ba",
+      "2014": "29c388144cb3cabb3e7981365fc222a0f4286613fb2578ee1230aa2a40bb8431",
+      "2015": "05d211e43f627defb4e23b4158fa38513b4eeb04eb042e006b34e8e4d8c9035c",
+      "2016": "b9cbf07ef00fac9ec22ca5f1d75668d5b79447a9e146b8efd63247c0a12b4a85",
+      "2017": "016fb4b006f250a96840c53a0300ea46ff225b0b3b2450df16cf55d95b7c7921",
+      "2018": "04fe2928f91372d57c9c0eef4a3beafdb451aadfd0cac43dbf0b1858d9c512e7",
+      "2019": "6136c6fa63c94a97fde23194a9699ffb554830568fc6e2795503b48bebd75994",
+      "2020": "8881fcdc71242bf725d005bc9e868616181ad6c85f0267c4a1d6bd0f8b4d0d59",
+      "2021": "af7118ecfd6a0466e8fc29461c6389e50f13055ecd678cc74fc6d260d048634d",
+      "2022": "0f47a68234cb5d3706ce2f968f487eccd8fe089720c0625cac06fe77a1fa4f54",
+      "2023": "659e11634a33a97425bc8650b287890c78f18ba67e92786a5ce5112cfeb22ff0",
+      "2024": "c789f76193488cf963f4928772aadf98845e2034f54abe86089cfe0f3974160c",
+      "2025": "c6550583695318f6bafefb7297a230fa4d7fab15e96e54f9b7082e0a01ec42fb",
+      "2026": "dcb6929ff73c87b9f8735e3a39f330eeb99bcc9469856b7764df9a9923c6b188"
+    },
+    "award_sha256": "7755febf203b553689e8e977c419ce908a81115e2f77be4750166940f70975fa",
+    "through_season": 2026,
+    "model_version": "nba-awards-research-1",
+    "implementation_sha256": "30a980d29e207d564fe31e36d5fcc133d02b2f91062f46f0297420916495e7c1",
+    "identity_sha256": "681eef15c9e099576912b8a8dd2caaea25ec856c00f4500402981084bf71f3c9"
+  },
+  "canonical_profiles": 5245,
+  "archive_profiles": 2642,
+  "championship_rows_resolved": 0,
+  "championship_rows_unresolved": 0,
+  "nba_roster_status": {
+    "ambiguous": 89,
+    "archive_name_match": 2511,
+    "nba_roster_only": 2598
+  },
+  "ballot_status": {
+    "complete_top_five": 65,
+    "documented_incomplete": 6
+  },
+  "official_mvp_winner_agreements": 71,
+  "official_award_slot_agreements": 354,
+  "profiles_with_archive_games": 2576,
+  "award_rows": 1403,
+  "resolved_rows": 1403,
+  "unresolved_rows": 0,
+  "unresolved_labels": 0,
+  "unresolved_players": 5245,
+  "award_norm_unresolved": {
+    "SOV": 3148,
+    "CNS": 0,
+    "BAS": 5218
+  },
+  "recipients": {
+    "ASC": 0,
+    "STD": 0,
+    "CON": 0,
+    "SOV": 29,
+    "SCR": 0,
+    "ARC": 0,
+    "BAS": 27,
+    "CNS": 38,
+    "CMP": 0,
+    "EAN": 0
+  },
+  "pathway_sensitivity": [
+    {
+      "norm": "BAS",
+      "pathway": "five_first_defense",
+      "qualified": 21,
+      "norm_recipients_lost_if_removed": 17
+    },
+    {
+      "norm": "BAS",
+      "pathway": "two_dpoy",
+      "qualified": 10,
+      "norm_recipients_lost_if_removed": 6
+    },
+    {
+      "norm": "CNS",
+      "pathway": "eight_and_four",
+      "qualified": 30,
+      "norm_recipients_lost_if_removed": 1
+    },
+    {
+      "norm": "CNS",
+      "pathway": "six_consecutive",
+      "qualified": 34,
+      "norm_recipients_lost_if_removed": 6
+    },
+    {
+      "norm": "CNS",
+      "pathway": "ten",
+      "qualified": 26,
+      "norm_recipients_lost_if_removed": 2
+    },
+    {
+      "norm": "SOV",
+      "pathway": "mvp_and_top_five",
+      "qualified": 25,
+      "norm_recipients_lost_if_removed": 9
+    },
+    {
+      "norm": "SOV",
+      "pathway": "top_three",
+      "qualified": 16,
+      "norm_recipients_lost_if_removed": 0
+    },
+    {
+      "norm": "SOV",
+      "pathway": "two_mvp",
+      "qualified": 16,
+      "norm_recipients_lost_if_removed": 4
+    }
+  ],
+  "research_gm": 7,
+  "norm_distribution": {
+    "0": 5187,
+    "1": 29,
+    "2": 22,
+    "3": 7,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0
+  },
+  "observed_debut_decades": [
+    [
+      1940,
+      0,
+      18
+    ],
+    [
+      1940,
+      1,
+      1
+    ],
+    [
+      1950,
+      0,
+      25
+    ],
+    [
+      1950,
+      1,
+      3
+    ],
+    [
+      1950,
+      2,
+      3
+    ],
+    [
+      1960,
+      0,
+      17
+    ],
+    [
+      1960,
+      1,
+      2
+    ],
+    [
+      1960,
+      2,
+      4
+    ],
+    [
+      1970,
+      0,
+      32
+    ],
+    [
+      1970,
+      1,
+      5
+    ],
+    [
+      1970,
+      2,
+      1
+    ],
+    [
+      1970,
+      3,
+      1
+    ],
+    [
+      1980,
+      0,
+      31
+    ],
+    [
+      1980,
+      1,
+      5
+    ],
+    [
+      1980,
+      2,
+      4
+    ],
+    [
+      1980,
+      3,
+      2
+    ],
+    [
+      1990,
+      0,
+      24
+    ],
+    [
+      1990,
+      1,
+      4
+    ],
+    [
+      1990,
+      2,
+      3
+    ],
+    [
+      1990,
+      3,
+      3
+    ],
+    [
+      2000,
+      0,
+      909
+    ],
+    [
+      2000,
+      1,
+      5
+    ],
+    [
+      2000,
+      2,
+      3
+    ],
+    [
+      2000,
+      3,
+      1
+    ],
+    [
+      2010,
+      0,
+      823
+    ],
+    [
+      2010,
+      1,
+      4
+    ],
+    [
+      2010,
+      2,
+      4
+    ],
+    [
+      2020,
+      0,
+      735
+    ]
+  ],
+  "archive_career_length": [
+    [
+      0,
+      0,
+      2702
+    ],
+    [
+      0,
+      1,
+      15
+    ],
+    [
+      0,
+      2,
+      11
+    ],
+    [
+      0,
+      3,
+      1
+    ],
+    [
+      1,
+      0,
+      565
+    ],
+    [
+      1,
+      3,
+      1
+    ],
+    [
+      2,
+      0,
+      404
+    ],
+    [
+      2,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      1
+    ],
+    [
+      2,
+      3,
+      1
+    ],
+    [
+      3,
+      0,
+      279
+    ],
+    [
+      3,
+      2,
+      2
+    ],
+    [
+      4,
+      0,
+      257
+    ],
+    [
+      5,
+      0,
+      145
+    ],
+    [
+      6,
+      0,
+      133
+    ],
+    [
+      6,
+      1,
+      2
+    ],
+    [
+      7,
+      0,
+      124
+    ],
+    [
+      8,
+      0,
+      122
+    ],
+    [
+      8,
+      1,
+      3
+    ],
+    [
+      9,
+      0,
+      84
+    ],
+    [
+      10,
+      0,
+      86
+    ],
+    [
+      10,
+      2,
+      1
+    ],
+    [
+      11,
+      0,
+      68
+    ],
+    [
+      11,
+      1,
+      1
+    ],
+    [
+      11,
+      2,
+      1
+    ],
+    [
+      12,
+      0,
+      60
+    ],
+    [
+      12,
+      1,
+      1
+    ],
+    [
+      13,
+      0,
+      49
+    ],
+    [
+      13,
+      1,
+      2
+    ],
+    [
+      13,
+      2,
+      1
+    ],
+    [
+      14,
+      0,
+      43
+    ],
+    [
+      14,
+      1,
+      2
+    ],
+    [
+      15,
+      0,
+      20
+    ],
+    [
+      15,
+      3,
+      3
+    ],
+    [
+      16,
+      0,
+      16
+    ],
+    [
+      17,
+      0,
+      11
+    ],
+    [
+      17,
+      2,
+      2
+    ],
+    [
+      18,
+      0,
+      10
+    ],
+    [
+      18,
+      1,
+      2
+    ],
+    [
+      18,
+      2,
+      2
+    ],
+    [
+      19,
+      0,
+      7
+    ],
+    [
+      20,
+      0,
+      2
+    ],
+    [
+      21,
+      2,
+      1
+    ],
+    [
+      23,
+      3,
+      1
+    ]
+  ],
+  "gm_combinations": [
+    [
+      [
+        "BAS",
+        "CNS",
+        "SOV"
+      ],
+      7
+    ]
+  ],
+  "ean_contribution": null
+}

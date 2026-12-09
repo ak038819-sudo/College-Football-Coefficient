@@ -33,12 +33,18 @@ from pathlib import Path
 # rating back to 1973-74. It is a SEPARATE TABLE and not a widening of
 # `player_net_points`, because a season-level grade has no game to key
 # itself to and must never be read as one more appearance.
+# 8 -> 9 added the Grand Master layer (src/nba/titles/): the title and norm
+# definitions, the versioned pathways, the certification and evidence
+# ledgers and the audit trail. NONE of it is published: `publish_gate`'s
+# own SCHEMA_VERSION stays at 7, because a storage bump is not an export
+# bump and a reader must not be told to expect a layer the export does not
+# carry.
 # The bump matters to `publish_gate`, which refuses an export whose
 # database it does not recognise, and to a database built before either
 # layer existed: those tables are created on connect, and an export
 # taken from a database that has never been through the loaders says the
 # layer is absent rather than publishing it empty.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 DEFAULT_PATH = Path('db/nba.db')
 SCHEMA_SQL = Path(__file__).with_name('schema.sql')
 
@@ -110,17 +116,25 @@ def add_missing_columns(connection):
 
 def migrate(connection):
     """Apply the schema. Idempotent. A future version is refused, not written."""
+    from .titles.certification import migrate_titles
+
+    row = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_version'"
+    ).fetchone()
+    if row:
+        version = connection.execute('SELECT version FROM schema_version').fetchone()
+        if version and version['version'] > SCHEMA_VERSION:
+            raise RuntimeError(f'Database is at schema version {version["version"]}, '
+                               f'this code expects {SCHEMA_VERSION}')
     added = add_missing_columns(connection)
     connection.executescript(SCHEMA_SQL.read_text(encoding='utf-8'))
     if added:
         connection.commit()
+    migrate_titles(connection)
     row = connection.execute('SELECT version FROM schema_version').fetchone()
     if row is None:
         connection.execute('INSERT INTO schema_version (version) VALUES (?)',
                            (SCHEMA_VERSION,))
-    elif row['version'] > SCHEMA_VERSION:
-        raise RuntimeError(f'Database is at schema version {row["version"]}, '
-                           f'this code expects {SCHEMA_VERSION}')
     elif row['version'] < SCHEMA_VERSION:
         connection.execute('UPDATE schema_version SET version = ?',
                            (SCHEMA_VERSION,))
