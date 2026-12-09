@@ -12,6 +12,14 @@ from src.nba import net_points, store
 from src.nba.titles import impact, impact_source
 
 
+# What a reader needs to tell why a season ranked, or did not.
+COVERAGE_KEYS = ("season", "evidence", "rank_status", "playoff_status",
+                 "regular_games", "rejected_regular_games", "playoff_games",
+                 "rejected_playoff_games", "eligible_players",
+                 "threshold_games", "unknown_threshold_games_upper_bound",
+                 "elite_grade_lower", "elite_grade_upper")
+
+
 def write_csv(path, rows):
     fields = list(dict.fromkeys(key for row in rows for key in row))
     with path.open("w", encoding="utf-8", newline="") as file:
@@ -275,6 +283,13 @@ def pilot(source, output, crosswalk, baseline, seasons, reconciliation=None,
                        ("season_totals_control", comparison), ("game_grade_differences", game_differences)):
         write_csv(output / f"{name}.csv", rows)
     (output / "impact_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    # TO STDOUT, which is in the job log. The CSVs go to RUNNER_TEMP and a
+    # step summary is not in the log, so a run whose seasons came back
+    # unranked could not be diagnosed without spending another run. One
+    # line a season says which gate each one met.
+    print("season_coverage")
+    for row in sorted(coverage, key=lambda one: one["season"]):
+        print(json.dumps({key: row.get(key) for key in COVERAGE_KEYS}))
     return summary
 
 

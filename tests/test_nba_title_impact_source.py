@@ -429,3 +429,30 @@ class TestOurOwnBoxScoresBoundTheUngradedGames:
         added = {row['game_id'] for row in whole} - {row['game_id']
                                                      for row in graded}
         assert added == {'nba:espn:game:20059999'}
+
+
+def test_the_coverage_table_reaches_stdout_and_not_only_a_csv(tmp_path, capsys):
+    """A run whose seasons came back unranked must be diagnosable from the log.
+
+    The CSVs go to RUNNER_TEMP and a step summary is not in the job log,
+    so a coverage table that only reached a file cost a whole Actions run
+    to read.
+    """
+    from scripts import backtest_nba_gm_impact as script
+    baseline = tmp_path / 'baseline.csv'
+    baseline.write_text('person_key,norm\n', encoding='utf-8')
+    connection = database(tmp_path)
+    script.pilot(None, tmp_path / 'out', None, baseline, [2005, 2020],
+                 database=connection)
+    printed = capsys.readouterr().out
+    assert 'season_coverage' in printed
+    lines = [line for line in printed.splitlines()
+             if line.startswith('{"season"')]
+    assert len(lines) == 2
+    seasons = [json.loads(line)['season'] for line in lines]
+    assert seasons == [2005, 2020]
+    # The fields a reader needs to tell why a season ranked or did not.
+    first = json.loads(lines[0])
+    for key in ('rank_status', 'playoff_status', 'eligible_players',
+                'rejected_regular_games', 'elite_grade_upper'):
+        assert key in first
