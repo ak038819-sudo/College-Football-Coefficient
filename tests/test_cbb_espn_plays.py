@@ -888,6 +888,51 @@ class TestAGapInTheFeedIsNotAFailureOfOurs:
             'this layer exists not to be')
         assert 'the run is not failed for it' in text
 
+    def test_collecting_the_same_season_twice_stays_green(
+            self, database, tmp_path):
+        """A gap game never gets a file or a database row, so it is pending
+        again on every later run while the games around it are skipped. With
+        the share measured against the WORKLIST, a season collected once at a
+        tolerated 2.4% comes back as 100% gaps and the run goes red -- the
+        very false alarm this rule exists to remove. Codex, PR #279."""
+        for index in range(40):
+            add_game(database, provider_id=900 + index,
+                     event_id=500000 + index)
+        root = tmp_path / 'plays'
+        first = espn_plays.collect(
+            database, 2027, fetcher=self.feed({500003}), pause=0, root=root)
+        assert first['gaps_tolerated'] is True
+        assert round(first['gap_share'], 4) == round(1 / 41, 4)
+        second = espn_plays.collect(
+            database, 2027, fetcher=self.feed({500003}), pause=0, root=root)
+        assert second['games_attempted'] == 1, (
+            'the 39 stored games are skipped, so the only game retried is '
+            'the one the feed has nothing for'
+        )
+        assert second['gap_share'] == first['gap_share'], (
+            'the same archive with the same hole in it is the same share, '
+            'whatever a run happened to have left to do'
+        )
+        assert second['gaps_tolerated'] is True, (
+            're-running a collected season must not go red'
+        )
+
+    def test_the_share_is_measured_against_the_archive(self, database,
+                                                       tmp_path):
+        for index in range(40):
+            add_game(database, provider_id=900 + index,
+                     event_id=500000 + index)
+        root = tmp_path / 'plays'
+        espn_plays.collect(database, 2027, fetcher=self.feed({500003}),
+                           pause=0, root=root)
+        report = espn_plays.collect(
+            database, 2027, fetcher=self.feed({500003}), pause=0, root=root)
+        # 41, not 40: the database fixture already carries a game of its
+        # own, which is Codex's own arithmetic on this finding.
+        assert report['games_accounted'] == 41
+        assert report['games_attempted'] == 1
+        assert espn_plays.render(report).count('of the 41 games') == 1
+
     @staticmethod
     def report(gaps, tolerated):
         return {
@@ -898,6 +943,7 @@ class TestAGapInTheFeedIsNotAFailureOfOurs:
                                      'reason': 'no plays'}
                                     for index in range(gaps)],
             'gap_share': gaps / 40, 'gaps_tolerated': tolerated,
+            'games_accounted': 40,
             'rows_stored': 0, 'counts': {'plays': 0, 'with_athlete': 0,
                                          'with_coordinate': 0,
                                          'placeholder_coordinate': 0,

@@ -223,6 +223,8 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
 
     written = flush(season, months, touched, root, keep=keep)
 
+    accounted = len(done) + len(pending)
+    gap_share = len(gaps) / accounted if accounted else 0.0
     return {
         'season': season,
         'keep': keep,
@@ -232,9 +234,15 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         'games_stored': len(pending) - len(faults) - len(gaps),
         'faults': faults,
         'games_without_plays': gaps,
-        'gap_share': len(gaps) / len(pending) if pending else 0.0,
-        'gaps_tolerated': (len(gaps) / len(pending) if pending else 0.0)
-        <= TOLERATED_GAP_SHARE,
+        # THE DENOMINATOR IS THE ARCHIVE, NOT THIS RUN'S WORKLIST. A gap game
+        # never gets a file or a database row, so it is pending again on every
+        # later run while the games around it are skipped. Measured against
+        # the worklist, a season collected once at a tolerated 0.4% comes back
+        # as 100% gaps the second time and the run goes red -- precisely the
+        # false alarm this rule exists to remove. Found by Codex on PR #279.
+        'games_accounted': len(done) + len(pending),
+        'gap_share': gap_share,
+        'gaps_tolerated': gap_share <= TOLERATED_GAP_SHARE,
         'rows_stored': stored_rows,
         'counts': counts,
         'dropped_by_type': dropped_by_type,
@@ -368,9 +376,10 @@ def render(report):
     if gaps:
         share = 100 * report.get('gap_share', 0.0)
         lines += [
-            (f'**{len(gaps)} games are a GAP IN THE FEED** ({share:.1f}%): '
-             'ESPN calls them final and publishes no plays for them, so no '
-             'retry recovers them. '
+            (f'**{len(gaps)} games are a GAP IN THE FEED** ({share:.1f}% '
+             f"of the {report.get('games_accounted', 0)} games this archive "
+             'accounts for): ESPN calls them final and publishes no plays '
+             'for them, so no retry recovers them. '
              + ('That is within what the feed does on a normal day, so the '
                 'run is not failed for it.'
                 if report.get('gaps_tolerated', True) else

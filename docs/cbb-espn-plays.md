@@ -143,6 +143,13 @@ stored rows.
   forty -- twenty times what the feed does on a normal day) fails the run,
   because that is a feed that has stopped publishing plays rather than a
   handful of missing games.
+* **And the share is measured against the archive, not the worklist.** A gap
+  game never gets a file or a database row, so it is pending again on every
+  later run while the games around it are skipped. Measured against what a
+  run had left to do, a season collected once at a tolerated 0.4% comes back
+  as **100% gaps** the second time and goes red -- the exact false alarm this
+  rule exists to remove. The denominator is `games_accounted`, the games
+  already held plus the games attempted, and the report says so in words.
 * **Resumable and idempotent.** A game that already holds plays is skipped,
   re-collecting one overwrites its own rows, and a month already on disk is
   extended rather than replaced.
