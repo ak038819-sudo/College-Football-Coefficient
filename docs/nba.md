@@ -789,6 +789,51 @@ manifest carries.
 A dispatch with `people_seasons` set loads only those seasons and publishes
 a partial archive of careers, for the same reason `seasons` does.
 
+## The squads, on a club's page
+
+A club page lists who played for it that season, with his Player Elo and
+his slash line beside him, above the 82-row schedule.
+
+Every number in that table is already in the people layer. The squad files
+are **the same rows indexed by club instead of by player**, which is the
+two-axis trick the football team pages use: a club page listing fifteen men
+would otherwise be fifteen fetches, one career file each.
+
+- `rosters/<season>.js` is `{season, teams: {<club id>: [rows]}}`, about
+  45 KB a season. One file a club would be 780 files for 26 seasons and no
+  smaller a download, since a reader opens one club and one season at a time.
+- A row is `[id, name, position, jersey, games, starts, minutes,
+  ...ROSTER_COUNTS, elo, status]`. `ROSTER_COUNTS` is a **subset** of the
+  people layer's `COUNTS`: points, rebounds, assists and the three shooting
+  pairs. The eight it leaves out would be a third again of every file for
+  columns the table does not draw.
+- The three shooting pairs are MADE AND ATTEMPTED, never a percentage. The
+  quotient is taken in one place, in the browser, which is the rule the
+  player pages already follow — and a man with no attempt has no
+  percentage, where a stored 0.0 would be a claim about shooting he never
+  did.
+- `status` is the rating's own: a provisional Elo is dimmed and says so in
+  the cell, and a man the replay never reached has no Elo at all rather
+  than 1500.
+- **The regular season only.** A postseason line would list the men who
+  reached it, and adding the two would count a man's games twice.
+- **Ordered by floor time**, which is what "who plays for this club" means.
+  Every column sorts, through `ui/stats.js` like the Player Elo board.
+- `files.rosters` names **one path a season** rather than hiding behind a
+  single token the way the player files do. There are 26, not 3,705, and a
+  path the manifest names is a path the publish gate checks is on disk.
+
+The jersey and the position come from the man's own profile and not from
+that season: the archive stores neither season by season, so a 2005 roster
+carries the number he is on record with. The note under the table says so.
+
+`scripts/build_nba_rosters_from_export.py` wrote the squad files that are
+committed here, from the player files already in `ui/data/nba/people/`,
+because `db/nba.db` is not in the repository and the layer would otherwise
+have been absent until the next refresh. It is not a second
+implementation: it feeds `people_export.rosters` the same shape the export
+does.
+
 # The playoff bracket (N5)
 
 Every playoff series the archive has, 2002-2026, drawn under

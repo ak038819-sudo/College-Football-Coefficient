@@ -366,8 +366,45 @@ function playerRatings(options) {
   }, opts.board || {});
 }
 
+/* A season's squads as `src/nba/people_export.rosters` writes them: one
+ * positional row a man, keyed by the club's own provider id.
+ *
+ * THREE MEN ON ONE CLUB, lopsided on purpose: the order is by floor time
+ * and every other key — id, name, points, jersey — sorts the opposite way,
+ * so a comparator reading the wrong column cannot pass by luck. One of
+ * them is provisional, one has no rating at all, and one has no free-throw
+ * attempt, which is the three things a cell has to tell apart. */
+function rosterFixture(overrides) {
+  const row = (id, name, pos, jersey, games, starts, minutes, points,
+    rebounds, assists, shots, threes, throws, elo, status) =>
+    [id, name, pos, jersey, games, starts, minutes, points, rebounds,
+      assists].concat(shots, threes, throws, [elo, status]);
+  return Object.assign({
+    season: 2026,
+    teams: {
+      18: [
+        // Most minutes, fewest points, highest number, last name
+        // alphabetically: the row that comes first by floor time and last
+        // by everything else.
+        row(1966, 'LeBron James', 'SF', '23', 70, 70, 2400, 900, 540, 520,
+          [350, 800], [60, 190], [140, 180], 1733.4, 0),
+        row(4066, 'Victor Wembanyama', 'C', '1', 60, 55, 1800, 1500, 700,
+          250, [520, 1000], [90, 240], [250, 300], 1647.2, 1),
+        // No rating at all and no free throw attempted: a dash in both
+        // places, and in neither a zero.
+        row(9001, 'Nobody Atall', 'G', null, 10, 0, 90, 30, 9, 4,
+          [12, 40], [0, 9], [0, 0], null, null)
+      ],
+      // A second club, so a squad is read for the club on screen rather
+      // than for whichever one the file lists first.
+      24: [row(7777, 'Someone Else', 'PF', '9', 40, 40, 1200, 600, 300, 120,
+        [240, 500], [30, 90], [90, 100], 1500.5, 0)]
+    }
+  }, overrides || {});
+}
+
 function site(overrides, schedule, standings, past, detail, folk, bracket,
-  marks, stats, rating, live) {
+  marks, stats, rating, live, rosters) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nba-page-'));
   const data = path.join(root, 'data', 'nba', 'seasons');
   fs.mkdirSync(data, { recursive: true });
@@ -475,6 +512,21 @@ function site(overrides, schedule, standings, past, detail, folk, bracket,
     payload.files.people = { index: 'people/index.js?v=' + token,
       count: people.index.count, v: token };
   }
+  // The SQUADS are optional in the same way and for the same reason: an
+  // export written before they existed names no `files.rosters`, and a club
+  // page then has no squad panel at all rather than an empty one.
+  if (rosters) {
+    const squads = rosters === true ? rosterFixture() : rosters;
+    const dir = path.join(root, 'data', 'nba', 'rosters');
+    fs.mkdirSync(dir, { recursive: true });
+    const text = 'window.NBA_ROSTERS=(window.NBA_ROSTERS||{});'
+      + 'window.NBA_ROSTERS[' + squads.season + ']='
+      + JSON.stringify(squads) + ';\n';
+    fs.writeFileSync(path.join(dir, squads.season + '.js'), text);
+    payload.files.rosters = {};
+    payload.files.rosters[squads.season] =
+      'rosters/' + squads.season + '.js?v=' + stamp(text);
+  }
   fs.writeFileSync(path.join(root, 'data', 'nba', 'manifest.json'),
     JSON.stringify(payload));
   // The club marks are a file of their own OUTSIDE data/nba, because the
@@ -512,9 +564,9 @@ function settle(dom, ready, tries = 500) {
 }
 
 async function open(overrides, schedule, standings, hash, past, detail,
-  folk, bracket, marks, stats, rating, live) {
+  folk, bracket, marks, stats, rating, live, rosters) {
   const built = site(overrides, schedule, standings, past, detail, folk,
-    bracket, marks, stats, rating, live);
+    bracket, marks, stats, rating, live, rosters);
   const file = path.join(built.root, 'nba.html');
   const dom = new JSDOM(fs.readFileSync(file, 'utf8'), {
     // The hash is part of the URL the reader arrived with, so it is set here
@@ -2046,6 +2098,124 @@ test('a club with no measured season gets no statistics strip at all',
       '#teams-body tbody tr'));
     assert.equal(dom.window.document.querySelectorAll(
       '#teams-body .gp-fact').length, 0);
+    dom.window.close();
+  });
+
+// ------------------------------------------------------------- the squad
+
+// The squad's own table, NOT 'the last table on the page': the club page
+// already has one -- the schedule -- and the squad file arrives after the
+// first render, so a selector that matched both read the schedule and
+// passed while the squad was still loading.
+const SQUAD = '#teams-body table.squad';
+
+function squadTable(dom) {
+  return dom.window.document.querySelector(SQUAD);
+}
+
+function squadRows(dom) {
+  const table = squadTable(dom);
+  if (!table) return [];
+  return [...table.querySelectorAll('tbody tr')].map(
+    row => [...row.querySelectorAll('td')].map(cell => cell.textContent));
+}
+
+async function openSquad(team) {
+  const dom = await open(null, null, null,
+    '#league=nba&section=teams&team=' + encodeURIComponent(team || NYK),
+    null, null, true, null, null, null, true, null, true);
+  await settle(dom, () => squadRows(dom).length);
+  return dom;
+}
+
+test('a club page lists its squad with every man\'s Elo and slash line',
+  async () => {
+    const dom = await openSquad();
+    const rows = squadRows(dom);
+    assert.equal(rows.length, 3);
+    assert.deepEqual(rows[0], ['23', 'LeBron James', 'SF', '1733', '70',
+      '70', '34.3', '12.9', '7.7', '7.4', '43.8%', '31.6%', '77.8%']);
+    // The slash line is the counts divided here and never a stored rate:
+    // 350 of 800, 60 of 190, 140 of 180.
+    assert.equal((350 / 800 * 100).toFixed(1) + '%', rows[0][10]);
+    dom.window.close();
+  });
+
+test('the squad is ordered by floor time, not by name or by scoring',
+  async () => {
+    const dom = await openSquad();
+    // The fixture is lopsided: the man with the most minutes has the fewest
+    // points and the last name alphabetically, so this order can only come
+    // from the minutes.
+    assert.deepEqual(squadRows(dom).map(row => row[1]),
+      ['LeBron James', 'Victor Wembanyama', 'Nobody Atall']);
+    dom.window.close();
+  });
+
+test('a provisional rating is marked and an absent one is a dash',
+  async () => {
+    const dom = await openSquad();
+    const cells = squadTable(dom).querySelectorAll('tbody tr td.prov');
+    assert.equal(cells.length, 1, 'one man is provisional');
+    assert.equal(cells[0].textContent, '1647');
+    assert.match(cells[0].getAttribute('title'), /Provisional/);
+    // And the man with no rating at all is NOT called provisional: a dash,
+    // because 1500 there would draw a man measured at exactly average.
+    assert.equal(squadRows(dom)[2][3], '—');
+    dom.window.close();
+  });
+
+test('a man with no attempt has no percentage, and a man who missed every '
+  + 'one has 0.0%', async () => {
+  const dom = await openSquad();
+  const row = squadRows(dom)[2];
+  // Nine threes attempted and none made is a measurement: 0.0%. No free
+  // throw attempted is not, so that cell is a dash and not 0.0%.
+  assert.equal(row[11], '0.0%');
+  assert.equal(row[12], '—');
+  dom.window.close();
+});
+
+test('the squad drawn is the club on screen\'s own', async () => {
+  const dom = await openSquad(SAS);
+  assert.deepEqual(squadRows(dom).map(row => row[1]), ['Someone Else']);
+  dom.window.close();
+});
+
+test('an Elo drawn as a whole number sorts on the measurement behind it',
+  async () => {
+    const dom = await openSquad();
+    const cells = [...squadTable(dom).querySelectorAll('tbody tr')].map(
+      row => row.querySelectorAll('td')[3]);
+    assert.equal(cells[0].getAttribute('data-sort'), '1733.4');
+    assert.equal(cells[1].getAttribute('data-sort'), '1647.2');
+    // The man with no rating carries no key at all, so the comparator
+    // treats him as no value rather than as zero.
+    assert.equal(cells[2].getAttribute('data-sort'), null);
+    dom.window.close();
+  });
+
+test('every squad column can be reordered', async () => {
+  const dom = await openSquad();
+  const buttons = squadTable(dom).querySelectorAll('thead th button');
+  assert.equal(buttons.length, 13, 'every column is a button');
+  // Sorting by points a game puts the highest first, which is a different
+  // order from the one the page drew.
+  const points = buttons[7];
+  points.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+  assert.deepEqual(squadRows(dom).map(row => row[1]),
+    ['Victor Wembanyama', 'LeBron James', 'Nobody Atall']);
+  dom.window.close();
+});
+
+test('an export with no squads gives a club page no squad panel at all',
+  async () => {
+    const dom = await open(null, null, null,
+      '#league=nba&section=teams&team=' + encodeURIComponent(NYK));
+    await settle(dom, () => dom.window.document.querySelector(
+      '#teams-body tbody tr'));
+    assert.equal([...dom.window.document.querySelectorAll('#teams-body h3')]
+      .filter(node => node.textContent === 'Squad').length, 0);
     dom.window.close();
   });
 

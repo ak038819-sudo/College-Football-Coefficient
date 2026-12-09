@@ -822,6 +822,49 @@
     return out;
   }
 
+  /* --------------------------------------------------------- the squads
+   *
+   * A club's roster for one season, out of the per-season file the club
+   * page fetches. The rows are positional for the reason the season and
+   * game rows are, and THIS IS THE SAME CONTRACT `people_export`'s
+   * ROSTER_COUNTS writes: the two lists are compared by a test, because a
+   * column added on one side and not the other would silently shift every
+   * number one place.
+   */
+  var ROSTER_COUNTS = ['points', 'rebounds', 'assists', 'field_goals_made',
+    'field_goals_attempted', 'threes_made', 'threes_attempted',
+    'free_throws_made', 'free_throws_attempted'];
+
+  /* A rating's status as the export indexes it. An index the export never
+   * writes, and an absent one, both read as null -- a man with no rating
+   * for the season, which is not a provisional man and must not draw as
+   * one. */
+  var ROSTER_STATUSES = ['rated', 'provisional'];
+
+  function unpackRosterRow(row) {
+    if (!Array.isArray(row)) return null;
+    var out = { player_id: row[0], name: row[1], position: row[2],
+      jersey: row[3], games: row[4], starts: row[5], minutes: row[6] };
+    ROSTER_COUNTS.forEach(function (name, index) {
+      out[name] = row[7 + index];
+    });
+    var base = 7 + ROSTER_COUNTS.length;
+    out.elo = row[base] === undefined ? null : row[base];
+    out.status = ROSTER_STATUSES[row[base + 1]] || null;
+    return out;
+  }
+
+  /* One club's squad off a season's roster payload, in the order the
+   * export wrote it, which is most floor time first. A club the payload
+   * has no squad for yields an empty list -- a club that played no game
+   * that season, which the page says rather than drawing a table of
+   * nothing. */
+  function rosterFor(payload, team) {
+    var teams = (payload && payload.teams) || {};
+    var rows = teams[String(team)] || [];
+    return rows.map(unpackRosterRow).filter(Boolean);
+  }
+
   /* Every season row a player's file carries, newest first, which is the
    * order a career table reads in. */
   function playerSeasons(payload) {
@@ -1538,6 +1581,10 @@
     playerBoardRows: playerBoardRows,
     impactText: impactText,
     playerEloText: playerEloText,
+    ROSTER_COUNTS: ROSTER_COUNTS,
+    ROSTER_STATUSES: ROSTER_STATUSES,
+    unpackRosterRow: unpackRosterRow,
+    rosterFor: rosterFor,
     CALENDAR_AWARDS: CALENDAR_AWARDS,
     UNDATED_AWARDS: UNDATED_AWARDS,
     HONOUR_BADGES: HONOUR_BADGES,

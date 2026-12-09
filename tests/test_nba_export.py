@@ -94,12 +94,12 @@ NOW = datetime(2026, 10, 1, tzinfo=timezone.utc)
 
 
 def build(connection, **kwargs):
-    """The first four of `export.build`'s six returns.
+    """The first four of `export.build`'s seven returns.
 
-    The fifth is the game layer and the sixth the people layer, which these
-    fixtures have no play-by-play and no box scores for and which `build`
-    therefore returns as None. `build_detail` below is what the game-layer
-    and people-layer tests call.
+    The fifth is the game layer, the sixth the people layer and the seventh
+    the squads, which these fixtures have no play-by-play and no box scores
+    for and which `build` therefore returns as None. `build_detail` below is
+    what the game-layer, people-layer and squad tests call.
     """
     return build_detail(connection, **kwargs)[:4]
 

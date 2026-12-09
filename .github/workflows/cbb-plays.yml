@@ -1,0 +1,143 @@
+# Collect ESPN's play-by-play for men's college basketball.
+#
+# WHY HERE AND NOT IN THE CLOUD CONTAINER: its egress proxy refuses every
+# espn.com host, so this layer cannot be run or verified there at all.
+#
+# WHAT THIS RUN DOES. It builds the basketball database from the raw cache
+# already committed to the repository (`--schedule-only`, so it asks CBBD for
+# nothing), then collects the plays of as many finished games as `limit`
+# allows, reduces them, and reports what it stored and what it cost. The raw
+# summaries are never kept.
+#
+# IT COMMITS NOTHING YET. The reduced files are uploaded as an artifact and
+# their sizes are printed, because how much of this archive the repository can
+# afford to carry is a measured question -- the published payload is already
+# 461 MB of a 1 GB ceiling -- and it is Austin's call, not this workflow's.
+#
+# WHAT IT STORES, Austin's call of 2026-12-07: only the plays a measure reads
+# -- a play that scored or was a shot. Storing every play did not fit (415 MB
+# for the seasons we hold, about 703 MB to reach 2006, against roughly 539 MB
+# of headroom).
+#
+# MEASURED on the same 60 games of 2026-27, run 47930656437: 9,862 of the
+# feed's 30,893 plays stored, 68.1% dropped, 2.1 KB a game gzipped. That is
+# 172 MB for the thirteen seasons this archive holds and about 292 MB to
+# reach 2006 -- so the whole archive now fits. The report names every play
+# kind it dropped, and `--keep everything` measures the other choice again.
+#
+# WHAT IT DERIVES. Austin's call of 2026-12-09 is that ESPN's plays may go
+# into our ratings and nowhere else, so this run also measures what a shot
+# from each distance is worth (`src.ncaambb.shot_value`) and what each side's
+# shots in a game were worth at those rates. That number is ours; the rows it
+# was read from are still not committed.
+#
+# MEASURED on 60 games, run 48332807147: free throws 68.8%, at the rim 56.2%,
+# 4-10 ft 51.0%, 10-16 ft 34.0%, threes 30.9-31.7%, and 117 of 119 sides
+# attributed exactly the points the archive already holds. See
+# docs/cbb-shot-value.md.
+#
+# It ran from a branch behind a temporary `push:` trigger, since a workflow
+# that has never been on the default branch cannot be dispatched. Dispatch it
+# by hand once merged.
+name: College basketball plays (ESPN)
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Ending year: 2027 is the 2026-27 season."
+        type: string
+        default: "2027"
+      limit:
+        description: "At most this many games. Empty means every finished game."
+        type: string
+        default: "60"
+      pause:
+        description: "Seconds between requests."
+        type: string
+        default: "0.25"
+      keep:
+        description: "Which plays to store."
+        type: choice
+        options: ["measured", "everything"]
+        default: "measured"
+
+concurrency:
+  group: cbb-plays
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SEASON: ${{ inputs.season || '2027' }}
+      LIMIT: ${{ inputs.limit || '60' }}
+      PAUSE: ${{ inputs.pause || '0.25' }}
+      KEEP: ${{ inputs.keep || 'measured' }}
+      REPORT: ${{ github.workspace }}/report
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # No pip install: this path is standard library only.
+
+      - name: Build the archive from the committed cache
+        run: |
+          set -o pipefail
+          # --schedule-only and a cached season means NO provider requests;
+          # the key is present only because the loader refuses to start
+          # without one even when it asks for nothing.
+          python -m src.ncaambb.ingest --seasons "$SEASON" --schedule-only \
+            | tail -20
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+
+      - name: Collect the plays
+        run: |
+          set -o pipefail
+          mkdir -p "$REPORT"
+          if [ -n "$LIMIT" ]; then
+            LIMIT_ARG="--limit $LIMIT"
+          else
+            LIMIT_ARG=""
+          fi
+          python -m src.ncaambb.espn_plays \
+            --season "$SEASON" \
+            --pause "$PAUSE" \
+            --report "$REPORT/cbb_plays_$SEASON.json" \
+            --keep "$KEEP" \
+            $LIMIT_ARG \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure what a shot was worth
+        if: always()
+        run: |
+          set -o pipefail
+          python -m src.ncaambb.shot_value \
+            --season "$SEASON" \
+            --report "$REPORT/cbb_shot_value_$SEASON.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Say what the archive would cost to carry
+        if: always()
+        run: |
+          python scripts/size_cbb_play_archive.py \
+            --report "$REPORT/cbb_plays_$SEASON.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the reduced plays and the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbb-plays-${{ inputs.season || '2027' }}
+          path: |
+            ${{ env.REPORT }}
+            data/ncaambb/plays
+          if-no-files-found: ignore
+          retention-days: 30

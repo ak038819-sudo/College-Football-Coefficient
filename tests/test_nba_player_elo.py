@@ -670,12 +670,14 @@ class TestTheGate:
         # (src/nba/awards.py); 5, which the ratings in this file arrived
         # with, must stay readable.
         #
-        # THE PUBLIC PAYLOAD KEEPS THE VERSION 7 SHAPE, because it carries
-        # no Grand Master evidence or badges: a storage bump is not an
-        # export bump, and a reader must not be told to expect a layer the
-        # export does not publish.
+        # THE EXPORT IS AT 8 AND THE GRAND MASTER LAYER DOES NOT MOVE IT,
+        # because it publishes no evidence and no badges: a storage bump is
+        # not an export bump, and a reader must not be told to expect a
+        # layer the export does not carry. Export 8 is the squads
+        # (tests/test_nba_rosters.py). The two numbers agreeing at 8 before
+        # this layer was a coincidence, and nothing keeps them in step.
         assert store.SCHEMA_VERSION == 9
-        assert publish_gate.SCHEMA_VERSION == 7
+        assert publish_gate.SCHEMA_VERSION == 8
         for version in (5, 6, 7, 8):
             assert version in publish_gate.SUPPORTED_SCHEMA_VERSIONS
 

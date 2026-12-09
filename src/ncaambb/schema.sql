@@ -103,12 +103,19 @@ CREATE TABLE IF NOT EXISTS game (
     city           TEXT,
     state          TEXT,
     attendance     INTEGER,
+    espn_event_id  INTEGER,
     -- Whether this game may update a Division I rating, and if not, why.
     rateable       INTEGER NOT NULL,
     division_one   INTEGER NOT NULL,
     exclusions     TEXT    NOT NULL,
     snapshot_id    INTEGER REFERENCES snapshot(snapshot_id)
 );
+
+-- ESPN's own event id for this game, which the provider itself publishes as
+-- `sourceId` on every row. It is NOT this provider's game id -- game 209753
+-- is event 401817527 -- so it is stored rather than derived, and it is what
+-- the play-by-play layer joins on. NULL for a game the feed sends none for.
+-- See src/ncaambb/espn_source.py.
 
 CREATE INDEX IF NOT EXISTS game_by_season ON game(season, start_date_utc);
 CREATE INDEX IF NOT EXISTS game_by_home ON game(home_team_key, season);
@@ -223,3 +230,48 @@ CREATE TABLE IF NOT EXISTS rating_game (
     counted       INTEGER NOT NULL,
     PRIMARY KEY (game_key, model_id)
 );
+
+-- One row per play, reduced from ESPN's public summary feed. The basketball
+-- archive had no play table at all before this: the provider this database is
+-- otherwise built from publishes none.
+--
+-- ESPN's prose description of a play is deliberately NOT stored. It is their
+-- editorial copy, it is the bulkiest field in the feed, and nothing computed
+-- here reads it; what a play WAS is `type_id` with its name, and who did it is
+-- `athlete_ids`.
+CREATE TABLE IF NOT EXISTS game_play (
+    game_key        TEXT    NOT NULL REFERENCES game(game_key),
+    -- The feed's own ordering within the game. Unique with the game, which is
+    -- what makes a re-collection idempotent instead of duplicating a game.
+    sequence        INTEGER NOT NULL,
+    period          INTEGER,
+    -- Seconds remaining in the period. NULL when the feed sent no usable
+    -- clock, never 0: a missing clock read as zero puts a play at the end of
+    -- a period it happened in the middle of.
+    clock_seconds   INTEGER,
+    -- Our team, where the side resolves to one. NULL for a side this database
+    -- does not carry, which is most non-Division-I opponents; the ESPN id is
+    -- kept beside it either way, so an unresolved side is visible rather than
+    -- lost.
+    team_key        TEXT    REFERENCES team(team_key),
+    espn_team_id    INTEGER,
+    -- A JSON array of ESPN athlete ids, in the order the feed named them.
+    -- Empty for a play that names nobody, e.g. the end of a period.
+    athlete_ids     TEXT    NOT NULL,
+    type_id         INTEGER,
+    type_name       TEXT,
+    scoring         INTEGER NOT NULL DEFAULT 0,
+    shooting        INTEGER NOT NULL DEFAULT 0,
+    score_value     INTEGER,
+    points_attempted INTEGER,
+    home_score      INTEGER,
+    away_score      INTEGER,
+    -- The shot location the feed carries. NULL together when it carries none.
+    shot_x          INTEGER,
+    shot_y          INTEGER,
+    snapshot_id     INTEGER REFERENCES snapshot(snapshot_id),
+    PRIMARY KEY (game_key, sequence)
+);
+
+CREATE INDEX IF NOT EXISTS play_by_team ON game_play(team_key);
+CREATE INDEX IF NOT EXISTS play_shots ON game_play(game_key, shooting);

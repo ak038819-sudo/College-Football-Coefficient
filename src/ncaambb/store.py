@@ -19,7 +19,7 @@ from .coverage import classify_game, recorded_points
 from .games import game_day, playing_day, start_moment
 from .identity import entity_key, season_label
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 DEFAULT_PATH = Path('db/ncaambb.db')
 SCHEMA_SQL = Path(__file__).with_name('schema.sql')
 
@@ -46,7 +46,8 @@ def migrate(connection):
     CREATE IF NOT EXISTS brings a missing TABLE forward but not a missing
     COLUMN, so a column added to an existing table is added here by hand.
     Version 3 added `game.playing_date` and `game.start_at_utc`;
-    version 4 added `snapshot.data_fetched_at`.
+    version 4 added `snapshot.data_fetched_at`; version 6 added
+    `game.espn_event_id` and the `game_play` table.
 
     A database from a FUTURE version is refused rather than written to, because
     this code cannot know what that version changed.
@@ -71,7 +72,8 @@ def migrate(connection):
 # them. The values are left NULL: a reload from the raw cache fills them, and
 # inventing a day for a row this code has not read is exactly the kind of guess
 # the rest of this module refuses to make.
-ADDED_COLUMNS = {'game': (('playing_date', 'TEXT'), ('start_at_utc', 'TEXT')),
+ADDED_COLUMNS = {'game': (('playing_date', 'TEXT'), ('start_at_utc', 'TEXT'),
+                          ('espn_event_id', 'INTEGER')),
                  'snapshot': (('data_fetched_at', 'TEXT'),),
                  'team': (('logo_id', 'INTEGER'),)}
 
@@ -312,8 +314,33 @@ def load_season(connection, season, games, division_one_teams, *,
     upsert_team_seasons(connection, season, others, division_one=False,
                         snapshot_id=snapshot_id)
     stored = upsert_games(connection, games, known, snapshot_id=snapshot_id)
+    # The provider publishes ESPN's own event id for each game as `sourceId`,
+    # and that id is the only join the play-by-play layer has. It is recorded
+    # with the game here rather than matched later on a date and two names.
+    # See src/ncaambb/espn_source.py.
+    events = set_espn_event_ids(connection, espn_pairs(games))
     return dict(season=season, games=stored, division_one_teams=len(known),
-                other_teams=len(others))
+                other_teams=len(others), espn_event_ids=events)
+
+
+def espn_pairs(games):
+    """(game id, ESPN event id) for the games the provider sends one for.
+
+    `sourceId` arrives as a string of digits. Anything else -- absent, empty,
+    or not a number -- yields no pair at all, because a game with no published
+    event id must keep a NULL rather than a guess.
+    """
+    pairs = []
+    for game in games:
+        source = game.get('sourceId')
+        identifier = game.get('id')
+        if type(identifier) is not int:
+            continue
+        if isinstance(source, int) and not isinstance(source, bool):
+            pairs.append((identifier, source))
+        elif isinstance(source, str) and source.strip().isdigit():
+            pairs.append((identifier, int(source)))
+    return pairs
 
 
 def _number(value):
@@ -585,3 +612,108 @@ def upsert_rating_games(connection, model_id, rows):
         stored += 1
     connection.commit()
     return stored
+
+
+def set_espn_event_ids(connection, pairs):
+    """Record ESPN's event id on games, from the provider's own `sourceId`.
+
+    `pairs` is (provider game id, ESPN event id). Nothing is inferred: a game
+    the provider sends no `sourceId` for keeps a NULL, because the only honest
+    alternative would be matching on a date and two names.
+    """
+    written = 0
+    for provider_id, event_id in pairs:
+        if type(provider_id) is not int or type(event_id) is not int:
+            raise ValueError('Both ids must be integers')
+        cursor = connection.execute(
+            'UPDATE game SET espn_event_id = ? WHERE provider_id = ?',
+            (event_id, provider_id))
+        written += cursor.rowcount
+    connection.commit()
+    return written
+
+
+def espn_event_ids(connection, season=None):
+    """{ESPN event id: game_key} for the games that carry one."""
+    sql = ('SELECT game_key, espn_event_id FROM game'
+           ' WHERE espn_event_id IS NOT NULL')
+    params = ()
+    if season is not None:
+        sql += ' AND season = ?'
+        params = (season,)
+    return {row['espn_event_id']: row['game_key']
+            for row in connection.execute(sql, params)}
+
+
+def teams_by_espn_id(connection):
+    """{ESPN team id: team_key}, from the logo id the provider publishes.
+
+    This is the same key `src/institution_identity.py` joins football to
+    basketball on, and the reason a play's side resolves without a name.
+    """
+    return {row['logo_id']: row['team_key'] for row in connection.execute(
+        'SELECT team_key, logo_id FROM team WHERE logo_id IS NOT NULL')}
+
+
+def upsert_plays(connection, game_key, reduced, *, snapshot_id=None,
+                 team_keys=None):
+    """Store one game's reduced plays. Idempotent on (game, sequence).
+
+    A play whose side does not resolve to a team we carry keeps its ESPN id
+    and a NULL `team_key`: an unresolved side has to stay visible, because
+    silently dropping it would quietly delete every play of a game against an
+    opponent outside Division I.
+    """
+    keys = team_keys if team_keys is not None else teams_by_espn_id(connection)
+    names = {int(key): value for key, value in (reduced.get('type_names')
+                                                or {}).items()}
+    # THE GAME'S OWN ROWS ARE REPLACED, not merged into. An upsert alone
+    # leaves behind any play the new response no longer has, so a corrected
+    # or renumbered play-by-play would store four plays where the feed now
+    # sends two -- and the file on disk and the database would disagree about
+    # which is the game. Found by Codex on PR #275.
+    connection.execute('DELETE FROM game_play WHERE game_key = ?', (game_key,))
+    rows = 0
+    for play in reduced['plays']:
+        (sequence, period, clock, team_id, athletes, type_id, scoring,
+         shooting, score_value, attempted, home, away, x, y) = play
+        if sequence is None:
+            raise ValueError(f'{game_key} has a play with no sequence number')
+        connection.execute(
+            'INSERT INTO game_play (game_key, sequence, period,'
+            ' clock_seconds, team_key, espn_team_id, athlete_ids, type_id,'
+            ' type_name, scoring, shooting, score_value, points_attempted,'
+            ' home_score, away_score, shot_x, shot_y, snapshot_id)'
+            ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            ' ON CONFLICT(game_key, sequence) DO UPDATE SET'
+            '   period = excluded.period,'
+            '   clock_seconds = excluded.clock_seconds,'
+            '   team_key = excluded.team_key,'
+            '   espn_team_id = excluded.espn_team_id,'
+            '   athlete_ids = excluded.athlete_ids,'
+            '   type_id = excluded.type_id, type_name = excluded.type_name,'
+            '   scoring = excluded.scoring, shooting = excluded.shooting,'
+            '   score_value = excluded.score_value,'
+            '   points_attempted = excluded.points_attempted,'
+            '   home_score = excluded.home_score,'
+            '   away_score = excluded.away_score,'
+            '   shot_x = excluded.shot_x, shot_y = excluded.shot_y,'
+            '   snapshot_id = excluded.snapshot_id',
+            (game_key, sequence, period, clock,
+             keys.get(team_id), team_id, json.dumps(athletes), type_id,
+             names.get(type_id), scoring, shooting, score_value, attempted,
+             home, away, x, y, snapshot_id))
+        rows += 1
+    connection.commit()
+    return rows
+
+
+def games_with_plays(connection, season=None):
+    """The game keys that already hold plays, so a run resumes."""
+    sql = 'SELECT DISTINCT game_key FROM game_play'
+    params = ()
+    if season is not None:
+        sql = ('SELECT DISTINCT p.game_key FROM game_play p'
+               ' JOIN game g ON g.game_key = p.game_key WHERE g.season = ?')
+        params = (season,)
+    return {row[0] for row in connection.execute(sql, params)}
