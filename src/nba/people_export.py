@@ -366,6 +366,148 @@ def build(connection):
                 players=index), detail
 
 
+# ------------------------------------------------------------ the squads
+#
+# A CLUB'S SQUAD FOR ONE SEASON, derived from the player files just built
+# and from nothing else. Every number in a roster row is already in this
+# layer -- a man's season line names the club he played it for and his
+# rating snapshot names what he was worth -- but it is in 3,705 files, one
+# per player, and a club page cannot fetch 3,705 files to list fifteen men.
+# So the same rows are written a second time, indexed by club instead of by
+# player, which is the two-axis trick the football team pages use.
+#
+# POSITION AND JERSEY ARE FROM HIS PROFILE AND NOT FROM THAT SEASON. The
+# archive stores neither per season, so a 2005 roster carries the number he
+# is on record with rather than the one he wore then, and the page says so.
+
+# The counted columns a roster row carries, in order. A SUBSET of COUNTS and
+# deliberately not all of it: the eight the page does not draw would be a
+# third again of every file for a column nobody reads. The three shooting
+# pairs are here because the slash line is taken from the counts and never
+# from a stored percentage -- the rule the player pages already follow.
+ROSTER_COUNTS = ('points', 'rebounds', 'assists',
+                 'field_goals_made', 'field_goals_attempted',
+                 'threes_made', 'threes_attempted',
+                 'free_throws_made', 'free_throws_attempted')
+
+# A rating's status as an index, the way a season type is one. `None` is a
+# man with no rating for that season at all, which is not the same as a
+# provisional one and must not draw as one.
+ROSTER_STATUSES = ('rated', 'provisional')
+
+# Which season type a squad is read off. THE REGULAR SEASON, because a
+# roster is who played for the club and a postseason line would list only
+# the men who reached it -- and adding the two would double-count a man's
+# games.
+REGULAR_TYPE = SEASON_TYPES.index('regular')
+
+# Where each thing sits in the positional rows `season_row` and
+# `rating_row` write. Named rather than spelled as digits at the point of
+# use, because those two layouts are the contract and a reader of this file
+# should be able to see which part of them is being read.
+_SEASON_FIELDS = ('season', 'type', 'team', 'games', 'starts', 'minutes')
+_SEASON_COUNT_BASE = len(_SEASON_FIELDS)
+_RATING_ELO = 1
+_RATING_STATUS = 8
+
+# Where the minutes sit in a ROSTER row, which is a layout of its own: id,
+# name, position and jersey come before the three figures a season line
+# starts with. Spelled out rather than borrowed from the season layout,
+# which happens to agree today and is not the same contract.
+ROSTER_MINUTES = 6
+
+
+def _status_index(name):
+    try:
+        return ROSTER_STATUSES.index(name)
+    except ValueError:
+        return None
+
+
+def roster_row(athlete_id, own, season, rating):
+    """One man on one club in one season.
+
+    `[id, name, position, jersey, games, starts, minutes, ...ROSTER_COUNTS,
+    elo, status]`, where `season` is a `season_row` and `rating` a
+    `rating_row` for the same season or None.
+
+    AN ABSENT COUNT STAYS ABSENT. A man the box feed has no assists for is
+    not a man with no assists, and writing 0 here would make the page draw
+    a measurement nobody took -- the rule the rest of this layer keeps.
+    """
+    counts = [season[_SEASON_COUNT_BASE + COUNTS.index(name)]
+              for name in ROSTER_COUNTS]
+    return ([athlete_id, (own or {}).get('n'), (own or {}).get('pa'),
+             (own or {}).get('j'),
+             season[_SEASON_FIELDS.index('games')],
+             season[_SEASON_FIELDS.index('starts')],
+             season[_SEASON_FIELDS.index('minutes')]]
+            + counts
+            + [None if rating is None else rating[_RATING_ELO],
+               None if rating is None
+               else _status_index(rating[_RATING_STATUS])])
+
+
+def rosters(players, seasons=None):
+    """`{season: {team id: [roster rows]}}` over the player payloads built.
+
+    `players` is `build`'s own second half, so the one-off that rebuilds
+    these files from an export already on disk feeds this the same shape the
+    export does and cannot drift from it.
+
+    ORDERED BY FLOOR TIME, most first, with the name breaking a tie. The
+    page sorts on every column, so this order is only what a reader sees
+    first -- and the rotation is the honest answer to "who plays for this
+    club", where alphabetical would put the fifteenth man above the best
+    one. A man with no minutes recorded sorts last rather than as zero.
+    """
+    wanted = None if seasons is None else {int(one) for one in seasons}
+    out = {}
+    for athlete_id, payload in (players or {}).items():
+        own = payload.get('b') or {}
+        rated = {row[0]: row for row in (payload.get('r') or [])}
+        for season in payload.get('s') or []:
+            if season[_SEASON_FIELDS.index('type')] != REGULAR_TYPE:
+                continue
+            year = season[_SEASON_FIELDS.index('season')]
+            if wanted is not None and year not in wanted:
+                continue
+            team = season[_SEASON_FIELDS.index('team')]
+            if team is None:
+                continue
+            squad = out.setdefault(year, {}).setdefault(str(team), [])
+            squad.append(roster_row(athlete_id, own, season,
+                                    rated.get(year)))
+    minutes = ROSTER_MINUTES
+    for squads in out.values():
+        for squad in squads.values():
+            squad.sort(key=lambda row: (
+                0 if isinstance(row[minutes], (int, float)) else 1,
+                -(row[minutes] if isinstance(row[minutes], (int, float))
+                  else 0),
+                row[1] or ''))
+    return out
+
+
+def roster_body(season, squads):
+    """One season's squads, as the page's own global expects them."""
+    return json.dumps(dict(season=season, teams=squads),
+                      separators=(',', ':'), sort_keys=True)
+
+
+def roster_file(season, squads):
+    """The whole text of one season's squad file.
+
+    The file's BYTES live in one function because its cache token is a hash
+    of them: the export writes these from the database and a one-off
+    rebuilds them from an export on disk, and a token that differed between
+    the two would name a URL no cache could match.
+    """
+    return ('window.NBA_ROSTERS=(window.NBA_ROSTERS||{});'
+            f'window.NBA_ROSTERS[{season}]='
+            f'{roster_body(season, squads)};\n')
+
+
 def coverage(connection):
     """What the layer carries, for the export's own summary line."""
     row = connection.execute(

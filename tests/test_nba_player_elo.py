@@ -662,14 +662,15 @@ class TestTheGate:
 
     def test_schema_eight_is_supported_and_is_the_current_one(self):
         # Pinned to literals, not to the constants, so that bumping a
-        # constant cannot make this pass on its own. 8 is the season-level
-        # grades (src/nba/season_impact.py); 7 is the `evidence` column on
-        # the grades (src/nba/player_impact.py); 6 is the career honours
-        # (src/nba/awards.py); 5, which the ratings in this file arrived
-        # with, must stay readable.
+        # constant cannot make this pass on its own. The DATABASE is at 8:
+        # the season-level grades (src/nba/season_impact.py). The EXPORT is
+        # at 8 too, by coincidence and not by anything that keeps them in
+        # step -- 8 there is the squads (tests/test_nba_rosters.py), 7 the
+        # `evidence` column on the grades, 6 the career honours, and 5,
+        # which the ratings in this file arrived with, must stay readable.
         assert store.SCHEMA_VERSION == 8
-        assert publish_gate.SCHEMA_VERSION == 7
-        for version in (5, 6, 7):
+        assert publish_gate.SCHEMA_VERSION == 8
+        for version in (5, 6, 7, 8):
             assert version in publish_gate.SUPPORTED_SCHEMA_VERSIONS
 
 
