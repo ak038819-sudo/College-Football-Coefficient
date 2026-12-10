@@ -39,6 +39,11 @@ FAVORITES_PATH = Path("ui/favorites.js")
 # The game-page helpers, shared with the other three league pages.
 GAME_PAGE_JS_PATH = Path("ui/game_page.js")
 TEAM_MODERN_CSS_PATH = Path("ui/team-modern.css")
+# The masthead -- frame, wordmark, mark, league pills, nav, search, freshness
+# line -- shared with ui/nfl.html, ui/nba.html and ui/basketball.html, which
+# link it directly. It used to be inline in the shell, which is how the other
+# three leagues came to have none of it.
+SITE_SHELL_CSS_PATH = Path("ui/site_shell.css")
 # The game-page design, shared with ui/nfl.html, ui/nba.html and
 # ui/basketball.html so the four leagues cannot drift apart.
 GAME_PAGE_CSS_PATH = Path("ui/game_page.css")
@@ -67,10 +72,11 @@ def live_feed_url() -> str:
     return url
 
 
-# The order is the order they are linked in: game_page.css carries the design
-# shared with the other league pages, and team-modern.css may refine it, which
-# is the order they had when both were inline in the shell.
-STYLESHEETS = (GAME_PAGE_CSS_PATH, TEAM_MODERN_CSS_PATH)
+# The order is the order they are linked in: site_shell.css carries the
+# masthead, game_page.css the design shared with the other league pages, and
+# team-modern.css may refine it, which is the order they had when all three
+# were inline in the shell.
+STYLESHEETS = (SITE_SHELL_CSS_PATH, GAME_PAGE_CSS_PATH, TEAM_MODERN_CSS_PATH)
 
 
 def stylesheet_links() -> str:
@@ -94,7 +100,7 @@ def render_from_exports() -> None:
                 TEAM_BRAND_COLORS_PATH,
                 STATIC_MANIFEST_PATH, NAVIGATION_PATH, SEARCH_PATH, STATS_PATH, GEOGRAPHY_PATH, LIVE_TEAMS_PATH,
                 FAVORITES_PATH, GAME_PAGE_JS_PATH, TEAM_MODERN_CSS_PATH,
-                GAME_PAGE_CSS_PATH]
+                GAME_PAGE_CSS_PATH, SITE_SHELL_CSS_PATH]
     missing = [str(path) for path in required if not path.exists()]
     if missing:
         raise SystemExit("Missing dashboard inputs: " + ", ".join(missing) +

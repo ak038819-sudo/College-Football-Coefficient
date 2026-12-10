@@ -24,6 +24,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
+const { copyAssets } = require('./page_assets.cjs');
 
 const UI = path.join(__dirname, '..', 'ui');
 
@@ -37,13 +38,15 @@ const PAGES = {
   nba: 'nba.html'
 };
 
-// The pages that BUILD a picker in JavaScript, with the scripts each needs.
-// The football header is static markup and is checked separately, below.
-const PICKERS = {
-  'basketball.html': ['ncaambb_loader.js', 'ncaambb_app.js'],
-  'nfl.html': ['nfl_loader.js', 'ncaambb_app.js', 'nfl_app.js'],
-  'nba.html': ['nba_loader.js', 'ncaambb_app.js', 'nba_app.js']
-};
+// The pages that BUILD a picker in JavaScript. The football header is static
+// markup and is checked separately, below.
+//
+// What each one loads is read from the page by tests/page_assets.cjs rather
+// than listed here. The list used to be here, and adding ui/site_shell.js to
+// the three pages broke all six of these tests at once with "page never
+// settled" -- the module the picker is now built by was the one file the
+// temporary site did not have.
+const PICKERS = ['basketball.html', 'nfl.html', 'nba.html'];
 
 function settle(dom, done, tries) {
   const limit = tries === undefined ? 200 : tries;
@@ -67,9 +70,7 @@ function settle(dom, done, tries) {
  */
 async function load(page) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'league-dest-'));
-  for (const name of [page].concat(PICKERS[page])) {
-    fs.copyFileSync(path.join(UI, name), path.join(root, name));
-  }
+  copyAssets(UI, page, root);
   const file = path.join(root, page);
   const navigations = [];
   const virtualConsole = new VirtualConsole();
@@ -114,7 +115,7 @@ function tabs(document) {
   return [...document.querySelectorAll('#leagues button')];
 }
 
-for (const page of Object.keys(PICKERS)) {
+for (const page of PICKERS) {
   const own = Object.keys(PAGES).find(slug => PAGES[slug] === page);
 
   test(`${page}'s league tabs open the league they name`, async () => {

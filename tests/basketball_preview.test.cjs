@@ -1037,8 +1037,11 @@ test('wherever the remembered league is kept, both pages agree on the key',
  */
 async function picker(page, extras) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cbb-picker-'));
-  for (const name of [page, 'ncaambb_app.js', 'ncaambb_loader.js']
-    .concat(extras || [])) {
+  // What the page loads is read from the page, not listed here: the list
+  // this replaced did not know about ui/site_shell.js, which is the module
+  // the picker is now built by, and the page never rendered.
+  copyAssets(UI, page, root);
+  for (const name of extras || []) {
     const from = path.join(UI, name);
     if (fs.existsSync(from)) fs.copyFileSync(from, path.join(root, name));
   }
@@ -1153,7 +1156,11 @@ test("the selected league's colour outranks the site-wide link colour", () => {
   // and beat `.leagues a[aria-current="page"]` at (0,2,1). The selected
   // league came out amber on amber -- a pill with no readable text, which no
   // DOM assertion noticed and a browser showed immediately.
+  // The two rules are in two files now: the global link colour is still the
+  // shell's, and the pill moved to ui/site_shell.css with the rest of the
+  // masthead. They are still ONE question, so this still asks it once.
   const shell = fs.readFileSync(path.join(UI, 'dashboard_shell.html'), 'utf8');
+  const sheet = fs.readFileSync(path.join(UI, 'site_shell.css'), 'utf8');
   const specificity = selector => {
     const ids = (selector.match(/#[\w-]+/g) || []).length;
     const classes = (selector.match(/\.[\w-]+|\[[^\]]+\]|:[\w-]+/g) || [])
@@ -1161,17 +1168,18 @@ test("the selected league's colour outranks the site-wide link colour", () => {
     const elements = (selector.match(/(^|[\s>+~(])[a-z]+\b/g) || []).length;
     return [ids, classes, elements];
   };
-  const ruleFor = needle => {
+  const ruleFor = (text, needle, where) => {
     // The last occurrence: the same selector is quoted in a comment above
     // the rule it explains.
-    const at = shell.lastIndexOf(needle);
-    assert.ok(at > 0, `${needle} must still be in the shell`);
-    const start = shell.lastIndexOf('\n', at) + 1;
-    return shell.slice(start, shell.indexOf('{', at)).trim();
+    const at = text.lastIndexOf(needle);
+    assert.ok(at > 0, `${needle} must still be in ${where}`);
+    const start = text.lastIndexOf('\n', at) + 1;
+    return text.slice(start, text.indexOf('{', at)).trim();
   };
-  const global = specificity(
-    ruleFor(':root a:any-link:not(.active):not(.action-button) {'));
-  const selected = specificity(ruleFor('#league-selector a[aria-current'));
+  const global = specificity(ruleFor(
+    shell, ':root a:any-link:not(.active):not(.action-button) {', 'the shell'));
+  const selected = specificity(ruleFor(
+    sheet, '#league-selector a[aria-current', 'ui/site_shell.css'));
   assert.ok(selected > global || String(selected) > String(global),
     `${selected} must outrank ${global}`);
   assert.ok(selected[0] > global[0],
@@ -1852,24 +1860,42 @@ test('the tab bar is only fixed to the foot at phone width', () => {
   // the rule that was wrong rather than the layout, and the Chromium pass at
   // 1400px and 430px is what proves the layout. Keeping it anyway, because
   // the rule is the thing that regressed.
-  const page = fs.readFileSync(path.join(UI, 'basketball.html'), 'utf8');
-  const start = page.indexOf('nav.tabs {');
-  // From the tab rules onwards: the page carries an earlier 719px query of
-  // its own, for the foot padding the fixed bar needs.
-  const phoneAt = page.indexOf('@media (max-width: 719px)', start);
+  //
+  // The rule is in ui/site_shell.css now, shared by all four leagues, which
+  // is why football no longer has a third arrangement of its own.
+  const sheet = fs.readFileSync(path.join(UI, 'site_shell.css'), 'utf8');
+  const start = sheet.indexOf('nav.site-tabs {');
+  const phoneAt = sheet.indexOf('@media (max-width: 719px)', start);
   assert.ok(start > 0 && phoneAt > start);
-  assert.doesNotMatch(page.slice(start, phoneAt), /position:\s*fixed/);
-  assert.match(page.slice(phoneAt, phoneAt + 400),
-               /nav\.tabs\s*{[^}]*position:\s*fixed/);
+  assert.doesNotMatch(sheet.slice(start, phoneAt), /position:\s*fixed/);
+  assert.match(sheet.slice(phoneAt, phoneAt + 400),
+               /nav\.site-tabs\s*{[^}]*position:\s*fixed/);
+  // Every page that draws tabs must actually be ON the shared class, or the
+  // rule above is about a selector nothing matches.
+  for (const page of ['basketball.html', 'nfl.html', 'nba.html',
+                      'dashboard_shell.html']) {
+    assert.match(fs.readFileSync(path.join(UI, page), 'utf8'),
+                 /<nav class="tabs site-tabs"/, `${page} draws site-tabs`);
+  }
 });
 
-test('the tabs sit inside the page wrap, where a desktop reads them', () => {
-  // Under the wordmark, as both football pages have them. Outside the wrap
-  // they can only ever be the phone's bottom bar.
-  const page = fs.readFileSync(path.join(UI, 'basketball.html'), 'utf8');
-  const wrap = page.slice(page.indexOf('<div class="wrap">'),
-                          page.indexOf('</div>\n\n<script'));
-  assert.match(wrap, /<\/header>\s*<nav class="tabs"/);
+test('the tabs sit inside the masthead, where a desktop reads them', () => {
+  // Under the wordmark and above the masthead's rule, which is where
+  // football has had them all along. They used to sit after `</header>` on
+  // the three preview pages -- below the rule that closes the head, so they
+  // read as the first thing on the page rather than as its navigation.
+  //
+  // All four, because the point of the shared shell is that this is not a
+  // per-page arrangement any more.
+  for (const page of ['basketball.html', 'nfl.html', 'nba.html',
+                      'dashboard_shell.html']) {
+    const html = fs.readFileSync(path.join(UI, page), 'utf8');
+    const head = html.slice(html.indexOf('<header class="top site-head">'),
+                            html.indexOf('</header>'));
+    assert.ok(head.length > 0, `${page} has the shared masthead`);
+    assert.match(head, /<nav class="tabs site-tabs"/,
+                 `${page} keeps its tabs inside the masthead`);
+  }
 });
 
 // --- a game is a place, with an address ------------------------------------

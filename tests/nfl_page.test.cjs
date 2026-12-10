@@ -542,19 +542,22 @@ test('a card with no stored probability shows none, never a zero', async () => {
   }
 });
 
-test('the tabs sit under the header rather than after every panel',
+test('the tabs sit inside the masthead rather than after every panel',
   async () => {
     // The bar is fixed to the foot of the window at phone width and a row of
-    // tabs above the content everywhere else, which only works if the nav is
-    // inside the wrap and ahead of the panels in the document.
+    // tabs under the wordmark everywhere else, which only works if the nav is
+    // in the masthead and ahead of the panels in the document.
+    //
+    // It is INSIDE the header now, not after it: ui/site_shell.css gives all
+    // four leagues football's arrangement, where the nav sits above the rule
+    // that closes the head instead of below it.
     const dom = await open();
     const doc = dom.window.document;
     const nav = doc.querySelector('nav.tabs');
     const header = doc.querySelector('header');
     const panel = doc.querySelector('#scoreboard');
-    assert.equal(nav.parentElement, doc.querySelector('.wrap'));
-    assert.ok(header.compareDocumentPosition(nav)
-      & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, 'nav follows the header');
+    assert.ok(header.contains(nav), 'the nav is inside the masthead');
+    assert.equal(nav.parentElement, header.querySelector('.nav-row'));
     assert.ok(nav.compareDocumentPosition(panel)
       & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, 'panels follow the nav');
   });
