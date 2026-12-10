@@ -423,6 +423,8 @@ def held_out(connection, seasons=None, *, ridge=RIDGE,
         'improvement_error': difference['error'],
         'improvement_t': difference['t'],
         'improvement_games_better': difference['better'],
+        'improvement_games_worse': difference['worse'],
+        'improvement_sign_z': difference['sign_z'],
     }
 
 
@@ -441,12 +443,35 @@ def paired_difference(differences):
     mean = sum(differences) / count
     variance = sum((value - mean) ** 2 for value in differences) / (count - 1)
     error = math.sqrt(variance / count)
+    better = sum(1 for value in differences if value > 0)
+    worse = sum(1 for value in differences if value < 0)
     return {
         'mean': mean,
         'error': error,
         't': mean / error if error else None,
-        'better': sum(1 for value in differences if value > 0),
+        'better': better,
+        'worse': worse,
+        # THE MEAN GAIN AND THE CONSISTENCY ARE DIFFERENT QUESTIONS, and on
+        # this season they gave different answers: the mean was 1.9 standard
+        # errors (under the bar) while the rating improved 336 of 524 games,
+        # which is 6.5 standard errors on a coin. A Brier mean is dragged by
+        # a handful of games the blend got badly wrong; the sign test asks
+        # whether it helps MORE OFTEN, which a few bad nights cannot fake.
+        # Reported beside it, never instead of it.
+        'sign_z': sign_z(better, worse),
     }
+
+
+def sign_z(better, worse):
+    """How far from a coin the won-lost split is, in standard errors.
+
+    Ties are excluded rather than split, because a game both models scored
+    identically is evidence about neither.
+    """
+    decided = better + worse
+    if decided < 2:
+        return None
+    return (better - decided / 2) / math.sqrt(decided * 0.25)
 
 
 def blend_samples(rows, elo_rows, table, cutoff):
@@ -544,22 +569,21 @@ def render(measured):
     # inside it is a coin landing the right way up, not a better model.
     error = measured.get('improvement_error')
     ratio = measured.get('improvement_t')
+    sign = measured.get('improvement_sign_z')
     if both >= elo_brier:
         verdict = '**and it does NOT beat Elo alone**'
     elif ratio is not None and abs(ratio) >= CONFIDENT_T:
         verdict = '**and it beats Elo alone**'
     else:
-        verdict = ('**and it is AHEAD BY LESS THAN THE ERROR ON THE '
-                   'MEASUREMENT**, so on this evidence it is not yet better')
+        verdict = ('**and it is AHEAD BY LESS THAN THE ERROR ON THE MEAN '
+                   'GAIN**, so on that measure it is not yet better')
     lines += [
         f"Over {measured['games_scored']} held-out games Elo alone scores a "
         f"Brier of {elo_brier:.5f} and Elo plus this rating "
-        f"{both:.5f}, {verdict} by {elo_brier - both:+.5f}"
-        + (f" +/- {error:.5f} ({ratio:+.1f} standard errors, and better on "
-           f"{measured['improvement_games_better']} of "
-           f"{measured['games_scored']} games)"
+        f"{both:.5f}: a gain of {elo_brier - both:+.5f}"
+        + (f" +/- {error:.5f}, {ratio:+.1f} standard errors"
            if error else '')
-        + f". The blend's weight on the shot gap is "
+        + f", {verdict}. The blend's weight on the shot gap is "
         f"{measured['blend_weights'][2]:+.4f}; a "
         'weight near zero means the fit found nothing in it that Elo did '
         'not already have.',
@@ -575,6 +599,29 @@ def render(measured):
         'not a fit reported on itself.',
         '',
     ]
+    # HOW OFTEN IT HELPS IS A DIFFERENT QUESTION FROM HOW MUCH, and the two
+    # can disagree: a Brier mean is dragged by a handful of games the blend
+    # got badly wrong, while the sign test asks whether it is right more
+    # often, which a few bad nights cannot fake. Both, always.
+    if sign is not None:
+        decided = (measured['improvement_games_better']
+                   + measured['improvement_games_worse'])
+        lines += [
+            f"It is the better of the two on "
+            f"{measured['improvement_games_better']} of the {decided} games "
+            f"the two disagreed about, which is {sign:+.1f} standard errors "
+            'from a coin. How OFTEN it helps is a different question from '
+            'how MUCH, and the two can disagree: a mean gain is dragged by '
+            'a few games the blend got badly wrong, where this cannot be. '
+            + ('Both are over the bar here.'
+               if ratio is not None and abs(ratio) >= CONFIDENT_T
+               and abs(sign) >= CONFIDENT_T else
+               'They do NOT agree here, and that is the finding: read them '
+               'together, not one of them.'
+               if abs(sign) >= CONFIDENT_T else
+               'Neither is over the bar.'),
+            '',
+        ]
     return '\n'.join(lines)
 
 

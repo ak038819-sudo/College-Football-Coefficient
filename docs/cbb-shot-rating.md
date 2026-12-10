@@ -101,6 +101,26 @@ reporting the standard **deviation** instead of the standard **error**. The
 second overstates the uncertainty by the square root of the sample size,
 which on this season would turn a real improvement into "within the error".
 
+## And how often it helps is not how much
+
+With the error in, the real season (run 48443924881) gave **two measures that
+disagree, and that is the finding**:
+
+| measure | value | over the bar? |
+| --- | --- | --- |
+| mean gain in Brier | +0.00562 +/- 0.00291, **1.9** standard errors | no |
+| games it was the better of the two on | **336 of 524**, +6.5 standard errors from a coin | yes, by a long way |
+
+A Brier **mean** is dragged by a handful of games the blend got badly wrong.
+The **sign test** asks whether the rating is right more *often*, which a few
+bad nights cannot fake. They answer different questions, so both are
+reported, neither stands in for the other, and the report says in words when
+they do not agree.
+
+Ties are excluded from the sign test rather than split: a game both models
+scored identically is evidence about neither, and splitting it pulls every
+verdict towards a coin.
+
 ## What this got wrong, and the fix
 
 * **The held-out test read the future.** The shooting rates are part of the

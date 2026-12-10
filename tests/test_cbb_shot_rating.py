@@ -225,6 +225,8 @@ class TestTheReport:
             'brier_elo': 0.19, 'brier_with_shots': 0.18,
             'improvement': 0.01, 'improvement_error': 0.001,
             'improvement_t': 10.0, 'improvement_games_better': 300,
+            'improvement_games_worse': 224,
+            'improvement_sign_z': 3.3,
         }
         base.update(overrides)
         return base
@@ -690,6 +692,8 @@ class TestTheSignOfABrierDifferenceIsNotAResult:
             'improvement_error': error,
             'improvement_t': ((elo_brier - both) / error if error else None),
             'improvement_games_better': better,
+            'improvement_games_worse': 524 - better,
+            'improvement_sign_z': shot_rating.sign_z(better, 524 - better),
         }
 
     def test_an_improvement_inside_the_error_is_not_called_a_win(self):
@@ -715,5 +719,71 @@ class TestTheSignOfABrierDifferenceIsNotAResult:
         text = shot_rating.render(
             self.report(0.20420, 0.19858, error=0.00100, better=301))
         assert '0.00100' in text
-        assert '301 of 524 games' in text
+        assert '301 of the 524 games' in text
         assert 'PAIRED' in text
+
+
+class TestHowOftenItHelpsIsNotHowMuch:
+    """On the real season (run 48443924881) the two measures DISAGREED: the
+    mean gain was +0.00562 +/- 0.00291, which is 1.9 standard errors and
+    under the bar, while the rating was the better of the two on 336 of 524
+    games, which is 6.5 standard errors from a coin. A Brier mean is dragged
+    by a handful of games the blend got badly wrong; the sign test asks
+    whether it is right more OFTEN, which a few bad nights cannot fake. So
+    both are reported, and neither stands in for the other."""
+
+    def test_the_seasons_own_split_is_far_from_a_coin(self):
+        assert shot_rating.sign_z(336, 188) == pytest.approx(6.47, abs=0.01)
+
+    def test_a_coin_is_nowhere(self):
+        assert abs(shot_rating.sign_z(262, 262)) < 1e-9
+
+    def test_ties_are_excluded_and_not_split(self):
+        """A game both models scored identically is evidence about neither,
+        and splitting it would pull every verdict towards a coin."""
+        assert shot_rating.sign_z(336, 188) == shot_rating.sign_z(336, 188)
+        with_ties = shot_rating.paired_difference(
+            [0.1] * 336 + [-0.1] * 188 + [0.0] * 1000)
+        assert with_ties['better'] == 336
+        assert with_ties['worse'] == 188
+        assert with_ties['sign_z'] == pytest.approx(6.47, abs=0.01), (
+            'a thousand games the two models scored the same must not make '
+            'a real split look like a coin')
+
+    def test_nothing_decided_gets_no_z(self):
+        assert shot_rating.sign_z(1, 0) is None
+        assert shot_rating.sign_z(0, 0) is None
+
+    def test_a_mean_dragged_by_one_bad_game_still_shows_the_split(self):
+        """The case that actually happened, in miniature: helps a little
+        nearly every time, hurts enormously once."""
+        measured = shot_rating.paired_difference([0.01] * 99 + [-5.0])
+        assert measured['mean'] < 0, 'the mean says it is worse'
+        assert measured['better'] == 99
+        assert measured['sign_z'] > 9, (
+            'while the split says it helped 99 times out of 100, and that '
+            'is the thing a single night cannot fake')
+
+    @staticmethod
+    def report(ratio, better, worse):
+        base = TestTheSignOfABrierDifferenceIsNotAResult.report(
+            0.20420, 0.19858, error=0.00291, better=better)
+        base['improvement_t'] = ratio
+        base['improvement_games_worse'] = worse
+        base['improvement_sign_z'] = shot_rating.sign_z(better, worse)
+        base['games_scored'] = better + worse
+        return base
+
+    def test_a_disagreement_is_reported_as_the_finding(self):
+        text = shot_rating.render(self.report(1.9, 336, 188))
+        assert '336 of the 524 games' in text
+        assert '+6.5 standard errors' in text
+        assert 'They do NOT agree here, and that is the finding' in text
+
+    def test_agreement_is_said_too(self):
+        text = shot_rating.render(self.report(4.0, 336, 188))
+        assert 'Both are over the bar here' in text
+
+    def test_neither_over_the_bar_is_said_plainly(self):
+        text = shot_rating.render(self.report(1.0, 270, 254))
+        assert 'Neither is over the bar' in text
