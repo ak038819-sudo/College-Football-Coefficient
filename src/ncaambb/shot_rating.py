@@ -45,6 +45,11 @@ PASSES = 60
 # season and scoring the last fifth is the same shape of test the Elo
 # settings were chosen under.
 HELD_OUT_FROM = 0.8
+# How many standard errors an improvement has to clear before it is called
+# an improvement. Both models score the same games, so the difference is
+# paired and its error is computable; two is the usual bar and the point is
+# that there IS a bar, rather than a sign.
+CONFIDENT_T = 2.0
 
 
 def cutoff_date(dates, share):
@@ -384,6 +389,10 @@ def held_out(connection, seasons=None, *, ridge=RIDGE,
     elo_only = [{'counted': 1, 'home_expected': sample['elo_expected'],
                  'home_points': sample['home_won'], 'away_points': 0.0}
                 for sample in samples['test']]
+    difference = paired_difference(
+        [(sample['elo_expected'] - sample['home_won']) ** 2
+         - (row['home_expected'] - sample['home_won']) ** 2
+         for sample, row in zip(samples['test'], scored)])
     return {
         'seasons': sorted(seasons) if seasons else None,
         'shots': measured['shots'],
@@ -405,6 +414,38 @@ def held_out(connection, seasons=None, *, ridge=RIDGE,
         'games_scored': len(scored),
         'brier_elo': elo.brier(elo_only) if elo_only else None,
         'brier_with_shots': elo.brier(scored) if scored else None,
+        # THE SIGN OF A BRIER DIFFERENCE IS NOT A RESULT. The two models
+        # score the SAME games, so the improvement is a paired measurement
+        # and has a standard error that can be computed rather than waved
+        # at. Reported with it, so "it beats Elo" is a number and not a
+        # direction.
+        'improvement': difference['mean'],
+        'improvement_error': difference['error'],
+        'improvement_t': difference['t'],
+        'improvement_games_better': difference['better'],
+    }
+
+
+def paired_difference(differences):
+    """The mean per-game Brier gain, its standard error and its t.
+
+    Paired because both models score the SAME games: the variance that
+    matters is the variance of the per-game DIFFERENCE, which is far smaller
+    than the variance of either model's Brier and is the only one that
+    answers 'is this better'.
+    """
+    count = len(differences)
+    if count < 2:
+        return {'mean': None, 'error': None, 't': None,
+                'better': sum(1 for value in differences if value > 0)}
+    mean = sum(differences) / count
+    variance = sum((value - mean) ** 2 for value in differences) / (count - 1)
+    error = math.sqrt(variance / count)
+    return {
+        'mean': mean,
+        'error': error,
+        't': mean / error if error else None,
+        'better': sum(1 for value in differences if value > 0),
     }
 
 
@@ -498,15 +539,36 @@ def render(measured):
         return '\n'.join(lines)
     elo_brier = measured['brier_elo']
     both = measured['brier_with_shots']
-    verdict = ('**and it beats Elo alone**' if both < elo_brier
-               else '**and it does NOT beat Elo alone**')
+    # THE SIGN ALONE IS NOT THE VERDICT. Both models score the same games, so
+    # the improvement is paired and carries a standard error; an improvement
+    # inside it is a coin landing the right way up, not a better model.
+    error = measured.get('improvement_error')
+    ratio = measured.get('improvement_t')
+    if both >= elo_brier:
+        verdict = '**and it does NOT beat Elo alone**'
+    elif ratio is not None and abs(ratio) >= CONFIDENT_T:
+        verdict = '**and it beats Elo alone**'
+    else:
+        verdict = ('**and it is AHEAD BY LESS THAN THE ERROR ON THE '
+                   'MEASUREMENT**, so on this evidence it is not yet better')
     lines += [
         f"Over {measured['games_scored']} held-out games Elo alone scores a "
         f"Brier of {elo_brier:.5f} and Elo plus this rating "
-        f"{both:.5f}, {verdict} by {elo_brier - both:+.5f}. The blend's "
-        f"weight on the shot gap is {measured['blend_weights'][2]:+.4f}; a "
+        f"{both:.5f}, {verdict} by {elo_brier - both:+.5f}"
+        + (f" +/- {error:.5f} ({ratio:+.1f} standard errors, and better on "
+           f"{measured['improvement_games_better']} of "
+           f"{measured['games_scored']} games)"
+           if error else '')
+        + f". The blend's weight on the shot gap is "
+        f"{measured['blend_weights'][2]:+.4f}; a "
         'weight near zero means the fit found nothing in it that Elo did '
         'not already have.',
+        '',
+        'The error is PAIRED -- both models score the same games, so what '
+        'matters is the spread of the per-game difference, not the spread '
+        'of either Brier. An improvement smaller than '
+        f'{CONFIDENT_T:.0f} standard errors is reported as not yet better, '
+        'whatever its sign.',
         '',
         'The weights were fitted on the games BEFORE the cutoff and the '
         'Brier is on the games after, so this is a held-out comparison and '

@@ -78,6 +78,29 @@ A step is taken only if it **improves the deviance**, halved up to
 the fit stops. Without that guard the weights reached ~1e7 with the deviance
 going the wrong way.
 
+## The sign of a Brier difference is not a result
+
+The first whole-season run (48405647531) reported that it beats Elo by
+**0.00562** over 524 held-out games, with nothing on how sure that was. A
+difference with no error on it is a direction, not a measurement.
+
+Both models score the **same** games, so the improvement is **paired**: what
+matters is the spread of the per-game difference, not the spread of either
+model's Brier, which is far larger and answers a different question. The mean
+per-game gain, its standard error and its t are reported, along with how many
+of the games actually improved.
+
+And the verdict is gated on it. An improvement smaller than `CONFIDENT_T`
+(2.0) standard errors is reported as **not yet better, whatever its sign**,
+and a report carrying no error at all does not get to claim a win. Being
+*behind* is still said plainly however small the error.
+
+The arithmetic is pinned to numbers in the tests, because the two plausible
+wrong answers both look reasonable: dividing by `n` rather than `n - 1`, and
+reporting the standard **deviation** instead of the standard **error**. The
+second overstates the uncertainty by the square root of the sample size,
+which on this season would turn a real improvement into "within the error".
+
 ## What this got wrong, and the fix
 
 * **The held-out test read the future.** The shooting rates are part of the

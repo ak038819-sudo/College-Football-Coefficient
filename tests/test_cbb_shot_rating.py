@@ -223,6 +223,8 @@ class TestTheReport:
             'fit_spread_in_sample': 5.0, 'fit_spread_held_out': 6.0,
             'blend_weights': [0.0, 1.0, 0.05], 'games_scored': 40,
             'brier_elo': 0.19, 'brier_with_shots': 0.18,
+            'improvement': 0.01, 'improvement_error': 0.001,
+            'improvement_t': 10.0, 'improvement_games_better': 300,
         }
         base.update(overrides)
         return base
@@ -238,6 +240,14 @@ class TestTheReport:
         text = shot_rating.render(self.measured())
         assert 'it beats Elo alone' in text
         assert '0.19000' in text and '0.18000' in text
+
+    def test_without_an_error_it_cannot_claim_a_win(self):
+        """A report carrying no error on the difference has not measured
+        whether the gain is real, so it does not get to say it beats Elo."""
+        text = shot_rating.render(self.measured(improvement_error=None,
+                                                improvement_t=None))
+        assert 'it beats Elo alone' not in text
+        assert 'AHEAD BY LESS THAN THE ERROR' in text
 
     def test_no_improvement_is_stated_just_as_plainly(self):
         text = shot_rating.render(self.measured(brier_with_shots=0.21))
@@ -593,3 +603,117 @@ class TestEloExpectationsIsDrivenForReal:
             assert key in section, (
                 f'elo.replay reads config[{key!r}] and defaults nothing'
             )
+
+
+class TestTheSignOfABrierDifferenceIsNotAResult:
+    """The whole season's run reported it beats Elo by 0.00562 over 524
+    games, with no error on it (run 48405647531). Both models score the SAME
+    games, so the improvement is paired and its error is computable. An
+    improvement inside the error is a coin landing the right way up."""
+
+    def test_the_error_is_the_spread_of_the_difference(self):
+        measured = shot_rating.paired_difference([0.01] * 100)
+        assert measured['mean'] == pytest.approx(0.01)
+        assert measured['error'] == pytest.approx(0.0), (
+            'every game improved by exactly the same amount, so there is no '
+            'uncertainty about the mean at all')
+
+    def test_it_is_paired_and_not_the_spread_of_either_brier(self):
+        """Two models that are each wildly variable but differ by a constant
+        have a difference with NO spread. That is the point of pairing."""
+        elo = [0.9, 0.1, 0.5, 0.8, 0.2] * 40
+        differences = [value - (value - 0.02) for value in elo]
+        measured = shot_rating.paired_difference(differences)
+        assert measured['mean'] == pytest.approx(0.02)
+        assert measured['error'] < 1e-9
+
+    def test_the_error_is_the_standard_error_and_not_the_spread(self):
+        """Pinned to arithmetic, because two wrong answers here both LOOK
+        reasonable: dividing by n instead of n-1, and reporting the standard
+        deviation instead of the standard error. The second overstates the
+        uncertainty by the square root of the sample size, which here would
+        turn a real improvement into 'within the error'."""
+        measured = shot_rating.paired_difference([1.0, 2.0, 3.0, 4.0, 5.0])
+        assert measured['mean'] == pytest.approx(3.0)
+        # sample variance 2.5, so sd 1.5811 and the standard error
+        # 1.5811 / sqrt(5) = 0.70711.
+        assert measured['error'] == pytest.approx(0.70711, abs=1e-5), (
+            'the population variance would give 0.63246 and the standard '
+            'deviation 1.58114; neither is the error on a mean')
+        assert measured['t'] == pytest.approx(4.24264, abs=1e-5)
+
+    def test_the_error_falls_with_the_number_of_games(self):
+        """The standard error is the one that shrinks as games are added.
+        The spread of the difference does not."""
+        few = shot_rating.paired_difference([1.0, 2.0, 3.0, 4.0, 5.0])
+        many = shot_rating.paired_difference([1.0, 2.0, 3.0, 4.0, 5.0] * 100)
+        # Same spread either way; 500 games instead of 5 gives an error of
+        # 1.4157 / sqrt(500) = 0.06332, not quite a tenth because the
+        # five-point sample's own variance carries the larger correction.
+        assert many['error'] == pytest.approx(0.06332, abs=1e-4)
+        assert many['error'] < few['error'] / 10, (
+            'the error on a mean shrinks with the count; the spread of the '
+            'difference does not, and reporting the spread would be flat '
+            'here'
+        )
+
+    def test_a_single_game_gets_no_error(self):
+        measured = shot_rating.paired_difference([0.05])
+        assert measured['error'] is None, (
+            'one game cannot tell you the spread of a difference'
+        )
+        assert measured['t'] is None
+        assert measured['better'] == 1
+
+    def test_games_improved_is_counted(self):
+        measured = shot_rating.paired_difference([0.1, -0.2, 0.3, 0.0])
+        assert measured['better'] == 2, (
+            'a tie is not an improvement')
+
+    @staticmethod
+    def report(elo_brier, both, error, better=300):
+        return {
+            'seasons': [2026], 'shots': 1000,
+            'shots_fitting_the_rates': 900,
+            'geometry_holds': True, 'scores_hold': True,
+            'sides': 1000, 'cutoff': '2026-03-04', 'fitted_on': 900,
+            'scored_on': 100, 'teams': 365,
+            'model': {'mean': 73.0, 'home': 2.47, 'attack': {}, 'defence': {},
+                      'games': {}, 'ridge': 6.0, 'passes': 60,
+                      'rows_fitted': 900, 'centred_by': 0.0},
+            'ratings': {}, 'fit_spread_in_sample': 9.35,
+            'fit_spread_held_out': 7.80,
+            'blend_weights': [0.0, 1.0, 0.1265], 'blend_fitted': True,
+            'blend_trained_on': 500, 'games_scored': 524,
+            'brier_elo': elo_brier, 'brier_with_shots': both,
+            'improvement': elo_brier - both,
+            'improvement_error': error,
+            'improvement_t': ((elo_brier - both) / error if error else None),
+            'improvement_games_better': better,
+        }
+
+    def test_an_improvement_inside_the_error_is_not_called_a_win(self):
+        text = shot_rating.render(
+            self.report(0.20420, 0.19858, error=0.00500))
+        assert 'AHEAD BY LESS THAN THE ERROR' in text
+        assert 'it beats Elo alone' not in text, (
+            'a bit over one standard error is not a better model'
+        )
+
+    def test_an_improvement_clear_of_the_error_is_called_a_win(self):
+        text = shot_rating.render(
+            self.report(0.20420, 0.19858, error=0.00100))
+        assert '**and it beats Elo alone**' in text
+        assert 'AHEAD BY LESS THAN' not in text
+
+    def test_being_behind_is_said_plainly_whatever_the_error(self):
+        text = shot_rating.render(
+            self.report(0.19858, 0.20420, error=0.00001))
+        assert 'does NOT beat Elo alone' in text
+
+    def test_the_error_and_the_count_are_both_in_the_report(self):
+        text = shot_rating.render(
+            self.report(0.20420, 0.19858, error=0.00100, better=301))
+        assert '0.00100' in text
+        assert '301 of 524 games' in text
+        assert 'PAIRED' in text
