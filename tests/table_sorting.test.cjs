@@ -157,3 +157,48 @@ test('the header keeps its label and reports the direction', () => {
   assert.equal(t.tHead.rows[0].cells[0].getAttribute('aria-sort'), 'ascending');
   assert.equal(t.tHead.rows[0].cells[0].querySelector('button').textContent, 'Standing ▲');
 });
+
+// ---- A grouped head opts out ------------------------------------------------
+//
+// Both helpers index a body cell by its HEADER's position, so a head of four
+// cells over rows of seven would sort the "2nd" column by the leader's number
+// and export four names over seven fields. The National leaders board on Stats
+// is exactly that shape.
+function groupedTable() {
+  const dom = new JSDOM('<table id="t"><thead><tr>' +
+    '<th scope="col">Statistic</th><th scope="col" colspan="2">Leader</th>' +
+    '<th scope="col" colspan="2">2nd</th><th scope="col" colspan="2">3rd</th>' +
+    '</tr></thead><tbody>' +
+    '<tr><th scope="row">Passing yards</th>' +
+    '<td class="lead-name">Maiava</td><td class="num">3073</td>' +
+    '<td class="lead-name">Fifita</td><td class="num">2871</td>' +
+    '<td class="lead-name">Atkinson</td><td class="num">2815</td></tr>' +
+    '<tr><th scope="row">Rushing yards</th>' +
+    '<td class="lead-name">Gutierrez</td><td class="num">1538</td>' +
+    '<td class="lead-name">Flora</td><td class="num">1290</td>' +
+    '<td class="lead-name">White</td><td class="num">1282</td></tr>' +
+    '</tbody></table>');
+  return dom.window.document.getElementById('t');
+}
+
+test('a head whose cells span two columns is recognised as grouped', () => {
+  assert.equal(CfbStats.groupedHead(groupedTable()), true);
+  assert.equal(CfbStats.groupedHead(table(['Standing', 'Team'], [['#1', 'A']])), false);
+});
+
+test('a grouped table gets no sort buttons, because the columns do not line up', () => {
+  const t = groupedTable();
+  CfbStats.enhanceTable(t);
+  assert.equal(t.querySelectorAll('th .sort-button').length, 0);
+  // An ordinary table in the same shape still gets one a column, so the guard
+  // cannot pass by doing nothing at all.
+  const plain = table(['Statistic', 'Leader'], [['Passing yards', 'Maiava']]);
+  CfbStats.enhanceTable(plain);
+  assert.equal(plain.querySelectorAll('th .sort-button').length, 2);
+});
+
+test('a grouped table exports no CSV, rather than four names over seven fields', () => {
+  assert.equal(CfbStats.tableCsv(groupedTable()), '');
+  const plain = table(['Statistic', 'Leader'], [['Passing yards', 'Maiava']]);
+  assert.match(CfbStats.tableCsv(plain), /^Statistic,Leader\r\nPassing yards,Maiava\r\n$/);
+});

@@ -127,7 +127,9 @@ function lift(name) {
 test('a one-row table gets no control, a real one does', () => {
   const source = lift('addTableDownload') +
     '\n' + (shell.match(/const DOWNLOAD_MIN_ROWS = \d+;/) || [''])[0];
-  const context = { document: null };
+  // addTableDownload asks CfbStats whether the head is grouped, so the lifted
+  // function gets the real module rather than a stand-in.
+  const context = { document: null, CfbStats: stats };
   vm.runInNewContext(source + '\nthis.add = addTableDownload;', context);
   const make = bodyRows => {
     const d = dom('<div class="table-scroll"><table><thead><tr><th>A</th></tr></thead>' +
@@ -146,7 +148,9 @@ test('a control is added once, however often the page is re-measured', () => {
   // control under the same table is the obvious way for this to go wrong.
   const source = lift('addTableDownload') +
     '\n' + (shell.match(/const DOWNLOAD_MIN_ROWS = \d+;/) || [''])[0];
-  const context = { document: null };
+  // addTableDownload asks CfbStats whether the head is grouped, so the lifted
+  // function gets the real module rather than a stand-in.
+  const context = { document: null, CfbStats: stats };
   vm.runInNewContext(source + '\nthis.add = addTableDownload;', context);
   const d = dom('<div class="table-scroll"><table><thead><tr><th>A</th></tr></thead>' +
     '<tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table></div>');
@@ -160,7 +164,9 @@ test('a paginated board says the file is one page', () => {
   // one page of it would be worse than no file.
   const source = lift('addTableDownload') +
     '\n' + (shell.match(/const DOWNLOAD_MIN_ROWS = \d+;/) || [''])[0];
-  const context = { document: null };
+  // addTableDownload asks CfbStats whether the head is grouped, so the lifted
+  // function gets the real module rather than a stand-in.
+  const context = { document: null, CfbStats: stats };
   vm.runInNewContext(source + '\nthis.add = addTableDownload;', context);
   const d = dom('<div><div class="table-scroll"><table><thead><tr><th>A</th></tr></thead>' +
     '<tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table></div>' +
@@ -183,7 +189,9 @@ test('a table the exporter refuses gets no control at all', () => {
   // nothing when pressed.
   const source = lift('addTableDownload') +
     '\n' + (shell.match(/const DOWNLOAD_MIN_ROWS = \d+;/) || [''])[0];
-  const context = { document: null };
+  // addTableDownload asks CfbStats whether the head is grouped, so the lifted
+  // function gets the real module rather than a stand-in.
+  const context = { document: null, CfbStats: stats };
   vm.runInNewContext(source + '\nthis.add = addTableDownload;', context);
   const d = dom('<div class="table-scroll"><table>' +
     '<tbody><tr><td>Alabama</td><td>+12</td></tr><tr><td>Auburn</td><td>-9</td></tr>' +

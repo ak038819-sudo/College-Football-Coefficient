@@ -12181,6 +12181,10 @@ function downloadFileName() {
 }
 
 function addTableDownload(table) {
+  // A grouped head names fewer columns than the rows hold, so the file would
+  // mislabel every field. CfbStats.tableCsv refuses such a table; without this
+  // the reader would get a button that does nothing.
+  if (CfbStats.groupedHead(table)) return;
   const wrapper = table.parentElement;
   if (!wrapper || !wrapper.classList.contains('table-scroll')) return;
   if (wrapper.nextElementSibling?.classList.contains('table-download')) return;
