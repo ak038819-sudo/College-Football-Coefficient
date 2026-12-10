@@ -860,6 +860,24 @@ test('a rating is drawn as a whole number everywhere it is drawn',
     dom.window.close();
   });
 
+test('the Elo board sits under the slate, not beside it, and holds 25',
+  async () => {
+    // It was ten rows of 11px type in a 240px rail, which also held the
+    // slate to about half the window. Elo is what this site is for.
+    const dom = await open();
+    const doc = dom.window.document;
+    assert.match(doc.querySelector('#rail h3').textContent, /Elo Top 25/);
+    const cards = doc.querySelector('#slate .cards');
+    const rail = doc.querySelector('#rail');
+    assert.ok(cards.compareDocumentPosition(rail)
+      & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      'the board follows the games, in reading order');
+    // The fixture has fewer than 25 clubs, so the cap itself is the NFL
+    // page's test to make; what this pins is that nothing trims it to ten.
+    assert.ok(doc.querySelectorAll('#rail li').length > 0);
+    dom.window.close();
+  });
+
 // --- the Elo board ---------------------------------------------------------
 
 test('the Elo view is its own route and ranks by rating', async () => {

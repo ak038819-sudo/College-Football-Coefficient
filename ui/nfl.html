@@ -132,10 +132,18 @@
      follows the games; two from 980px, where there is room for both. The
      rail is a fixed 240px rather than a fraction, so the cards keep their
      own auto-fill grid instead of being squeezed a little at every width. */
+  /* THE BOARD IS NOT A RAIL. Elo is the whole point of the product and it
+     used to be ten rows of 11px type in a 240px column, which also held the
+     slate to about half the window. The slate takes the width now -- its own
+     auto-fill lands four cards across at 1400px -- and the board sits under
+     it, full width, 25 rows in two newspaper columns. Same arrangement as
+     ui/dashboard.html's Home. */
   .slate { display: grid; gap: 18px; align-items: start; }
-  @media (min-width: 980px) {
-    .slate { grid-template-columns: minmax(0, 1fr) 240px; }
-  }
+  .rail { border-top: 1px solid var(--line); padding-top: 4px; }
+  .rail ol { column-count: 2; column-gap: 32px; }
+  /* A row is a grid, so without this it would split across the gutter. */
+  .rail li { break-inside: avoid; }
+  @media (max-width: 860px) { .rail ol { column-count: 1; } }
   .rail h3 { margin: 12px 0 8px; font-size: 11px; text-transform: uppercase;
              letter-spacing: 0.8px; color: var(--ink-dim); font-weight: 600; }
   .rail ol { list-style: none; margin: 0; padding: 0; }
@@ -1268,18 +1276,19 @@
     host.appendChild(button);
   }
 
-  /* The Elo top ten, beside the slate.
+  /* The Elo board, under the slate.
    *
-   * Ten rather than twenty-five: it is a rail next to the games, not the
-   * rankings page, and a third of the league is a standings table. The full
-   * board is one tap away under Rankings.
+   * TWENTY-FIVE, not ten. It was ten because it was a 240px rail beside the
+   * games; now it is the full width of the page in two columns, and ten rows
+   * of a thirty-club league is a board that stops before it says anything.
+   * The full rankings are still one tap away under Standings.
    */
   function renderRail() {
     var host = el('rail');
     host.innerHTML = '';
-    var rows = boardRows().slice(0, 10);
+    var rows = boardRows().slice(0, 25);
     var heading = document.createElement('h3');
-    heading.textContent = 'Elo top 10';
+    heading.textContent = 'Elo Top 25';
     host.appendChild(heading);
     if (!rows.length) {
       var empty = document.createElement('p');

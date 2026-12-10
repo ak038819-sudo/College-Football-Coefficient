@@ -31,7 +31,7 @@ test('status filter and kickoff order are independent of the featured order', ()
   assert.deepEqual(games.map(g => g.id), [3, 2, 1, 4], 'the original slate remains in feed order');
 });
 
-test('rankings fold on phones only; desktop keeps its original sidebar', () => {
+test('rankings fold on phones only; a desktop gets them full width', () => {
   const render = mobile => {
     const ctx = {window: {matchMedia: () => ({matches: mobile})},
       renderEloTop25: () => 'Elo board', renderConferenceBoard: () => 'Conference board',
@@ -42,7 +42,24 @@ test('rankings fold on phones only; desktop keeps its original sidebar', () => {
   };
   assert.match(render(true), /<details class="home-side-fold"><summary>/);
   assert.doesNotMatch(render(false), /home-side-fold/);
-  assert.match(render(false), /<aside class="home-side" aria-label="Rankings"><div id="live-rankings">/);
+  // NOT a 340px rail any more: Elo is the product, and it used to be 11px
+  // type beside a slate that was held to two columns to make room for it.
+  // The lead board takes the width; the conference and poll boards pair off
+  // under it. The phone fold is unchanged, and still wraps all three.
+  const wide = render(false);
+  assert.doesNotMatch(wide, /live-layout|home-side\b/);
+  assert.match(wide, /<section class="home-boards" aria-label="Rankings">/);
+  assert.match(wide, /<div id="live-rankings" class="home-board-lead">Elo board<\/div>/);
+  assert.match(wide,
+    /<div class="home-board-row">Conference boardPolls<\/div>/);
+  // The slate's own grid is no longer inside anything that narrows it.
+  assert.match(wide, /<div id="live-games" class="live-grid"><\/div>\s*<section/);
+  // Both arrangements carry the same three boards, in the same order.
+  for (const html of [wide, render(true)]) {
+    assert.deepEqual(
+      (html.match(/Elo board|Conference board|Polls/g) || []),
+      ['Elo board', 'Conference board', 'Polls']);
+  }
 });
 
 test('desktop keeps every game visible while mobile folds after six', () => {

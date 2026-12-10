@@ -869,18 +869,30 @@ test('a page whose storage throws still draws', async () => {
   dom.window.close();
 });
 
-test('the rail stops at ten however many teams are rated', async () => {
+test('the board under the slate stops at 25 however many are rated', async () => {
   // The default fixture has three teams, so a missing cap is invisible in it.
-  const many = Array.from({ length: 18 }, (_, i) => ({
+  // THIRTY, not eighteen: the cap moved from ten to twenty-five when the
+  // board came out of the 240px rail and took the page's width, so a fixture
+  // of eighteen could no longer tell a cap from no cap at all.
+  const many = Array.from({ length: 30 }, (_, i) => ({
     team: 'nfl:nflverse:franchise:T' + i, code: 'T' + i,
     conference: 'AFC', division: 'East', rating: 1700 - i,
     rank: i + 1, wins: 1, losses: 0, ties: 0, rated_games: 1
   }));
   const dom = await open(null, null, null, null, many);
-  assert.equal(dom.window.document.querySelectorAll('#rail li').length, 10);
+  const doc = dom.window.document;
+  assert.equal(doc.querySelectorAll('#rail li').length, 25);
+  assert.match(doc.querySelector('#rail h3').textContent, /Elo Top 25/);
+  // It is under the games, not beside them: the slate is one column now.
+  const slate = doc.querySelector('#slate');
+  const cards = doc.querySelector('#slate .cards');
+  assert.ok(slate.contains(cards) && slate.contains(doc.querySelector('#rail')));
+  assert.ok(cards.compareDocumentPosition(doc.querySelector('#rail'))
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+    'the board follows the games, in reading order');
   go(dom, 'rankings');
-  assert.equal(dom.window.document.querySelectorAll('#board tr').length, 18,
-    'the full board is not capped; only the rail is');
+  assert.equal(doc.querySelectorAll('#board tr').length, 30,
+    'the full board is not capped; only the one under the slate is');
   dom.window.close();
 });
 
