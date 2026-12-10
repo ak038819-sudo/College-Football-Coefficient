@@ -1,0 +1,99 @@
+/* ONE TABLE STYLE FOR FOUR LEAGUES.
+ *
+ * Austin's audit, item 3. The site had two table styles. The three preview
+ * pages (NFL, NBA, college basketball) drew a dense board: a hairline under
+ * each row, 6px/8px of padding, and a small uppercase header in --ink-dim.
+ * ui/dashboard.html drew a bordered grid: a line on all four sides of every
+ * cell, 10px/12px of padding and zebra striping, which is about 40% more
+ * height a row and reads as a spreadsheet rather than as a board.
+ *
+ * The dense one wins. It was already the style on three of the four pages,
+ * it is the one the audit singled out as the best information display on the
+ * site, and a ranked board is read down a column -- the vertical rules were
+ * separating things nobody compares across.
+ *
+ * It is linked the same way ui/site_shell.css and ui/game_page.css are:
+ * directly by the three hand-written pages, and by ui/dashboard.html through
+ * build_dashboard.py's STYLESHEETS. No colour is declared here that is not a
+ * token, because all four pages carry the same ones in light and dark.
+ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Small, quiet and uppercase: a header is a label for the column, not a row
+   of its own. */
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ink-dim);
+  font-weight: 600;
+}
+
+/* A SORTABLE HEADER IS STILL A HEADER.
+ *
+ * ui/stats.js replaces a header's text with a button, and `font: inherit` is
+ * the whole trick: without it the browser draws a boxed, centred, 13.33px
+ * control in the middle of an 11px uppercase row. letter-spacing,
+ * text-transform and text-align are inherited for the same reason -- `font`
+ * alone does not carry them.
+ *
+ * The padding is vertical only, because the <th> supplies the horizontal and
+ * doubling it pushes a nine-column board sideways on a phone.
+ */
+th .sort-button {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+th .sort-button:hover { color: var(--ink); }
+
+th .sort-button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
+/* A number is read by its digits lining up, so it goes right and monospaced.
+   Both the cell and its header, or the header sits over the wrong edge. */
+td.num, th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+/* A rank is not a measurement: centred, narrow, and quiet, because the row
+   it numbers is the thing being read. */
+td.rk {
+  text-align: center;
+  width: 44px;
+  color: var(--ink-dim);
+}
+
+/* The row under the pointer. Mixed into the panel rather than a flat tint, so
+   it holds up in both themes. */
+tbody tr:hover {
+  background: color-mix(in srgb, var(--amber) 7%, transparent);
+}
+
+@media (max-width: 760px) {
+  th, td { padding: 7px 6px; }
+}

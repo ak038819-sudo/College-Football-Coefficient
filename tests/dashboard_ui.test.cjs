@@ -187,9 +187,26 @@ test('dashboard navigation, discovery, leaders, tools and stadium interactions',
    teamLink.click();await until(w,()=>w.location.hash.startsWith('#team='));
    const back=d.querySelector('.back-link');assert.ok(back.getAttribute('href').includes('statConf=Big'));back.click();
    await until(w,()=>d.querySelector('#stats-conf')?.value==='Big 12');
-   await route('#section=stats&view=overview&season=2026',()=>d.querySelector('.stats-leaders'));
-   assert.ok(d.querySelectorAll('.stats-leaders article').length>5);
-   d.querySelector('.stats-leaders article a').click();await until(w,()=>d.querySelector('.stats-table'));
+   // National leaders is ONE TABLE, a row a statistic. It used to be a card
+   // apiece -- three nested borders and ~130px of height for three names and
+   // three numbers -- which put seven of the seventeen on a 2,400px screen.
+   await route('#section=stats&view=overview&season=2026',()=>d.querySelector('.stats-leaderboard'));
+   const leaderRows=[...d.querySelectorAll('.stats-leaderboard tbody tr')];
+   assert.ok(leaderRows.length>5,'a row a statistic');
+   // Three places on every row, so one statistic with two qualifiers cannot
+   // pull the next statistic's numbers left.
+   for(const row of leaderRows){
+     assert.equal(row.querySelectorAll('td.lead-name').length,3);
+     assert.equal(row.querySelectorAll('td.num').length,3);
+   }
+   // The mark is what gives the page colour: nothing on it used to identify
+   // a team at all.
+   assert.ok(d.querySelector('.stats-leaderboard td.lead-name img, '+
+     '.stats-leaderboard td.lead-name picture, '+
+     '.stats-leaderboard td.lead-name .monogram'),
+     'a leader is drawn beside their team mark');
+   d.querySelector('.stats-leaderboard th[scope="row"] a').click();
+   await until(w,()=>d.querySelector('.stats-table'));
    assert.ok(w.location.hash.includes('sort=yards'));
   });
   await t.test('migrated matchup calculates and playoff simulator still runs',async()=>{

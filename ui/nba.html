@@ -482,13 +482,9 @@
   .scroller.injury td.reason { white-space: normal; min-width: 10em; }
   .scroller.wide td, .scroller th, .scroller td.num { white-space: nowrap; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px;
-           border-bottom: 1px solid var(--line); }
-  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
-       color: var(--ink-dim); }
-  td.num, th.num { text-align: right; font-family: var(--font-mono); }
-  td.rk { text-align: center; width: 44px; color: var(--ink-dim); }
+  /* The table style is ui/site_tables.css, shared with the other three
+     leagues. It used to be these six rules, repeated verbatim on each of
+     the three hand-written pages. */
 
   /* A column header that reorders the board. `font: inherit` is the whole
      trick: a <button> is the only way a header can be pressed with a
@@ -498,16 +494,9 @@
      doubling it would push a nine-column board sideways on a phone. The
      alignment comes from the <th>, so a number column's header stays over
      its numbers. */
-  th .sort-button {
-    appearance: none; background: none; border: 0; color: inherit;
-    font: inherit; letter-spacing: inherit; text-transform: inherit;
-    text-align: inherit; padding: 2px 0; cursor: pointer;
-    white-space: nowrap;
-  }
-  th .sort-button:hover { color: var(--ink); }
-  th .sort-button:focus-visible {
-    outline: 2px solid var(--amber); outline-offset: 1px;
-  }
+  /* The sort button's styling is ui/site_tables.css now: it belongs with the
+     header it replaces, and the NFL and basketball boards got the comparator
+     at the same time and would otherwise have drawn browser buttons. */
 
   /* 4. The tabs keep their names and change their contents.
      They are a row under the wordmark on a screen with room for one, and a
@@ -610,6 +599,7 @@
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
+<link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 </head>
 <body>
 <div class="wrap">

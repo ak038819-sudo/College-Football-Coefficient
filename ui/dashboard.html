@@ -400,18 +400,24 @@
   .conf-race .rank-table { margin: 0; }
 
 
-  table.rank-table { width: auto; max-width: 100%; border-collapse: collapse; font-size: 14px; }
+  /* The ranked boards take the base from ui/site_tables.css and keep two
+     things of their own.
+
+     WIDTH. They were `width: auto`, which shrank an eight-column board to
+     about 55% of a 1400px panel and left the rest of the row empty. The
+     shared sheet's 100% applies now; this rule is gone, not overridden.
+
+     THE NUMBERS STAY LEFT. Elsewhere a number goes right so its digits line
+     up, and that is still the shared default. These cells are COMPOSITES --
+     "1987 (▲27.3)", "1650 #5" -- so their right edge is a parenthesis or a
+     rank, and aligning on it would stack the thing nobody reads and ragged
+     the thing they do. The leading value is what lines up here. */
   table.rank-table th {
-    text-align: left;
     font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-dim);
-    font-weight: 600;
     padding: 4px 8px;
-    border-bottom: 1px solid var(--line);
   }
   table.rank-table th.num, table.rank-table td.num { text-align: left; white-space: nowrap; }
-  table.rank-table td { padding: 6px 8px; border-bottom: 1px solid var(--panel-2); vertical-align: middle; }
+  table.rank-table td { vertical-align: middle; }
   table.rank-table tr:hover td { background: var(--panel-2); }
   .rk { font-family: var(--font-mono); color: var(--ink-dim); width: 2.4em; display: inline-block; }
   /* `.rk` was written for a <span> inside a list row, where inline-block and a
@@ -1271,8 +1277,29 @@
     .live-team .monogram.xs { width: 39px; height: 39px; } .live-team .team-link-name { font-size: 15px; }
     .live-card .gc-foot { font-size: 10px; } }
 
-  .stats-leaders { display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px; }
-  .stats-leaders li { padding:8px 0; }
+  /* NATIONAL LEADERS IS A TABLE. Each statistic was a bordered card inside a
+     bordered panel -- three nested borders, ~130px of height, three names and
+     three numbers, no marks and so no colour anywhere on the page. One row a
+     statistic puts all seventeen on a screen.
+
+     The name column is the one that may be wide, so it takes the space and
+     the numbers stay snug against it; a long name truncates rather than
+     pushing its own value off the row. */
+  .stats-leaderboard { width:100%; table-layout:fixed; }
+  .stats-leaderboard th[scope="row"] { text-align:left; font-weight:600; }
+  .stats-leaderboard th[scope="row"] a { text-decoration:none; }
+  .stats-leaderboard th[scope="row"] a:hover { text-decoration:underline; }
+  .stats-leaderboard thead th { text-align:left; }
+  .stats-leaderboard thead th[colspan] { text-align:left; }
+  .stats-leaderboard .lead-name { display:flex; align-items:center; gap:7px;
+    min-width:0; }
+  .stats-leaderboard .lead-name > span { overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; min-width:0; }
+  .stats-leaderboard .num { white-space:nowrap; width:1%; }
+  /* A statistic whose NAME wraps makes a tall row; without this the value
+     sits at the top of it while the name it belongs to is centred. */
+  .stats-leaderboard td { vertical-align:middle; }
+  .stats-leaderboard col.stat { width:17%; }
   .stats-categories,.table-pagination {display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;}
   /* The download sits under its own table, quiet enough to be ignored by a
      reader who only wants to look, and right-aligned so a column of them down
@@ -1318,17 +1345,19 @@
   .team-header-main,.team-header-text,.team-stats,.team-stat { min-width:0; }
   .team-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; width:100%; }
   .team-stat .sub,.team-sub { overflow-wrap:anywhere; white-space:normal; }
-  table { border-collapse:collapse; width:auto; max-width:100%; font-variant-numeric:tabular-nums; }
-  table th,table td { border:1px solid var(--line); padding:10px 12px; }
-  table thead { background:var(--panel-2); }
-  table tbody tr:nth-child(even) { background:color-mix(in srgb,var(--panel-2) 50%,transparent); }
-  table tbody tr:hover { background:color-mix(in srgb,var(--amber) 9%,var(--panel)); }
+  /* THE TABLE STYLE IS ui/site_tables.css, shared with the other three
+     leagues. It used to be these five rules: a line on all four sides of
+     every cell, 10px/12px of padding and zebra striping -- about 40% more
+     height a row than the board the NFL, NBA and basketball pages drew, and
+     it read as a spreadsheet rather than as a board. A ranked table is read
+     DOWN a column, so the vertical rules were separating things nobody
+     compares across. build_dashboard.py links it through STYLESHEETS.
+
+     `width: auto` went with them. These tables are full width now, as the
+     other three leagues' always were; .rank-table and friends that want to
+     shrink to their contents say so themselves. */
   .stats-table th,.stats-table td { text-align:left; white-space:nowrap; }
   .stats-table .name-cell { justify-content:flex-start; }
-  .stats-leaders { grid-template-columns:1fr; gap:18px; }
-  .stats-leaders article { display:grid; grid-template-columns:minmax(170px,1fr) 3fr; align-items:center; gap:24px; }
-  .stats-leaders article ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:0; }
-  .stats-leaders li { display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:1px solid var(--line); }
   .directory-grid > li { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:linear-gradient(135deg,var(--panel-2),var(--panel)); }
   .directory-grid > li:hover { border-color:var(--amber); }
   .directory-card { border:0; border-radius:0; padding:20px; background:transparent; }
@@ -1341,8 +1370,12 @@
   .live-player-team { min-width:0; display:grid; gap:12px; }
   @media(max-width:760px) {
     .wrap { padding-inline:14px; }
-    .stats-leaders article { display:block; }
-    .stats-leaders article ol { grid-template-columns:1fr; gap:8px; padding:0; }
+    /* Three places side by side do not fit a phone. The runner-up and third
+       columns come off, leaving the statistic and who leads it -- which is
+       what the page is for -- rather than a table that scrolls sideways. */
+    .stats-leaderboard { table-layout:auto; }
+    .stats-leaderboard th:nth-child(n+3), .stats-leaderboard td:nth-child(n+4)
+      { display:none; }
     .stadium-layout,.live-player-grid { grid-template-columns:1fr; }
     .stadium-map { min-height:260px; }
     .view-select { flex-direction:column; align-items:stretch; }
@@ -1371,6 +1404,7 @@
 .column-options input { width:auto; }
 </style>
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
+<link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="team-modern.css?v=3a77c663609e">
 </head>
@@ -12341,11 +12375,36 @@ function statsOverviewHtml(data) {
     if(!lookups.has(r.teamId))lookups.set(r.teamId,rosterNameLookup(data.roster,r.teamId));
     return boxScoreLineCell(r,lookups.get(r.teamId),rosterIdSet(data.roster,r.teamId)).html;
   };
+  // ONE ROW A STATISTIC, not a card.
+  //
+  // Each statistic used to be a bordered card inside a bordered panel --
+  // three nested borders around three names and three numbers -- about 130px
+  // of height apiece, so seven of the seventeen filled a 2,400px screen.
+  // There were no marks on it either, which is why the page had no colour at
+  // all: nothing on it identified a team.
+  //
+  // The mark is the team's, drawn beside whoever holds the line: the player's
+  // team on a player row, the team itself on a team row. logoMarkup rather
+  // than teamLink, because the name beside it is the PLAYER's and a second
+  // name would not fit the width.
+  const markFor=r=>{
+    const team=r.teamId!=null?r.team:r.name;
+    return team?logoMarkup(team,'team','xs',state.year):'';
+  };
   const card=(title,rows,key,target,dir='desc',minimum=0)=>{
     const available=rows.filter(r=>r[key]!=null);if(!available.length)return;
     const leaders=CfbStats.sortRows(available,key,dir).slice(0,3);
     const href=statsHref({...target,sort:key,dir,minimum,statTeam:'',statConf:'',statQuery:''});
-    cards.push('<article class="panel"><h3><a href="'+esc(href)+'">'+title+' →</a></h3><ol>'+leaders.map(r=>'<li><span>'+nameCell(r)+'</span> <strong>'+statCell(key,r[key])+'</strong></li>').join('')+'</ol></article>');
+    // Three places, always: a statistic only two people qualify for keeps the
+    // column grid rather than pulling the next statistic's numbers left.
+    const places=[0,1,2].map(i=>{
+      const r=leaders[i];
+      return r
+        ? '<td class="lead-name">'+markFor(r)+'<span>'+nameCell(r)+'</span></td>'+
+          '<td class="num">'+statCell(key,r[key])+'</td>'
+        : '<td class="lead-name"></td><td class="num">\u2014</td>';
+    }).join('');
+    cards.push('<tr><th scope="row"><a href="'+esc(href)+'">'+title+'</a></th>'+places+'</tr>');
   };
   for(const [category,key,title,minimum] of [['passing','yards','Passing yards',0],['passing','td','Passing TDs',0],['passing','completionPct','Completion % · minimum 30 attempts',30],['rushing','yards','Rushing yards',0],['rushing','td','Rushing TDs',0],['receiving','yards','Receiving yards',0],['receiving','receptions','Receptions',0],['receiving','td','Receiving TDs',0],['defense','tackles','Tackles',0],['defense','sacks','Sacks',0],['defense','interceptions','Interceptions',0]]){
     card(title,data.players.filter(r=>r.category===category&&(!minimum||r.attempts>=minimum)),key,{subview:'players',category},'desc',minimum);
@@ -12356,7 +12415,12 @@ function statsOverviewHtml(data) {
   card('Season Merits',data.teams,'coefficient',{subview:'teams',category:'ratings'});
   card('Most Elo gained · last game',data.teams.filter(r=>r.change>0),'change',{subview:'teams',category:'ratings'});
   card('Most Elo lost · last game',data.teams.filter(r=>r.change<0),'change',{subview:'teams',category:'ratings'},'asc');
-  return cards.length?'<div class="stats-leaders">'+cards.join('')+'</div>':'<p class="empty-note">No leaders available for this season.</p>';
+  return cards.length
+    ?'<table class="stats-leaderboard"><thead><tr><th scope="col">Statistic</th>'+
+      ['Leader','2nd','3rd'].map(label=>
+        '<th scope="col" colspan="2">'+label+'</th>').join('')+
+      '</tr></thead><tbody>'+cards.join('')+'</tbody></table>'
+    :'<p class="empty-note">No leaders available for this season.</p>';
 }
 document.getElementById('content').addEventListener('click',e=>{
   const sort=e.target.closest('[data-stat-sort]');

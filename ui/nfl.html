@@ -303,13 +303,9 @@
   .scroller.injury td.reason { white-space: normal; min-width: 10em; }
   .scroller.wide td, .scroller th, .scroller td.num { white-space: nowrap; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px;
-           border-bottom: 1px solid var(--line); }
-  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
-       color: var(--ink-dim); }
-  td.num, th.num { text-align: right; font-family: var(--font-mono); }
-  td.rk { text-align: center; width: 44px; color: var(--ink-dim); }
+  /* The table style is ui/site_tables.css, shared with the other three
+     leagues. It used to be these six rules, repeated verbatim on each of
+     the three hand-written pages. */
 
   /* 4. The tabs keep their names and change their contents.
      They are a row under the wordmark on a screen with room for one, and a
@@ -380,6 +376,7 @@
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
+<link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 </head>
 <body>
 <div class="wrap">
@@ -483,6 +480,7 @@
 
 <script src="nfl_loader.js?v=4ad39c8c1b77"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
+<script src="stats.js?v=0ff45953ade3"></script>
 <script src="site_shell.js?v=891a080b88ef"></script>
 <script src="nfl_app.js?v=9b983b2ded47"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
@@ -1463,6 +1461,28 @@
     return (payload && payload.board) || [];
   }
 
+  /* A board the reader can reorder, through the comparator ui/stats.js has
+   * carried since the football tables got one: a header becomes a button,
+   * and a click re-reads the column and reorders the rows under it.
+   *
+   * NOT A SECOND SORTER. The keys are the hard part and they are already
+   * written and already tested -- '#12' is twelve, '+8.14' is a signed
+   * number rather than a word beginning with a plus, and an em dash is NO
+   * VALUE and sorts last in both directions instead of reading as zero.
+   *
+   * A cell whose text is not its value says so in `data-sort`, which the
+   * comparator prefers.
+   *
+   * Guarded rather than assumed: the module is a separate request, and a
+   * board that cannot be reordered is far better than a board that does not
+   * draw. */
+  function sortable(table) {
+    if (window.CfbStats && typeof window.CfbStats.enhanceTable === 'function') {
+      window.CfbStats.enhanceTable(table);
+    }
+    return table;
+  }
+
   function renderBoard() {
     var body = el('board');
     body.innerHTML = '';
@@ -1505,6 +1525,9 @@
       tr.appendChild(td);
       body.appendChild(tr);
     }
+    // `body` is the <tbody>; the comparator wants the table that owns the
+    // header row it turns into buttons.
+    if (body.parentNode) sortable(body.parentNode);
   }
 
   function renderStandings() {
