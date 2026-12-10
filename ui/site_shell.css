@@ -1,0 +1,382 @@
+/* ONE SHELL FOR FOUR LEAGUES.
+ *
+ * Austin, 2026-12-09: "The way information is displayed is poor, and it lacks
+ * any sort of character." The character existed -- it was on the football
+ * masthead and nowhere else. Football had a logo mark, a wordmark split amber
+ * at "cast", a 3px ink rule under the whole head and navigation set in the
+ * display face at 17px. The NFL, NBA and college basketball pages had a plain
+ * 40px "Elocast", no mark, and a 14px ink-dim tab rail. A reader crossing
+ * leagues met a different site each time.
+ *
+ * This file is that masthead, for all four. It is linked by ui/nfl.html,
+ * ui/nba.html and ui/basketball.html directly, and by ui/dashboard.html
+ * through build_dashboard.py's STYLESHEETS -- so there is one place to change
+ * and no way for a league to drift. It is the same arrangement ui/game_page.css
+ * already has for the game page.
+ *
+ * IT DEFINES NO COLOURS OF ITS OWN. Every value here is a token
+ * (--amber, --ink, --ink-dim, --line, --panel, --bg, --font-display,
+ * --font-body, --font-mono), and all four pages declare the same fourteen in
+ * their own :root, light theme and dark. A literal here would be right in one
+ * theme and wrong in the other.
+ *
+ * The four pages do not share their markup: football's head is static HTML
+ * with anchors and `aria-current`, the other three are built by
+ * ui/site_shell.js with buttons and `aria-pressed`. Every rule below that
+ * styles a control therefore names BOTH -- an anchor selector alone silently
+ * leaves three pages unstyled.
+ */
+
+/* ---- The masthead frame ----------------------------------------------- */
+
+/* The 3px ink rule is the piece of character the other three pages lacked.
+   --ink, not --line: a hairline in the border colour reads as a panel edge,
+   and this is the top of the site. */
+header.site-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 24px;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 719px) {
+  header.site-head { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The wordmark block: mark, name, tagline, league pills. */
+.site-head .site-brand { min-width: 0; }
+
+/* The collegiate face, not the body serif. It is the wordmark's whole
+   character, it was on the football page alone, and all four declare the
+   token now. Graduate ships one weight, so 700 is a synthetic bold -- which
+   is what the football masthead has always drawn. */
+.site-head h1 {
+  font-family: var(--font-collegiate);
+  letter-spacing: 0.02em;
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1;
+  margin: 0;
+}
+
+/* "cast" in amber. The span is the whole device, so it must not be given a
+   class the markup might forget -- every page writes `Elo<span>cast</span>`. */
+.site-head h1 span { color: var(--amber); }
+
+/* The mark is decorative: the wordmark beside it says the name, so it carries
+   an empty alt and must not be announced twice. Sized in em off the heading so
+   it tracks the clamp() above rather than fighting it. */
+.site-head .masthead-mark {
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.08em;
+  margin-right: 0.28em;
+}
+
+/* One tagline rule under two names, because football calls its line a release
+   label and the other three call theirs a preview note. They are the same
+   thing: one small amber line saying what you are looking at. */
+.site-head .release-label,
+.site-head .preview-note {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin: 6px 0 0;
+}
+
+/* ---- The league switcher ---------------------------------------------- */
+
+.site-head .leagues {
+  display: inline-flex;
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.site-head .leagues a,
+.site-head .leagues button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  padding: 7px 16px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+/* The selected pill. The two attributes are the two mechanisms: football's
+   anchors mark the current page with aria-current, and the three built heads
+   use aria-pressed on buttons.
+
+   THE ID IN THE FIRST SELECTOR IS LOAD-BEARING. Football's shell paints
+   EVERY link amber through `:root a:any-link:not(.active):not(.action-button)`,
+   which is (0,3,1) and once painted the selected league pill amber on amber --
+   a pill with no readable text, which no DOM assertion noticed and a browser
+   showed at once. `#league-selector` is football's nav, so the first selector
+   below is (1,1,1) and wins ON THE ID, not on rule order: this sheet happens
+   to be linked after the shell's inline <style>, and a win that rested on
+   that would be undone by anything reordering them. Do not drop it. The three
+   built heads use buttons, which that rule cannot reach at all.
+
+   The colour pair is not interchangeable with a literal either: the
+   foreground is var(--bg), so it flips with the theme exactly as the fill
+   does. */
+#league-selector a[aria-current="page"],
+.site-head .leagues a[aria-current="page"],
+.site-head .leagues button[aria-pressed="true"] {
+  background: var(--amber);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.site-head .leagues a:hover:not([aria-current="page"]),
+.site-head .leagues button:hover:not([aria-pressed="true"]) {
+  color: var(--ink);
+}
+
+/* ---- The utility links (football only, an optional slot) -------------- */
+
+/* Data Coverage, How It Works and Track Record are football routes. The other
+   three leagues have no such pages, so the slot is empty there rather than
+   filled with links that would 404 -- but the rule lives here so that when
+   another league grows them they land in the same place. */
+.site-head .header-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-self: center;
+  justify-content: flex-end;
+  font: 14px var(--font-display);
+}
+
+/* On a phone they spread across the width rather than bunching at the right
+   edge. This lived in the shell's own 719px query, where `.header-links`
+   (0,1,0) could not beat the `.site-head .header-links` rule above. */
+@media (max-width: 719px) {
+  .site-head .header-links {
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+}
+
+.site-head .header-links a { text-decoration: none; }
+.site-head .header-links a:hover { text-decoration: underline; }
+
+/* ---- The nav row: tabs and search ------------------------------------- */
+
+/* The nav row spans the head's full width, under the wordmark and whatever
+   sits opposite it. */
+.site-head .nav-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  width: 100%;
+  margin: 0;
+}
+
+/* The controls opposite the wordmark -- a season picker, where a page has one.
+   They stay in the second column and align to its right edge, and stretch to
+   full width on a phone, where the head is one column and a 420px field
+   hugging the right of a 360px screen would read as misaligned. */
+.site-head .head-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0;
+}
+
+@media (max-width: 719px) {
+  .site-head .head-controls { align-items: stretch; }
+}
+
+/* THE PRIMARY NAV, in one voice for all four leagues. Football's: the display
+   face at 17px, amber, spaced 24px, with the active tab underlined. The three
+   preview pages drew the same five tabs at 14px in --ink-dim with a full-width
+   rail beneath, which read as a filter strip rather than as the site's
+   navigation. The five tabs, their order and their labels already came from
+   one registry (ncaambb_app.js TABS); only their appearance had drifted. */
+nav.site-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+}
+
+nav.site-tabs a,
+nav.site-tabs button {
+  appearance: none;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.3px;
+  background: transparent;
+  color: var(--amber);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Three names for "this is the tab you are on": football's anchors carry
+   .active, the built heads carry aria-pressed, and either may also be the
+   current page. All three paint the same. */
+nav.site-tabs a.active,
+nav.site-tabs a[aria-current="page"],
+nav.site-tabs button[aria-pressed="true"] {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+  font-weight: 600;
+}
+
+nav.site-tabs a:hover:not(.active),
+nav.site-tabs button:hover:not([aria-pressed="true"]):not([disabled]) {
+  border-bottom-color: var(--amber-dim);
+}
+
+nav.site-tabs button[disabled] { opacity: 0.35; cursor: default; }
+
+/* On a phone the five tabs move to a bar along the bottom, where a thumb
+   reaches them. The three preview pages already did this and football did it
+   only in the installed app; now every league does it in both.
+
+   padding-bottom carries the home-screen indicator's inset, which is 0 in a
+   browser tab and so costs nothing there. */
+@media (max-width: 719px) {
+  nav.site-tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    margin: 0;
+    gap: 0;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.site-tabs a,
+  nav.site-tabs button {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    padding: 10px 4px;
+    border-bottom: 0;
+  }
+  nav.site-tabs a.active,
+  nav.site-tabs a[aria-current="page"],
+  nav.site-tabs button[aria-pressed="true"] {
+    border-bottom-color: transparent;
+    color: var(--amber);
+  }
+}
+
+/* The bar is fixed, so the page has to end above it. body.is-app on football
+   has a calc() of its own with the home-screen inset in it, and it is more
+   specific, so it still wins there. */
+@media (max-width: 719px) {
+  .wrap { padding-bottom: 96px; }
+}
+
+/* ---- Search ----------------------------------------------------------- */
+
+/* position: relative because football's results dropdown is absolutely
+   positioned inside this box. */
+.site-head .search,
+.site-head .global-search {
+  position: relative;
+  margin: 0;
+  margin-left: auto;
+  min-width: 0;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+/* On a phone the field takes the width. With the tabs gone to the foot the
+   nav row holds the field alone, and `margin-left: auto` against a 380px cap
+   left it floating off the left margin with nothing beside it. */
+@media (max-width: 719px) {
+  .site-head .search,
+  .site-head .global-search { margin-left: 0; max-width: none; }
+}
+
+/* Unscoped on purpose: the NBA people list has a search box of its own,
+   outside the head and over the list it filters, and it is the same field. */
+.search input,
+.global-search input {
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* The season picker, where a page has one (NFL and NBA). */
+.site-head .seasons { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+
+.site-head .seasons select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* ---- The freshness line ----------------------------------------------- */
+
+/* How current the archive is, and what season is open. It spans the head's
+   full width and sits last, under the rule's own business. */
+.site-head .meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.site-head .badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+/* Stale is a badge that cannot be mistaken for a timestamp. */
+.site-head .badge.stale {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  font-weight: 600;
+}
+
+.site-head .badge.fresh { color: var(--green-hl); border-color: var(--green-hl); }

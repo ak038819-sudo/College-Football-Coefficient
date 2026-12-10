@@ -51,7 +51,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Roboto+Slab:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 
   /* The same tokens as ui/dashboard_shell.html: the contract is that the look
@@ -69,6 +69,9 @@
     --red-ink: #d16e67;
     --green-hl: #6fae5a;
     --font-display: 'Roboto Slab', Georgia, serif;
+    /* The wordmark's face, shared with ui/dashboard.html. Nothing else on
+       this page uses it; ui/site_shell.css does. */
+    --font-collegiate: 'Graduate', Georgia, serif;
     --font-body: 'IBM Plex Sans', sans-serif;
     --font-mono: 'IBM Plex Mono', monospace;
   }
@@ -93,61 +96,12 @@
      over it, which is phone width alone. */
   .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
   @media (max-width: 719px) { .wrap { padding-bottom: 96px; } }
-  h1 {
-    font-family: var(--font-display); font-weight: 800; margin: 0;
-    font-size: clamp(26px, 5vw, 40px); letter-spacing: 0.5px;
-  }
-  .preview-note {
-    font-size: 12px; color: var(--amber); text-transform: uppercase;
-    letter-spacing: 1.2px; margin: 6px 0 0;
-  }
 
-  /* 1. The league selector, directly beneath the wordmark. A segmented
-        control while there are two choices. */
-  .leagues {
-    display: inline-flex; margin: 14px 0 0; border: 1px solid var(--line);
-    border-radius: 999px; overflow: hidden; background: var(--panel);
-  }
-  .leagues button {
-    appearance: none; border: 0; background: transparent; color: var(--ink-dim);
-    font: inherit; font-size: 14px; padding: 8px 16px; cursor: pointer;
-  }
-  .leagues button[aria-pressed="true"] {
-    background: var(--amber); color: var(--bg); font-weight: 600;
-  }
-  /* The wordmark and the league selector on one side, the controls that
-     change what is shown on the other. Stacked, these six elements ate
-     nearly 300px before the first game card. */
-  header { display: grid; gap: 14px 24px; align-items: start;
-           grid-template-columns: auto minmax(0, 1fr); }
-  header .meta { grid-column: 1 / -1; margin: 0; }
-  .head-controls { display: flex; flex-direction: column; gap: 10px;
-                   align-items: flex-end; }
-  @media (max-width: 719px) {
-    header { grid-template-columns: minmax(0, 1fr); }
-    .head-controls { align-items: stretch; }
-  }
-  .search { margin: 0; }
   /* The People tab's own box sits over the list it filters, not in the
-     header row, so it takes the panel's full width. */
-  .search.wide { margin: 0 0 12px; }
-  .search input {
-    width: 100%; max-width: 420px; padding: 9px 12px; font: inherit;
-    color: var(--ink); background: var(--panel); border: 1px solid var(--line);
-    border-radius: 8px;
-  }
-
-  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-          margin: 14px 0 0; font-size: 13px; color: var(--ink-dim); }
-  .badge {
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.6px;
-    text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
-    border: 1px solid var(--line);
-  }
-  /* Stale is a badge that cannot be mistaken for a timestamp. */
-  .badge.stale { background: var(--red); border-color: var(--red);
-                 color: #fff; font-weight: 600; }
-  .badge.fresh { color: var(--green-hl); border-color: var(--green-hl); }
+     header row, so it takes the panel's full width. Everything else about
+     the head is in ui/site_shell.css. */
+  .search.wide { margin: 0 0 12px; max-width: none; }
+  .search.wide input { max-width: none; }
 
   /* `hidden` is an attribute, and any rule that sets `display` beats it.
      `.cards` is `display: grid` and `.days` is `display: flex`, so hiding
@@ -187,10 +141,18 @@
      follows the games; two from 980px, where there is room for both. The
      rail is a fixed 240px rather than a fraction, so the cards keep their
      own auto-fill grid instead of being squeezed a little at every width. */
+  /* THE BOARD IS NOT A RAIL. Elo is the whole point of the product and it
+     used to be ten rows of 11px type in a 240px column, which also held the
+     slate to about half the window. The slate takes the width now -- its own
+     auto-fill lands four cards across at 1400px -- and the board sits under
+     it, full width, 25 rows in two newspaper columns. Same arrangement as
+     ui/dashboard.html's Home. */
   .slate { display: grid; gap: 18px; align-items: start; }
-  @media (min-width: 980px) {
-    .slate { grid-template-columns: minmax(0, 1fr) 240px; }
-  }
+  .rail { border-top: 1px solid var(--line); padding-top: 4px; }
+  .rail ol { column-count: 2; column-gap: 32px; }
+  /* A row is a grid, so without this it would split across the gutter. */
+  .rail li { break-inside: avoid; }
+  @media (max-width: 860px) { .rail ol { column-count: 1; } }
   .rail h3 { margin: 12px 0 8px; font-size: 11px; text-transform: uppercase;
              letter-spacing: 0.8px; color: var(--ink-dim); font-weight: 600; }
   .rail ol { list-style: none; margin: 0; padding: 0; }
@@ -553,35 +515,6 @@
      was built phone-first and shipped with the fixed bar at EVERY width:
      on a desktop that strands eight items edge to edge across the bottom of
      the window, a long way from the content they switch. */
-  nav.tabs {
-    display: flex; gap: 2px; margin: 14px 0 0;
-    border-bottom: 1px solid var(--line);
-  }
-  nav.tabs button {
-    appearance: none; border: 0; background: transparent;
-    color: var(--ink-dim); font: inherit; font-size: 14px;
-    padding: 8px 12px; cursor: pointer;
-    border-bottom: 2px solid transparent; margin-bottom: -1px;
-  }
-  nav.tabs button:hover:not([disabled]) { color: var(--ink); }
-  nav.tabs button[aria-pressed="true"] { color: var(--amber);
-                                         font-weight: 600;
-                                         border-bottom-color: var(--amber); }
-  nav.tabs button[disabled] { opacity: 0.35; cursor: default; }
-
-  @media (max-width: 719px) {
-    nav.tabs {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      margin: 0; gap: 0; border-bottom: 0;
-      background: var(--panel); border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    nav.tabs button {
-      flex: 1; font-size: 12px; padding: 10px 4px;
-      border-bottom: 0; margin-bottom: 0;
-    }
-    nav.tabs button[aria-pressed="true"] { border-bottom-color: transparent; }
-  }
   .empty { color: var(--ink-dim); font-size: 14px; }
 
   /* NFL additions. The week strip reuses the day strip's shape: an NFL
@@ -590,12 +523,6 @@
   .group h3 {
     font-family: var(--font-display); font-size: 14px; margin: 0 0 6px;
     letter-spacing: 0.6px; color: var(--ink-dim); text-transform: uppercase;
-  }
-  .seasons { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; }
-  .seasons select {
-    font: inherit; font-size: 13px; padding: 6px 10px; color: var(--ink);
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 8px;
   }
   .note { font-size: 12px; color: var(--ink-dim); margin: 8px 0 0; }
   /* A note a reader must not skim past: the one above an estimated
@@ -682,27 +609,34 @@
      ui/dashboard_shell.html. Linked after this page's own rules because it
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
+<link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <h1>Elocast</h1>
+  <!-- One masthead for all four leagues; ui/site_shell.css holds it. The
+       mark, the amber "cast" and the rule beneath were the football page's
+       alone until 2026-12-09, and the tabs were drawn here at 14px in a
+       grey rail rather than in the display face. -->
+  <header class="top site-head">
+    <div class="site-brand brand">
+      <h1><img class="masthead-mark" src="brand/mark.svg" alt="" width="40" height="40">Elo<span>cast</span></h1>
       <p class="preview-note" id="preview-note">v0.1</p>
       <div class="leagues" id="leagues" role="group" aria-label="League"></div>
     </div>
     <div class="head-controls">
-      <div class="search">
-        <input id="search" type="search" aria-label="Search">
-      </div>
       <div class="seasons">
         <select id="season" aria-label="Season"></select>
+      </div>
+    </div>
+    <div class="nav-row">
+      <nav class="tabs site-tabs" id="tabs" aria-label="Sections"></nav>
+      <div class="search">
+        <input id="search" type="search" aria-label="Search">
       </div>
     </div>
     <div class="meta" id="meta"></div>
   </header>
 
-  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <nav class="days subnav" id="subnav" aria-label="Views" hidden></nav>
 
   <!-- What this archive does NOT hold for the season on screen. Five
@@ -794,6 +728,7 @@
 
 <script src="nba_loader.js?v=85d4bdda5400"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
+<script src="site_shell.js?v=891a080b88ef"></script>
 <script src="nba_app.js?v=ace071bc37fd"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <!-- The football site's table comparator, for the boards on this page. It is
@@ -805,6 +740,7 @@
   'use strict';
   var loader = window.nbaLoader;
   var leagues = window.ncaambbApp;   // the shared league registry
+  var shell = window.SiteShell;      // the shared masthead controls
   var app = window.nbaApp;           // the NBA's own rules
   var gp = window.gamePage;          // the game page every league shares
   var BASE = 'data/nba/';
@@ -1229,25 +1165,10 @@
   }
 
   function leagueButtons() {
-    var host = el('leagues');
-    host.innerHTML = '';
-    leagues.launchedLeagues(leagues.NBA).forEach(function (entry) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = entry.picker;
-      // The tab says NCAAF, NCAAM, NFL, NBA. An abbreviation is a poor
-      // accessible name on its own, so the spelled-out league comes with it.
-      button.title = entry.pickerTitle;
-      button.setAttribute('aria-label', entry.pickerTitle);
-      button.dataset.league = entry.slug;
-      button.setAttribute('aria-pressed',
-        entry.slug === leagues.NBA ? 'true' : 'false');
-      button.addEventListener('click', function () {
-        if (entry.slug === leagues.NBA) return;
-        window.location.href = leagues.pageFor(entry.slug);
-      });
-      host.appendChild(button);
-    });
+    // The pills are ui/site_shell.js, shared with the NFL and college
+    // basketball pages: only the launched leagues, plus this one, and the
+    // page each goes to comes from the registry.
+    shell.leaguePills(el('leagues'), leagues, leagues.NBA);
     el('search').placeholder = leagues.searchPlaceholder(leagues.NBA);
     // The People tab's own box. Only the list is redrawn, because the input
     // is outside it: rebuilding the input would take the cursor with it.
@@ -1269,24 +1190,21 @@
   }
 
   function tabs() {
-    var host = el('tabs');
-    host.innerHTML = '';
-    leagues.tabs().forEach(function (pair) {
-      if (!routableTab(pair[0])) return;
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = pair[1];
-      button.dataset.tab = pair[0];
-      button.setAttribute('aria-pressed',
-        pair[0] === state.tab ? 'true' : 'false');
-      button.addEventListener('click', function () {
-        state.tab = pair[0];
-        state.view = defaultView(pair[0]);
-        if (pair[0] !== 'teams') state.team = null;
-        writeTab(pair[0], state.view);
+    // ui/site_shell.js builds them, for all three pages that build a head.
+    // This page LEAVES OUT a tab it cannot draw rather than disabling it:
+    // the NBA export carries no people layer and no stats, and an empty tab
+    // is worse than an absent one.
+    shell.navTabs(el('tabs'), leagues, {
+      current: state.tab,
+      hideUnready: true,
+      ready: function (name) { return routableTab(name) === true; },
+      onPick: function (name) {
+        state.tab = name;
+        state.view = defaultView(name);
+        if (name !== 'teams') state.team = null;
+        writeTab(name, state.view);
         render();
-      });
-      host.appendChild(button);
+      }
     });
   }
 
@@ -1804,12 +1722,19 @@
     rail(payload);
   }
 
+  /* The Elo board, under the slate.
+   *
+   * TWENTY-FIVE, not ten. It was ten because it was a 240px rail beside the
+   * games; now it is the full width of the page in two columns, and ten rows
+   * of a thirty-club league is a board that stops before it says anything.
+   * The full rankings are still one tap away under Standings.
+   */
   function rail(payload) {
     var host = el('rail');
     host.innerHTML = '';
-    host.appendChild(node('h3', '', 'Elo top 10'));
+    host.appendChild(node('h3', '', 'Elo Top 25'));
     var list = document.createElement('ol');
-    (payload.board || []).slice(0, 10).forEach(function (row) {
+    (payload.board || []).slice(0, 25).forEach(function (row) {
       var item = document.createElement('li');
       item.appendChild(node('span', 'rk', String(row.rank)));
       // The logo column the CSS declares. An empty span where there is no
