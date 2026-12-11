@@ -138,9 +138,19 @@ body:has(.team-header) .panel {
 .tm-trait:last-child { margin-bottom: 0; }
 .tm-trait-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .tm-trait-top span { color: #8de0ff; font: 700 13px var(--font-mono); }
-.tm-track { height: 9px; border-radius: 20px; background: #243b57; overflow: hidden; margin-top: 7px; }
+.tm-track { position: relative; height: 9px; border-radius: 20px; background: #243b57;
+  overflow: hidden; margin-top: 7px; }
 .tm-track span { display:block; height:100%; background: linear-gradient(90deg,#337be0,#62c9e3);
   border-radius:inherit; }
+/* The 50th percentile. A percentile's whole question is which side of average
+   it falls, and a bare bar cannot answer it. Drawn over the fill, so it reads
+   on a long bar as well as a short one. */
+.tm-track .tm-track-mid { position: absolute; top: 0; bottom: 0; left: 50%;
+  width: 1px; background: #9fc4ea; opacity: .72; }
+/* The axis those ticks belong to, once under the six rows of a card. */
+.tm-scale { display: flex; justify-content: space-between; margin-top: 13px;
+  padding-top: 8px; border-top: 1px solid #294564;
+  color: #8ba5c0; font: 10px var(--font-mono); letter-spacing: .06em; }
 .tm-trait-note { color: #aebed2; font: 11px/1.4 var(--font-mono); margin-top: 6px; }
 .tm-scout-foot { color: var(--ink-dim); font: 12px/1.55 var(--font-body); margin-top: 15px; }
 @media(max-width:650px) {
@@ -209,13 +219,10 @@ body:has(.team-header) .panel {
 }
 
 /* Radar overview reads only verified percentages; the rows beneath carry exact values. */
-.tm-radar-wrap { display: flex; justify-content: center; padding: 2px 0 16px; }
-.tm-radar { width: min(100%, 430px); height: auto; overflow: visible; }
-.tm-radar-grid { fill: none; stroke: #53779c; stroke-width: 1; opacity: .65; }
-.tm-radar-axis { stroke: #426587; stroke-width: 1; }
-.tm-radar-shape { fill: rgba(43, 124, 242, .38); stroke: #80cdff; stroke-width: 2.8; }
-.tm-radar text { fill: var(--ink); font: 10px var(--font-body); }
-@media(max-width:400px){ .tm-radar text{ font-size: 9px; } }
+/* The six-axis radar that used to sit here is gone: it drew the same six
+   percentiles the meters below it draw, with no scale and no axis values,
+   and the shape it made came from the order of SCOUTING_TRAITS rather than
+   from the team. The meters carry the scale now -- see .tm-scale. */
 
 
 /* The shared identity registry drives every team profile, rather than
@@ -292,11 +299,8 @@ body:has(.team-header) .tm-track span {
     color-mix(in srgb, var(--tm-school) 54%, #70acd8),
     color-mix(in srgb, var(--tm-school) 30%, #b3d9ef));
 }
-body:has(.team-header) .tm-radar-shape {
-  fill: color-mix(in srgb, var(--tm-school) 35%, transparent);
-  stroke: color-mix(in srgb, var(--tm-school) 52%, #a5dfff);
-}
-body:has(.team-header) .tm-radar-grid { stroke: var(--tm-edge); }
+body:has(.team-header) .tm-track .tm-track-mid { background: var(--tm-edge); opacity: 1; }
+body:has(.team-header) .tm-scale { border-top-color: var(--tm-edge); }
 @media (prefers-reduced-motion: reduce) {
   body:has(.team-header) { background-attachment: scroll; }
 }

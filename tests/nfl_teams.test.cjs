@@ -370,8 +370,16 @@ test('pressing a club opens its page and puts it in the URL', async () => {
     '#league=nfl&section=teams&team=KC');
   assert.match(doc.querySelector('.clubhead h3').textContent,
     /Kansas City Chiefs/);
+  // The head line keeps the place and the season. The rating is the page's
+  // headline number now: a .stat-tile, the treatment all four leagues share.
   assert.match(doc.querySelector('.clubhead .sub').textContent,
-    /AFC West · 2026 1-0-1 · Elo 1648 \(#1\)/);
+    /^AFC West · 2026$/);
+  const tiles = [...doc.querySelectorAll('.stat-tile')];
+  assert.deepEqual(tiles.map(t => t.querySelector('.lbl').textContent),
+    ['Elo', 'Record', 'Season']);
+  assert.equal(tiles[0].querySelector('.val').textContent, '1648');
+  assert.equal(tiles[0].querySelector('.sub').textContent, '#1 of 3');
+  assert.equal(tiles[1].querySelector('.val').textContent, '1-0-1');
   await loaded(doc);
   dom.window.close();
 });

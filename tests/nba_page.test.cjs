@@ -771,9 +771,15 @@ test('the Cup final is in a club\'s schedule and not in its record',
     assert.equal(rows.length, 3);
     assert.ok(rows.some(row => /NBA Cup final/.test(row)),
       'the Cup final is in the schedule');
-    // And the record above says 1-0, which is the board's -- the Cup final
-    // win is not in it.
-    assert.match(textOf(dom, '#teams-body p.note'), /^1–0 /);
+    // And the record TILE above says 1-0, which is the board's -- the Cup
+    // final win is not in it. The rating, the rank and the record left the
+    // sentence they used to share for tiles of their own.
+    const tiles = [...dom.window.document.querySelectorAll(
+      '#teams-body .stat-tile')];
+    const labels = tiles.map(t => t.querySelector('.lbl').textContent);
+    assert.deepEqual(labels.slice(0, 2), ['Elo', 'Record']);
+    assert.equal(tiles[1].querySelector('.val').textContent, '1–0');
+    assert.match(tiles[0].querySelector('.sub').textContent, /^#\d+ of \d+$/);
     dom.window.close();
   });
 

@@ -1,0 +1,136 @@
+/* Elocast — the rating as the typography.
+ *
+ * The site exists to publish a rating, and on most of its surfaces the rating
+ * used to be set in body text: a 13px fact tile, a sentence reading
+ * "45-20 · rating 1612 · ranked #3 of 30", a table column no heavier than the
+ * conference beside it. The one place it read like the number the page is
+ * about was the football team header, which already set it at ~30px over a
+ * 10px tracked label with the rank underneath.
+ *
+ * This file is that treatment, named once and shared by all four leagues:
+ *
+ *   .stat-tiles   a row of tiles that wraps
+ *   .stat-tile    one tile: .lbl above, .val, .sub below
+ *   .rating-val   the anchor number of a table row
+ *
+ * `.team-stat` is football's own spelling of `.stat-tile` and is matched by
+ * every rule here, because its markup is built in a dozen places in
+ * ui/dashboard_shell.html. ui/team-modern.css restyles the tiles INSIDE
+ * `.team-header` for that page's dark hero, and still wins: it is more
+ * specific and it is linked after this file.
+ */
+
+.stat-tiles,
+.team-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.stat-tile,
+.team-stat {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: var(--panel-2);
+}
+
+.stat-tile .lbl,
+.team-stat .lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* The headline. It grows with the viewport because a rating is the one number
+ * on the page a reader is looking for, and on a phone the tile is full width
+ * with nothing to compete with it. */
+.stat-tile .val,
+.team-stat .val {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.1;
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+
+/* What the headline is of: a rank, a record, a sample size. Mono and dim, so
+ * it reads as an annotation rather than a second number. */
+.stat-tile .sub,
+.team-stat .sub {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.stat-tile .pos, .team-stat .pos { color: var(--green-hl); }
+.stat-tile .neg, .team-stat .neg { color: var(--red-ink); }
+.stat-tile .flat, .team-stat .flat { color: var(--ink-dim); }
+
+/* ---- the anchor of a table row ---------------------------------------
+ *
+ * A board row carries a rank, a team, a conference, a record and a rating,
+ * and until now they were all 14px of the same colour, so the eye had no
+ * reason to land on the rating. Mono at 600 in amber, a shade larger than the
+ * row, makes the column the thing the row is about without making it loud.
+ * It replaces football's own `.coe-val`, which said the same thing in a name
+ * no other league could read.
+ */
+.rating-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--amber);
+}
+
+/* A rating the model has not established yet is still shown, because an
+ * absent cell reads as a bug, but it is not the anchor of its row. */
+.rating-val.prov {
+  font-weight: 400;
+  color: var(--ink-dim);
+}
+
+@media (max-width: 760px) {
+  .rating-val { font-size: 14px; }
+}
+
+/* Where a page deliberately shrinks a dense board, the rating keeps its edge
+ * over the row rather than inheriting the shrink. `.rail` is the Home Elo
+ * board on ui/nfl.html and ui/nba.html: twenty-five rows in two columns at
+ * 12px, whose whole subject is the rating. These selectors are here, and not
+ * on those pages, because they are the shared rule meeting a shared
+ * vocabulary; a refinement only one page knows about stays on that page. */
+.rail .num.rating-val { font-size: 14px; }
+
+/* ---- the scoreboard card ---------------------------------------------
+ *
+ * A card names two clubs and says which the model favours, and the three
+ * pages that draw one said it three times in three copies of these rules.
+ * The win chance is the card's headline: mono, a shade larger than the
+ * names beside it, and amber only on the side that is ahead, so a grid of
+ * sixteen cards reads as sixteen verdicts rather than thirty-two numbers.
+ */
+.card .side .nm { display: flex; flex-direction: column; min-width: 0; }
+.card .side .nm-line { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.card .side .nm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The second line under a team name: seed in the ratings, record, rating.
+   Deliberately quiet — it is context for the matchup, not the matchup. */
+.card .side .sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); }
+
+.card .side .wp {
+  min-width: 4.5ch;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+.card .side .wp.lead { font-weight: 600; color: var(--amber); }

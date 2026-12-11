@@ -1252,7 +1252,16 @@ test('a club in the directory opens its page, and says so in the URL',
     const head = doc.querySelector('#team-body .clubhead');
     assert.match(head.textContent, /Michigan/);
     assert.match(head.textContent, /Big Ten/);
-    assert.match(head.textContent, /2274 · 30-4/);
+    // The rating is the HEADLINE of the page it is the subject of, not the
+    // tail of a 12px grey line: a .stat-tile, the treatment all four
+    // leagues share. The rank is its caption, the record its own tile.
+    const tiles = [...doc.querySelectorAll('#team-body .stat-tile')];
+    assert.equal(tiles[0].querySelector('.lbl').textContent, 'Elo');
+    assert.equal(tiles[0].querySelector('.val').textContent, '2274');
+    assert.match(tiles[0].querySelector('.sub').textContent, /^#\d+ of \d+$/);
+    assert.equal(tiles[1].querySelector('.val').textContent, '30-4');
+    assert.doesNotMatch(head.textContent, /2274/,
+      'the rating has left the head line entirely');
     dom.window.close();
   });
 
@@ -2121,3 +2130,48 @@ test('a game page names every status, and only an unplayed game hides its score'
       dom.window.close();
     }
   });
+
+/* ---- the rating on the card ---------------------------------------------
+ *
+ * Austin's audit: "the densest screen on the site has no rating on it". The
+ * scoreboard grid was the best information display on the site and carried
+ * neither club's Elo nor the model's verdict, although home_elo, away_elo
+ * and home_wp are on every game in the export.
+ */
+test('a card carries both clubs\' Elo and the model\'s verdict', async () => {
+  const dom = await open(undefined, ratedGames(),
+    '#league=ncaambb&section=games');
+  const doc = dom.window.document;
+  await settle(dom, () => doc.querySelector('#cards button.card'));
+  const card = doc.querySelector('#cards button.card');
+  const sides = [...card.querySelectorAll('.side')];
+  assert.equal(sides.length, 2);
+  // The away row is first, as the card has always drawn them.
+  assert.equal(sides[0].querySelector('.sub').textContent, 'Elo 2100');
+  assert.equal(sides[1].querySelector('.sub').textContent, 'Elo 2240');
+  // Whole percents, and the two sides sum to 100: the away side is the
+  // complement of the stored home probability, not a second number.
+  const chances = sides.map(side => side.querySelector('.wp').textContent);
+  assert.deepEqual(chances, ['31%', '69%']);
+  // Only the favoured side is amber, so a grid of cards reads as a column
+  // of verdicts rather than as twice as many numbers.
+  assert.equal(sides[0].querySelector('.wp').className, 'wp');
+  assert.equal(sides[1].querySelector('.wp').className, 'wp lead');
+  dom.window.close();
+});
+
+test('a game the model never rated gets no rating and no verdict', async () => {
+  const dom = await open(undefined, ratedGames(),
+    '#league=ncaambb&section=games');
+  const doc = dom.window.document;
+  await settle(dom, () => doc.querySelector('#cards button.card'));
+  // The third fixture carries no Elo and no probability at all. An absent
+  // number is absent -- never a 0, never a 50%, and never 1500.
+  const cards = [...doc.querySelectorAll('#cards button.card')];
+  const bare = cards[cards.length - 1];
+  assert.equal(bare.querySelectorAll('.side .sub').length, 0);
+  assert.deepEqual(
+    [...bare.querySelectorAll('.side .wp')].map(wp => wp.textContent),
+    ['', '']);
+  dom.window.close();
+});
