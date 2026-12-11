@@ -6214,12 +6214,22 @@ function directoryMatches(aliasTeams, query, showAll) {
  * dash or a 1500: half of the 289 rows are teams that left the top division
  * decades ago, and the archive does not rate them.
  */
+/* The directory's rating is THIS season's rating, never the team's last
+ * rated season. "Show all teams" lists 151 programs that left major college
+ * football, and every one of them has an older Elo -- Alameda Coast Guard's
+ * is from 1944. Reading each team's own latest season would print a 1944
+ * figure and a 1944 rank beside a 2026 one and sort the two together, which
+ * is not one ordering of anything. A team this season does not rate carries
+ * no rating, which is what the by-rating sort puts last. */
+function directorySeason() {
+  return LATEST_SEASON;
+}
 function directoryElo(team) {
-  const season = latestSeasonFor(team.name);
+  const season = directorySeason();
   return season ? rankLookup('team_elo_by_year', 'elo', season, team.name) : null;
 }
 function directoryRecord(team) {
-  const season = latestSeasonFor(team.name);
+  const season = directorySeason();
   if (!season) return '';
   const rec = ((DATA.team_records_by_year || {})[season] || {})[team.id];
   const unrated = ((DATA.non_fbs_records_by_year || {})[season] || {})[team.id];

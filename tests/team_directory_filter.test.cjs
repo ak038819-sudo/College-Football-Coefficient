@@ -14,7 +14,7 @@ const shell = fs.readFileSync('ui/dashboard_shell.html', 'utf8');
 for (const name of ['isCurrentTeam', 'currentTeamCount', 'directoryShowsAll',
   'directoryMatches', 'renderTeamDirectory', 'fillDirectoryResults',
   'directoryElo', 'directoryRecord', 'directoryRating', 'directoryOrder',
-  'sortDirectory', 'rankLookup', 'latestSeasonFor', 'eloValue',
+  'sortDirectory', 'rankLookup', 'latestSeasonFor', 'directorySeason', 'eloValue',
   'teamHeaderRecord']) {
   // Two declarations of one name silently replace each other here, and a test
   // that lifts BY NAME never notices which one it got.
@@ -42,6 +42,7 @@ const source = [
   pick(/function latestSeasonFor\([^]*?\n\}/),
   pick(/function eloValue\([^]*?\n\}/),
   pick(/function teamHeaderRecord\([^]*?\n\}/),
+  pick(/function directorySeason\(\)[^]*?\n\}/),
   pick(/function directoryElo\([^]*?\n\}/),
   pick(/function directoryRecord\([^]*?\n\}/),
   pick(/function directoryRating\([^]*?\n\}/),
@@ -76,12 +77,23 @@ function load(teams, over = {}) {
     // The rating side reads DATA directly. Alabama is rated and Ohio State is
     // not, so every case can tell "unrated" from "last".
     DATA: over.DATA || {
-      years_all: [2026, 2025],
-      team_elo_by_year: { 2026: [
-        { team: 'Princeton Tigers Rival', elo: 1801.2 },
-        { team: 'Alabama', elo: 1702.4 }
-      ] },
-      team_records_by_year: { 2026: { 1: [9, 3, 0], 3: [11, 1, 0] } },
+      years_all: [1981, 2025, 2026],
+      // 1981 rates Princeton and Ohio State, and the 2026 board rates
+      // neither. Any helper that walks back to a team's own last rated season
+      // prints these figures, so every "no rating" assertion below would go
+      // vacuous without them.
+      team_elo_by_year: {
+        2026: [
+          { team: 'Princeton Tigers Rival', elo: 1801.2 },
+          { team: 'Alabama', elo: 1702.4 }
+        ],
+        1981: [
+          { team: 'Ohio State', elo: 1623.5 },
+          { team: 'Princeton', elo: 1495.0 }
+        ]
+      },
+      team_records_by_year: { 2026: { 1: [9, 3, 0], 3: [11, 1, 0] },
+                              1981: { 2: [8, 3, 0], 10: [6, 3, 0] } },
       non_fbs_records_by_year: {}
     },
     state: { section: 'teams', subview: '', query: '', allTeams: false, year: 2026,
@@ -98,7 +110,7 @@ function load(teams, over = {}) {
   vm.runInNewContext(source +
     '\nthis.api = { isCurrentTeam, currentTeamCount, directoryShowsAll, directoryMatches,' +
     ' renderTeamDirectory, fillDirectoryResults, directoryRating, directoryOrder,' +
-    ' sortDirectory, directoryElo };', context);
+    ' sortDirectory, directoryElo, directorySeason };', context);
   return { ...context.api, results, state: context.state };
 }
 
@@ -272,6 +284,45 @@ test('a program the season does not rate gets no tile at all', () => {
   assert.equal(directoryRating(CURRENT[1]), '',
     'Ohio State is in the directory but not on the 2026 board');
   assert.match(directoryRating(CURRENT[0]), /rating-val/);
+});
+
+/* ---- ONE season, never the team's own last one ------------------------- */
+
+test('the directory reads the latest season, not each team\'s last rated one', () => {
+  const { directorySeason } = load([...CURRENT, ...GONE]);
+  assert.equal(directorySeason(), 2026);
+});
+
+test('a program off the current board stays unrated though an older season rated it', () => {
+  // The shipped payload has an older Elo for ALL 151 programs that left major
+  // college football -- Alameda Coast Guard's is from 1944. Walking back to a
+  // team's own last rated season prints that figure and that season's rank
+  // beside a 2026 one.
+  const { directoryRating, directoryElo } = load([...CURRENT, ...GONE]);
+  assert.equal(directoryElo(GONE[0]), null, 'Princeton is 1981 only');
+  assert.equal(directoryRating(GONE[0]), '',
+    'a 1981 rating must not surface on the 2026 directory');
+  assert.equal(directoryRating(CURRENT[1]), '',
+    'Ohio State is 1981 only too, and is current, so the filter cannot save us');
+});
+
+test('the record comes from the directory season as well', () => {
+  // Ohio State has a 1981 record in the fixture and no 2026 one. A rating
+  // pinned to 2026 with a record from 1981 would be two seasons in one line.
+  const { directoryRating } = load([...CURRENT, ...GONE]);
+  assert.doesNotMatch(directoryRating(CURRENT[1]), /8–3/);
+  assert.match(directoryRating(CURRENT[0]), /9–3/, 'Alabama 2026');
+});
+
+test('the by-rating order never mixes seasons', () => {
+  const { sortDirectory } = load([...CURRENT, ...GONE], { teamOrder: 'rating' });
+  const all = sortDirectory([...CURRENT, ...GONE]);
+  // Only the two the 2026 board rates lead; 1981's 1623.5 must not land
+  // between 1801.2 and 1702.4, and 1981's 1495.0 must not lead the GONE rows.
+  assert.deepEqual(names(all).slice(0, 2), ['Princeton Tigers Rival', 'Alabama']);
+  assert.deepEqual(names(all).slice(2),
+    ['Carlisle', 'Ohio State', 'Pacific', 'Princeton'],
+    'every unrated row follows, in name order');
 });
 
 test('the order is A–Z until it is asked to be by rating', () => {
