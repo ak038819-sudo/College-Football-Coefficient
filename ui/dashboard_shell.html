@@ -293,6 +293,22 @@
   .directory-card:hover { border-color: var(--amber); }
   .directory-card .name-cell { font-weight: 600; }
   .directory-card small { display: block; color: var(--ink-dim); margin-top: 8px; }
+  /* THE RATING ON A DIRECTORY CARD. The card listed a logo, a conference and
+     a stadium and no number at all; the rating is what the card is for, so it
+     is set as one -- .rating-val is ui/site_rating.css, shared with the boards
+     and the club pages. The rank and record are its caption. */
+  .directory-rating { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .directory-rating .rating-val { font-size: 21px; line-height: 1.1; }
+  .directory-rank { font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); }
+  /* A-Z or by rating. A pair of pressed-state buttons, the same control the
+     scoreboard filters use, rather than a select: there are two options. */
+  .directory-order { display: flex; gap: 6px; margin: 0 0 14px; }
+  .directory-order .order-button { padding: 5px 12px; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--panel-2); color: var(--ink-dim);
+    font: 12px var(--font-mono); cursor: pointer; }
+  .directory-order .order-button:hover { border-color: var(--amber-dim); color: var(--ink); }
+  .directory-order .order-button[aria-pressed="true"] { background: var(--amber);
+    border-color: var(--amber); color: var(--bg); font-weight: 600; }
   .games-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(295px, 100%), 1fr)); gap: 12px; }
   .listing-game { background: var(--panel-2); border: 1px solid var(--line); padding: 14px; border-radius: 4px; }
   /* ---- Games explorer cards + filters (Milestone B) ---- */
@@ -6010,6 +6026,11 @@ function renderTeamDirectory() {
     '<label class="directory-toggle"><input type="checkbox" id="team-show-all"' +
     (showAll ? ' checked' : '') + (currentTeamCount() === 0 ? ' disabled' : '') +
     '> Show all teams, including programs no longer in the top division</label>' +
+    '<div class="directory-order" role="group" aria-label="Order the teams">' +
+    [['name', 'A\u2013Z'], ['rating', 'By rating']].map(([key, label]) =>
+      '<button type="button" class="order-button" data-order="' + key + '"' +
+      ' aria-pressed="' + String(directoryOrder() === key) + '">' + label +
+      '</button>').join('') + '</div>' +
     '<div id="directory-results" aria-live="polite"></div></div>' + renderConferenceDirectory();
 }
 
@@ -6181,11 +6202,66 @@ function directoryMatches(aliasTeams, query, showAll) {
   return { teams, hidden: matches.length - teams.length };
 }
 
+/* THE RATING ON THE DIRECTORY CARD.
+ *
+ * This page listed 138 teams as a logo, a conference, a year and a stadium
+ * link -- an alphabetical phone book on a site whose subject is a rating. The
+ * other three leagues' directories all carried one; this was the last surface
+ * without. Nothing new is loaded: the Elo board for the season is already in
+ * DATA, and rankLookup caches it.
+ *
+ * A program with no rating for the season on screen gets NO tile rather than a
+ * dash or a 1500: half of the 289 rows are teams that left the top division
+ * decades ago, and the archive does not rate them.
+ */
+function directoryElo(team) {
+  const season = latestSeasonFor(team.name);
+  return season ? rankLookup('team_elo_by_year', 'elo', season, team.name) : null;
+}
+function directoryRecord(team) {
+  const season = latestSeasonFor(team.name);
+  if (!season) return '';
+  const rec = ((DATA.team_records_by_year || {})[season] || {})[team.id];
+  const unrated = ((DATA.non_fbs_records_by_year || {})[season] || {})[team.id];
+  const { value } = teamHeaderRecord(rec, unrated);
+  return value === 'N/A' ? '' : value;
+}
+function directoryRating(team) {
+  const elo = directoryElo(team);
+  if (!elo || !Number.isFinite(Number(elo.value))) return '';
+  const record = directoryRecord(team);
+  return '<span class="directory-rating">' +
+    '<b class="rating-val">' + eloValue(elo.value) + '</b>' +
+    '<span class="directory-rank">#' + elo.rank + ' of ' + elo.of +
+    (record ? ' · ' + esc(record) : '') + '</span></span>';
+}
+
+/* A–Z or by rating. Alphabetical is the order a reader who knows the name
+ * wants, and it stays the default; by rating is the order the site is for,
+ * and until now the directory could not give it at all. A team the season
+ * does not rate sorts after every rated one in BOTH orders of the rating
+ * sort, rather than reading as the worst team in the country. */
+function directoryOrder() {
+  return state.teamOrder === 'rating' ? 'rating' : 'name';
+}
+function sortDirectory(teams) {
+  if (directoryOrder() !== 'rating') return teams;
+  return teams.slice().sort((a, b) => {
+    const ea = directoryElo(a), eb = directoryElo(b);
+    const va = ea && Number.isFinite(Number(ea.value)) ? Number(ea.value) : null;
+    const vb = eb && Number.isFinite(Number(eb.value)) ? Number(eb.value) : null;
+    if ((va === null) !== (vb === null)) return va === null ? 1 : -1;
+    if (va !== null && va !== vb) return vb - va;
+    return a.name.localeCompare(b.name);
+  });
+}
+
 function fillDirectoryResults(aliasTeams, message) {
   const target = document.getElementById('directory-results');
   if (!target) return;
   const showAll = directoryShowsAll();
-  const { teams, hidden } = directoryMatches(aliasTeams, state.query, showAll);
+  const { teams: matched, hidden } = directoryMatches(aliasTeams, state.query, showAll);
+  const teams = sortDirectory(matched);
   // A reader who searches "Princeton" with the toggle off would otherwise be
   // told there is no such team, which is not what the archive says. Only a
   // SEARCH gets this offer: with no search the checkbox is right above the
@@ -6201,6 +6277,7 @@ function fillDirectoryResults(aliasTeams, message) {
     (state.query ? ' matching “' + esc(state.query) + '”' : '') + '.' + held + '</p>' + (message || '') +
     (teams.length ? '<ul class="directory-grid">' + teams.map(t => '<li><a class="directory-card" href="' + esc(teamHref(t.name)) + '">' +
       '<span class="name-cell">' + logoMarkup(t.name, 'team', 'sm', t.conference_year || state.year) + '<span>' + esc(t.name) + '</span></span>' +
+      directoryRating(t) +
       '<small>' + esc(t.conference || 'Conference unavailable') + (t.conference_year ? ' · ' + t.conference_year : '') + '</small></a>' +
       (stadiumData && teamHomeStadiums(stadiumData, t.id).length
         ? '<div class="directory-stadiums">Home: ' + stadiumLinks(teamHomeStadiums(stadiumData, t.id)) + '</div>' : '') +
@@ -12084,6 +12161,16 @@ document.getElementById('content').addEventListener('click', e => {
   if (e.target.id === 'directory-show-all' && state.view === 'tab' && state.section === 'teams') {
     pendingFocus = 'team-show-all';
     navigate({ allTeams: true });
+    return;
+  }
+  // A-Z or by rating. Through navigate(), because the order is in the URL --
+  // "the directory by rating" is a view somebody can link to.
+  const orderButton = e.target.closest?.('.directory-order .order-button');
+  if (orderButton && state.view === 'tab' && state.section === 'teams') {
+    if (directoryOrder() !== orderButton.dataset.order) {
+      pendingFocus = null;
+      navigate({ teamOrder: orderButton.dataset.order });
+    }
     return;
   }
   if (e.target.id === 'retry-games' || e.target.id === 'retry-directory' || e.target.id === 'retry-standings') render();

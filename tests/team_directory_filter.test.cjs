@@ -12,7 +12,10 @@ const vm = require('node:vm');
 const shell = fs.readFileSync('ui/dashboard_shell.html', 'utf8');
 
 for (const name of ['isCurrentTeam', 'currentTeamCount', 'directoryShowsAll',
-  'directoryMatches', 'renderTeamDirectory', 'fillDirectoryResults']) {
+  'directoryMatches', 'renderTeamDirectory', 'fillDirectoryResults',
+  'directoryElo', 'directoryRecord', 'directoryRating', 'directoryOrder',
+  'sortDirectory', 'rankLookup', 'latestSeasonFor', 'eloValue',
+  'teamHeaderRecord']) {
   // Two declarations of one name silently replace each other here, and a test
   // that lifts BY NAME never notices which one it got.
   const found = shell.match(new RegExp('function ' + name + '\\(', 'g')) || [];
@@ -25,12 +28,25 @@ const pick = re => {
   return m[0];
 };
 
+// The rating helpers are lifted REAL, with the real rankLookup, eloValue and
+// record formatter under them, so the ordering is tested against the shape the
+// export actually has rather than against a stand-in.
 const source = [
   pick(/function isCurrentTeam\([^]*?\n\}/),
   pick(/function currentTeamCount\(\)[^\n]*/),
   pick(/function directoryShowsAll\(\)[^\n]*/),
   pick(/function directoryMatches\([^]*?\n\}/),
   pick(/function renderTeamDirectory\([^]*?\n\}/),
+  pick(/const _rankCache = \{\};/),
+  pick(/function rankLookup\([^]*?\n\}/),
+  pick(/function latestSeasonFor\([^]*?\n\}/),
+  pick(/function eloValue\([^]*?\n\}/),
+  pick(/function teamHeaderRecord\([^]*?\n\}/),
+  pick(/function directoryElo\([^]*?\n\}/),
+  pick(/function directoryRecord\([^]*?\n\}/),
+  pick(/function directoryRating\([^]*?\n\}/),
+  pick(/function directoryOrder\(\)[^]*?\n\}/),
+  pick(/function sortDirectory\([^]*?\n\}\n/),
   pick(/function fillDirectoryResults\([^]*?\n\}\n/)
 ].join('\n');
 
@@ -57,7 +73,19 @@ function load(teams, over = {}) {
   const context = {
     esc, TEAMS: teams, LATEST_SEASON: 2026,
     CfbNavigation: { normalizeSearch },
-    state: { section: 'teams', subview: '', query: '', allTeams: false, year: 2026, ...over },
+    // The rating side reads DATA directly. Alabama is rated and Ohio State is
+    // not, so every case can tell "unrated" from "last".
+    DATA: over.DATA || {
+      years_all: [2026, 2025],
+      team_elo_by_year: { 2026: [
+        { team: 'Princeton Tigers Rival', elo: 1801.2 },
+        { team: 'Alabama', elo: 1702.4 }
+      ] },
+      team_records_by_year: { 2026: { 1: [9, 3, 0], 3: [11, 1, 0] } },
+      non_fbs_records_by_year: {}
+    },
+    state: { section: 'teams', subview: '', query: '', allTeams: false, year: 2026,
+             teamOrder: 'name', ...over },
     stadiumData: null,
     teamHomeStadiums: () => [],
     stadiumLinks: () => '',
@@ -69,7 +97,8 @@ function load(teams, over = {}) {
   };
   vm.runInNewContext(source +
     '\nthis.api = { isCurrentTeam, currentTeamCount, directoryShowsAll, directoryMatches,' +
-    ' renderTeamDirectory, fillDirectoryResults };', context);
+    ' renderTeamDirectory, fillDirectoryResults, directoryRating, directoryOrder,' +
+    ' sortDirectory, directoryElo };', context);
   return { ...context.api, results, state: context.state };
 }
 
@@ -213,4 +242,85 @@ test('the shipped payload has a current field, and it is the rated field', () =>
   assert.ok(rated.size > 0, 'the latest season must have a rated board to compare against');
   assert.deepEqual(current.map(t => t.name).sort(),
     [...rated].sort(), 'the current field and the rated field must be the same teams');
+});
+
+/* ---- the rating on the card -------------------------------------------
+ *
+ * This page listed 138 programs as a logo, a conference, a year and a stadium
+ * link, and not one number -- an alphabetical phone book on a site whose
+ * subject is a rating. The other three leagues' directories all carried one.
+ */
+test('a rated team\'s card leads with its Elo, rank and record', () => {
+  const { fillDirectoryResults, results } = load(CURRENT);
+  fillDirectoryResults(CURRENT, '');
+  const card = results.innerHTML;
+  assert.match(card, /class="rating-val">1702</,
+    'Alabama\'s rating is drawn with the shared anchor class');
+  assert.match(card, /#2 of 2 · 9–3/, 'the rank and record are its caption');
+  // The rating is INSIDE the card's link, above the conference line, not
+  // appended after the stadium block.
+  const alabama = card.slice(card.indexOf('Alabama'));
+  assert.ok(alabama.indexOf('rating-val') < alabama.indexOf('<small>'),
+    'the rating sits above the conference line');
+});
+
+test('a program the season does not rate gets no tile at all', () => {
+  // Half the directory's rows are programs that left the top division. A dash
+  // or a 1500 would read as a measurement; nothing is the honest answer.
+  const { directoryRating } = load([...CURRENT, ...GONE]);
+  assert.equal(directoryRating(GONE[0]), '');
+  assert.equal(directoryRating(CURRENT[1]), '',
+    'Ohio State is in the directory but not on the 2026 board');
+  assert.match(directoryRating(CURRENT[0]), /rating-val/);
+});
+
+test('the order is A–Z until it is asked to be by rating', () => {
+  const az = load([...CURRENT, ...GONE]);
+  assert.equal(az.directoryOrder(), 'name');
+  // A-Z leaves the list exactly as it came, which is the order TEAMS is in.
+  assert.deepEqual(names(az.sortDirectory(CURRENT)), names(CURRENT));
+
+  const byRating = load([...CURRENT, ...GONE], { teamOrder: 'rating' });
+  assert.equal(byRating.directoryOrder(), 'rating');
+  assert.deepEqual(names(byRating.sortDirectory(CURRENT)),
+    ['Princeton Tigers Rival', 'Alabama', 'Ohio State'],
+    '1801, then 1702, then the unrated one');
+});
+
+test('an unrated program sorts after every rated one, never as the worst', () => {
+  const { sortDirectory } = load([...CURRENT, ...GONE], { teamOrder: 'rating' });
+  // THE PAIR THAT DECIDES IT: Carlisle is unrated and its name sorts BEFORE
+  // the rated team's, so a comparator that forgets the unrated and falls
+  // through to the name puts Carlisle first. On the longer list the sort can
+  // land right by accident; on two elements it cannot.
+  assert.deepEqual(names(sortDirectory([GONE[1], CURRENT[2]])),
+    ['Princeton Tigers Rival', 'Carlisle']);
+  assert.deepEqual(names(sortDirectory([CURRENT[2], GONE[1]])),
+    ['Princeton Tigers Rival', 'Carlisle'], 'and the same from the other side');
+
+  const ordered = names(sortDirectory([...GONE, ...CURRENT]));
+  assert.deepEqual(ordered.slice(0, 2), ['Princeton Tigers Rival', 'Alabama']);
+  // The four unrated ones follow, alphabetically among themselves rather than
+  // in whatever order they arrived.
+  assert.deepEqual(ordered.slice(2),
+    ['Carlisle', 'Ohio State', 'Pacific', 'Princeton']);
+});
+
+test('the order control says which order is on, and the other is a button', () => {
+  const az = load(CURRENT).renderTeamDirectory();
+  assert.match(az, /data-order="name" aria-pressed="true"/);
+  assert.match(az, /data-order="rating" aria-pressed="false"/);
+  const rated = load(CURRENT, { teamOrder: 'rating' }).renderTeamDirectory();
+  assert.match(rated, /data-order="name" aria-pressed="false"/);
+  assert.match(rated, /data-order="rating" aria-pressed="true"/);
+});
+
+test('the rendered list is in the chosen order, not only the helper', () => {
+  const { fillDirectoryResults, results } = load(CURRENT, { teamOrder: 'rating' });
+  fillDirectoryResults(CURRENT, '');
+  const order = ['Princeton Tigers Rival', 'Alabama', 'Ohio State']
+    .map(name => results.innerHTML.indexOf('>' + name + '<'));
+  assert.ok(order.every(i => i >= 0), 'every team is listed');
+  assert.deepEqual(order, [...order].sort((a, b) => a - b),
+    'the cards are drawn in rating order');
 });
