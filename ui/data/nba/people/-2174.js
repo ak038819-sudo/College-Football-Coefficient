@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2174]={"b":{"first":1985,"i":-2174,"last":1993,"n":"Gary Plummer","s":"Gary Plummer"},"r":[[1985,1380.7,-4.773,-3.507,-1.267,702.0,1,1441.2,"rated"],[1993,1393.5,-4.258,-3.594,-0.665,737.0,1,1513.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2174]={"b":{"first":1985,"i":-2174,"last":1993,"n":"Gary Plummer","s":"Gary Plummer"},"r":[[1985,1380.7,-4.773,-3.507,-1.267,702.0,1,1441.2,"rated"],[1993,1393.5,-4.258,-3.594,-0.665,737.0,1,1513.1,"rated"]],"s":[]};

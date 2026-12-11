@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2197]={"b":{"first":1985,"i":-2197,"last":1985,"n":"Ozell Jones","s":"Ozell Jones"},"r":[[1985,1483.2,-0.671,-1.592,0.92,888.0,1,1823.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2197]={"b":{"first":1985,"i":-2197,"last":1985,"n":"Ozell Jones","s":"Ozell Jones"},"r":[[1985,1483.2,-0.671,-1.592,0.92,888.0,1,1823.1,"rated"]],"s":[]};

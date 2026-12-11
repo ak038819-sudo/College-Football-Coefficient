@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2076]={"b":{"first":1984,"i":-2076,"last":1984,"n":"Keith Edmonson","s":"Keith Edmonson"},"r":[[1984,1459.9,-1.605,-0.634,-0.971,622.0,1,1276.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2076]={"b":{"first":1984,"i":-2076,"last":1984,"n":"Keith Edmonson","s":"Keith Edmonson"},"r":[[1984,1459.9,-1.605,-0.634,-0.971,622.0,1,1277.0,"rated"]],"s":[]};

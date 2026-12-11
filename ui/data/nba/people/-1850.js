@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1850]={"b":{"first":1981,"i":-1850,"last":1982,"n":"Billy Ray Bates","s":"Billy Ray Bates"},"r":[[1981,1526.4,1.056,1.554,-0.498,1560.0,1,3202.6,"rated"],[1982,1506.2,0.247,1.185,-0.938,1229.0,1,2523.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1850]={"b":{"first":1981,"i":-1850,"last":1982,"n":"Billy Ray Bates","s":"Billy Ray Bates"},"r":[[1981,1526.4,1.056,1.554,-0.498,1560.0,1,3202.7,"rated"],[1982,1506.2,0.247,1.185,-0.938,1229.0,1,2523.1,"rated"]],"s":[]};

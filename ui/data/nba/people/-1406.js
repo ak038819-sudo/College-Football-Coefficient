@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1406]={"b":{"first":1977,"i":-1406,"last":1978,"n":"Ted McClain","s":"Ted McClain"},"r":[[1977,1472.4,-1.104,-1.728,0.625,2002.0,1,4110.0,"rated"],[1978,1464.1,-1.436,-1.888,0.452,1020.0,1,2094.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1406]={"b":{"first":1977,"i":-1406,"last":1978,"n":"Ted McClain","s":"Ted McClain"},"r":[[1977,1472.4,-1.104,-1.728,0.625,2002.0,1,4110.1,"rated"],[1978,1464.1,-1.436,-1.888,0.452,1020.0,1,2094.0,"rated"]],"s":[]};

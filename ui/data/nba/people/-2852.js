@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2852]={"b":{"first":1997,"i":-2852,"last":1997,"n":"Dontonio Wingfield","s":"Dontonio Wingfield"},"r":[[1997,1463.2,-1.471,-1.386,-0.085,569.0,1,1168.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2852]={"b":{"first":1997,"i":-2852,"last":1997,"n":"Dontonio Wingfield","s":"Dontonio Wingfield"},"r":[[1997,1463.2,-1.471,-1.386,-0.085,569.0,1,1168.2,"rated"]],"s":[]};

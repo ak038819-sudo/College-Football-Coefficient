@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2352]={"b":{"first":1988,"i":-2352,"last":1989,"n":"Dallas Comegys","s":"Dallas Comegys"},"r":[[1988,1428.2,-2.873,-3.438,0.566,1122.0,1,2303.4,"rated"],[1989,1441.7,-2.331,-2.449,0.118,1119.0,1,2297.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2352]={"b":{"first":1988,"i":-2352,"last":1989,"n":"Dallas Comegys","s":"Dallas Comegys"},"r":[[1988,1428.2,-2.873,-3.438,0.566,1122.0,1,2303.5,"rated"],[1989,1441.7,-2.331,-2.449,0.118,1119.0,1,2297.3,"rated"]],"s":[]};

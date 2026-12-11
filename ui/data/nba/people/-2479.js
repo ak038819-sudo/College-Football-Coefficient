@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2479]={"b":{"first":1997,"i":-2479,"last":1997,"n":"Adrian Caldwell","s":"Adrian Caldwell"},"r":[[1997,1385.4,-4.583,-3.848,-0.735,569.0,1,1168.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2479]={"b":{"first":1997,"i":-2479,"last":1997,"n":"Adrian Caldwell","s":"Adrian Caldwell"},"r":[[1997,1385.4,-4.583,-3.848,-0.735,569.0,1,1168.2,"rated"]],"s":[]};

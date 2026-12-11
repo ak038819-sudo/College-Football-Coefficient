@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2662]={"b":{"first":1993,"i":-2662,"last":1993,"n":"Kevin Brooks","s":"Kevin Brooks"},"r":[[1993,1409.3,-3.629,-2.481,-1.149,571.0,1,1172.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2662]={"b":{"first":1993,"i":-2662,"last":1993,"n":"Kevin Brooks","s":"Kevin Brooks"},"r":[[1993,1409.3,-3.629,-2.481,-1.149,571.0,1,1172.3,"rated"]],"s":[]};

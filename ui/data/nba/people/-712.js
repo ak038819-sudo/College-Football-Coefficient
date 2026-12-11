@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-712]={"b":{"first":1974,"i":-712,"last":1975,"n":"Lenny Wilkens","s":"Lenny Wilkens"},"r":[[1974,1534.3,1.37,1.691,-0.321,2483.0,1,5097.5,"rated"],[1975,1526.2,1.047,0.902,0.146,1161.0,1,2383.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-712]={"b":{"first":1974,"i":-712,"last":1975,"n":"Lenny Wilkens","s":"Lenny Wilkens"},"r":[[1974,1534.3,1.37,1.691,-0.321,2483.0,1,5097.6,"rated"],[1975,1526.2,1.047,0.902,0.146,1161.0,1,2383.5,"rated"]],"s":[]};

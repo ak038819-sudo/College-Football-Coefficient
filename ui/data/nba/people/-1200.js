@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1200]={"b":{"first":1974,"i":-1200,"last":1974,"n":"John Warren","s":"John Warren"},"r":[[1974,1456.4,-1.745,-1.66,-0.085,790.0,1,1621.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1200]={"b":{"first":1974,"i":-1200,"last":1974,"n":"John Warren","s":"John Warren"},"r":[[1974,1456.4,-1.745,-1.66,-0.085,790.0,1,1621.9,"rated"]],"s":[]};

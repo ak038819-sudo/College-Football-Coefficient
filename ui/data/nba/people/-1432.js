@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1432]={"b":{"first":1977,"i":-1432,"last":1977,"n":"Chuck Terry","s":"Chuck Terry"},"r":[[1977,1445.3,-2.189,-2.754,0.566,1075.0,1,2206.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1432]={"b":{"first":1977,"i":-1432,"last":1977,"n":"Chuck Terry","s":"Chuck Terry"},"r":[[1977,1445.3,-2.189,-2.754,0.566,1075.0,1,2207.0,"rated"]],"s":[]};

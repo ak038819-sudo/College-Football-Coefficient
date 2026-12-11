@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2039]={"b":{"first":1983,"i":-2039,"last":1983,"n":"Tracy Jackson","s":"Tracy Jackson"},"r":[[1983,1480.1,-0.796,-0.771,-0.026,1309.0,1,2687.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2039]={"b":{"first":1983,"i":-2039,"last":1983,"n":"Tracy Jackson","s":"Tracy Jackson"},"r":[[1983,1480.1,-0.796,-0.771,-0.026,1309.0,1,2687.4,"rated"]],"s":[]};

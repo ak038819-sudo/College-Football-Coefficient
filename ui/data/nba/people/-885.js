@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-885]={"b":{"first":1974,"i":-885,"last":1975,"n":"John Block","s":"John Block"},"r":[[1974,1467.3,-1.306,-1.044,-0.262,1777.0,1,3648.1,"rated"],[1975,1498.3,-0.066,-0.343,0.277,939.0,1,1927.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-885]={"b":{"first":1974,"i":-885,"last":1975,"n":"John Block","s":"John Block"},"r":[[1974,1467.3,-1.306,-1.044,-0.262,1777.0,1,3648.2,"rated"],[1975,1498.3,-0.066,-0.343,0.277,939.0,1,1927.8,"rated"]],"s":[]};

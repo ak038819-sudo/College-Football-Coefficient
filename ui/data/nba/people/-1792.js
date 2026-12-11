@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1792]={"b":{"first":1979,"i":-1792,"last":1979,"n":"Andre Wakefield","s":"Andre Wakefield"},"r":[[1979,1384.2,-4.633,-3.78,-0.853,586.0,1,1203.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1792]={"b":{"first":1979,"i":-1792,"last":1979,"n":"Andre Wakefield","s":"Andre Wakefield"},"r":[[1979,1384.2,-4.633,-3.78,-0.853,586.0,1,1203.1,"rated"]],"s":[]};

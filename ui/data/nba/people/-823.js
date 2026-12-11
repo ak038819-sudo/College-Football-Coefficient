@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-823]={"b":{"first":1974,"i":-823,"last":1975,"n":"Jeff Mullins","s":"Jeff Mullins"},"r":[[1974,1495.9,-0.166,0.392,-0.558,2498.0,1,5128.3,"rated"],[1975,1496.0,-0.158,0.186,-0.344,1141.0,1,2342.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-823]={"b":{"first":1974,"i":-823,"last":1975,"n":"Jeff Mullins","s":"Jeff Mullins"},"r":[[1974,1495.9,-0.166,0.392,-0.558,2498.0,1,5128.4,"rated"],[1975,1496.0,-0.158,0.186,-0.344,1141.0,1,2342.5,"rated"]],"s":[]};

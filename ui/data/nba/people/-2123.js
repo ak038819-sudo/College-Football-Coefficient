@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2123]={"b":{"first":1984,"i":-2123,"last":1984,"n":"Howard Carter","s":"Howard Carter"},"r":[[1984,1439.0,-2.439,-1.113,-1.326,688.0,1,1412.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2123]={"b":{"first":1984,"i":-2123,"last":1984,"n":"Howard Carter","s":"Howard Carter"},"r":[[1984,1439.0,-2.439,-1.113,-1.326,688.0,1,1412.5,"rated"]],"s":[]};

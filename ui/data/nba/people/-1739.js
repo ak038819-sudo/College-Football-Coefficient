@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1739]={"b":{"first":1978,"i":-1739,"last":1979,"n":"Bayard Forrest","s":"Bayard Forrest"},"r":[[1978,1495.9,-0.165,-0.908,0.743,887.0,1,1821.0,"rated"],[1979,1483.7,-0.651,-1.216,0.565,1243.0,1,2551.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1739]={"b":{"first":1978,"i":-1739,"last":1979,"n":"Bayard Forrest","s":"Bayard Forrest"},"r":[[1978,1495.9,-0.165,-0.908,0.743,887.0,1,1821.0,"rated"],[1979,1483.7,-0.651,-1.216,0.565,1243.0,1,2551.9,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1932]={"b":{"first":1982,"i":-1932,"last":1983,"n":"John Duren","s":"John Duren"},"r":[[1982,1405.4,-3.785,-2.754,-1.03,1056.0,1,2167.9,"rated"],[1983,1422.8,-3.087,-2.649,-0.438,1433.0,1,2941.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1932]={"b":{"first":1982,"i":-1932,"last":1983,"n":"John Duren","s":"John Duren"},"r":[[1982,1405.4,-3.785,-2.754,-1.03,1056.0,1,2168.0,"rated"],[1983,1422.8,-3.087,-2.649,-0.438,1433.0,1,2941.9,"rated"]],"s":[]};

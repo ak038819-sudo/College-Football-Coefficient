@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3155]={"b":{"first":2000,"i":-3155,"last":2001,"n":"Roshown McLeod","s":"Roshown McLeod"},"r":[[2000,1412.5,-3.502,-2.412,-1.09,860.0,1,1765.6,"rated"],[2001,1433.6,-2.654,-2.0,-0.654,922.0,1,1892.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3155]={"b":{"first":2000,"i":-3155,"last":2001,"n":"Roshown McLeod","s":"Roshown McLeod"},"r":[[2000,1412.5,-3.502,-2.412,-1.09,860.0,1,1765.6,"rated"],[2001,1433.6,-2.654,-2.0,-0.654,922.0,1,1892.9,"rated"]],"s":[]};

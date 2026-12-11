@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1620]={"b":{"first":1975,"i":-1620,"last":1975,"n":"Wardell Jackson","s":"Wardell Jackson"},"r":[[1975,1418.9,-3.243,-2.686,-0.558,939.0,1,1927.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1620]={"b":{"first":1975,"i":-1620,"last":1975,"n":"Wardell Jackson","s":"Wardell Jackson"},"r":[[1975,1418.9,-3.243,-2.686,-0.558,939.0,1,1927.8,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1560]={"b":{"first":1976,"i":-1560,"last":1976,"n":"Bobby Wilson","s":"Bobby Wilson"},"r":[[1976,1438.7,-2.454,-1.66,-0.794,856.0,1,1757.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1560]={"b":{"first":1976,"i":-1560,"last":1976,"n":"Bobby Wilson","s":"Bobby Wilson"},"r":[[1976,1438.7,-2.454,-1.66,-0.794,856.0,1,1757.4,"rated"]],"s":[]};

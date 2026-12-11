@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2520]={"b":{"first":1991,"i":-2520,"last":1991,"n":"John Morton","s":"John Morton"},"r":[[1991,1479.4,-0.824,-0.976,0.152,1207.0,1,2477.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2520]={"b":{"first":1991,"i":-2520,"last":1991,"n":"John Morton","s":"John Morton"},"r":[[1991,1479.4,-0.824,-0.976,0.152,1207.0,1,2478.0,"rated"]],"s":[]};

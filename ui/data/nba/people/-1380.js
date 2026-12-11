@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1380]={"b":{"first":1977,"i":-1380,"last":1977,"n":"Johnny Neumann","s":"Johnny Neumann"},"r":[[1977,1419.8,-3.206,-2.412,-0.794,937.0,1,1923.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1380]={"b":{"first":1977,"i":-1380,"last":1977,"n":"Johnny Neumann","s":"Johnny Neumann"},"r":[[1977,1419.8,-3.206,-2.412,-0.794,937.0,1,1923.7,"rated"]],"s":[]};

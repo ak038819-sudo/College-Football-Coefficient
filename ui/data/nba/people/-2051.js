@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2051]={"b":{"first":1983,"i":-2051,"last":1983,"n":"Corny Thompson","s":"Corny Thompson"},"r":[[1983,1402.0,-3.918,-3.301,-0.617,520.0,1,1067.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2051]={"b":{"first":1983,"i":-2051,"last":1983,"n":"Corny Thompson","s":"Corny Thompson"},"r":[[1983,1402.0,-3.918,-3.301,-0.617,520.0,1,1067.6,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2149]={"b":{"first":1984,"i":-2149,"last":1984,"n":"Scooter McCray","s":"Scooter McCray"},"r":[[1984,1446.4,-2.142,-2.412,0.27,520.0,1,1067.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2149]={"b":{"first":1984,"i":-2149,"last":1984,"n":"Scooter McCray","s":"Scooter McCray"},"r":[[1984,1446.4,-2.142,-2.412,0.27,520.0,1,1067.6,"rated"]],"s":[]};

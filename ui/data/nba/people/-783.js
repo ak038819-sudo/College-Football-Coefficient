@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-783]={"b":{"first":1974,"i":-783,"last":1975,"n":"Leroy Ellis","s":"Leroy Ellis"},"r":[[1974,1506.1,0.242,-0.087,0.329,2831.0,1,5812.0,"rated"],[1975,1498.7,-0.053,-0.142,0.089,2183.0,1,4481.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-783]={"b":{"first":1974,"i":-783,"last":1975,"n":"Leroy Ellis","s":"Leroy Ellis"},"r":[[1974,1506.1,0.242,-0.087,0.329,2831.0,1,5812.0,"rated"],[1975,1498.7,-0.053,-0.142,0.089,2183.0,1,4481.7,"rated"]],"s":[]};

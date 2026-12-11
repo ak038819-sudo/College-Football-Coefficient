@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2527]={"b":{"first":1990,"i":-2527,"last":1990,"n":"Michael Smith","s":"Michael Smith"},"r":[[1990,1449.8,-2.01,-0.566,-1.444,620.0,1,1272.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2527]={"b":{"first":1990,"i":-2527,"last":1990,"n":"Michael Smith","s":"Michael Smith"},"r":[[1990,1449.8,-2.01,-0.566,-1.444,620.0,1,1272.9,"rated"]],"s":[]};

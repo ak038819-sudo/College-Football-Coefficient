@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2019]={"b":{"first":1985,"i":-2019,"last":1985,"n":"Larry Spriggs","s":"Larry Spriggs"},"r":[[1985,1469.8,-1.207,-1.181,-0.026,1292.0,1,2652.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2019]={"b":{"first":1985,"i":-2019,"last":1985,"n":"Larry Spriggs","s":"Larry Spriggs"},"r":[[1985,1469.8,-1.207,-1.181,-0.026,1292.0,1,2652.5,"rated"]],"s":[]};
