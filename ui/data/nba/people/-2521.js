@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2521]={"b":{"first":1990,"i":-2521,"last":1991,"n":"Kenny Battle","s":"Kenny Battle"},"r":[[1990,1497.6,-0.096,-0.839,0.743,729.0,1,1496.7,"rated"],[1991,1489.1,-0.435,-0.887,0.452,945.0,1,1940.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2521]={"b":{"first":1990,"i":-2521,"last":1991,"n":"Kenny Battle","s":"Kenny Battle"},"r":[[1990,1497.6,-0.096,-0.839,0.743,729.0,1,1496.6,"rated"],[1991,1489.1,-0.435,-0.887,0.452,945.0,1,1940.1,"rated"]],"s":[]};

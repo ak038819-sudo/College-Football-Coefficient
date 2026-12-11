@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1703]={"b":{"first":1977,"i":-1703,"last":1979,"n":"Ira Terrell","s":"Ira Terrell"},"r":[[1977,1491.4,-0.346,-0.497,0.152,1751.0,1,3594.9,"rated"],[1979,1469.6,-1.216,-1.368,0.152,732.0,1,1502.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1703]={"b":{"first":1977,"i":-1703,"last":1979,"n":"Ira Terrell","s":"Ira Terrell"},"r":[[1977,1491.4,-0.346,-0.497,0.152,1751.0,1,3594.8,"rated"],[1979,1469.6,-1.216,-1.368,0.152,732.0,1,1502.8,"rated"]],"s":[]};

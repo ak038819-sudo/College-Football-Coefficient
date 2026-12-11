@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2014]={"b":{"first":1982,"i":-2014,"last":1983,"n":"Kevin Loder","s":"Kevin Loder"},"r":[[1982,1476.9,-0.924,-0.839,-0.085,1139.0,1,2338.4,"rated"],[1983,1471.0,-1.159,-1.04,-0.119,818.0,1,1679.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2014]={"b":{"first":1982,"i":-2014,"last":1983,"n":"Kevin Loder","s":"Kevin Loder"},"r":[[1982,1476.9,-0.924,-0.839,-0.085,1139.0,1,2338.3,"rated"],[1983,1471.0,-1.159,-1.04,-0.119,818.0,1,1679.3,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1643]={"b":{"first":1976,"i":-1643,"last":1977,"n":"Frank Oleynick","s":"Frank Oleynick"},"r":[[1976,1429.1,-2.836,-1.865,-0.971,650.0,1,1334.5,"rated"],[1977,1420.7,-3.172,-2.201,-0.971,516.0,1,1059.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1643]={"b":{"first":1976,"i":-1643,"last":1977,"n":"Frank Oleynick","s":"Frank Oleynick"},"r":[[1976,1429.1,-2.836,-1.865,-0.971,650.0,1,1334.4,"rated"],[1977,1420.7,-3.172,-2.201,-0.971,516.0,1,1059.3,"rated"]],"s":[]};

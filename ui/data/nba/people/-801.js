@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-801]={"b":{"first":1974,"i":-801,"last":1974,"n":"Jerry Lucas","s":"Jerry Lucas"},"r":[[1974,1517.9,0.715,-0.087,0.802,1627.0,1,3340.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-801]={"b":{"first":1974,"i":-801,"last":1974,"n":"Jerry Lucas","s":"Jerry Lucas"},"r":[[1974,1517.9,0.715,-0.087,0.802,1627.0,1,3340.2,"rated"]],"s":[]};

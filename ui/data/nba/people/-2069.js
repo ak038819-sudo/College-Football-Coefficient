@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2069]={"b":{"first":1983,"i":-2069,"last":1984,"n":"Jerry Eaves","s":"Jerry Eaves"},"r":[[1983,1458.2,-1.674,-0.702,-0.971,1588.0,1,3260.2,"rated"],[1984,1450.4,-1.986,-1.124,-0.862,1034.0,1,2122.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2069]={"b":{"first":1983,"i":-2069,"last":1984,"n":"Jerry Eaves","s":"Jerry Eaves"},"r":[[1983,1458.2,-1.674,-0.702,-0.971,1588.0,1,3260.1,"rated"],[1984,1450.4,-1.986,-1.124,-0.862,1034.0,1,2122.8,"rated"]],"s":[]};

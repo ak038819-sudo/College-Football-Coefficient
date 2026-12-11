@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3095]={"b":{"first":2000,"i":-3095,"last":2000,"n":"Tony Farmer","s":"Tony Farmer"},"r":[[2000,1491.6,-0.336,-0.429,0.093,1199.0,1,2461.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3095]={"b":{"first":2000,"i":-3095,"last":2000,"n":"Tony Farmer","s":"Tony Farmer"},"r":[[2000,1491.6,-0.336,-0.429,0.093,1199.0,1,2461.5,"rated"]],"s":[]};

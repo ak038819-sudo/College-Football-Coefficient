@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1391]={"b":{"first":1977,"i":-1391,"last":1977,"n":"Mo Layton","s":"Mo Layton"},"r":[[1977,1474.8,-1.008,-0.155,-0.853,765.0,1,1570.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1391]={"b":{"first":1977,"i":-1391,"last":1977,"n":"Mo Layton","s":"Mo Layton"},"r":[[1977,1474.8,-1.008,-0.155,-0.853,765.0,1,1570.5,"rated"]],"s":[]};

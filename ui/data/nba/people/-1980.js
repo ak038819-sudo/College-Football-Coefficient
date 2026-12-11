@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1980]={"b":{"first":1983,"i":-1980,"last":1983,"n":"Brad Branson","s":"Brad Branson"},"r":[[1983,1476.0,-0.959,-0.224,-0.735,680.0,1,1396.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1980]={"b":{"first":1983,"i":-1980,"last":1983,"n":"Brad Branson","s":"Brad Branson"},"r":[[1983,1476.0,-0.959,-0.224,-0.735,680.0,1,1396.0,"rated"]],"s":[]};

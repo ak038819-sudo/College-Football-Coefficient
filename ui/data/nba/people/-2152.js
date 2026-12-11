@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2152]={"b":{"first":1984,"i":-2152,"last":1990,"n":"Sidney Lowe","s":"Sidney Lowe"},"r":[[1984,1486.9,-0.525,-1.386,0.861,1238.0,1,2541.7,"rated"],[1990,1459.4,-1.625,-2.104,0.479,1744.0,1,3580.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2152]={"b":{"first":1984,"i":-2152,"last":1990,"n":"Sidney Lowe","s":"Sidney Lowe"},"r":[[1984,1486.9,-0.525,-1.386,0.861,1238.0,1,2541.6,"rated"],[1990,1459.4,-1.625,-2.104,0.479,1744.0,1,3580.4,"rated"]],"s":[]};

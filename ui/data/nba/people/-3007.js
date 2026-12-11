@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3007]={"b":{"first":1998,"i":-3007,"last":1998,"n":"Martin M\u00fc\u00fcrsepp","s":"Martin M\u00fc\u00fcrsepp"},"r":[[1998,1474.7,-1.011,-1.044,0.034,603.0,1,1238.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3007]={"b":{"first":1998,"i":-3007,"last":1998,"n":"Martin M\u00fc\u00fcrsepp","s":"Martin M\u00fc\u00fcrsepp"},"r":[[1998,1474.7,-1.011,-1.044,0.034,603.0,1,1237.9,"rated"]],"s":[]};

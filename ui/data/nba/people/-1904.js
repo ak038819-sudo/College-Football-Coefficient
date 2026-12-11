@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1904]={"b":{"first":1981,"i":-1904,"last":1981,"n":"Billy Reid","s":"Billy Reid"},"r":[[1981,1405.1,-3.796,-3.712,-0.085,597.0,1,1225.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1904]={"b":{"first":1981,"i":-1904,"last":1981,"n":"Billy Reid","s":"Billy Reid"},"r":[[1981,1405.1,-3.796,-3.712,-0.085,597.0,1,1225.6,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3085]={"b":{"first":1998,"i":-3085,"last":1998,"n":"Rick Brunson","s":"Rick Brunson"},"r":[[1998,1459.3,-1.626,-1.66,0.034,622.0,1,1277.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3085]={"b":{"first":1998,"i":-3085,"last":1998,"n":"Rick Brunson","s":"Rick Brunson"},"r":[[1998,1459.3,-1.626,-1.66,0.034,622.0,1,1276.9,"rated"]],"s":[]};

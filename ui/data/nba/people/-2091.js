@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2091]={"b":{"first":1983,"i":-2091,"last":1984,"n":"Rob Williams","s":"Rob Williams"},"r":[[1983,1433.3,-2.668,-1.934,-0.735,1443.0,1,2962.5,"rated"],[1984,1457.3,-1.707,-0.924,-0.783,1924.0,1,3950.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2091]={"b":{"first":1983,"i":-2091,"last":1984,"n":"Rob Williams","s":"Rob Williams"},"r":[[1983,1433.3,-2.668,-1.934,-0.735,1443.0,1,2962.4,"rated"],[1984,1457.3,-1.707,-0.924,-0.783,1924.0,1,3949.9,"rated"]],"s":[]};

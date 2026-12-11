@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1907]={"b":{"first":1981,"i":-1907,"last":1982,"n":"Calvin Garrett","s":"Calvin Garrett"},"r":[[1981,1459.8,-1.608,-1.523,-0.085,1638.0,1,3362.9,"rated"],[1982,1454.3,-1.827,-1.937,0.11,858.0,1,1761.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1907]={"b":{"first":1981,"i":-1907,"last":1982,"n":"Calvin Garrett","s":"Calvin Garrett"},"r":[[1981,1459.8,-1.608,-1.523,-0.085,1638.0,1,3362.8,"rated"],[1982,1454.3,-1.827,-1.937,0.11,858.0,1,1761.4,"rated"]],"s":[]};

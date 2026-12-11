@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-710]={"b":{"first":1974,"i":-710,"last":1974,"n":"Jerry West","s":"Jerry West"},"r":[[1974,1577.5,3.099,2.238,0.861,967.0,1,1985.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-710]={"b":{"first":1974,"i":-710,"last":1974,"n":"Jerry West","s":"Jerry West"},"r":[[1974,1577.5,3.099,2.238,0.861,967.0,1,1985.2,"rated"]],"s":[]};

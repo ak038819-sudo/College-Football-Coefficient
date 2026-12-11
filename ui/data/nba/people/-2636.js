@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2636]={"b":{"first":1993,"i":-2636,"last":1993,"n":"Brian Howard","s":"Brian Howard"},"r":[[1993,1427.5,-2.898,-2.754,-0.144,1295.0,1,2658.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2636]={"b":{"first":1993,"i":-2636,"last":1993,"n":"Brian Howard","s":"Brian Howard"},"r":[[1993,1427.5,-2.898,-2.754,-0.144,1295.0,1,2658.6,"rated"]],"s":[]};

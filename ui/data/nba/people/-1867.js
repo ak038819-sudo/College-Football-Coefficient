@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1867]={"b":{"first":1980,"i":-1867,"last":1980,"n":"Hollis Copeland","s":"Hollis Copeland"},"r":[[1980,1471.3,-1.148,-1.181,0.034,1142.0,1,2344.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1867]={"b":{"first":1980,"i":-1867,"last":1980,"n":"Hollis Copeland","s":"Hollis Copeland"},"r":[[1980,1471.3,-1.148,-1.181,0.034,1142.0,1,2344.5,"rated"]],"s":[]};

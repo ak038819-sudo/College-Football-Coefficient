@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2132]={"b":{"first":1985,"i":-2132,"last":1985,"n":"Larry Micheaux","s":"Larry Micheaux"},"r":[[1985,1503.9,0.155,-0.292,0.447,565.0,1,1160.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2132]={"b":{"first":1985,"i":-2132,"last":1985,"n":"Larry Micheaux","s":"Larry Micheaux"},"r":[[1985,1503.9,0.155,-0.292,0.447,565.0,1,1159.9,"rated"]],"s":[]};

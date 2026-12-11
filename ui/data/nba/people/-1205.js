@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1205]={"b":{"first":1974,"i":-1205,"last":1974,"n":"Lamar Green","s":"Lamar Green"},"r":[[1974,1444.9,-2.205,-2.002,-0.203,1103.0,1,2264.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1205]={"b":{"first":1974,"i":-1205,"last":1974,"n":"Lamar Green","s":"Lamar Green"},"r":[[1974,1444.9,-2.205,-2.002,-0.203,1103.0,1,2264.4,"rated"]],"s":[]};

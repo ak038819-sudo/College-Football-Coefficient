@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1887]={"b":{"first":1980,"i":-1887,"last":1980,"n":"Roy Hamilton","s":"Roy Hamilton"},"r":[[1980,1430.6,-2.777,-1.865,-0.912,1116.0,1,2291.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1887]={"b":{"first":1980,"i":-1887,"last":1980,"n":"Roy Hamilton","s":"Roy Hamilton"},"r":[[1980,1430.6,-2.777,-1.865,-0.912,1116.0,1,2291.1,"rated"]],"s":[]};

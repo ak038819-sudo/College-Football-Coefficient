@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1573]={"b":{"first":1975,"i":-1573,"last":1976,"n":"Earl Williams","s":"Earl Williams"},"r":[[1975,1473.7,-1.051,-0.908,-0.144,1040.0,1,2135.2,"rated"],[1976,1481.7,-0.731,-0.444,-0.287,562.0,1,1153.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1573]={"b":{"first":1975,"i":-1573,"last":1976,"n":"Earl Williams","s":"Earl Williams"},"r":[[1975,1473.7,-1.051,-0.908,-0.144,1040.0,1,2135.1,"rated"],[1976,1481.7,-0.731,-0.444,-0.287,562.0,1,1153.8,"rated"]],"s":[]};

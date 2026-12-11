@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2028]={"b":{"first":1982,"i":-2028,"last":1982,"n":"Ray Blume","s":"Ray Blume"},"r":[[1982,1426.2,-2.951,-2.275,-0.676,546.0,1,1121.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2028]={"b":{"first":1982,"i":-2028,"last":1982,"n":"Ray Blume","s":"Ray Blume"},"r":[[1982,1426.2,-2.951,-2.275,-0.676,546.0,1,1120.9,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2043]={"b":{"first":1983,"i":-2043,"last":1983,"n":"Bruce Flowers","s":"Bruce Flowers"},"r":[[1983,1503.3,0.133,-0.019,0.152,699.0,1,1435.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2043]={"b":{"first":1983,"i":-2043,"last":1983,"n":"Bruce Flowers","s":"Bruce Flowers"},"r":[[1983,1503.3,0.133,-0.019,0.152,699.0,1,1435.0,"rated"]],"s":[]};

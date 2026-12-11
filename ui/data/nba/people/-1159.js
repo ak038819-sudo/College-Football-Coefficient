@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1159]={"b":{"first":1974,"i":-1159,"last":1975,"n":"Zaid Abdul-Aziz","s":"Zaid Abdul-Aziz"},"r":[[1974,1517.2,0.69,0.597,0.093,2459.0,1,5048.4,"rated"],[1975,1510.0,0.399,0.55,-0.151,1450.0,1,2976.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1159]={"b":{"first":1974,"i":-1159,"last":1975,"n":"Zaid Abdul-Aziz","s":"Zaid Abdul-Aziz"},"r":[[1974,1517.2,0.69,0.597,0.093,2459.0,1,5048.3,"rated"],[1975,1510.0,0.399,0.55,-0.151,1450.0,1,2976.8,"rated"]],"s":[]};

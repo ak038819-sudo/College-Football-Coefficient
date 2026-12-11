@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-713]={"b":{"first":1974,"i":-713,"last":1974,"n":"Oscar Robertson","s":"Oscar Robertson"},"r":[[1974,1499.4,-0.026,0.118,-0.144,2477.0,1,5085.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-713]={"b":{"first":1974,"i":-713,"last":1974,"n":"Oscar Robertson","s":"Oscar Robertson"},"r":[[1974,1499.4,-0.026,0.118,-0.144,2477.0,1,5085.2,"rated"]],"s":[]};

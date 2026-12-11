@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1347]={"b":{"first":1974,"i":-1347,"last":1975,"n":"Cliff Meely","s":"Cliff Meely"},"r":[[1974,1456.8,-1.726,-1.523,-0.203,1754.0,1,3601.0,"rated"],[1975,1456.0,-1.762,-1.353,-0.409,753.0,1,1545.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1347]={"b":{"first":1974,"i":-1347,"last":1975,"n":"Cliff Meely","s":"Cliff Meely"},"r":[[1974,1456.8,-1.726,-1.523,-0.203,1754.0,1,3600.9,"rated"],[1975,1456.0,-1.762,-1.353,-0.409,753.0,1,1545.9,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2007]={"b":{"first":1982,"i":-2007,"last":1982,"n":"Jim Brogan","s":"Jim Brogan"},"r":[[1982,1485.1,-0.595,-0.155,-0.439,1027.0,1,2108.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2007]={"b":{"first":1982,"i":-2007,"last":1982,"n":"Jim Brogan","s":"Jim Brogan"},"r":[[1982,1485.1,-0.595,-0.155,-0.439,1027.0,1,2108.4,"rated"]],"s":[]};

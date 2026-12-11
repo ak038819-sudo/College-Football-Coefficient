@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1894]={"b":{"first":1980,"i":-1894,"last":1980,"n":"Terry Duerod","s":"Terry Duerod"},"r":[[1980,1449.6,-2.016,-1.044,-0.971,1331.0,1,2732.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1894]={"b":{"first":1980,"i":-1894,"last":1980,"n":"Terry Duerod","s":"Terry Duerod"},"r":[[1980,1449.6,-2.016,-1.044,-0.971,1331.0,1,2732.5,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1738]={"b":{"first":1978,"i":-1738,"last":1979,"n":"Anthony Roberts","s":"Anthony Roberts"},"r":[[1978,1437.1,-2.516,-1.25,-1.267,1598.0,1,3280.7,"rated"],[1979,1449.8,-2.006,-1.019,-0.988,1236.0,1,2537.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1738]={"b":{"first":1978,"i":-1738,"last":1979,"n":"Anthony Roberts","s":"Anthony Roberts"},"r":[[1978,1437.1,-2.516,-1.25,-1.267,1598.0,1,3280.6,"rated"],[1979,1449.8,-2.006,-1.019,-0.988,1236.0,1,2537.5,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1845]={"b":{"first":1980,"i":-1845,"last":1981,"n":"Abdul Jeelani","s":"Abdul Jeelani"},"r":[[1980,1528.0,1.119,1.144,-0.026,1286.0,1,2640.2,"rated"],[1981,1497.0,-0.121,0.141,-0.262,1108.0,1,2274.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1845]={"b":{"first":1980,"i":-1845,"last":1981,"n":"Abdul Jeelani","s":"Abdul Jeelani"},"r":[[1980,1528.0,1.119,1.144,-0.026,1286.0,1,2640.1,"rated"],[1981,1497.0,-0.121,0.141,-0.262,1108.0,1,2274.7,"rated"]],"s":[]};

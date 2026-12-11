@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2839]={"b":{"first":1995,"i":-2839,"last":1995,"n":"Bill Curley","s":"Bill Curley"},"r":[[1995,1411.9,-3.523,-3.438,-0.085,595.0,1,1221.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2839]={"b":{"first":1995,"i":-2839,"last":1995,"n":"Bill Curley","s":"Bill Curley"},"r":[[1995,1411.9,-3.523,-3.438,-0.085,595.0,1,1221.5,"rated"]],"s":[]};

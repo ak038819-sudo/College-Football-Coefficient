@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1794]={"b":{"first":1980,"i":-1794,"last":1981,"n":"Bob Elliott","s":"Bob Elliott"},"r":[[1980,1451.3,-1.95,-1.865,-0.085,722.0,1,1482.3,"rated"],[1981,1464.6,-1.416,-1.05,-0.367,1320.0,1,2710.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1794]={"b":{"first":1980,"i":-1794,"last":1981,"n":"Bob Elliott","s":"Bob Elliott"},"r":[[1980,1451.3,-1.95,-1.865,-0.085,722.0,1,1482.2,"rated"],[1981,1464.6,-1.416,-1.05,-0.367,1320.0,1,2709.9,"rated"]],"s":[]};

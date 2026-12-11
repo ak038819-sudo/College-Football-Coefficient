@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1075]={"b":{"first":1974,"i":-1075,"last":1975,"n":"Bob Kauffman","s":"Bob Kauffman"},"r":[[1974,1484.0,-0.641,-0.497,-0.144,1304.0,1,2677.2,"rated"],[1975,1481.5,-0.74,-0.497,-0.243,797.0,1,1636.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1075]={"b":{"first":1974,"i":-1075,"last":1975,"n":"Bob Kauffman","s":"Bob Kauffman"},"r":[[1974,1484.0,-0.641,-0.497,-0.144,1304.0,1,2677.1,"rated"],[1975,1481.5,-0.74,-0.497,-0.243,797.0,1,1636.2,"rated"]],"s":[]};

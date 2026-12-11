@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1208]={"b":{"first":1975,"i":-1208,"last":1975,"n":"Lee Winfield","s":"Lee Winfield"},"r":[[1975,1507.5,0.301,-0.087,0.388,1259.0,1,2584.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1208]={"b":{"first":1975,"i":-1208,"last":1975,"n":"Lee Winfield","s":"Lee Winfield"},"r":[[1975,1507.5,0.301,-0.087,0.388,1259.0,1,2584.7,"rated"]],"s":[]};

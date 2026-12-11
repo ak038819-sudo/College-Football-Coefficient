@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-833]={"b":{"first":1975,"i":-833,"last":1975,"n":"Mel Counts","s":"Mel Counts"},"r":[[1975,1501.2,0.05,-0.634,0.684,1421.0,1,2917.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-833]={"b":{"first":1975,"i":-833,"last":1975,"n":"Mel Counts","s":"Mel Counts"},"r":[[1975,1501.2,0.05,-0.634,0.684,1421.0,1,2917.3,"rated"]],"s":[]};

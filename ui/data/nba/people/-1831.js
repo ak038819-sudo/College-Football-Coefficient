@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1831]={"b":{"first":1979,"i":-1831,"last":1980,"n":"Raymond Townsend","s":"Raymond Townsend"},"r":[[1979,1461.3,-1.549,-1.523,-0.026,771.0,1,1582.9,"rated"],[1980,1448.4,-2.063,-2.038,-0.026,1159.0,1,2379.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1831]={"b":{"first":1979,"i":-1831,"last":1980,"n":"Raymond Townsend","s":"Raymond Townsend"},"r":[[1979,1461.3,-1.549,-1.523,-0.026,771.0,1,1582.8,"rated"],[1980,1448.4,-2.063,-2.038,-0.026,1159.0,1,2379.4,"rated"]],"s":[]};

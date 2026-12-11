@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1252]={"b":{"first":1977,"i":-1252,"last":1978,"n":"Chuck Williams","s":"Chuck Williams"},"r":[[1977,1459.6,-1.617,-1.592,-0.026,867.0,1,1780.0,"rated"],[1978,1454.5,-1.818,-1.174,-0.645,2002.0,1,4110.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1252]={"b":{"first":1977,"i":-1252,"last":1978,"n":"Chuck Williams","s":"Chuck Williams"},"r":[[1977,1459.6,-1.617,-1.592,-0.026,867.0,1,1779.9,"rated"],[1978,1454.5,-1.818,-1.174,-0.645,2002.0,1,4110.0,"rated"]],"s":[]};

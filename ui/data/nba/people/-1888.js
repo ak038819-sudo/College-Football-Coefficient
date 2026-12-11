@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1888]={"b":{"first":1981,"i":-1888,"last":1982,"n":"Sam Pellom","s":"Sam Pellom"},"r":[[1981,1472.6,-1.094,-1.66,0.566,1472.0,1,3022.1,"rated"],[1982,1468.2,-1.272,-1.874,0.603,1037.0,1,2129.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1888]={"b":{"first":1981,"i":-1888,"last":1982,"n":"Sam Pellom","s":"Sam Pellom"},"r":[[1981,1472.6,-1.094,-1.66,0.566,1472.0,1,3022.0,"rated"],[1982,1468.2,-1.272,-1.874,0.603,1037.0,1,2128.9,"rated"]],"s":[]};

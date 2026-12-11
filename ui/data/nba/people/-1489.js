@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1489]={"b":{"first":1974,"i":-1489,"last":1974,"n":"Bernie Fryer","s":"Bernie Fryer"},"r":[[1974,1472.5,-1.101,-0.839,-0.262,1674.0,1,3436.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1489]={"b":{"first":1974,"i":-1489,"last":1974,"n":"Bernie Fryer","s":"Bernie Fryer"},"r":[[1974,1472.5,-1.101,-0.839,-0.262,1674.0,1,3436.7,"rated"]],"s":[]};

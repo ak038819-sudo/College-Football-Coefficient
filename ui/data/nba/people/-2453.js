@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2453]={"b":{"first":1990,"i":-2453,"last":1996,"n":"Randolph Keys","s":"Randolph Keys"},"r":[[1990,1433.4,-2.665,-2.344,-0.321,1615.0,1,3315.6,"rated"],[1996,1456.5,-1.741,-1.831,0.09,816.0,1,1675.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2453]={"b":{"first":1990,"i":-2453,"last":1996,"n":"Randolph Keys","s":"Randolph Keys"},"r":[[1990,1433.4,-2.665,-2.344,-0.321,1615.0,1,3315.5,"rated"],[1996,1456.5,-1.741,-1.831,0.09,816.0,1,1675.2,"rated"]],"s":[]};

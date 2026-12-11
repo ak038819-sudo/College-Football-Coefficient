@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2560]={"b":{"first":1991,"i":-2560,"last":1992,"n":"A.J. English","s":"A.J. English"},"r":[[1991,1436.4,-2.544,-1.455,-1.09,1443.0,1,2962.5,"rated"],[1992,1439.6,-2.416,-1.188,-1.228,1665.0,1,3418.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2560]={"b":{"first":1991,"i":-2560,"last":1992,"n":"A.J. English","s":"A.J. English"},"r":[[1991,1436.4,-2.544,-1.455,-1.09,1443.0,1,2962.4,"rated"],[1992,1439.6,-2.416,-1.188,-1.228,1665.0,1,3418.2,"rated"]],"s":[]};

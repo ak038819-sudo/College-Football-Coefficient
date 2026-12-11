@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1816]={"b":{"first":1981,"i":-1816,"last":1981,"n":"Keith Herron","s":"Keith Herron"},"r":[[1981,1481.2,-0.75,-0.429,-0.321,2270.0,1,4660.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1816]={"b":{"first":1981,"i":-1816,"last":1981,"n":"Keith Herron","s":"Keith Herron"},"r":[[1981,1481.2,-0.75,-0.429,-0.321,2270.0,1,4660.2,"rated"]],"s":[]};

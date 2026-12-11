@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2676]={"b":{"first":1992,"i":-2676,"last":1993,"n":"Paul Graham","s":"Paul Graham"},"r":[[1992,1501.9,0.078,-0.429,0.506,1718.0,1,3527.1,"rated"],[1993,1481.5,-0.739,-1.029,0.29,1508.0,1,3096.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2676]={"b":{"first":1992,"i":-2676,"last":1993,"n":"Paul Graham","s":"Paul Graham"},"r":[[1992,1501.9,0.078,-0.429,0.506,1718.0,1,3527.0,"rated"],[1993,1481.5,-0.739,-1.029,0.29,1508.0,1,3095.9,"rated"]],"s":[]};

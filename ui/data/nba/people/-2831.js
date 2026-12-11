@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2831]={"b":{"first":1994,"i":-2831,"last":1994,"n":"Warren Kidd","s":"Warren Kidd"},"r":[[1994,1430.9,-2.765,-2.207,-0.558,884.0,1,1814.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2831]={"b":{"first":1994,"i":-2831,"last":1994,"n":"Warren Kidd","s":"Warren Kidd"},"r":[[1994,1430.9,-2.765,-2.207,-0.558,884.0,1,1814.8,"rated"]],"s":[]};

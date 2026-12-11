@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-878]={"b":{"first":1975,"i":-878,"last":1975,"n":"Hank Finkel","s":"Hank Finkel"},"r":[[1975,1435.6,-2.575,-2.549,-0.026,518.0,1,1063.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-878]={"b":{"first":1975,"i":-878,"last":1975,"n":"Hank Finkel","s":"Hank Finkel"},"r":[[1975,1435.6,-2.575,-2.549,-0.026,518.0,1,1063.4,"rated"]],"s":[]};

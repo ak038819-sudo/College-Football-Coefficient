@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2772]={"b":{"first":1994,"i":-2772,"last":1994,"n":"Bob Martin","s":"Bob Martin"},"r":[[1994,1406.9,-3.725,-4.054,0.329,535.0,1,1098.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2772]={"b":{"first":1994,"i":-2772,"last":1994,"n":"Bob Martin","s":"Bob Martin"},"r":[[1994,1406.9,-3.725,-4.054,0.329,535.0,1,1098.3,"rated"]],"s":[]};

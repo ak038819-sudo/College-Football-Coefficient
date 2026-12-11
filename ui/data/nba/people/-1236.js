@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1236]={"b":{"first":1977,"i":-1236,"last":1977,"n":"Willie Wise","s":"Willie Wise"},"r":[[1977,1479.6,-0.815,-0.908,0.093,1403.0,1,2880.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1236]={"b":{"first":1977,"i":-1236,"last":1977,"n":"Willie Wise","s":"Willie Wise"},"r":[[1977,1479.6,-0.815,-0.908,0.093,1403.0,1,2880.3,"rated"]],"s":[]};

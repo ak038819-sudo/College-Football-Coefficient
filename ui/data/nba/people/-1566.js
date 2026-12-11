@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1566]={"b":{"first":1976,"i":-1566,"last":1976,"n":"Dan Anderson","s":"Dan Anderson"},"r":[[1976,1477.4,-0.905,-0.702,-0.203,614.0,1,1260.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1566]={"b":{"first":1976,"i":-1566,"last":1976,"n":"Dan Anderson","s":"Dan Anderson"},"r":[[1976,1477.4,-0.905,-0.702,-0.203,614.0,1,1260.5,"rated"]],"s":[]};

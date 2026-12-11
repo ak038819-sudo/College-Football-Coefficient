@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2265]={"b":{"first":1986,"i":-2265,"last":1987,"n":"Perry Moss","s":"Perry Moss"},"r":[[1986,1453.4,-1.865,-2.549,0.684,1012.0,1,2077.7,"rated"],[1987,1454.7,-1.812,-2.397,0.585,698.0,1,1433.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2265]={"b":{"first":1986,"i":-2265,"last":1987,"n":"Perry Moss","s":"Perry Moss"},"r":[[1986,1453.4,-1.865,-2.549,0.684,1012.0,1,2077.6,"rated"],[1987,1454.7,-1.812,-2.397,0.585,698.0,1,1433.0,"rated"]],"s":[]};

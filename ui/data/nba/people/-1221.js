@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1221]={"b":{"first":1974,"i":-1221,"last":1976,"n":"Rick Roberson","s":"Rick Roberson"},"r":[[1974,1471.8,-1.127,-0.155,-0.971,2060.0,1,4229.2,"rated"],[1976,1450.7,-1.974,-1.383,-0.59,709.0,1,1455.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1221]={"b":{"first":1974,"i":-1221,"last":1976,"n":"Rick Roberson","s":"Rick Roberson"},"r":[[1974,1471.8,-1.127,-0.155,-0.971,2060.0,1,4229.1,"rated"],[1976,1450.7,-1.974,-1.383,-0.59,709.0,1,1455.6,"rated"]],"s":[]};

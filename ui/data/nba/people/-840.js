@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-840]={"b":{"first":1974,"i":-840,"last":1975,"n":"Barry Clemens","s":"Barry Clemens"},"r":[[1974,1474.3,-1.029,-1.181,0.152,913.0,1,1874.4,"rated"],[1975,1478.3,-0.869,-1.456,0.587,952.0,1,1954.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-840]={"b":{"first":1974,"i":-840,"last":1975,"n":"Barry Clemens","s":"Barry Clemens"},"r":[[1974,1474.3,-1.029,-1.181,0.152,913.0,1,1874.4,"rated"],[1975,1478.3,-0.869,-1.456,0.587,952.0,1,1954.4,"rated"]],"s":[]};

@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1660]={"b":{"first":1976,"i":-1660,"last":1977,"n":"John Laskowski","s":"John Laskowski"},"r":[[1976,1468.6,-1.257,-1.113,-0.144,1570.0,1,3223.3,"rated"],[1977,1466.0,-1.361,-1.517,0.156,562.0,1,1153.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1660]={"b":{"first":1976,"i":-1660,"last":1977,"n":"John Laskowski","s":"John Laskowski"},"r":[[1976,1468.6,-1.257,-1.113,-0.144,1570.0,1,3223.2,"rated"],[1977,1466.0,-1.361,-1.517,0.156,562.0,1,1153.8,"rated"]],"s":[]};

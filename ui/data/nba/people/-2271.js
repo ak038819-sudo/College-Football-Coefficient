@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2271]={"b":{"first":1987,"i":-2271,"last":1988,"n":"Steve Harris","s":"Steve Harris"},"r":[[1987,1456.5,-1.739,-1.181,-0.558,1174.0,1,2410.3,"rated"],[1988,1464.9,-1.404,-0.767,-0.637,1084.0,1,2225.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2271]={"b":{"first":1987,"i":-2271,"last":1988,"n":"Steve Harris","s":"Steve Harris"},"r":[[1987,1456.5,-1.739,-1.181,-0.558,1174.0,1,2410.2,"rated"],[1988,1464.9,-1.404,-0.767,-0.637,1084.0,1,2225.4,"rated"]],"s":[]};

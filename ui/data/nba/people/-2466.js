@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2466]={"b":{"first":1989,"i":-2466,"last":1989,"n":"Shelton Jones","s":"Shelton Jones"},"r":[[1989,1446.0,-2.158,-1.66,-0.498,682.0,1,1400.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2466]={"b":{"first":1989,"i":-2466,"last":1989,"n":"Shelton Jones","s":"Shelton Jones"},"r":[[1989,1446.0,-2.158,-1.66,-0.498,682.0,1,1400.1,"rated"]],"s":[]};

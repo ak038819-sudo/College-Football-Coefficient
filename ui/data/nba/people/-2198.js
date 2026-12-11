@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2198]={"b":{"first":1986,"i":-2198,"last":1986,"n":"Peter Thibeaux","s":"Peter Thibeaux"},"r":[[1986,1412.1,-3.517,-2.959,-0.558,531.0,1,1090.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2198]={"b":{"first":1986,"i":-2198,"last":1986,"n":"Peter Thibeaux","s":"Peter Thibeaux"},"r":[[1986,1412.1,-3.517,-2.959,-0.558,531.0,1,1090.1,"rated"]],"s":[]};

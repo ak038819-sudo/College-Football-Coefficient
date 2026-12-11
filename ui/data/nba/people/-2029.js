@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2029]={"b":{"first":1982,"i":-2029,"last":1983,"n":"Ray Tolbert","s":"Ray Tolbert"},"r":[[1982,1449.3,-2.027,-2.002,-0.026,607.0,1,1246.2,"rated"],[1983,1451.1,-1.958,-2.161,0.203,1107.0,1,2272.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2029]={"b":{"first":1982,"i":-2029,"last":1983,"n":"Ray Tolbert","s":"Ray Tolbert"},"r":[[1982,1449.3,-2.027,-2.002,-0.026,607.0,1,1246.2,"rated"],[1983,1451.1,-1.958,-2.161,0.203,1107.0,1,2272.6,"rated"]],"s":[]};

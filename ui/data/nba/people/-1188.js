@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1188]={"b":{"first":1975,"i":-1188,"last":1975,"n":"George Thompson","s":"George Thompson"},"r":[[1975,1464.2,-1.434,-1.113,-0.321,1983.0,1,4071.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1188]={"b":{"first":1975,"i":-1188,"last":1975,"n":"George Thompson","s":"George Thompson"},"r":[[1975,1464.2,-1.434,-1.113,-0.321,1983.0,1,4071.0,"rated"]],"s":[]};

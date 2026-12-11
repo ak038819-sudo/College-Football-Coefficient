@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2468]={"b":{"first":1989,"i":-2468,"last":1989,"n":"Sylvester Gray","s":"Sylvester Gray"},"r":[[1989,1456.8,-1.726,-1.523,-0.203,1220.0,1,2504.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2468]={"b":{"first":1989,"i":-2468,"last":1989,"n":"Sylvester Gray","s":"Sylvester Gray"},"r":[[1989,1456.8,-1.726,-1.523,-0.203,1220.0,1,2504.6,"rated"]],"s":[]};

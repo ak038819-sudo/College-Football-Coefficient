@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2432]={"b":{"first":1990,"i":-2432,"last":1991,"n":"Jack Haley","s":"Jack Haley"},"r":[[1990,1383.6,-4.655,-3.507,-1.149,1084.0,1,2225.5,"rated"],[1991,1413.1,-3.475,-2.536,-0.939,1178.0,1,2418.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2432]={"b":{"first":1990,"i":-2432,"last":1991,"n":"Jack Haley","s":"Jack Haley"},"r":[[1990,1383.6,-4.655,-3.507,-1.149,1084.0,1,2225.4,"rated"],[1991,1413.1,-3.475,-2.536,-0.939,1178.0,1,2418.4,"rated"]],"s":[]};

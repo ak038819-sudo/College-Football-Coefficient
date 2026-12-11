@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3281]={"b":{"first":2001,"i":-3281,"last":2001,"n":"Paul McPherson","s":"Paul McPherson"},"r":[[2001,1468.6,-1.257,-1.113,-0.144,595.0,1,1221.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3281]={"b":{"first":2001,"i":-3281,"last":2001,"n":"Paul McPherson","s":"Paul McPherson"},"r":[[2001,1468.6,-1.257,-1.113,-0.144,595.0,1,1221.5,"rated"]],"s":[]};

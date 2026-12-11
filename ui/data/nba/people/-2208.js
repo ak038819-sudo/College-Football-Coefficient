@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2208]={"b":{"first":1985,"i":-2208,"last":1986,"n":"Terence Stansbury","s":"Terence Stansbury"},"r":[[1985,1442.7,-2.292,-2.207,-0.085,1278.0,1,2623.8,"rated"],[1986,1441.9,-2.325,-2.455,0.13,1331.0,1,2732.6,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2208]={"b":{"first":1985,"i":-2208,"last":1986,"n":"Terence Stansbury","s":"Terence Stansbury"},"r":[[1985,1442.7,-2.292,-2.207,-0.085,1278.0,1,2623.7,"rated"],[1986,1441.9,-2.325,-2.455,0.13,1331.0,1,2732.5,"rated"]],"s":[]};

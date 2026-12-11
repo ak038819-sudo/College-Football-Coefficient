@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1913]={"b":{"first":1981,"i":-1913,"last":1981,"n":"Craig Shelton","s":"Craig Shelton"},"r":[[1981,1394.2,-4.232,-3.438,-0.794,586.0,1,1203.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1913]={"b":{"first":1981,"i":-1913,"last":1981,"n":"Craig Shelton","s":"Craig Shelton"},"r":[[1981,1394.2,-4.232,-3.438,-0.794,586.0,1,1203.0,"rated"]],"s":[]};

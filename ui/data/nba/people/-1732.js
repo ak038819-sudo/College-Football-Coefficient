@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1732]={"b":{"first":1977,"i":-1732,"last":1977,"n":"Tom Barker","s":"Tom Barker"},"r":[[1977,1442.9,-2.282,-2.139,-0.144,1354.0,1,2779.8,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1732]={"b":{"first":1977,"i":-1732,"last":1977,"n":"Tom Barker","s":"Tom Barker"},"r":[[1977,1442.9,-2.282,-2.139,-0.144,1354.0,1,2779.7,"rated"]],"s":[]};
