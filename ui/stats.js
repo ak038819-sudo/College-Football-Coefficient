@@ -150,8 +150,21 @@
   }
   // Adapter for existing statistical tables: reuse the same comparator, retain
   // row links and hidden/filter state, and leave their initial order untouched.
+  /* A header cell that spans two columns breaks the one-header-one-column
+   * assumption both of these helpers rest on: they index a body cell by its
+   * HEADER's position. On the National leaders board, whose head reads
+   * Statistic | Leader | 2nd | 3rd over seven body cells, that would sort the
+   * "2nd" column by the leader's number and export four names over seven
+   * fields. A grouped table opts out of both rather than lying. */
+  function groupedHead(table) {
+    const head = table && table.tHead && table.tHead.rows.length
+      ? table.tHead.rows[table.tHead.rows.length - 1] : null;
+    return !!head && [...head.cells].some(cell => cell.colSpan > 1);
+  }
+
   function enhanceTable(table) {
     if(table.dataset.sortable || table.classList.contains('stats-table') || !table.tHead || !table.tBodies.length || table.tHead.rows.length!==1)return;
+    if(groupedHead(table))return;
     table.dataset.sortable='true';
     const headers=[...table.tHead.rows[0].cells],body=table.tBodies[0];
     headers.forEach((header,index)=>{
@@ -234,6 +247,7 @@
     if (!table || !table.tHead || !table.tBodies || !table.tBodies.length) return '';
     const headRows = table.tHead.rows;
     if (!headRows.length) return '';
+    if (groupedHead(table)) return '';
     const head = [...headRows[headRows.length - 1].cells]
       .map(cell => csvCell((cell.textContent || '').replace(/[▲▼]\s*$/, '')));
     // A row the reader filtered out is not on screen, and the promise of this
@@ -246,5 +260,5 @@
     return [head, ...body].map(cells => cells.map(csvField).join(',')).join('\r\n') + '\r\n';
   }
 
-  return {categories,labels,num,sortRows,filterRows,aggregatePlayers,aggregateTeams,enhanceTable,cellKey,compareCells,columnKeys,sortCells,csvCell,tableCsv};
+  return {categories,labels,num,sortRows,filterRows,aggregatePlayers,aggregateTeams,enhanceTable,cellKey,compareCells,columnKeys,sortCells,csvCell,tableCsv,groupedHead};
 });
