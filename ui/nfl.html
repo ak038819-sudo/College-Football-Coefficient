@@ -224,19 +224,8 @@
                      text-align: right; }
   /* The win probability sits in its own column so the percentages line up
      down the card whatever the team names are. */
-  .card .side .wp { font-family: var(--font-mono); font-size: 13px;
-                    color: var(--ink-dim); min-width: 4ch; text-align: right; }
-  .card .side .wp.lead { color: var(--amber); }
-  .card .side .nm { display: flex; flex-direction: column; min-width: 0; }
-  .card .side .nm-line { display: flex; align-items: baseline; gap: 4px;
-                         min-width: 0; }
-  .card .side .nm b { font-weight: 600; overflow: hidden;
-                      text-overflow: ellipsis; white-space: nowrap; }
-  /* The second line under a team name: seed in the ratings, record, rating.
-     It is deliberately quiet — it is context for the matchup, not the
-     matchup. */
-  .card .side .sub { font-size: 11px; color: var(--ink-dim);
-                     font-family: var(--font-mono); }
+  /* The win chance and the .nm/.sub block under a team name are
+     ui/site_rating.css now, shared by the three scoreboard pages. */
   .card .side.lost .nm b { color: var(--ink-dim); font-weight: 400; }
   .card .side.lost .pts { color: var(--ink-dim); }
   .card .foot { font-size: 11px; color: var(--ink-dim); margin-top: 6px; }
@@ -377,6 +366,7 @@
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
+<link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 </head>
 <body>
 <div class="wrap">
@@ -1310,7 +1300,7 @@
       name.appendChild(teamLink(row.team));
       item.appendChild(name);
       var rating = document.createElement('span');
-      rating.className = 'num';
+      rating.className = 'num rating-val';
       text(rating, app.ratingText(row.rating));
       item.appendChild(rating);
       item.appendChild(starButton(row.team, teamName(row.team)));
@@ -1508,7 +1498,7 @@
       nameCell.appendChild(wrap);
       tr.appendChild(nameCell);
       cell([row.conference, row.division].filter(Boolean).join(' '));
-      cell(app.ratingText(row.rating), 'num');
+      cell(app.ratingText(row.rating), 'num rating-val');
       cell(app.recordText(row), 'num');
       var favCell = document.createElement('td');
       favCell.className = 'fav-cell';
@@ -1555,7 +1545,7 @@
         record.className = 'num';
         record.textContent = app.recordText(row);
         var rating = document.createElement('td');
-        rating.className = 'num';
+        rating.className = 'num rating-val';
         rating.textContent = app.ratingText(row.rating);
         tr.appendChild(name);
         tr.appendChild(record);
@@ -2052,11 +2042,12 @@
     var sub = document.createElement('div');
     sub.className = 'sub';
     var team = teams()[key] || {};
+    // The rating, the rank and the record have left this line for the tiles
+    // below: a club page is about a rating, and a rating set in the same
+    // 12px grey as the division is not what the page is about.
     sub.textContent = row
       ? [[row.conference, row.division].filter(Boolean).join(' '),
-         app.seasonLabel(state.season) + ' ' + app.recordText(row),
-         'Elo ' + app.ratingText(row.rating) + ' (#' + row.rank + ')']
-        .join(' \u00b7 ')
+         app.seasonLabel(state.season)].filter(Boolean).join(' \u00b7 ')
       : [[team.conference, team.division].filter(Boolean).join(' '),
          'did not play in ' + app.seasonLabel(state.season)]
         .filter(Boolean).join(' \u00b7 ');
@@ -2064,9 +2055,47 @@
     head.appendChild(block);
     head.appendChild(starButton(key, teamName(key)));
     host.appendChild(head);
+    clubTiles(host, row, boardRows().length);
     renderTeamSchedule(host, key);
     renderTeamCoaches(host, key);
     renderFranchiseSeasons(host, key);
+  }
+
+  /* The rating as the headline of the page it is the subject of.
+   *
+   * `.stat-tile` is ui/site_rating.css, shared with the other three leagues
+   * and with the football team header this treatment comes from: a 10px
+   * tracked label, the number at ~28px, and what it is of underneath.
+   */
+  function clubTiles(host, row, rated) {
+    if (!row) return;
+    var tiles = document.createElement('div');
+    tiles.className = 'stat-tiles';
+    [['Elo', app.ratingText(row.rating),
+      rated ? '#' + row.rank + ' of ' + rated : ''],
+     ['Record', app.recordText(row),
+      [row.conference, row.division].filter(Boolean).join(' ')],
+     ['Season', app.seasonLabel(state.season), '']
+    ].forEach(function (entry) {
+      var tile = document.createElement('div');
+      tile.className = 'stat-tile';
+      var label = document.createElement('div');
+      label.className = 'lbl';
+      label.textContent = entry[0];
+      var value = document.createElement('div');
+      value.className = 'val';
+      value.textContent = entry[1];
+      var sub = document.createElement('div');
+      sub.className = 'sub';
+      // A non-breaking space, not an empty node: an absent third line would
+      // leave this tile shorter than the two beside it.
+      sub.textContent = entry[2] || '\u00a0';
+      tile.appendChild(label);
+      tile.appendChild(value);
+      tile.appendChild(sub);
+      tiles.appendChild(tile);
+    });
+    host.appendChild(tiles);
   }
 
   function renderTeamSchedule(host, key) {

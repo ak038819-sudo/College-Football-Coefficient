@@ -196,6 +196,7 @@
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
+<link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 </head>
 <body>
 <div class="wrap">
@@ -692,7 +693,7 @@
       nameCell.appendChild(named(row.team));
       tr.appendChild(nameCell);
       cell(row.conference);
-      cell(app.ratingText(row.rating), 'num');
+      cell(app.ratingText(row.rating), 'num rating-val');
       // A club that has not played yet has no record to show. "0-0" would
       // read as a measurement, and its rating is last season's carried over
       // rather than anything this season has decided.
@@ -874,7 +875,7 @@
       var item = document.createElement('li');
       item.appendChild(teamLink(row.team));
       var rating = document.createElement('span');
-      rating.className = 'rating';
+      rating.className = 'rating rating-val';
       rating.textContent = app.ratingText(row.rating);
       item.appendChild(rating);
       list.appendChild(item);
@@ -927,7 +928,7 @@
         var item = document.createElement('li');
         item.appendChild(teamLink(row.team));
         var rating = document.createElement('span');
-        rating.className = 'rating';
+        rating.className = 'rating rating-val';
         rating.textContent = app.ratingText(row.rating);
         item.appendChild(rating);
         list.appendChild(item);
@@ -935,6 +936,43 @@
       block.appendChild(list);
       host.appendChild(block);
     });
+  }
+
+  /* The club's rating, rank and record as tiles rather than a grey line.
+   * `.stat-tile` is ui/site_rating.css, shared with the other three leagues
+   * and with the football team header this treatment comes from.
+   *
+   * The RECORD IS THE BOARD'S, not the schedule's: the board counts the
+   * season the ratings were built from, and two numbers for one thing on
+   * one screen is a bug report waiting to be filed.
+   */
+  function clubTiles(host, row, rated) {
+    var tiles = document.createElement('div');
+    tiles.className = 'stat-tiles';
+    [['Elo', app.ratingText(row.rating),
+      rated ? '#' + row.rank + ' of ' + rated : ''],
+     ['Record', row.wins + '-' + row.losses, row.conference || ''],
+     ['Season', app.seasonLabel(state.season), '']
+    ].forEach(function (entry) {
+      var tile = document.createElement('div');
+      tile.className = 'stat-tile';
+      var label = document.createElement('div');
+      label.className = 'lbl';
+      label.textContent = entry[0];
+      var value = document.createElement('div');
+      value.className = 'val';
+      value.textContent = entry[1];
+      var note = document.createElement('div');
+      note.className = 'sub';
+      // A non-breaking space, not an empty node: a tile with no third line
+      // would otherwise be shorter than the two beside it.
+      note.textContent = entry[2] || '\u00a0';
+      tile.appendChild(label);
+      tile.appendChild(value);
+      tile.appendChild(note);
+      tiles.appendChild(tile);
+    });
+    host.appendChild(tiles);
   }
 
   function renderClub(host, row) {
@@ -953,20 +991,15 @@
     block.appendChild(title);
     var sub = document.createElement('div');
     sub.className = 'sub';
-    sub.textContent = [row.conference, app.seasonLabel(state.season),
-                       '#' + row.rank + ' of ' + (payload.board || []).length]
+    // The conference and the season only. The rating, the rank and the
+    // record were a 12px grey line and a run-on figure beside the name;
+    // they are tiles now, which is what the page is about.
+    sub.textContent = [row.conference, app.seasonLabel(state.season)]
       .filter(Boolean).join(' \u00b7 ');
     block.appendChild(sub);
     head.appendChild(block);
-    var figure = document.createElement('div');
-    figure.className = 'num';
-    // The board's record, not the schedule's: the board counts the season
-    // the ratings were built from, and two numbers for one thing on one
-    // screen is a bug report waiting to be filed.
-    figure.textContent = app.ratingText(row.rating) + ' \u00b7 '
-      + row.wins + '-' + row.losses;
-    head.appendChild(figure);
     host.appendChild(head);
+    clubTiles(host, row, (payload.board || []).length);
     if (!rows.length) {
       emptyLine(host, 'This club has no games in '
         + app.seasonLabel(state.season) + '.');
@@ -1070,6 +1103,26 @@
     });
   }
 
+  /* One side's pregame win chance, as the card's headline number.
+   *
+   * The export stores the HOME side's, so the away side is its complement --
+   * exact, rather than a second rounding. Whole percents: a card is read at
+   * a glance and 79.3% says nothing 79% does not. The cell is always built,
+   * even empty, so the three columns of a card line up down the grid.
+   */
+  function winChanceCell(game, side) {
+    var cell = document.createElement('span');
+    cell.className = 'wp';
+    var home = game && game.home_wp;
+    if (home === null || home === undefined) return cell;
+    var number = Number(home);
+    if (!isFinite(number) || number < 0 || number > 1) return cell;
+    var chance = side === 'home' ? number : 1 - number;
+    cell.textContent = Math.round(chance * 100) + '%';
+    if (chance >= 0.5) cell.className = 'wp lead';
+    return cell;
+  }
+
   function renderCards() {
     var host = el('cards');
     host.innerHTML = '';
@@ -1104,17 +1157,30 @@
       if (!app.timeKnown(game)) status.classList.add('undecided');
       status.textContent = app.statusLine(game);
       card.appendChild(status);
-      [['away', game.away, game.away_points],
-       ['home', game.home, game.home_points]].forEach(function (side) {
+      [['away', game.away, game.away_points, game.away_elo],
+       ['home', game.home, game.home_points, game.home_elo]
+      ].forEach(function (side) {
         var row = document.createElement('div');
         row.className = 'side';
-        var name = named(side[1]);
+        var block = document.createElement('div');
+        block.className = 'nm';
+        block.appendChild(named(side[1]));
+        // THE RATING, which this card never drew although every game in the
+        // export carries both clubs' Elo. The densest screen on the site was
+        // the one screen with none of the numbers the site is for.
+        if (typeof side[3] === 'number') {
+          var elo = document.createElement('div');
+          elo.className = 'sub';
+          elo.textContent = 'Elo ' + app.ratingText(side[3]);
+          block.appendChild(elo);
+        }
+        row.appendChild(block);
+        row.appendChild(winChanceCell(game, side[0]));
         var points = document.createElement('span');
         points.className = 'pts';
         // A missing score is absent, never a zero and never a clock.
         points.textContent = side[2] === null || side[2] === undefined
           ? '' : side[2];
-        row.appendChild(name);
         row.appendChild(points);
         card.appendChild(row);
       });

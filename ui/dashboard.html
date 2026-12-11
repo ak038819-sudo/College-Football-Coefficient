@@ -433,7 +433,6 @@
     font-size: 15px;
     color: var(--ink);
   }
-  .coe-val { font-family: var(--font-mono); font-weight: 600; color: var(--amber); }
 
   /* A mark sits on the page, not on a disc. Where ESPN publishes a light-ink
      artwork we show that one on the dark theme and the colour mark on the
@@ -562,12 +561,12 @@
   .team-header-text { min-width: 0; }
   .team-title { font-family: var(--font-display); font-size: 38px; line-height: 1.05; margin: 0 0 6px; }
   .team-sub { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); }
-  .team-stats { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 10px; flex: 0 0 auto; }
-  @media (max-width: 760px) { .team-stats { grid-template-columns: repeat(2, 1fr); width: 100%; } .team-title { font-size: 30px; } }
+  /* THE STAT TILE IS ui/site_rating.css, shared with the other three
+     leagues: .team-stats, .team-stat and its .lbl/.val/.sub. Only the
+     widths this page wants stay here. */
+  .team-stats { flex: 0 0 auto; }
+  @media (max-width: 760px) { .team-title { font-size: 30px; } }
   @media (max-width: 520px) { .team-header-main { gap: 14px; } .team-title { font-size: 24px; overflow-wrap: anywhere; } }
-  .team-stat { background: var(--panel-2); border-radius: 3px; padding: 10px 12px; }
-  .team-stat .lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.5px; color: var(--ink-dim); text-transform: uppercase; }
-  .team-stat .val { font-family: var(--font-display); font-size: 22px; color: var(--amber); margin-top: 2px; }
   .elo-change { display: inline-block; margin-left: 5px; font: 11px var(--font-mono); white-space: nowrap; vertical-align: middle; }
   .elo-change.up { color: #7ddca3; }
   .elo-change.down { color: #ff8888; }
@@ -577,7 +576,6 @@
   .rating-freshness.stale { color: var(--ink); }
   .rating-freshness:empty { display: none; }
   .mini-board .elo-change { margin-left: 3px; font-size: 10px; }
-  .team-stat .sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); margin-top: 2px; }
   /* ---- Favorites and the week view (app roadmap, phase 0) ---- */
   .fav-toggle { display: inline-flex; align-items: center; gap: 5px; margin-left: 12px; padding: 5px 10px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--ink-dim);
@@ -1025,6 +1023,10 @@
   @media (max-width: 520px) {
     .elo-table th:nth-child(3), .elo-table td:nth-child(3) { display: none; }
     .elo-table td, .elo-table th { padding: 6px 5px; font-size: 13px; }
+    /* An eight-column board shrinks to fit a phone, but the rating keeps
+       its edge over the row: ui/site_rating.css owns the base size and
+       this is the scoped refinement that lets it survive the shrink. */
+    .elo-table td.rating-val { font-size: 14px; }
     .elo-table .logo-mark { width: 20px; height: 20px; }
   }
 
@@ -1343,8 +1345,8 @@
   .live-team > :not(.live-watermark) { position:relative; z-index:1; }
   .live-watermark { pointer-events:none; z-index:0; }
   .team-header-main,.team-header-text,.team-stats,.team-stat { min-width:0; }
-  .team-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; width:100%; }
-  .team-stat .sub,.team-sub { overflow-wrap:anywhere; white-space:normal; }
+  .team-stats { gap:16px; width:100%; }
+  .team-sub { overflow-wrap:anywhere; white-space:normal; }
   /* THE TABLE STYLE IS ui/site_tables.css, shared with the other three
      leagues. It used to be these five rules: a line on all four sides of
      every cell, 10px/12px of padding and zebra striping -- about 40% more
@@ -1405,6 +1407,7 @@
 </style>
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
+<link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="team-modern.css?v=3a77c663609e">
 </head>
@@ -2057,7 +2060,7 @@ function rankTable(rows, valueKey, labelKey, valueLabel, kind, format = fmt) {
   let html = '<table class="rank-table"><thead><tr><th></th><th>' + labelKey + '</th><th class="num">' + valueLabel + '</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
     html += '<tr><td class="rk">' + (i + 1) + '</td><td><div class="name-cell">' + (kind === 'team' ? teamLink(r.name, 'sm') : kind === 'conf' ? conferenceLink(r.name, 'sm', state.year)
-      : logoMarkup(r.name, kind, 'sm') + '<span>' + r.name + '</span>') + '</div></td><td class="num coe-val">' + format(r.value) + eloChangeMarkup(r.change, r.name) + '</td></tr>';
+      : logoMarkup(r.name, kind, 'sm') + '<span>' + r.name + '</span>') + '</div></td><td class="num rating-val">' + format(r.value) + eloChangeMarkup(r.change, r.name) + '</td></tr>';
   });
   html += '</tbody></table>';
   return html;
@@ -2124,7 +2127,7 @@ function renderConferenceCoe2() {
   const body = rows.map(r =>
     '<tr><td class="rk">' + r.rank + '</td>' +
     '<td><div class="name-cell">' + conferenceLink(r.conference, 'sm', state.year) + '</div></td>' +
-    '<td class="num coe-val">' + Number(r.coe2_5yr).toFixed(3) + '</td>' +
+    '<td class="num rating-val">' + Number(r.coe2_5yr).toFixed(3) + '</td>' +
     '<td class="num">' + r.window[0] + '\u2013' + r.window[1] + '</td>' +
     '<td class="num">' + r.seasons_counted + '</td>' +
     '<td class="num">' + r.external_games + '</td></tr>').join('');
@@ -2169,7 +2172,7 @@ function renderElo() {
       '<td><div class="name-cell">' + teamLink(r.team, 'xs') + '</div></td>' +
       '<td class="conf-cell" data-sort="">' + (conf ? conferenceLink(conf, null, state.year) : '\u2026') + '</td>' +
       '<td class="num" data-sort="' + (rec ? rec.split('\u2013')[0] : '') + '">' + (rec || '—') + '</td>' +
-      '<td class="num coe-val" data-sort="' + Number(r.elo) + '">' + eloValue(r.elo) +
+      '<td class="num rating-val" data-sort="' + Number(r.elo) + '">' + eloValue(r.elo) +
         eloChangeMarkup(r.change, r.name) + '</td>' +
       '<td class="num last5" data-sort="">…</td>' +
       '<td class="num sos" data-sort="">…</td>' +
@@ -2349,7 +2352,7 @@ function eloAsOfBody(rows, season) {
       (row.conference ? conferenceLink(row.conference, null, season) : '\u2014') + '</td>' +
     '<td class="num" data-sort="' + (row.record.text ? row.record.w : '') + '">' +
       (row.record.text || '\u2014') + '</td>' +
-    '<td class="num coe-val" data-sort="' + Number(row.elo) + '">' + eloValue(row.elo) + '</td>' +
+    '<td class="num rating-val" data-sort="' + Number(row.elo) + '">' + eloValue(row.elo) + '</td>' +
     cell(row.last5, 1, true) +
     (row.sos == null ? '<td class="num flat" data-sort="">\u2014</td>'
       : '<td class="num" data-sort="' + Number(row.sos) + '">' + eloValue(row.sos) +
@@ -2527,7 +2530,7 @@ function hydrateConferenceEloAsOf(version) {
         ? '<table class="rank-table"><thead><tr><th></th><th>Conference</th>' +
           '<th class="num">Avg Elo</th><th class="num">Rated / members</th></tr></thead><tbody>' +
           rows.map((r, i) => '<tr><td class="rk">' + (i + 1) + '</td><td><div class="name-cell">' +
-            conferenceLink(r.conference, 'sm', season) + '</div></td><td class="num coe-val">' +
+            conferenceLink(r.conference, 'sm', season) + '</div></td><td class="num rating-val">' +
             eloValue(r.elo) + '</td><td class="num">' + r.rated + ' / ' + r.members +
             '</td></tr>').join('') + '</tbody></table>'
         : '<p class="empty-note">No team had played by ' + esc(stage.label.toLowerCase()) +
@@ -2597,7 +2600,7 @@ function renderHomeFieldStandings() {
   const body = rows.map((r, i) => '<tr data-team="' + esc(CfbNavigation.normalizeSearch(r.team)) + '">' +
     '<td class="rk">' + (i + 1) + '</td><td><div class="name-cell">' + teamLink(r.team, 'sm') + '</div>' +
     '<details class="help"><summary>Why this estimate?</summary>' + hfaEvidence(r) + '</details></td>' +
-    '<td class="num coe-val">' + Number(r.hfa).toFixed(3) + '×</td>' +
+    '<td class="num rating-val">' + Number(r.hfa).toFixed(3) + '×</td>' +
     '<td class="num">' + (r.elo_points == null ? '—' : (r.elo_points >= 0 ? '+' : '') +
       Number(r.elo_points).toFixed(1) + (r.points_at_bound ? '*' : '')) + '</td>' +
     '<td class="num">' + Number(r.games) + '</td><td class="num">' + Number(r.effective_games).toFixed(1) +
@@ -2643,7 +2646,7 @@ function renderConferenceElo() {
     (state.year === UPCOMING.season && UPCOMING.ratings_as_of ? ' Ratings through ' + esc(UPCOMING.ratings_as_of) + '.' : '') + '</p>' +
     '<table class="rank-table"><thead><tr><th></th><th>Conference</th><th class="num">Avg Elo</th><th class="num">Rated / members</th></tr></thead><tbody>' +
     rows.map((r, i) => '<tr><td class="rk">' + (i + 1) + '</td><td><div class="name-cell">' +
-      conferenceLink(r.conference, 'sm', state.year) + '</div></td><td class="num coe-val">' + eloValue(r.elo) +
+      conferenceLink(r.conference, 'sm', state.year) + '</div></td><td class="num rating-val">' + eloValue(r.elo) +
       '</td><td class="num">' + r.rated + ' / ' + r.members + '</td></tr>').join('') + '</tbody></table></div>';
 }
 
@@ -3211,7 +3214,7 @@ function hydrateEloWeekly(version) {
           : '<td class="num ' + (r.d_elo > 0 ? 'pos' : r.d_elo < 0 ? 'neg' : 'flat') + '">' + signed(r.d_elo, 1) + '</td>';
         return '<tr><td class="rk">' + r.rank + '</td>' + moved +
           '<td><div class="name-cell">' + teamLink(teams[r.team].name, 'sm') + '</div></td>' +
-          '<td class="num coe-val">' + eloValue(r.elo) + '</td>' + change +
+          '<td class="num rating-val">' + eloValue(r.elo) + '</td>' + change +
           '<td class="num">' + r.played + '</td></tr>';
       }).join('') + '</tbody></table>';
 
@@ -3285,7 +3288,7 @@ function renderField() {
     html += '<tr><td class="num"><span class="seed-pill' + (bye ? ' seed-bye' : '') + '">' + q.seed + '</span></td>' +
       '<td><div class="name-cell">' + teamLink(q.team, 'sm') + (bye ? ' <span class="tag bye">Bye</span>' : '') + '</div></td>' +
       '<td><div class="name-cell">' + logoMarkup(q.conference, 'conf', 'sm') + esc(q.conference) + '</div></td>' +
-      '<td>' + bid + '</td><td class="num coe-val">' + eloValue(q.rating) + '</td></tr>';
+      '<td>' + bid + '</td><td class="num rating-val">' + eloValue(q.rating) + '</td></tr>';
   });
   html += '</tbody></table></div>';
 
@@ -3619,7 +3622,7 @@ function renderHistory() {
   html += '<table class="rank-table"><thead><tr><th></th><th>Team</th><th class="num">Appearances</th><th class="num">Byes</th><th>Years</th></tr></thead><tbody>';
   rows.forEach((r, i) => {
     html += '<tr><td class="rk">' + (i + 1) + '</td><td><div class="name-cell">' + teamLink(r.team, 'sm', DATA.years_all[DATA.years_all.length - 1]) + '</div></td>' +
-      '<td class="num coe-val">' + r.appearances + '</td><td class="num">' + r.byes + '</td>' +
+      '<td class="num rating-val">' + r.appearances + '</td><td class="num">' + r.byes + '</td>' +
       '<td style="font-family:var(--font-mono);font-size:11px;color:var(--ink-dim)">' + r.years.join(', ') + '</td></tr>';
   });
   html += '</tbody></table></div>';
@@ -3709,7 +3712,7 @@ function renderProjection() {
       '<td class="num">' + oddsPct(t.conference_title_pct) + '</td>' +
       '<td class="num">' + oddsPct(t.playoff_pct) + '</td>' +
       '<td class="num">' + oddsPct(t.bye_pct) + '</td>' +
-      '<td class="num coe-val">' + oddsPct(t.champion_pct) + '</td></tr>';
+      '<td class="num rating-val">' + oddsPct(t.champion_pct) + '</td></tr>';
   });
   html += '</tbody></table></div>';
   html += renderConferenceRaces(P);
@@ -3740,7 +3743,7 @@ function renderConferenceRaces(P) {
       '<table class="rank-table"><tbody>' +
       rows.map(t => '<tr><td><div class="name-cell">' + teamLink(t.team, 'sm') + '</div></td>' +
         '<td class="num">' + esc(projectionRecord(t)) + '</td>' +
-        '<td class="num coe-val">' + oddsPct(t.conference_title_pct) + '</td></tr>').join('') +
+        '<td class="num rating-val">' + oddsPct(t.conference_title_pct) + '</td></tr>').join('') +
       '</tbody></table></div>';
   });
   return html + '</div></div>';
@@ -3780,7 +3783,7 @@ function renderOdds() {
       '<td><div class="name-cell">' + teamLink(r.team, 'sm') + '</div></td>' +
       '<td class="num">' + eloValue(r.rating) + '</td>' +
       '<td class="num">' + r.qf_pct + '%</td><td class="num">' + r.sf_pct + '%</td>' +
-      '<td class="num">' + r.final_pct + '%</td><td class="num coe-val">' + r.champion_pct + '%</td></tr>';
+      '<td class="num">' + r.final_pct + '%</td><td class="num rating-val">' + r.champion_pct + '%</td></tr>';
   });
   html += '</tbody></table></div>';
   return html;
@@ -7768,7 +7771,7 @@ function renderAccuracy() {
       '<td class="num">' + (m.first_season && m.last_season
         ? m.first_season + '–' + m.last_season : '—') + '</td>' +
       '<td class="num">' + accuracyPct(m.accuracy) + '</td>' +
-      '<td class="num coe-val">' + accuracyNum(m.brier) + '</td>' +
+      '<td class="num rating-val">' + accuracyNum(m.brier) + '</td>' +
       '<td class="num">' + accuracyPct(m.brier_skill) + '</td>' +
       '<td class="num">' + accuracyNum(m.log_loss) + '</td>' +
       '<td class="num">' + accuracyNum(m.calibration_error, 3) + '</td></tr>';
@@ -7801,7 +7804,7 @@ function renderCalibration() {
       '<td class="num">' + (b.n || 0).toLocaleString() + '</td>' +
       '<td class="num">' + accuracyPct(b.predicted) + '</td>' +
       '<td class="num">' + accuracyPct(b.observed) + '</td>' +
-      '<td class="num coe-val">' + (gap == null ? '—' :
+      '<td class="num rating-val">' + (gap == null ? '—' :
         (gap > 0 ? '+' : gap < 0 ? '−' : '±') + Math.abs(gap * 100).toFixed(1)) + '</td></tr>';
   });
   return html + '</tbody></table></div>';
@@ -7823,7 +7826,7 @@ function renderAccuracyBySeason() {
       '<td class="num">' + accuracyPct(r.accuracy) + '</td>' +
       '<td class="num">' + accuracyPct(r.base_rate) + '</td>' +
       '<td class="num">' + accuracyNum(r.brier) + '</td>' +
-      '<td class="num coe-val">' + accuracyPct(r.brier_skill) + '</td></tr>';
+      '<td class="num rating-val">' + accuracyPct(r.brier_skill) + '</td></tr>';
   });
   return html + '</tbody></table></div>';
 }
@@ -7864,22 +7867,22 @@ function renderMarketComparison() {
     '<th class="num">This model</th><th class="num">Closing line</th></tr></thead><tbody>' +
     '<tr><td><div class="name-cell">Average margin miss</div>' +
     '<small class="section-note">Points, mean absolute error. Lower is better.</small></td>' +
-    '<td class="num coe-val">' + accuracyNum(o.model_mae, 2) + '</td>' +
+    '<td class="num rating-val">' + accuracyNum(o.model_mae, 2) + '</td>' +
     '<td class="num">' + accuracyNum(o.market_mae, 2) + '</td></tr>' +
     '<tr><td><div class="name-cell">Big misses</div>' +
     '<small class="section-note">Root mean square error, which punishes a blowout nobody saw.</small></td>' +
-    '<td class="num coe-val">' + accuracyNum(o.model_rmse, 2) + '</td>' +
+    '<td class="num rating-val">' + accuracyNum(o.model_rmse, 2) + '</td>' +
     '<td class="num">' + accuracyNum(o.market_rmse, 2) + '</td></tr>' +
     '<tr><td><div class="name-cell">Lean</div>' +
     '<small class="section-note">Average signed error. Positive means the home team was ' +
     'underrated.</small></td>' +
-    '<td class="num coe-val">' + accuracyNum(o.model_bias, 2) + '</td>' +
+    '<td class="num rating-val">' + accuracyNum(o.model_bias, 2) + '</td>' +
     '<td class="num">' + accuracyNum(o.market_bias, 2) + '</td></tr>' +
     '<tr><td><div class="name-cell">Brier score</div>' +
     '<small class="section-note">Win probability, lower is better. The spread is turned into a ' +
     'chance through a curve ' + accuracyNum(MARKET.market_sigma, 1) + ' points wide, measured ' +
     'from the market’s own misses on these games.</small></td>' +
-    '<td class="num coe-val">' + accuracyNum(o.model_brier) + '</td>' +
+    '<td class="num rating-val">' + accuracyNum(o.model_brier) + '</td>' +
     '<td class="num">' + accuracyNum(o.market_brier) + '</td></tr>' +
     '</tbody></table>';
   if (ats.decided) {
@@ -7932,7 +7935,7 @@ function renderMarketSeasons() {
         '</small>' : '') + '</td>' +
       '<td class="num">' + accuracyNum(r.model_mae, 2) + '</td>' +
       '<td class="num">' + accuracyNum(r.market_mae, 2) + '</td>' +
-      '<td class="num coe-val">' + (ats.decided
+      '<td class="num rating-val">' + (ats.decided
         ? ats.wins + '–' + ats.losses + ' <small class="section-note">' +
           accuracyPct(ats.rate) + '</small>'
         : '—') + '</td>' +
