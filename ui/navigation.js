@@ -178,6 +178,12 @@
       // It is in the URL, not page state, so "show me every program" is a link
       // somebody can send.
       allTeams: section === 'teams' && subview !== 'stadiums' && p.get('all') === '1',
+      // A–Z or by rating. In the URL for the same reason `all` is: "the
+      // directory in rating order" is a view somebody can link to. Anything
+      // other than `rating` is the alphabetical default, so a typo cannot
+      // produce an order nobody asked for.
+      teamOrder: section === 'teams' && subview !== 'stadiums' && p.get('order') === 'rating'
+        ? 'rating' : 'name',
       game, week, team: teamFilter, opponent, finder, findSeason, conf, stage, span, track,
       stadium: section === 'teams' && subview === 'stadiums' && /^\d{1,10}$/.test(p.get('stadium') || '') ? Number(p.get('stadium')) : null,
       matchupHome: section === 'matchups' ? matchupId('home') : null,
@@ -189,6 +195,7 @@
       route.subview = '';
       route.query = '';
       route.allTeams = false;
+      route.teamOrder = 'name';
       route.game = null;
       route.week = null; route.team = null; route.opponent = null; route.finder = false;
       route.findSeason = null; route.conf = null; route.stage = null;
@@ -322,6 +329,7 @@
       if (route.section === 'people' && route.peopleKind) p.set('kind',route.peopleKind);
       if ((route.section === 'people' || route.section === 'teams' && route.subview !== 'stadiums') && route.query) p.set('q', route.query);
       if (route.section === 'teams' && route.subview !== 'stadiums' && route.allTeams) p.set('all', '1');
+      if (route.section === 'teams' && route.subview !== 'stadiums' && route.teamOrder === 'rating') p.set('order', 'rating');
       if (route.section === 'teams' && route.subview === 'stadiums' && route.stadium != null) p.set('stadium', route.stadium);
     }
     return '#' + p.toString();

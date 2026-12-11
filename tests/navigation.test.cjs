@@ -319,6 +319,7 @@ test('season, subview, status and query survive URL round trips', () => {
     '#section=matchups&away=12&home=17&venue=neutral',
     '#section=playoff&view=bracket&season=2025', '#section=games&season=1980&status=completed',
     '#section=teams&q=Texas%20A%26M', '#section=teams&all=1',
+    '#section=teams&order=rating', '#section=teams&all=1&order=rating',
     '#section=teams&q=Princeton&all=1']) {
     assert.deepEqual(read(hashFor(read(hash))), read(hash));
   }
@@ -331,6 +332,36 @@ test('the Teams directory opens on the current field unless the URL says otherwi
   assert.equal(read('#section=teams&all=1').allTeams, true);
   assert.equal(hashFor(read('#section=teams')), '#section=teams');
   assert.equal(hashFor(read('#section=teams&all=1')), '#section=teams&all=1');
+});
+
+// A-Z or by rating. In the URL for the same reason `all` is: "the directory
+// in rating order" is a view somebody can link to.
+test('the Teams directory orders A-Z unless the URL asks for rating', () => {
+  assert.equal(read('#section=teams').teamOrder, 'name');
+  assert.equal(read('#section=teams&order=rating').teamOrder, 'rating');
+  // Anything else is the default, so a typo cannot produce a third order.
+  assert.equal(read('#section=teams&order=elo').teamOrder, 'name');
+  assert.equal(read('#section=teams&order=').teamOrder, 'name');
+  assert.equal(hashFor(read('#section=teams')), '#section=teams');
+  assert.equal(hashFor(read('#section=teams&order=rating')),
+    '#section=teams&order=rating');
+  assert.doesNotMatch(hashFor(read('#section=teams&order=elo')), /order=/);
+});
+
+test('only the Teams list carries the order', () => {
+  for (const hash of ['#section=teams&view=stadiums&order=rating',
+    '#section=people&order=rating', '#section=rankings&view=elo&order=rating',
+    '#section=home&order=rating']) {
+    assert.equal(read(hash).teamOrder, 'name', hash);
+    assert.doesNotMatch(hashFor(read(hash)), /order=/, hash);
+  }
+});
+
+test('opening a team page drops the order, as it drops the all-teams flag', () => {
+  const route = read('#section=teams&order=rating&team=byu');
+  assert.equal(route.view, 'team');
+  assert.equal(route.teamOrder, 'name');
+  assert.doesNotMatch(hashFor(route), /order=/);
 });
 
 test('only the Teams list carries the all-teams flag', () => {
