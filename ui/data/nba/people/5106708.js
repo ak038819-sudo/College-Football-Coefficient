@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[5106708]={"b":{"b":"2001-10-30T08:00Z","c":["Southfield","MI","USA"],"h":79,"i":5106708,"j":"14","n":"John Ukomadu","p":"Forward","pa":"F","s":"J. Ukomadu","w":195,"x":2},"s":[]};
