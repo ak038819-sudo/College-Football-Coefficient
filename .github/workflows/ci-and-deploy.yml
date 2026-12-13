@@ -513,8 +513,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("ui/dashboard.html").read_text(encoding="utf-8")
-          for marker in ('team-modern.css?v=', 'renderModernRadar',
-                         'Opponent-adjusted scouting'):
+          # NOT the name of a feature: this list carried 'renderModernRadar'
+          # until PR #282 deleted the radar, which would have failed every
+          # production deploy. Each marker below is a structural part of the
+          # team page the render produces -- the stamped stylesheet, the
+          # scouting card, and its meter scale and midpoint tick.
+          for marker in ('team-modern.css?v=', 'Opponent-adjusted scouting',
+                         'tm-scale', 'tm-track-mid'):
               if marker not in html:
                   raise SystemExit(f"Production dashboard is missing Modern marker: {marker}")
           if '__SCOUTING_VERSIONS__' in html:
