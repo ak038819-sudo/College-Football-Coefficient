@@ -53,12 +53,39 @@ test('dashboard navigation, discovery, leaders, tools and stadium interactions',
    assert.ok(d.querySelector('#home-weeks .week-today'), 'the week bar carries Today');
    assert.deepEqual([...d.querySelectorAll('[data-live-order-select] option')].map(o=>o.value),['hype','time']);
    assert.equal(d.querySelectorAll('[data-live-order]').length,0,'ordering moved out of the filter row');
-   d.querySelector('#home-weeks a').click();await until(w,()=>w.location.hash.includes('slateweek=')&&d.querySelector('#home-weeks select')?.value===w.location.hash&&d.querySelector('#live-games .live-card')&&d.querySelector('#live-status')?.textContent==='');
-   const selectedWeek=w.location.hash;
    const cards=()=>[...d.querySelectorAll('#live-games .live-card')];
+   const atWeek=value=>w.location.hash===value&&d.querySelector('#home-weeks select')?.value===value
+     &&d.querySelector('#live-games .live-card')&&d.querySelector('#live-status')?.textContent==='';
+   // The hash and the select update synchronously while the board re-renders
+   // after, so waiting only on those reads the PREVIOUS week's cards. Wait
+   // for the set of games to actually change; no two weeks hold the same one.
+   const sig=()=>[...d.querySelectorAll('#live-games .live-card')].map(c=>c.dataset.liveId).join(',');
+   // Already showing it? Then there is nothing to wait for. Assigning the
+   // current hash navigates nowhere, so demanding a changed signature would
+   // hang -- and the arrow above lands on a week this loop also visits, so
+   // which one that is decides whether this test passes as the season moves.
+   const goWeek=async value=>{if(atWeek(value))return;
+     const before=sig();const sel=d.querySelector('#home-weeks select');
+     sel.value=value;sel.dispatchEvent(new w.Event('change',{bubbles:true}));
+     await until(w,()=>atWeek(value)&&sig()!==before);};
+   // The arrow still has to work, so use it -- but which week it lands on
+   // depends on today's date and on how far the season has got, and that is
+   // not something to key the assertions below to. In December the default
+   // week is the postseason, so the only arrow is Previous Week.
+   d.querySelector('#home-weeks a').click();await until(w,()=>w.location.hash.includes('slateweek=')&&d.querySelector('#home-weeks select')?.value===w.location.hash&&d.querySelector('#live-games .live-card')&&d.querySelector('#live-status')?.textContent==='');
    assert.ok(cards().length>0, 'week browsing keeps full scoreboard cards');
    assert.ok(d.querySelector('#live-games .live-watermark'), 'team artwork survives week browsing');
    assert.ok(d.querySelector('#live-games .live-rating'), 'Elo labels survive week browsing');
+   // Ordering needs a week with enough games to reorder. Championship week
+   // has two or three; week 15 had too few the day this stopped passing. So
+   // browse to the first week that actually has three rather than hoping the
+   // arrow landed on one: a test keyed to THIS week's shape is a publish
+   // blocker, not a flaky test.
+   const weekValues=[...d.querySelectorAll('#home-weeks select option')].map(o=>o.value);
+   assert.ok(weekValues.length>2, 'the season should offer a list of weeks');
+   let selectedWeek=null;
+   for(const value of weekValues){await goWeek(value);if(cards().length>2){selectedWeek=value;break;}}
+   assert.ok(selectedWeek, 'no week in this season has three games to order');
    const ids=cards().map(c=>c.dataset.liveId).sort();
    const featured=cards().map(c=>c.dataset.liveId);
    assert.ok(featured.length>2, 'the week needs enough games for an order to be visible');

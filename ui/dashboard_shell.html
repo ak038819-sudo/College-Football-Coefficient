@@ -5823,6 +5823,18 @@ function homeResultsHtml() {
     (!homeDiscoveryRows.length ? '<p class="empty-note">No games match these filters.</p>' : '') +
     (homeDiscoveryRows.length > homeDiscoveryCount ? '<button id="home-more" class="action-button">Show more games</button>' : '');
 }
+// Which entry of the week bar a game belongs to.
+//
+// A POSTSEASON game carries a regular-season-looking week number: CFBD numbers
+// bowls from week 1, the same trap that once put a bowl first when a season was
+// ordered by week. Taking that number at face value opened Home on Week 1 of
+// the season in the middle of December, the moment the first bowl became the
+// next scheduled game in the live feed. `phase` is what tells them apart, and
+// 'post' is the entry the week list appends for exactly these games.
+function slateWeekOf(row) {
+  if (!row) return null;
+  return row.phase ? 'post' : row.week;
+}
 function hydrateHomeDiscovery(version) {
   const selectedSeason = state.findSeason || liveSeason();
   loadSeasonGames(liveSeason()).then(data => {
@@ -5831,7 +5843,8 @@ function hydrateHomeDiscovery(version) {
     if (data.games.some(g=>g.phase)) weeks.push('post');
     const activeFeed = homeSlate(currentStatusGames).games;
     const first = activeFeed.find(g=>g.status === 'in_progress') || activeFeed.find(g=>g.status === 'scheduled') || activeFeed[0];
-    const defaultWeek = data.byId.get(Number(first?.id))?.week || upcomingGroups()[0]?.games[0]?.week || weeks[weeks.length-1];
+    const firstWeek = slateWeekOf(data.byId.get(Number(first?.id)));
+    const defaultWeek = firstWeek || upcomingGroups()[0]?.games[0]?.week || weeks[weeks.length-1];
     const week = state.slateWeek ?? defaultWeek;
     const i = weeks.indexOf(week);
     const weekName = w => w === 'post' ? 'Postseason' : 'Week ' + w;
