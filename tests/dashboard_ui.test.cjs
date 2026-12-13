@@ -60,7 +60,12 @@ test('dashboard navigation, discovery, leaders, tools and stadium interactions',
    // after, so waiting only on those reads the PREVIOUS week's cards. Wait
    // for the set of games to actually change; no two weeks hold the same one.
    const sig=()=>[...d.querySelectorAll('#live-games .live-card')].map(c=>c.dataset.liveId).join(',');
-   const goWeek=async value=>{const before=sig();const sel=d.querySelector('#home-weeks select');
+   // Already showing it? Then there is nothing to wait for. Assigning the
+   // current hash navigates nowhere, so demanding a changed signature would
+   // hang -- and the arrow above lands on a week this loop also visits, so
+   // which one that is decides whether this test passes as the season moves.
+   const goWeek=async value=>{if(atWeek(value))return;
+     const before=sig();const sel=d.querySelector('#home-weeks select');
      sel.value=value;sel.dispatchEvent(new w.Event('change',{bubbles:true}));
      await until(w,()=>atWeek(value)&&sig()!==before);};
    // The arrow still has to work, so use it -- but which week it lands on
