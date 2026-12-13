@@ -1222,12 +1222,12 @@
     color: #f8f9f5; border-top: 1px solid #ffffff22; }
   /* Shared team artwork: content remains live, selectable and accessible. */
   .team-panel { --panel-art: none; }
-  .live-team.team-panel, .mini-board li.team-panel {
+  .live-team.team-panel {
     background-color: #072c50;
     /* The scrim's middle used to fade to 10% navy, which is nothing behind a
        white checkerboard: Tennessee's and Kentucky's names measured 1.0:1
        against their own artwork. How much cover a label needs depends on how
-       wide its ROW is, not on the viewport: a narrow row crops the artwork
+       wide its CARD is, not on the viewport: a narrow row crops the artwork
        differently and the label runs further across the scrim. The narrowest
        scoreboard card is not on a phone but at about 961px, where the sidebar
        returns while the cards are still two to a row -- 55% left the worst
@@ -1240,15 +1240,13 @@
     background-position: center var(--panel-focus, 55%);
   }
   .team-panel .team-link-name, .team-panel .live-rating, .team-panel .live-odds,
-  .team-panel .v, .team-panel .rk, .team-panel .live-rank { text-shadow: 0 1px 3px #000; }
-  /* The two labels that would otherwise take the mid-luminance link gold, which
+  .team-panel .live-rank { text-shadow: 0 1px 3px #000; }
+  /* The label that would otherwise take the mid-luminance link gold, which
      loses against the bright half of a two-tone panel however dark the scrim
-     is. Every other label on a panel row is already given a light colour by its
-     own later rule, so this does not list them: a declaration the cascade
-     throws away reads as protection that is not there. */
-  .team-panel .team-link-name, .mini-board li.team-panel .v { color: #f8f9f5; }
-  .mini-board li.team-panel { border-radius: 3px; }
-  .mini-board li.team-panel .rk { color: #e1e9e3; }
+     is. Every other label on a card is already given a light colour by its own
+     later rule, so this does not list them: a declaration the cascade throws
+     away reads as protection that is not there. */
+  .team-panel .team-link-name { color: #f8f9f5; }
   .live-team.is-losing { filter: saturate(.72); }
   .live-team.is-winning { box-shadow: inset 4px 0 #edc46b; }
   .live-team .live-watermark { position: absolute; z-index: -1; right: 15%; top: 50%;
@@ -1801,10 +1799,11 @@ function logoMarkup(name, kind, size, yearOverride, onDark) {
     // which is a wash of the page's own ink -- see is_dim_on() in
     // src/export_logo_files.py.
     const dim = entry.dim || [];
-    // onDark: the row's own background is dark in BOTH themes (a live
-    // scoreboard row, a board row with team artwork). There the media query
-    // would be answering the wrong question, so the light-ink artwork and the
-    // dark page's plate are chosen outright.
+    // onDark: the row's own background is dark in BOTH themes, as a live
+    // scoreboard row is. There the media query would be answering the wrong
+    // question, so the light-ink artwork and the dark page's plate are chosen
+    // outright. (Board rows asked for this until 2026-12-12, when the artwork
+    // came off them; they are the page's own colour now and swap by theme.)
     if (onDark) {
       return '<span class="logo-mark' + sizeClass + (dim.includes('dark') ? ' plate-on-dark' : '') + '">'
         + '<img class="logo-img" src="' + (entry.darkSrc || entry.src) + '" alt="" loading="lazy">'
@@ -2439,8 +2438,8 @@ function pollReleaseIndexForStage(track, stage) {
 function top25AsOfEloBoard(rows, stage, season) {
   const body = rows.length
     ? '<ol class="mini-board">' + rows.slice(0, 25).map(row =>
-        teamPanelRow(row.name) + '<span class="rk">' + row.rank + '</span><span class="nm">' +
-        boardTeamLink(row.name, 'xs') +
+        '<li>' + '<span class="rk">' + row.rank + '</span><span class="nm">' +
+        teamLink(row.name, 'xs') +
         (row.record.text ? '<span class="rec">' + esc(row.record.text) + '</span>' : '') +
         '</span><span class="v">' + eloValue(row.elo) + '</span></li>').join('') + '</ol>'
     : '<div class="empty-note">No Elo ratings for ' + season + '.</div>';
@@ -2464,8 +2463,8 @@ function top25AsOfPollBoard(poll, timeline, stage, eloRank) {
   const body = '<ol class="mini-board">' + track.rows[index].map(row => {
     const team = row.team == null ? null : timeline.teams[row.team];
     const mine = team ? eloRank.get(team.name) : null;
-    return teamPanelRow(team?.name) + '<span class="rk">' + row.rank + '</span><span class="nm">' +
-      (team ? boardTeamLink(team.name, 'xs') : '<span>' + esc(row.school) + '</span>') + '</span>' +
+    return '<li>' + '<span class="rk">' + row.rank + '</span><span class="nm">' +
+      (team ? teamLink(team.name, 'xs') : '<span>' + esc(row.school) + '</span>') + '</span>' +
       '<span class="elo-rk">' + (mine ? 'Elo #' + mine : '') + '</span></li>';
   }).join('') + '</ol>';
   return '<div class="panel board-col"><h2 class="section-title">' + title + '</h2>' + body +
@@ -5714,18 +5713,23 @@ function renderUpcomingPanel() {
 
 // Add approved background artwork here to migrate teams incrementally.
 // Keep typography and official dated logos separate from the background.
+// SCOREBOARD CARDS ONLY since 2026-12-12 (Austin's call). A board row gave the
+// artwork 43px of a picture scaled to 107 -- about a third of it -- so the four
+// panel teams in a Top 25 read as dark stripes in a cream board and BYU's
+// showed no discernible picture at all. A card gives it 89px and the full
+// width, where the same pictures read. See liveTeam, the one caller left.
 const TEAM_PANELS = Object.freeze({
   Auburn: { image: 'assets/team-panels/auburn-samford-hall.png' },
   'Ball State': { image: 'assets/team-panels/ball-state-beneficence.png' },
   BYU: { image: 'assets/team-panels/byu-mountains.png' },
   Charlotte: { image: 'assets/team-panels/charlotte-miner.png' },
   Florida: { image: 'assets/team-panels/florida-century-tower.png' },
-  // focus moves the visible band up or down the artwork. A Top 25 row is 39px
-  // of a picture scaled to 107, barely a third of it, so the default 55% lands
-  // below a mascot standing above the skyline and shows only its legs. Smokey's
-  // head sits at 12-25% of the image and the Wildcat's at 13-30%; these values
-  // put each one in frame on both the short rankings rows and the tall
-  // scoreboard cards. Smaller is higher.
+  // focus moves the visible band up or down the artwork. A card still crops the
+  // picture, so the default 55% lands below a mascot standing above the
+  // skyline and shows only its legs. Smokey's head sits at 12-25% of the image
+  // and the Wildcat's at 13-30%; these values put each one in frame. Smaller
+  // is higher. (They were chosen when the short rankings rows drew artwork too,
+  // and still hold on the card, which is the taller of the two.)
   Kentucky: { image: 'assets/team-panels/kentucky-wildcat.png', focus: '24%' },
   'Ohio State': { image: 'assets/team-panels/ohio-state-stadium.png' },
   Tennessee: { image: 'assets/team-panels/tennessee-smokey.png', focus: '19%' }
@@ -5736,24 +5740,14 @@ function teamPanelStyle(name) {
   return "--panel-art:url('" + panel.image + "');" +
     (panel.focus ? '--panel-focus:' + panel.focus + ';' : '');
 }
-function teamPanelRow(name) {
-  return TEAM_PANELS[name] ? '<li class="team-panel" style="' + teamPanelStyle(name) + '">' : '<li>';
-}
-
-// The companion to teamPanelRow: a row opened by it is dark in both themes
-// where the team has artwork, so its mark is drawn for a dark page. Every
-// mini-board goes through this rather than repeating the condition.
-function boardTeamLink(name, size) {
-  return teamLink(name, size, undefined, undefined, !!TEAM_PANELS[name]);
-}
 
 function renderEloTop25() {
   const rows = (UPCOMING.current_elo || []).slice(0, 25);
   const body = rows.length
     ? '<ol class="mini-board">' + rows.map(([id, elo, rank]) => {
         const t = TEAM_BY_ID.get(String(id));
-        return teamPanelRow(t?.name) + '<span class="rk">' + rank + '</span><span class="nm">' +
-          (t ? boardTeamLink(t.name, 'xs') : id) +
+        return '<li>' + '<span class="rk">' + rank + '</span><span class="nm">' +
+          (t ? teamLink(t.name, 'xs') : id) +
           '</span><span class="v">' + eloValue(elo) + eloChangeMarkup(t ? teamEloChange(UPCOMING.season, t.name) : null, t?.name) + '</span></li>';
       }).join('') + '</ol>'
     : '<div class="empty-note">No Elo ratings yet.</div>';
@@ -5798,10 +5792,10 @@ function renderPollsPanel() {
   const title = avail.length > 1 ? 'AP / CFP Top 25' : (avail[0] === 'cfp' ? 'CFP Rankings' : 'AP Top 25');
   const body = '<ol class="mini-board">' + rel.rows.map(([rank, tid, school, fpv]) => {
     const t = tid != null ? TEAM_BY_ID.get(String(tid)) : null;
-    const name = t ? boardTeamLink(t.name, 'xs')
+    const name = t ? teamLink(t.name, 'xs')
                    : '<span>' + esc(school) + '</span>';
     const elo = t ? CURRENT_ELO.get(t.id) : null;
-    return teamPanelRow(t?.name) + '<span class="rk">' + rank + '</span><span class="nm">' + name +
+    return '<li>' + '<span class="rk">' + rank + '</span><span class="nm">' + name +
       (fpv ? '<span class="fpv">(' + fpv + ')</span>' : '') + '</span>' +
       '<span class="elo-rk">' + (elo ? 'Elo #' + elo.rank : '') + '</span></li>';
   }).join('') + '</ol>';
@@ -6605,8 +6599,8 @@ function renderLiveBoard(games) {
     const t = TEAM_BY_ID.get(id), old = CURRENT_ELO.get(Number(id)) || CURRENT_ELO.get(id);
     const movement = old && old.rank !== i + 1 ? ' <small class="fpv">' + (old.rank > i + 1 ? '▲' : '▼') +
       Math.abs(old.rank - i - 1) + '</small>' : '';
-    return teamPanelRow(t?.name) + '<span class="rk">' + (i + 1) + '</span><span class="nm">' +
-      (t ? boardTeamLink(t.name, 'xs') : esc(id)) + movement + '</span><span class="v">' + eloValue(elo) + '</span></li>';
+    return '<li>' + '<span class="rk">' + (i + 1) + '</span><span class="nm">' +
+      (t ? teamLink(t.name, 'xs') : esc(id)) + movement + '</span><span class="v">' + eloValue(elo) + '</span></li>';
   }).join('') + '</ol>' : '<p class="empty-note">No Elo ratings yet.</p>';
   return '<div class="panel">' + panelHead(projection.active ? 'If scores hold · Elo' : 'Elo Top 25',
     '<a class="side-link" href="#section=rankings&view=elo">Full rankings &rarr;</a>') + body +
@@ -7480,8 +7474,8 @@ function top25EloBoard() {
   const rows = (DATA.team_elo_by_year[state.year] || []).slice(0, 25);
   const body = rows.length
     ? '<ol class="mini-board">' + rows.map((r, i) =>
-        teamPanelRow(r.team) + '<span class="rk">' + (i + 1) + '</span><span class="nm">' +
-        boardTeamLink(r.team, 'xs') + recordCell(r.team, state.year) +
+        '<li>' + '<span class="rk">' + (i + 1) + '</span><span class="nm">' +
+        teamLink(r.team, 'xs') + recordCell(r.team, state.year) +
         '</span><span class="v">' + eloValue(r.elo) + '</span></li>').join('') + '</ol>'
     : '<div class="empty-note">No Elo ratings for ' + state.year + '.</div>';
   return '<div class="panel board-col">' +
@@ -7527,8 +7521,8 @@ function top25PollBoard(key, releaseOverride) {
   const body = '<ol class="mini-board">' + release.rows.map(([rank, id, school, votes]) => {
     const t = id != null ? TEAM_BY_ID.get(String(id)) : null;
     const mine = t ? eloRank.get(t.name) : null;
-    return teamPanelRow(t?.name) + '<span class="rk">' + rank + '</span><span class="nm">' +
-      (t ? boardTeamLink(t.name, 'xs') : '<span>' + esc(school) + '</span>') +
+    return '<li>' + '<span class="rk">' + rank + '</span><span class="nm">' +
+      (t ? teamLink(t.name, 'xs') : '<span>' + esc(school) + '</span>') +
       (t ? recordCell(t.name, state.year) : '') +
       (votes ? '<span class="fpv">(' + votes + ')</span>' : '') + '</span>' +
       '<span class="elo-rk">' + (mine ? 'Elo #' + mine : '') + '</span></li>';

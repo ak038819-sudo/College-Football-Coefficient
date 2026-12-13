@@ -108,31 +108,41 @@ test('a mark on an always-dark row takes the light-ink artwork in either theme',
     'the always-dark plate is not the dark page ink');
 });
 
-test('every board row with team artwork asks for the dark-page mark', () => {
-  // The bug this guards is a board that calls teamLink directly and quietly
-  // drops the flag, so the real boardTeamLink and teamLink are lifted whole.
-  const ctx = { state: { year: 2026 }, DATED_LOGOS: { Alabama: [PAIRED], Auburn: [PAIRED] },
-                DATED_CONFERENCE_LOGOS: {}, TEAM_PANELS: { Alabama: { image: 'a.png' } },
-                teamAnchor: (name, inner) => inner, esc: s => s };
-  vm.createContext(ctx);
-  vm.runInContext(sourceOf('hashHue') + '\n' + sourceOf('initials') + '\n'
-    + sourceOf('pickDatedLogoEntry') + '\n' + sourceOf('logoMarkup') + '\n'
-    + sourceOf('teamLink') + '\n' + sourceOf('boardTeamLink'), ctx);
-  assert.match(vm.runInContext("boardTeamLink('Alabama', 'xs')", ctx), /^<span class="logo-mark xs">/,
-    'a row with artwork still swaps by theme');
-  assert.match(vm.runInContext("boardTeamLink('Auburn', 'xs')", ctx), /^<picture class="logo-mark xs">/,
-    'a row without artwork lost its theme swap');
-  // Every mini-board goes through it. A row is scoped by its own teamPanelRow
-  // call -- the same condition that makes the row dark -- so a new board that
-  // reaches for teamLink or logoMarkup instead fails here.
-  const rows = shell.split('teamPanelRow(').slice(1)
-    .filter(part => !part.startsWith('name) {'));  // the definition itself
+test('no board row carries team artwork, and none asks for the dark-page mark', () => {
+  // Austin's call 2026-12-12: the artwork is scoreboard cards only, because a
+  // 43px row showed about a third of a picture and read as a dark stripe. The
+  // bug this guards is a board quietly going dark again -- either by opening a
+  // `team-panel` row or by asking logoMarkup for the dark-page mark, which
+  // would draw light-ink artwork on what is now a cream row.
+  const rows = shell.split("'<li>' + '<span class=\"rk\">").slice(1);
   assert.ok(rows.length >= 5, `only ${rows.length} board rows found; did they move?`);
   for (const row of rows) {
     const markup = row.slice(0, row.indexOf('</li>'));
-    assert.doesNotMatch(markup, /(?<!board)teamLink\(|logoMarkup\(/,
-      `a board row draws its mark without boardTeamLink: ${markup.slice(0, 160)}`);
+    assert.doesNotMatch(markup, /team-panel|TEAM_PANELS/,
+      `a board row draws team artwork: ${markup.slice(0, 160)}`);
+    assert.doesNotMatch(markup, /teamPanelStyle\(/,
+      `a board row sets the artwork custom properties: ${markup.slice(0, 160)}`);
   }
+  // The registry itself is read from the scoreboard card and from the style
+  // helper it calls, and from nowhere else. Counting the reads would pass for
+  // the wrong reason the moment one moved, so locate each one instead.
+  const live = shell.match(/function liveTeam\([^]*?\n\}/)[0];
+  const style = shell.match(/function teamPanelStyle\([^]*?\n\}/)[0];
+  const reads = [...shell.matchAll(/TEAM_PANELS\[/g)].map(m => m.index);
+  assert.ok(reads.length >= 3, `only ${reads.length} reads of TEAM_PANELS found`);
+  const within = (block, at) => {
+    const start = shell.indexOf(block);
+    return at >= start && at < start + block.length;
+  };
+  for (const at of reads) {
+    assert.ok(within(live, at) || within(style, at),
+      `TEAM_PANELS is read outside liveTeam and teamPanelStyle: ${shell.slice(at - 60, at + 40)}`);
+  }
+  assert.match(live, /TEAM_PANELS\[name\]/, 'the scoreboard card kept its artwork');
+  // And the helpers the rows needed are gone rather than left unreachable.
+  assert.doesNotMatch(shell, /function teamPanelRow\(|function boardTeamLink\(/);
+  assert.doesNotMatch(shell, /\.mini-board li\.team-panel/,
+    'a dead rule that only matched a panel board row');
 });
 
 test('a mark is padded in px, never as a share of whatever contains it', () => {
