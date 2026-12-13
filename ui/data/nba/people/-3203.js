@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3203]={"b":{"first":2001,"i":-3203,"last":2001,"n":"Laron Profit","s":"Laron Profit"},"r":[[2001,1482.3,-0.706,-0.976,0.27,605.0,1,1242.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3203]={"b":{"first":2001,"i":-3203,"last":2001,"n":"Laron Profit","s":"Laron Profit"},"r":[[2001,1482.3,-0.706,-0.976,0.27,605.0,1,1242.1,"rated"]],"s":[]};

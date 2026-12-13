@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2282]={"b":{"first":1987,"i":-2282,"last":1990,"n":"Anthony Jones","s":"Anthony Jones"},"r":[[1987,1454.7,-1.813,-1.728,-0.085,858.0,1,1761.4,"rated"],[1990,1441.1,-2.355,-2.537,0.181,650.0,1,1334.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2282]={"b":{"first":1987,"i":-2282,"last":1990,"n":"Anthony Jones","s":"Anthony Jones"},"r":[[1987,1454.7,-1.813,-1.728,-0.085,858.0,1,1761.5,"rated"],[1990,1441.1,-2.355,-2.537,0.181,650.0,1,1334.4,"rated"]],"s":[]};
