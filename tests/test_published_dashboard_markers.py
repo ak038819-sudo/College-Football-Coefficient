@@ -72,6 +72,73 @@ def test_no_workflow_still_looks_for_the_deleted_radar():
                     f'{path.name} still checks for renderModernRadar: {line.strip()}')
 
 
+# ---- the two ways a workflow can call the checker and still be broken -----
+
+
+def logical_commands(text, needle):
+    """Each invocation of `needle`, with backslash continuations joined up."""
+    lines = text.splitlines()
+    out = []
+    for i, line in enumerate(lines):
+        if needle not in line:
+            continue
+        # Walk back over the continuations that lead into this line, so an
+        # invocation split across three lines is judged as one command.
+        start = i
+        while start > 0 and lines[start - 1].rstrip().endswith('\\'):
+            start -= 1
+        end = i
+        while lines[end].rstrip().endswith('\\') and end + 1 < len(lines):
+            end += 1
+        joined = ' '.join(l.strip().rstrip('\\').strip() for l in lines[start:end + 1])
+        if joined not in out:
+            out.append(joined)
+    return out
+
+
+def test_every_job_running_repo_files_checks_the_repository_out():
+    # `refresh-pages-publication.yml`'s publish job had NO checkout: it only
+    # called the Pages API, so the moment its check became a repo script the
+    # script was not there and the workflow would have failed on every
+    # attempt while Pages was serving the right page.
+    import yaml
+    needs_repo = re.compile(
+        r'(scripts/|src/|tests/|ui/[a-z_]+\.(html|js|css)|build_dashboard\.py|pytest|npm )')
+    offenders = []
+    for path in workflow_files():
+        doc = yaml.safe_load(path.read_text(encoding='utf-8')) or {}
+        for name, job in (doc.get('jobs') or {}).items():
+            steps = job.get('steps') or []
+            if any('actions/checkout' in str(s.get('uses', '')) for s in steps):
+                continue
+            if any(needs_repo.search(str(s.get('run', ''))) for s in steps):
+                offenders.append(f'{path.name}:{name}')
+    assert not offenders, (
+        'these jobs run files from the repository without checking it out: '
+        + ', '.join(offenders))
+
+
+def test_the_checker_is_never_called_bare_inside_a_retry_loop():
+    # The default shell is `bash -e {0}`, and `set -uo pipefail` does NOT turn
+    # errexit off. A bare non-zero exit ends the whole step, so the first
+    # attempt would be the only attempt. The call has to be a condition or
+    # capture its status.
+    seen = 0
+    for path in workflow_files():
+        text = path.read_text(encoding='utf-8')
+        for command in logical_commands(text, 'check_published_dashboard.py'):
+            if command.lstrip().startswith('#'):
+                continue
+            seen += 1
+            guarded = (command.lstrip().startswith('if ')
+                       or '||' in command
+                       or command.lstrip().startswith('run:'))
+            assert guarded, (
+                f'{path.name} calls the checker bare under errexit, so a '
+                f'retry loop would stop at the first attempt: {command}')
+    assert seen >= 2, f'only found {seen} invocations; did the checks move?'
+
+
 # ---- the replacement check itself ----------------------------------------
 
 STAMPED = ('<link rel="stylesheet" href="site_shell.css?v=aaaaaaaaaaaa">'

@@ -45,9 +45,14 @@ jobs:
             # Compare the stamped stylesheet links, not the name of a feature:
             # this check used to require `renderModernRadar`, which PR #282
             # deleted, so it could never pass again once the deploy caught up.
+            # `|| STATUS=$?`, not a bare call: the default shell is `bash -e`
+            # and `set -uo pipefail` does not turn errexit off, so a bare
+            # non-zero exit would end the step and skip every later attempt.
+            STATUS=0
             python3 scripts/check_published_dashboard.py \
-              --committed ui/dashboard.html --published /tmp/published-dashboard.html
-            case $? in
+              --committed ui/dashboard.html \
+              --published /tmp/published-dashboard.html || STATUS=$?
+            case $STATUS in
               0) echo "Published dashboard was built from this commit's stylesheets."; exit 0 ;;
               2) echo "Could not read the published dashboard on attempt ${attempt}." ;;
               *) echo "Still serving old HTML on attempt ${attempt}." ;;

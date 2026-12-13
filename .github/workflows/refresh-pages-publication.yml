@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The published-page check reads scripts/check_published_dashboard.py and
+      # ui/dashboard.html, so the runner needs the repository. This job had no
+      # checkout at all while its check was a bare grep of a fetched file.
+      - uses: actions/checkout@v4
       - name: Trigger Pages build from already committed main
         env:
           GH_TOKEN: ${{ github.token }}
