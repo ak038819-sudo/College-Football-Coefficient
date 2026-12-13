@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-838]={"b":{"first":1974,"i":-838,"last":1974,"n":"Walt Hazzard","s":"Walt Hazzard"},"r":[[1974,1467.9,-1.284,-1.318,0.034,571.0,1,1172.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-838]={"b":{"first":1974,"i":-838,"last":1974,"n":"Walt Hazzard","s":"Walt Hazzard"},"r":[[1974,1467.9,-1.284,-1.318,0.034,571.0,1,1172.2,"rated"]],"s":[]};

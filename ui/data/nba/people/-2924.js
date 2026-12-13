@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2924]={"b":{"first":1996,"i":-2924,"last":1996,"n":"George Z\u00eddek","s":"George Z\u00eddek"},"r":[[1996,1377.5,-4.901,-3.575,-1.326,888.0,1,1823.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2924]={"b":{"first":1996,"i":-2924,"last":1996,"n":"George Z\u00eddek","s":"George Z\u00eddek"},"r":[[1996,1377.5,-4.901,-3.575,-1.326,888.0,1,1823.0,"rated"]],"s":[]};

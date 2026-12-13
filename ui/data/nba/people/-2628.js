@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2628]={"b":{"first":1991,"i":-2628,"last":1993,"n":"Travis Mays","s":"Travis Mays"},"r":[[1991,1470.4,-1.182,-0.566,-0.617,2145.0,1,4403.7,"rated"],[1993,1450.9,-1.965,-1.001,-0.964,787.0,1,1615.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2628]={"b":{"first":1991,"i":-2628,"last":1993,"n":"Travis Mays","s":"Travis Mays"},"r":[[1991,1470.4,-1.182,-0.566,-0.617,2145.0,1,4403.6,"rated"],[1993,1450.9,-1.965,-1.001,-0.964,787.0,1,1615.7,"rated"]],"s":[]};

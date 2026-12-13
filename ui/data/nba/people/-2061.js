@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2061]={"b":{"first":1983,"i":-2061,"last":1983,"n":"Ed Sherod","s":"Ed Sherod"},"r":[[1983,1509.2,0.367,-0.908,1.275,1624.0,1,3334.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2061]={"b":{"first":1983,"i":-2061,"last":1983,"n":"Ed Sherod","s":"Ed Sherod"},"r":[[1983,1509.2,0.367,-0.908,1.275,1624.0,1,3334.0,"rated"]],"s":[]};

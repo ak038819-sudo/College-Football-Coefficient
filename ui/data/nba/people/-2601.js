@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2601]={"b":{"first":1991,"i":-2601,"last":1991,"n":"Kevin Pritchard","s":"Kevin Pritchard"},"r":[[1991,1416.7,-3.33,-2.891,-0.439,773.0,1,1587.0,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2601]={"b":{"first":1991,"i":-2601,"last":1991,"n":"Kevin Pritchard","s":"Kevin Pritchard"},"r":[[1991,1416.7,-3.33,-2.891,-0.439,773.0,1,1586.9,"rated"]],"s":[]};
