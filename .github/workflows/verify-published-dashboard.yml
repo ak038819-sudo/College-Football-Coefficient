@@ -39,14 +39,19 @@ jobs:
           css=Path('/tmp/published-modern.css')
           b=html.read_bytes() if html.exists() else b''
           c=css.read_bytes() if css.exists() else b''
-          print("html_bytes",len(b),"sha256",hashlib.sha256(b).hexdigest()[:16],"modern_link",b'team-modern.css?v=' in b,"scouting",b'Opponent-adjusted scouting' in b,"radar",b'renderModernRadar' in b)
+          print("html_bytes",len(b),"sha256",hashlib.sha256(b).hexdigest()[:16],"modern_link",b'team-modern.css?v=' in b)
           print("css_bytes",len(c),"sha256",hashlib.sha256(c).hexdigest()[:16],"modern_palette",b'--tm-deep' in c)
           PY
-            if grep -q 'team-modern.css?v=' /tmp/published-dashboard.html && grep -q 'renderModernRadar' /tmp/published-dashboard.html; then
-              echo "Published dashboard has the Modern release."
-              exit 0
-            fi
-            echo "Still serving old HTML on attempt ${attempt}."
+            # Compare the stamped stylesheet links, not the name of a feature:
+            # this check used to require `renderModernRadar`, which PR #282
+            # deleted, so it could never pass again once the deploy caught up.
+            python3 scripts/check_published_dashboard.py \
+              --committed ui/dashboard.html --published /tmp/published-dashboard.html
+            case $? in
+              0) echo "Published dashboard was built from this commit's stylesheets."; exit 0 ;;
+              2) echo "Could not read the published dashboard on attempt ${attempt}." ;;
+              *) echo "Still serving old HTML on attempt ${attempt}." ;;
+            esac
             sleep 12
           done
           echo "::error::Published GitHub Pages HTML does not match merged Modern dashboard."
@@ -83,12 +88,13 @@ jobs:
             echo "Committed HTML SHA256: $(sha256sum ui/dashboard.html | awk '{print $1}')"
             echo "Public HTML SHA256: $(sha256sum /tmp/published-dashboard.html | awk '{print $1}')"
             echo "Committed HTML Modern stylesheet link: $(grep -q 'team-modern.css?v=' ui/dashboard.html && echo YES || echo NO)"
-            echo "Committed HTML Modern radar: $(grep -q 'renderModernRadar' ui/dashboard.html && echo YES || echo NO)"
             echo "Same exact HTML bytes: $(cmp -s ui/dashboard.html /tmp/published-dashboard.html && echo YES || echo NO)"
             echo "Published dashboard bytes: $(wc -c </tmp/published-dashboard.html 2>/dev/null || echo absent)"
             echo "Published Modern CSS bytes: $(wc -c </tmp/published-modern.css 2>/dev/null || echo absent)"
             echo "Modern stylesheet linked in public HTML: $(grep -q 'team-modern.css?v=' /tmp/published-dashboard.html && echo YES || echo NO)"
-            echo "Modern radar present in public HTML: $(grep -q 'renderModernRadar' /tmp/published-dashboard.html && echo YES || echo NO)"
+            echo "Stylesheet stamps:"
+            python3 scripts/check_published_dashboard.py \
+              --committed ui/dashboard.html --published /tmp/published-dashboard.html || true
             echo "URL: https://ak038819-sudo.github.io/College-Football-Coefficient/ui/dashboard.html"
           } > /tmp/elocast-public-report.md
           gh issue comment 163 --repo "$GITHUB_REPOSITORY" --body-file /tmp/elocast-public-report.md
