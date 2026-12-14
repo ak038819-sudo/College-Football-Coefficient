@@ -311,8 +311,14 @@
      Stacked full width they ran 4,137px with ~1,100px of empty panel to
      the right of every value, and the reader scrolled past ten passers to
      reach the rushers. Side by side the same rows read as one screen. */
+  /* `min(320px, 100%)` and NOT a bare 320px: a 320px phone leaves this grid
+     294px once .wrap's padding and the panel's own are taken, and a fixed
+     minimum then pushed the whole PAGE sideways (measured: scrollWidth 353
+     against a 320 viewport). The min() floor makes one column the whole
+     width wherever 320 will not fit. */
   .leader-grid { display: grid; gap: 18px 24px; margin-top: 10px;
-                 grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+                 grid-template-columns:
+                   repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
   .leader-grid .group { margin: 0; min-width: 0; }
   .leader-grid .group h4 { margin: 0 0 6px; font-size: 12px;
                            letter-spacing: 0.08em; text-transform: uppercase;
@@ -820,7 +826,16 @@
       changed = true;
     }
     var person = playerIdFromHash();
-    if (person !== state.player) { state.player = person; changed = true; }
+    if (person !== state.player) {
+      // THE SCROLL BELONGS HERE, not on the press. `openPlayer` used to call
+      // scrollTo itself; a name is an anchor now, so opening a man from the
+      // foot of the leaders left the reader halfway down his career table.
+      // Only when one OPENS: pressing Back out of a player must keep the
+      // place in the list they came from.
+      if (person) window.scrollTo(0, 0);
+      state.player = person;
+      changed = true;
+    }
     return changed;
   }
 

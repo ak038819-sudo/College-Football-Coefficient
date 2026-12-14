@@ -603,6 +603,10 @@ async function open(overrides, schedule, standings, hash, past, detail,
         return id;
       };
       window.__intervals = intervals;
+      // Recorded, not swallowed: opening a player must take the reader
+      // to the top of his page and pressing Back must not.
+      window.__scrolls = [];
+      window.scrollTo = (...args) => { window.__scrolls.push(args); };
       window.fetch = function (url) {
         const target = path.join(built.root, String(url));
         return Promise.resolve({
@@ -2452,6 +2456,29 @@ test('a player\u2019s name is an address, on the list and on the board',
     // lives, and leaving it on sent a reader back to the board on reload.
     assert.equal(onBoard.getAttribute('href'),
       '#league=nba&section=people&player=1966');
+    dom.window.close();
+  });
+
+test('opening a player goes to the top of his page, and Back does not',
+  async () => {
+    // CODEX P2 ON #290, and REAL. THE FIRST MEASUREMENT HID IT: uncached,
+    // the player panel renders short and the browser clamps the scroll to
+    // 0 of its own accord, so the page looked right; the second visit,
+    // with his file cached, stayed 1,200px down a 22,000px page.
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true);
+    const host = await openPeople(dom);
+    dom.window.__scrolls = [];
+    [...host.querySelectorAll('tbody tr td a')][0].click();
+    await settlePeople(dom, 'player-body', /Loading the career/);
+    assert.deepEqual(dom.window.__scrolls, [[0, 0]],
+      'opening a player did not take the reader to the top of his page');
+    // And Back must NOT: the place in the board they came from is theirs.
+    dom.window.__scrolls = [];
+    dom.window.history.back();
+    await settle(dom, () => !dom.window.location.hash.includes('player='));
+    assert.deepEqual(dom.window.__scrolls, [],
+      'pressing Back threw the reader to the top of the board');
     dom.window.close();
   });
 

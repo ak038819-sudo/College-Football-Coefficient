@@ -318,6 +318,10 @@ async function open(overrides, schedule, hash) {
         Frozen.UTC = Real.UTC;
         window.Date = Frozen;
       }
+      // Recorded, not swallowed: opening a player must take the reader
+      // to the top of his page and pressing Back must not.
+      window.__scrolls = [];
+      window.scrollTo = (...args) => { window.__scrolls.push(args); };
       // jsdom has no fetch. The page's one fetch is its manifest, served
       // from the same directory the scripts are.
       window.fetch = function (url) {
@@ -1772,6 +1776,29 @@ test('a club link drops the player it was found beside', async () => {
     /player=/, 'a club link carries the open player with it'));
   dom.window.close();
 });
+
+test('opening a player goes to the top of his page, and Back does not',
+  async () => {
+    // CODEX P2 ON #290, raised against ui/nfl.html and true of all three:
+    // the press used to scroll and a name is an anchor now. THE FIRST
+    // MEASUREMENT HID IT -- uncached, the panel renders short and the
+    // browser clamps the scroll itself.
+    const dom = await open();
+    const doc = peopleTab(dom, '');
+    await settle(dom, () => doc.querySelector('#people-body tbody tr'));
+    dom.window.__scrolls = [];
+    doc.querySelector('#people-body tbody tr a.link').click();
+    await settle(dom, () => doc.querySelector('#people-body h2'));
+    assert.deepEqual(dom.window.__scrolls, [[0, 0]],
+      'opening a player did not take the reader to the top of his page');
+    // And Back must NOT: the place in the board they came from is theirs.
+    dom.window.__scrolls = [];
+    dom.window.history.back();
+    await settle(dom, () => !dom.window.location.hash.includes('player='));
+    assert.deepEqual(dom.window.__scrolls, [],
+      'pressing Back threw the reader to the top of the board');
+    dom.window.close();
+  });
 
 test('the People board is one a reader can reorder', async () => {
   const dom = await open();

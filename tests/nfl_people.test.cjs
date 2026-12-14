@@ -263,7 +263,7 @@ async function open(hash) {
     resources: 'usable',
     pretendToBeVisual: true,
     beforeParse(window) {
-      window.scrollTo = () => {};
+      window.scrollTo = (...args) => { (window.__scrolls ||= []).push(args); };
       window.fetch = url => {
         const target = path.join(root, String(url));
         return Promise.resolve({ ok: fs.existsSync(target),
@@ -361,6 +361,51 @@ test('a player\u2019s name on a leaderboard is an address', async () => {
   assert.equal(body.querySelectorAll('.leader-grid tbody button').length, 0,
     'a name on a leaderboard is still a button');
   dom.window.close();
+});
+
+test('opening a player goes to the top of his page, and Back does not',
+  async () => {
+    // CODEX P2 ON #290, and REAL: `openPlayer` used to call scrollTo itself
+    // and a name is an anchor now, so a man opened from the foot of the
+    // leaders opened halfway down his career table.
+    //
+    // THE FIRST MEASUREMENT HID IT. Uncached, the player panel renders
+    // short and the browser CLAMPS the scroll to 0 of its own accord, so
+    // the page looked right; the second visit, with his file cached,
+    // stayed where it was. The scroll must be the page's doing.
+    const dom = await open();
+    const document = dom.window.document;
+    button(document, '#tabs', 'People').click();
+    dom.window.__scrolls = [];
+    button(document, '#people-body', 'Josh Allen').click();
+    await settle(() => /Drafted 2018/.test(
+      document.getElementById('people-body').textContent));
+    assert.deepEqual(dom.window.__scrolls, [[0, 0]],
+      'opening a player did not take the reader to the top of his page');
+    // And Back must NOT: the place in the list they came from is theirs.
+    dom.window.__scrolls = [];
+    dom.window.history.back();
+    await settle(() => !/Drafted/.test(
+      document.getElementById('people-body').textContent));
+    assert.deepEqual(dom.window.__scrolls, [],
+      'pressing Back threw the reader to the top of the list');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    dom.window.close();
+  });
+
+test('a leader card is never wider than the width it is given', () => {
+  // CODEX P2 ON #290: a bare `minmax(320px, 1fr)` pushed the whole PAGE
+  // sideways on a 320px phone (measured: scrollWidth 353 against a 320
+  // viewport), because .wrap's padding and the panel's own leave the grid
+  // 294px. A GUARD on the rule, not on a layout: jsdom has no layout
+  // engine, and the browser measurement is in the PR.
+  const page = fs.readFileSync(path.join(UI, 'nfl.html'), 'utf8');
+  const rule = /\.leader-grid \{[^}]*grid-template-columns:\s*([^;]+);/
+    .exec(page);
+  assert.ok(rule, '.leader-grid sets no grid-template-columns');
+  const columns = rule[1].replace(/\s+/g, ' ').trim();
+  assert.match(columns, /minmax\(\s*min\(\s*320px\s*,\s*100%\s*\)/,
+    'the column floor is a fixed width again: ' + columns);
 });
 
 test('a leader opens his page, with a career row through the season in '

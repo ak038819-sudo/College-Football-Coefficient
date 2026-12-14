@@ -2058,7 +2058,7 @@
       if (club !== state.team) {
         state.team = club;
         changed = true;
-        window.scrollTo(0, 0);
+        if (club) window.scrollTo(0, 0);
       }
       var person = playerIdFromHash();
       if (person !== state.player) {
@@ -2067,8 +2067,9 @@
         // The press that opened a player used to scroll here itself. Now
         // the name is an anchor, so the scroll belongs where the open
         // player changes -- otherwise opening the forty-fifth scorer lands
-        // the reader halfway down his page.
-        window.scrollTo(0, 0);
+        // the reader halfway down his page. Only when one OPENS: pressing
+        // Back out of a player must keep the place in the board.
+        if (person) window.scrollTo(0, 0);
       }
       // The open game comes from the URL and nowhere else, so a link, the
       // back button and a pressed card cannot disagree about it.

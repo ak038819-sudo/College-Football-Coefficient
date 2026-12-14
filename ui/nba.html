@@ -4308,7 +4308,13 @@
     }
     state.team = teamFromHash();
     state.game = gameFromHash();
-    state.player = playerFromHash();
+    var person = playerFromHash();
+    // THE SCROLL BELONGS HERE, not on the press -- a name is an anchor now,
+    // so opening a man from the foot of a 163-row board left the reader
+    // halfway down his page. Only when one OPENS: pressing Back out of a
+    // player must keep the place in the board they came from.
+    if (person && person !== state.player) window.scrollTo(0, 0);
+    state.player = person;
     // A URL MUST MEAN ONE THING. A hash naming no season means the latest,
     // which is what `start()` resolves it to, so Back off a season link has
     // to come back to the latest as well. Reading a missing parameter as
