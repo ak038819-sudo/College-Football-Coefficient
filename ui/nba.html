@@ -538,6 +538,11 @@
     font: inherit; font-size: 13px; padding: 0; cursor: pointer;
     text-align: left;
   }
+  /* A people row's name is an ANCHOR, not a button, so it can be
+     middle-clicked, copied and sent. It must read exactly as the buttons
+     beside it: an anchor is underlined by default and a button is not. */
+  a.expand { text-decoration: none; }
+  a.expand:hover, a.expand:focus-visible { text-decoration: underline; }
   /* A nine-column track record does not fit a 430px phone, and a table that
      does not fit pushes the whole PAGE sideways rather than scrolling
      itself. The scroller is what keeps the horizontal scroll inside the
@@ -837,7 +842,11 @@
     return { tab: section, view: known ? view : defaultView(section) };
   }
 
-  function writeParams(changes) {
+  /* The URL this page would have after `changes`, without going there.
+   * Shared with routeLink so an anchor's href and the navigation a press
+   * performs are the SAME hash, computed once: a link that carried a
+   * different season from the press beside it would be two routes. */
+  function paramsWith(changes) {
     var route = leagues.readRoute(window.location.hash);
     var params = {};
     Object.keys(route.params).forEach(function (key) {
@@ -847,7 +856,16 @@
       if (changes[key] === null) delete params[key];
       else params[key] = changes[key];
     });
-    var hash = leagues.writeRoute({ league: leagues.NBA, params: params });
+    return params;
+  }
+
+  function hashWith(changes) {
+    return leagues.writeRoute({ league: leagues.NBA,
+                                params: paramsWith(changes) });
+  }
+
+  function writeParams(changes) {
+    var hash = hashWith(changes);
     // Pressing the tab already open must not cost the reader a second Back
     // to leave it.
     if (hash !== window.location.hash) window.location.hash = hash;
@@ -1092,6 +1110,21 @@
     button.textContent = label;
     button.addEventListener('click', onClick);
     return button;
+  }
+
+  /* A name that is an ADDRESS. The page already routes on `hashchange`, so
+   * an anchor whose href is the real hash needs no click handler at all --
+   * and unlike a button it can be middle-clicked, copied and sent to
+   * somebody. Every player page on this site has had an address all along;
+   * only the way in was a control.
+   *
+   * `.expand` so it reads exactly as the buttons it sits beside. */
+  function routeLink(label, changes) {
+    var link = document.createElement('a');
+    link.className = 'expand';
+    link.href = hashWith(changes);
+    link.textContent = label;
+    return link;
   }
 
   /* A board the reader can reorder, through the comparator ui/stats.js has
@@ -2907,9 +2940,15 @@
     return id ? String(id) : null;
   }
 
+  /* A player's own address, in one place: the anchor on a people row and
+   * any press that opens him must be the same URL. */
+  function playerRoute(id) {
+    return { section: 'people', view: null, team: null, game: null,
+             player: String(id) };
+  }
+
   function openPlayer(id) {
-    writeParams({ section: 'people', view: null, team: null, game: null,
-                  player: String(id) });
+    writeParams(playerRoute(id));
     state.player = String(id);
     render();
   }
@@ -2924,7 +2963,7 @@
     var row = document.createElement('tr');
     var who = node('td', '');
     var box = node('div', 'who');
-    box.appendChild(linkTo(entry.name, function () { openPlayer(entry.id); }));
+    box.appendChild(routeLink(entry.name, playerRoute(entry.id)));
     // The two season labels in full. Abbreviating the second to its last
     // two digits read as "2003-04–27", which is not a span of anything.
     var span = entry.first
@@ -2933,6 +2972,9 @@
             ? ' to ' + loader.seasonLabel(entry.last) : '')
       : 'no games in this archive';
     box.appendChild(node('div', 'sub', span));
+    // The cell holds the name AND the span of seasons under it, so its own
+    // text sorts as "LeBron James2003-04 to 2026-27". The key is the name.
+    who.setAttribute('data-sort', entry.name || '');
     who.appendChild(box);
     row.appendChild(who);
     row.appendChild(node('td', '', entry.position || '—'));
@@ -2955,6 +2997,7 @@
     var body = document.createElement('tbody');
     rows.forEach(function (entry) { body.appendChild(personRow(entry)); });
     table.appendChild(body);
+    sortable(table);
     wrap.appendChild(table);
     return wrap;
   }
@@ -3042,10 +3085,15 @@
       line.appendChild(node('td', 'rk', ranked ? String(place + 1) : ''));
       var who = node('td', '');
       var entry = names[String(row.player_id)];
-      who.appendChild(linkTo(entry ? entry.name : String(row.player_id),
-        function () { openPlayer(row.player_id); }));
+      who.appendChild(routeLink(entry ? entry.name : String(row.player_id),
+        playerRoute(row.player_id)));
       line.appendChild(who);
-      line.appendChild(numCell(app.playerEloText(row.elo), row.elo));
+      // THE RATING IS THE HEADLINE NUMBER. This is the one board on the
+      // site where a PERSON carries one, and it had the weight of the
+      // minutes column beside it.
+      var elo = numCell(app.playerEloText(row.elo), row.elo);
+      elo.className = 'num rating-val';
+      line.appendChild(elo);
       line.appendChild(numCell(app.impactText(row.impact_per_100),
                                row.impact_per_100));
       line.appendChild(numCell(app.impactText(row.offense_per_100),
