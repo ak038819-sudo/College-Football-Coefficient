@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2008]={"b":{"first":1982,"i":-2008,"last":1982,"n":"Jim Smith","s":"Jim Smith"},"r":[[1982,1446.4,-2.142,-2.412,0.27,858.0,1,1761.5,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2008]={"b":{"first":1982,"i":-2008,"last":1982,"n":"Jim Smith","s":"Jim Smith"},"r":[[1982,1446.4,-2.142,-2.412,0.27,858.0,1,1761.4,"rated"]],"s":[]};
