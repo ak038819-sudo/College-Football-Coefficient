@@ -943,6 +943,84 @@ test('an unplayed game on a club page is marked as an estimate', async () => {
   dom.window.close();
 });
 
+/* THE SHARED HERO -- ui/team_page.css, 2026-12-15.
+ *
+ * Austin: "the NCAAF ones CLEARLY have more effort put into them than all the
+ * others." Measured at 1400px this club head was a 44px mark and a 24px sans
+ * heading with NO IDENTITY LINE AT ALL -- the only one of the four that did
+ * not say which conference the club is in -- and its Follow was a bare text
+ * link below the tiles.
+ */
+test('the club head is the hero the four leagues share', async () => {
+  const dom = await open(null, null, null,
+    '#league=nba&section=teams&team=' + encodeURIComponent(NYK));
+  const doc = dom.window.document;
+  await settle(dom, () => doc.querySelector('.team-hero'));
+  const hero = doc.querySelector('.team-hero');
+  assert.ok(hero.classList.contains('panel'));
+  const head = hero.querySelector('.clubhead');
+  assert.ok(head, 'the head is INSIDE the hero');
+  assert.ok(head.classList.contains('team-hero-main'));
+  const name = hero.querySelector('.team-hero-name');
+  assert.ok(name, 'a named heading');
+  assert.equal(name.tagName, 'H2');
+  assert.match(name.textContent, /Knicks/);
+  // THE IDENTITY LINE. It said nothing at all before this.
+  const sub = head.querySelector('.sub');
+  assert.ok(sub, 'an identity line');
+  assert.match(sub.textContent, /Eastern Conference/);
+  assert.match(sub.textContent, /\d{4}/, 'and the season it is reading');
+  // Follow is beside the name now, and still the page's own control: it keeps
+  // the `expand` class every control here is found by.
+  const follow = name.querySelector('.star');
+  assert.ok(follow, 'Follow is in the heading');
+  assert.ok(follow.classList.contains('expand'),
+    'Follow must keep the class this page finds its controls by');
+  assert.equal(doc.querySelectorAll('.team-hero-name .star').length, 1);
+  // The tiles are in the hero.
+  const tiles = [...hero.querySelectorAll('.stat-tile')];
+  assert.equal(tiles.length, 3);
+  assert.equal(doc.querySelectorAll('.stat-tile').length, tiles.length,
+    'no tile may be left outside the hero');
+  dom.window.close();
+});
+
+test('the club page carries a bar over its own sections', async () => {
+  const dom = await open(null, null, null,
+    '#league=nba&section=teams&team=' + encodeURIComponent(NYK));
+  const doc = dom.window.document;
+  await settle(dom, () => doc.querySelector('.team-hero'));
+  const sections = [...doc.querySelectorAll('#teams-body h3')]
+    .filter(h => h.textContent.trim());
+  const nav = doc.querySelector('nav.team-tabs');
+  if (sections.length < 2) {
+    // A bar of one is not a bar. This fixture's club draws a single section,
+    // so the right answer here is NO BAR -- and that it is drawn at all is
+    // pinned on the NFL and NCAAM pages, whose fixtures draw several.
+    assert.equal(nav, null,
+      'one section must get no bar: ' + sections.map(h => h.textContent));
+    dom.window.close();
+    return;
+  }
+  assert.ok(nav, 'a section bar');
+  const links = [...nav.querySelectorAll('a')];
+  assert.equal(links.length, sections.length,
+    'every section the club drew must be in the bar');
+  for (const link of links) {
+    const target = doc.getElementById(link.getAttribute('href').slice(1));
+    assert.ok(target, link.textContent + ' must name a heading on the page');
+    assert.equal(target.tagName, 'H3');
+    assert.equal(target.textContent.trim(), link.textContent);
+  }
+  const hero = doc.querySelector('.team-hero');
+  assert.ok(hero.compareDocumentPosition(nav)
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  const first = doc.getElementById(links[0].getAttribute('href').slice(1));
+  assert.ok(nav.compareDocumentPosition(first)
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  dom.window.close();
+});
+
 test('following a club is stored under the NBA\'s own key', async () => {
   const dom = await open(null, null, null,
     '#league=nba&section=teams&team=' + encodeURIComponent(NYK));

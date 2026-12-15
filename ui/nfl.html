@@ -390,6 +390,7 @@
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
+<link rel="stylesheet" href="team_page.css?v=c2e3c0bd8104">
 </head>
 <body>
 <div class="wrap">
@@ -494,7 +495,7 @@
 <script src="nfl_loader.js?v=4ad39c8c1b77"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="stats.js?v=6e0889312b0e"></script>
-<script src="site_shell.js?v=891a080b88ef"></script>
+<script src="site_shell.js?v=64078a1546f6"></script>
 <script src="nfl_app.js?v=9b983b2ded47"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script>
@@ -2078,14 +2079,23 @@
     boardRows().forEach(function (entry) {
       if (entry.team === key) row = entry;
     });
+    // THE HERO, shared with the other three leagues -- ui/team_page.css.
+    // The mark was 44px and the name was not a heading element at all; the
+    // same club on football's page carried a 120px mark and a 42px title in
+    // the collegiate face. The tiles move INSIDE the hero, so the rating is
+    // part of the club's identity rather than a row beneath it.
+    var hero = document.createElement('div');
+    hero.className = 'panel team-hero';
     var head = document.createElement('div');
-    head.className = 'clubhead';
-    var mark = teamMark(key, 44);
+    head.className = 'clubhead team-hero-main';
+    var mark = teamMark(key, 96);
     if (mark) head.appendChild(mark);
     var block = document.createElement('div');
     block.className = 'nm';
-    var name = document.createElement('h3');
-    name.textContent = teamName(key);
+    var name = document.createElement('h2');
+    name.className = 'team-hero-name';
+    name.appendChild(document.createTextNode(teamName(key)));
+    name.appendChild(starButton(key, teamName(key)));
     block.appendChild(name);
     var sub = document.createElement('div');
     sub.className = 'sub';
@@ -2101,12 +2111,39 @@
         .filter(Boolean).join(' \u00b7 ');
     block.appendChild(sub);
     head.appendChild(block);
-    head.appendChild(starButton(key, teamName(key)));
-    host.appendChild(head);
-    clubTiles(host, row, boardRows().length);
+    hero.appendChild(head);
+    host.appendChild(hero);
+    clubTiles(hero, row, boardRows().length);
+    var tabSlot = document.createElement('div');
+    host.appendChild(tabSlot);
     renderTeamSchedule(host, key);
     renderTeamCoaches(host, key);
     renderFranchiseSeasons(host, key);
+    teamSectionTabs(tabSlot, host);
+  }
+
+  /* The section bar, filled in once the sections exist.
+   *
+   * A club here is ONE page, not nine routes as football's is, so the bar
+   * moves the reader down it. The sections are whatever this page drew --
+   * they differ by club, since a club with no coaches in the export has no
+   * coaches heading -- so they are read off the headings rather than listed,
+   * and a club that drew only one gets no bar at all.
+   */
+  function teamSectionTabs(slot, host) {
+    var pairs = [];
+    Array.prototype.forEach.call(host.querySelectorAll('h3'), function (node) {
+      var label = (node.textContent || '').trim();
+      if (!label) return;
+      var id = 'club-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      if (!id || document.getElementById(id)) return;
+      node.id = id;
+      pairs.push([id, label]);
+    });
+    if (window.SiteShell && window.SiteShell.teamTabs) {
+      window.SiteShell.teamTabs(slot, pairs);
+    }
   }
 
   /* The rating as the headline of the page it is the subject of.

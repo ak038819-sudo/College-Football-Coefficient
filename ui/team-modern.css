@@ -1,171 +1,82 @@
-/* Activate the Modern palette only while an actual team detail page exists.
-   This keeps Home, Stats, Standings and other pages on their existing theme. */
-body:has(.team-header) {
-  color-scheme: dark;
-  --bg: #071322;
-  --panel: #10223a;
-  --panel-2: #172d48;
-  --line: #294760;
-  --ink: #eef5ff;
-  --ink-dim: #b4c4d9;
-  --amber: #efb758;
-  --amber-dim: #6a532b;
-  --green-hl: #77dcb5;
-  --red-ink: #ff9999;
-  background: radial-gradient(ellipse at 60% -20%,#143156 0%,transparent 55%),#071322;
-  color: var(--ink);
-}
-body:has(.team-header) input,
-body:has(.team-header) select {
-  color-scheme: dark;
-}
-body:has(.team-header) .panel {
-  border-color: #294760;
-}
+/* FOOTBALL'S OWN TEAM-PAGE PIECES: the opponent-adjusted scouting meters and
+ * the matchup meters. No other league has either.
+ *
+ * The hero, the stat tiles, the tab bar and the school tint moved to
+ * ui/team_page.css on 2026-12-15, where the other three leagues share them.
+ * Everything that was here drew a navy page of its own -- this file used to
+ * open by setting --bg, --panel, --ink and `color-scheme: dark` on
+ * `body:has(.team-header)`, which made the team page the ONLY dark screen on
+ * the site, and a THIRD palette in a reader's dark theme. All of it is gone:
+ * the page takes the fourteen tokens each league declares for both themes.
+ *
+ * NO LITERAL COLOUR here either, for the same reason.
+ */
 
-/* Elocast The Modern — team-page-only visual system.
-   Existing content, rating data, routing and all eight tabs are unchanged.
-   Intentional selectors restrict effects to team detail pages. */
-:root {
-  --tm-deep: #091529;
-  --tm-card: #10233a;
-  --tm-raised: #132d4b;
-  --tm-edge: #2c4967;
-  --tm-text: #f0f6ff;
-  --tm-secondary: #aec3d9;
-  --tm-accent: #60b4ff;
-}
-.team-header.panel {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: clamp(17px, 2.8vw, 28px);
-  padding: clamp(19px, 3vw, 32px);
-  margin-bottom: 16px;
-  border: 1px solid #355c87;
-  border-radius: 17px;
-  background:
-    radial-gradient(ellipse at 85% -30%, rgba(76, 145, 227, .35), transparent 52%),
-    linear-gradient(145deg, #112a49 0%, #0b1e36 50%, #071628 100%);
-  box-shadow: 0 16px 40px rgba(2, 10, 22, .17);
-  color: var(--tm-text);
-}
-.team-header.panel::before {
-  content: ""; position: absolute; z-index: -1;
-  width: 61%; height: 83%; right: -4%; top: 0;
-  opacity: .24; pointer-events: none;
-  background: linear-gradient(155deg, transparent 0 22%, #366197 23% 42%, transparent 43%),
-    linear-gradient(145deg, transparent 0 34%, #5b8fc0 35% 47%, transparent 48%),
-    linear-gradient(120deg, transparent 0 47%, #2d5280 48% 65%, transparent 66%);
-  clip-path: polygon(0 100%, 17% 57%, 31% 78%, 55% 15%, 72% 64%, 85% 40%, 100% 77%, 100% 100%);
-}
-.team-header .team-header-main { flex: initial; align-items: center; gap: clamp(13px, 2.2vw, 22px); }
-.team-header .team-header-main > .logo-mark,
-.team-header .team-header-main > .monogram {
-  flex-shrink: 0;
-  filter: drop-shadow(0 6px 13px rgba(0, 8, 25, .35));
-}
-.team-header .team-title {
-  font-size: clamp(26px, 3.7vw, 42px);
-  line-height: 1.1; letter-spacing: -.015em; color: #fff;
-  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
-}
-.team-header .team-title .fav-toggle { margin: 0; flex-shrink: 0; }
-.team-header .team-sub { flex-wrap: wrap; color: #bad2e9; font-size: 12px; }
-.team-header .team-sub a, .team-header .team-stadiums a { color: #f3bc63; }
-.team-header .team-stadiums { color: #c5d4e3; line-height: 1.55; }
-.team-header .team-stats {
-  flex: initial; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1.5vw, 14px);
-}
-.team-header .team-stat {
-  min-width: 0; padding: 15px 17px; border: 1px solid #294564;
-  border-radius: 11px; background: rgba(8, 25, 44, .76);
-}
-.team-header .team-stat .lbl {
-  color: #b1c5d9; font-size: 11px; line-height: 1.45;
-  letter-spacing: .07em;
-}
-.team-header .team-stat .val { color: #f2bd67; font-size: clamp(21px, 3vw, 30px); overflow-wrap: anywhere; }
-.team-header .team-stat .sub { color: #b8c9da; line-height: 1.4; }
-.team-header .team-stat .elo-change.up { color: #78e9bd; }
-.team-header .team-stat .elo-change.down { color: #ffa4a4; }
-.team-header ~ .page-tabs {
-  display: flex; gap: 5px; overflow-x: auto; flex-wrap: nowrap;
-  overscroll-behavior-x: contain; scrollbar-width: thin;
-  border-bottom: 1px solid var(--line); margin: 0 0 20px;
-  padding: 0 2px 4px;
-}
-.team-header ~ .page-tabs a {
-  flex-shrink: 0; min-height: 44px; display: inline-flex;
-  align-items: center; padding: 9px 14px;
-  border-radius: 7px 7px 0 0; white-space: nowrap;
-  font-size: 13px; transition: background .16s ease;
-}
-.team-header ~ .page-tabs a[aria-current="page"] {
-  color: #f4c372; background: rgba(51, 112, 189, .13);
-  border-bottom-color: #4d9cf4;
-}
-.team-header ~ .page-tabs a:hover,
-.team-header ~ .page-tabs a:focus-visible { background: rgba(50, 109, 179, .19); }
-.team-header ~ .team-section,
-.team-header ~ .grid-2.team-section > .panel { border-radius: 12px; }
-@media(max-width: 800px) {
-  .team-header .team-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media(max-width: 520px) {
-  .team-header.panel { padding: 17px 14px; gap: 19px; border-radius: 12px; }
-  .team-header .team-header-main { align-items: flex-start; gap: 12px; min-width: 0; }
-  .team-header .team-title { font-size: clamp(22px, 6vw, 30px); }
-  .team-header .team-stat { padding: 12px 11px; }
-  .team-header .team-stat .val { font-size: clamp(20px, 5.3vw, 26px); }
-  .team-header .team-stat .lbl { font-size: 10px; }
-  .team-header ~ .page-tabs { margin-bottom: 15px; }
-  .team-header ~ .page-tabs a { padding: 10px 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .team-header ~ .page-tabs a { transition: none; }
-}
+/* ---- Scouting meters, shared by the overview and Analytics ------------ */
 
-/* Verified descriptive scouting, shared by team overview and Analytics. */
 #tp-scouting { border-radius: 14px; overflow: hidden; }
 .tm-scout-meta { color: var(--ink-dim); font: 12px var(--font-body); margin: 8px 0 16px; }
 .tm-scout-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
-.tm-scout-card { padding: clamp(14px,2vw,22px); border-radius: 12px;
-  background: linear-gradient(155deg,#142d4c,#0c1e35); color: #eaf4ff;
-  border: 1px solid #2c5176; min-width: 0; }
-.tm-scout-card h3 { font: 700 18px var(--font-display); color: #fff; margin: 0 0 14px; }
+.tm-scout-card {
+  padding: clamp(14px,2vw,22px); border-radius: 12px;
+  background: var(--tm-card); color: var(--ink);
+  border: 1px solid var(--tm-edge); min-width: 0;
+}
+.tm-scout-card h3 { font: 700 18px var(--font-display); color: var(--ink); margin: 0 0 14px; }
 .tm-trait { margin: 0 0 17px; }
 .tm-trait:last-child { margin-bottom: 0; }
 .tm-trait-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-.tm-trait-top span { color: #8de0ff; font: 700 13px var(--font-mono); }
-.tm-track { position: relative; height: 9px; border-radius: 20px; background: #243b57;
-  overflow: hidden; margin-top: 7px; }
-.tm-track span { display:block; height:100%; background: linear-gradient(90deg,#337be0,#62c9e3);
-  border-radius:inherit; }
+.tm-trait-top span { color: var(--amber); font: 700 13px var(--font-mono); }
+.tm-track {
+  position: relative; height: 9px; border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 14%, var(--panel-2));
+  overflow: hidden; margin-top: 7px;
+}
+.tm-track span {
+  display: block; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--tm-school) 82%, var(--ink)),
+    color-mix(in srgb, var(--tm-school) 46%, var(--ink)));
+}
 /* The 50th percentile. A percentile's whole question is which side of average
    it falls, and a bare bar cannot answer it. Drawn over the fill, so it reads
    on a long bar as well as a short one. */
-.tm-track .tm-track-mid { position: absolute; top: 0; bottom: 0; left: 50%;
-  width: 1px; background: #9fc4ea; opacity: .72; }
+/* The tick has to read on BOTH halves of the bar -- the filled part and the
+   empty track -- and those are opposite luminances in either theme, so a
+   single colour cannot do it. A panel-coloured core with an ink halo reads on
+   both ends, and on cream and on dark. */
+.tm-track .tm-track-mid {
+  position: absolute; top: 0; bottom: 0; left: 50%;
+  width: 1px; background: var(--panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent);
+}
 /* The axis those ticks belong to, once under the six rows of a card. */
-.tm-scale { display: flex; justify-content: space-between; margin-top: 13px;
-  padding-top: 8px; border-top: 1px solid #294564;
-  color: #8ba5c0; font: 10px var(--font-mono); letter-spacing: .06em; }
-.tm-trait-note { color: #aebed2; font: 11px/1.4 var(--font-mono); margin-top: 6px; }
+.tm-scale {
+  display: flex; justify-content: space-between; margin-top: 13px;
+  padding-top: 8px; border-top: 1px solid var(--tm-edge);
+  color: var(--ink-dim); font: 10px var(--font-mono); letter-spacing: .06em;
+}
+.tm-trait-note { color: var(--ink-dim); font: 11px/1.4 var(--font-mono); margin-top: 6px; }
 .tm-scout-foot { color: var(--ink-dim); font: 12px/1.55 var(--font-body); margin-top: 15px; }
 @media(max-width:650px) {
   .tm-scout-grid { grid-template-columns: 1fr; }
   .tm-scout-card { padding: 14px; }
 }
 
-.tm-match-compare { margin-top: 20px; padding: clamp(14px,2vw,22px);
-  border: 1px solid #355e8f; border-radius: 12px;
-  background: linear-gradient(125deg,#10284a,#0a1c34); color: #eaf3ff; }
-.tm-match-compare h3 { margin: 0 0 4px; color: #fff; font: 700 19px var(--font-display); }
+/* ---- Matchup meters --------------------------------------------------- */
+
+.tm-match-compare {
+  margin-top: 20px; padding: clamp(14px,2vw,22px);
+  border: 1px solid var(--tm-edge); border-radius: 12px;
+  background: var(--tm-card); color: var(--ink);
+}
+.tm-match-compare h3 { margin: 0 0 4px; color: var(--ink); font: 700 19px var(--font-display); }
 .tm-match-compare label { display: block; margin: 14px 0 6px; font-size: 13px; }
-.tm-match-compare select { width: min(100%,440px); min-height: 44px; border: 1px solid #5982ae;
-  border-radius: 8px; color: #fff; background: #17365a; padding: 10px; font: inherit; }
-.tm-match-compare select:focus-visible { outline: 2px solid #83ccff; outline-offset: 3px; }
+.tm-match-compare select {
+  width: min(100%,440px); min-height: 44px; border: 1px solid var(--tm-edge);
+  border-radius: 8px; color: var(--ink); background: var(--panel); padding: 10px; font: inherit;
+}
+.tm-match-compare select:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 #tm-opponent-result { margin-top: 14px; }
 /* Head-to-head meters, one card per trait. The card stacks, so it reads the
    same on a phone as on a desktop and needs no horizontal scroller. The
@@ -173,45 +84,79 @@ body:has(.team-header) .panel {
 /* Which half of the matchup is on screen. Two buttons, the pressed one carrying
    the state in aria-pressed as well as in its colour. */
 .tm-unit-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
-.tm-unit-button { flex: 1 1 auto; min-height: 40px; padding: 8px 12px; cursor: pointer;
-  border: 1px solid #35516f; border-radius: 999px; background: #10294a; color: #abd3f4;
-  font: 600 12px var(--font-body); }
-.tm-unit-button[aria-pressed="true"] { background: #1d4474; border-color: #5982ae; color: #fff; }
-.tm-unit-button:focus-visible { outline: 2px solid #83ccff; outline-offset: 2px; }
+.tm-unit-button {
+  flex: 1 1 auto; min-height: 40px; padding: 8px 12px; cursor: pointer;
+  border: 1px solid var(--tm-edge); border-radius: 999px;
+  background: var(--panel); color: var(--ink);
+  font: 600 12px var(--font-body);
+}
+.tm-unit-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--amber) 16%, var(--panel));
+  border-color: var(--amber); color: var(--ink);
+}
+.tm-unit-button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .tm-matchup-rows { display: grid; gap: 14px; margin-top: 4px; }
-.tm-match-row { padding: 15px 16px 13px; border: 1px solid #35516f; border-radius: 12px;
-  background: linear-gradient(145deg,#142d4c,#0b1e35); }
-.tm-match-row-top { display: flex; justify-content: space-between; align-items: flex-start;
-  gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.tm-match-trait { font: 700 16px var(--font-display); color: #fff; }
-.tm-match-verdict { font: 700 11px var(--font-mono); text-transform: uppercase;
-  letter-spacing: .05em; padding-top: 3px; }
-.tm-edge-team { color: var(--tm-team-color,#7fe3bc); }
-.tm-edge-opp { color: var(--tm-opp-color,#ffb4a8); }
-.tm-edge-even { color: #abd3f4; }
-.tm-match-values { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
-  align-items: end; gap: 10px; }
+.tm-match-row {
+  padding: 15px 16px 13px; border: 1px solid var(--tm-edge); border-radius: 12px;
+  background: var(--tm-raised);
+}
+.tm-match-row-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.tm-match-trait { font: 700 16px var(--font-display); color: var(--ink); }
+.tm-match-verdict {
+  font: 700 11px var(--font-mono); text-transform: uppercase;
+  letter-spacing: .05em; padding-top: 3px;
+}
+.tm-edge-team { color: color-mix(in srgb,
+  var(--tm-team-color, var(--green-hl)) var(--tm-ink-mix, 36%), var(--ink)); }
+.tm-edge-opp { color: color-mix(in srgb,
+  var(--tm-opp-color, var(--red-ink)) var(--tm-ink-mix, 36%), var(--ink)); }
+.tm-edge-even { color: var(--ink-dim); }
+.tm-match-values {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: end; gap: 10px;
+}
 .tm-match-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tm-match-side.tm-right { text-align: right; }
-.tm-match-side-label { color: #abd3f4; font: 11px/1.3 var(--font-body); overflow-wrap: anywhere; }
-.tm-match-side strong { color: #fff; font: 700 15px var(--font-mono); }
+/* These sit on --tm-raised, which is a step closer to the ink than --panel is,
+   so the site's --ink-dim lands just under 4.5:1 on them. Measured, then
+   pulled toward the ink by the smallest step that clears it. */
+.tm-match-side-label { color: var(--tm-dim); font: 11px/1.3 var(--font-body); overflow-wrap: anywhere; }
+.tm-match-side strong { color: var(--ink); font: 700 15px var(--font-mono); }
 .tm-duel-meter { position: relative; height: 14px; margin: 10px 0 0; }
-.tm-duel-track { position: absolute; inset: 0; border-radius: 999px;
-  background: linear-gradient(90deg,#1b3555,#28496f 50%,#1b3555); }
-.tm-duel-center { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px;
-  background: #dbe9f6; opacity: .75; transform: translateX(-50%); }
+.tm-duel-track {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 14%, var(--panel-2));
+}
+.tm-duel-center {
+  position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px;
+  background: var(--ink); opacity: .5; transform: translateX(-50%);
+}
 .tm-duel-fill { position: absolute; top: 2px; bottom: 2px; border-radius: 999px; }
-/* Each side's fill and verdict carry that school's own colour, lifted by
-   matchupReadableColor() until it can be read on the card. The defaults are
-   the neutral pair, for a team whose brand colour is not in the registry. */
-.tm-team-fill { background: linear-gradient(270deg,var(--tm-team-color,#7fe3bc),
-  color-mix(in srgb, var(--tm-team-color,#7fe3bc) 55%, #10294a)); }
+/* Each side's fill and verdict carry that school's own colour. The verdict is
+   TEXT, so it is mixed with the page's own --ink until it can be read: ink is
+   near-black on cream and near-white on dark, so one rule is right in both
+   themes and nothing here has to know which theme it is in. The share is
+   measured, not guessed: all 140 registry colours were rendered as a verdict
+   on this row in both themes, and 44% leaves 75 of them under 4.5:1 on the
+   dark card while 36% clears every one (worst 5.81 dark, 7.84 light). The
+   sweep runs on one team's page, so the row carries that school's 12% tint for
+   every colour tried; the margin above covers that. The fill takes
+   the colour undiluted, because a fill is decoration and the verdict beside it
+   says the same thing in words. The defaults are the neutral pair, for a team
+   whose brand colour is not in the registry. */
+.tm-team-fill { background: linear-gradient(270deg,var(--tm-team-color,var(--green-hl)),
+  color-mix(in srgb, var(--tm-team-color,var(--green-hl)) 55%, var(--panel))); }
 .tm-opp-fill { background: linear-gradient(90deg,
-  color-mix(in srgb, var(--tm-opp-color,#ffb4a8) 55%, #10294a),var(--tm-opp-color,#ffb4a8)); }
-.tm-duel-marker { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%;
-  background: #f4f8fc; border: 2px solid #113153; transform: translate(-50%,-50%);
-  box-shadow: 0 0 0 2px rgba(7,19,34,.55); }
-.tm-match-note { margin: 10px 0 0; color: #b9c8d7; font: 12px/1.5 var(--font-body); }
+  color-mix(in srgb, var(--tm-opp-color,var(--red-ink)) 55%, var(--panel)),var(--tm-opp-color,var(--red-ink))); }
+.tm-duel-marker {
+  position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--ink);
+  transform: translate(-50%,-50%);
+}
+.tm-match-note { margin: 10px 0 0; color: var(--tm-dim); font: 12px/1.5 var(--font-body); }
 @media(max-width:420px) {
   .tm-match-trait { font-size: 15px; }
   .tm-match-values { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
@@ -224,83 +169,10 @@ body:has(.team-header) .panel {
    and the shape it made came from the order of SCOUTING_TRAITS rather than
    from the team. The meters carry the scale now -- see .tm-scale. */
 
-
-/* The shared identity registry drives every team profile, rather than
-   the same blue visual treatment across all programs. color-mix keeps
-   vibrant school colors legible against Elocast's dark surfaces. */
-.team-header.panel {
-  border-color: color-mix(in srgb, var(--team-profile-color, #304250) 65%, #a7bdd3);
-  background:
-    radial-gradient(ellipse at 82% -30%, color-mix(in srgb, var(--team-profile-color, #304250) 75%, transparent), transparent 56%),
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--team-profile-color, #304250) 52%, #081322) 0%,
-      color-mix(in srgb, var(--team-profile-color, #304250) 28%, #081322) 54%,
-      #081322 100%);
-}
-.team-header.panel::before {
-  background:
-    linear-gradient(155deg, transparent 0 22%, color-mix(in srgb, var(--team-profile-color, #304250) 65%, #8ca4bf) 23% 42%, transparent 43%),
-    linear-gradient(145deg, transparent 0 34%, color-mix(in srgb, var(--team-profile-color, #304250) 55%, #e2e8f0) 35% 47%, transparent 48%),
-    linear-gradient(120deg, transparent 0 47%, color-mix(in srgb, var(--team-profile-color, #304250) 75%, #596e86) 48% 65%, transparent 66%);
-}
-.team-header .team-stat {
-  border-color: color-mix(in srgb, var(--team-profile-color, #304250) 36%, #294564);
-}
-
-/* Full-page school identity: dark blended school colors for legibility.
-   The body theme is only active while a team profile is in the DOM;
-   other Elocast destinations retain the global neutral palette. */
-body:has(.team-header) {
-  --tm-school: var(--team-page-color, #304250);
-  --panel: color-mix(in srgb, var(--tm-school) 22%, #111c2b);
-  --panel-2: color-mix(in srgb, var(--tm-school) 27%, #172333);
-  --line: color-mix(in srgb, var(--tm-school) 44%, #405064);
-  --tm-card: color-mix(in srgb, var(--tm-school) 24%, #112237);
-  --tm-raised: color-mix(in srgb, var(--tm-school) 30%, #183049);
-  --tm-edge: color-mix(in srgb, var(--tm-school) 46%, #455b70);
-  --tm-accent: color-mix(in srgb, var(--tm-school) 52%, #d4e8f8);
-  background:
-    radial-gradient(ellipse at 49% 5%, color-mix(in srgb, var(--tm-school) 52%, transparent), transparent 65%),
-    linear-gradient(155deg,
-      color-mix(in srgb, var(--tm-school) 36%, #101824),
-      color-mix(in srgb, var(--tm-school) 18%, #111a28) 65%,
-      #111a28);
-  background-attachment: fixed;
-}
+/* The school identity, as a tint on the page's own panels rather than a
+   palette of its own. There is NO --bg, --ink or --panel override here any
+   more, and no `color-scheme`: that is what made the team page the only dark
+   screen on the site. */
 body:has(.team-header) .panel {
-  border-color: var(--line);
-  background-color: var(--panel);
-}
-body:has(.team-header) .team-header.panel {
-  /* Retain the existing brand-specific header artwork and gradients. */
-  background:
-    radial-gradient(ellipse at 82% -30%, color-mix(in srgb, var(--tm-school) 75%, transparent), transparent 56%),
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--tm-school) 52%, #081322) 0%,
-      color-mix(in srgb, var(--tm-school) 28%, #081322) 54%, #081322 100%);
-}
-body:has(.team-header) .team-header .team-stat {
-  background: color-mix(in srgb, var(--tm-school) 18%, #0b1725);
-}
-body:has(.team-header) .tm-scout-card {
-  background: linear-gradient(145deg,
-    color-mix(in srgb, var(--tm-school) 31%, #13283f),
-    color-mix(in srgb, var(--tm-school) 17%, #0b1d31));
-  border-color: var(--line);
-}
-body:has(.team-header) .tm-match-compare {
-  background: linear-gradient(125deg,
-    color-mix(in srgb, var(--tm-school) 29%, #10243b),
-    color-mix(in srgb, var(--tm-school) 15%, #0b1b30));
-  border-color: var(--line);
-}
-body:has(.team-header) .tm-track span {
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--tm-school) 54%, #70acd8),
-    color-mix(in srgb, var(--tm-school) 30%, #b3d9ef));
-}
-body:has(.team-header) .tm-track .tm-track-mid { background: var(--tm-edge); opacity: 1; }
-body:has(.team-header) .tm-scale { border-top-color: var(--tm-edge); }
-@media (prefers-reduced-motion: reduce) {
-  body:has(.team-header) { background-attachment: scroll; }
+  border-color: color-mix(in srgb, var(--tm-school) 22%, var(--line));
 }

@@ -528,7 +528,7 @@ test('a club in the playoff field opens its page', async () => {
   assert.ok(link, 'the name in the playoff field is not a link');
   link.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   await settle(() => doc.querySelector('.clubhead'));
-  assert.match(doc.querySelector('.clubhead h3').textContent,
+  assert.match(doc.querySelector('.clubhead .team-hero-name').textContent,
     /Kansas City Chiefs/);
   assert.equal(dom.window.location.hash, '#league=nfl&section=teams&team=KC');
   // The club page asks for history.js on its first render, and that load

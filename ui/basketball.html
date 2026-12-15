@@ -202,6 +202,7 @@
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
+<link rel="stylesheet" href="team_page.css?v=c2e3c0bd8104">
 </head>
 <body>
 <div class="wrap">
@@ -262,7 +263,7 @@
 <script src="ncaambb_loader.js?v=242334498c5f"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="stats.js?v=6e0889312b0e"></script>
-<script src="site_shell.js?v=891a080b88ef"></script>
+<script src="site_shell.js?v=64078a1546f6"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script>
 (function () {
@@ -1005,12 +1006,20 @@
       ? '\u2190 Search results' : '\u2190 All teams');
     var payload = seasonPayload();
     var rows = app.teamSchedule((payload && payload.games) || [], row.team);
+    // THE HERO, shared with the other three leagues -- ui/team_page.css.
+    // The mark here measured 28px and the name 20px sans, against football's
+    // 120 and 42 in the collegiate face: the smallest club head of the four.
+    // The mark comes OUT of the heading so it can be sized on its own; a mark
+    // inside the text ran at the text's size.
+    var hero = document.createElement('div');
+    hero.className = 'panel team-hero';
     var head = document.createElement('div');
-    head.className = 'clubhead';
+    head.className = 'clubhead team-hero-main';
+    head.appendChild(logoMark(row.team));
     var block = document.createElement('div');
     var title = heading('h2', '');
-    title.appendChild(named(row.team, teamName(row.team)));
-    title.classList.add('clubtitle');
+    title.appendChild(document.createTextNode(teamName(row.team)));
+    title.className = 'clubtitle team-hero-name';
     block.appendChild(title);
     var sub = document.createElement('div');
     sub.className = 'sub';
@@ -1021,15 +1030,19 @@
       .filter(Boolean).join(' \u00b7 ');
     block.appendChild(sub);
     head.appendChild(block);
-    host.appendChild(head);
-    clubTiles(host, row, (payload.board || []).length);
+    hero.appendChild(head);
+    host.appendChild(hero);
+    clubTiles(hero, row, (payload.board || []).length);
+    var tabSlot = document.createElement('div');
+    host.appendChild(tabSlot);
     if (!rows.length) {
       emptyLine(host, 'This club has no games in '
         + app.seasonLabel(state.season) + '.');
       // Still show who is on it. A club whose season has not started has a
       // roster, and 353 of them were in exactly that position two days into
       // 2026-27.
-      return renderRoster(host, row.team);
+      renderRoster(host, row.team);
+      return teamSectionTabs(tabSlot, host);
     }
     host.appendChild(heading('h3', 'Season'));
     var scroller = document.createElement('div');
@@ -1067,6 +1080,31 @@
     scroller.appendChild(table);
     host.appendChild(scroller);
     renderRoster(host, row.team);
+    teamSectionTabs(tabSlot, host);
+  }
+
+  /* The section bar, filled in once the sections exist.
+   *
+   * A club here is ONE page, not nine routes as football's is, so the bar
+   * moves the reader down it. The sections are whatever this club drew --
+   * a club whose season has not started has a roster and no schedule -- so
+   * they are read off the headings rather than listed, and a club that drew
+   * only one gets no bar at all.
+   */
+  function teamSectionTabs(slot, host) {
+    var pairs = [];
+    Array.prototype.forEach.call(host.querySelectorAll('h3'), function (node) {
+      var label = (node.textContent || '').trim();
+      if (!label) return;
+      var id = 'club-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      if (!id || document.getElementById(id)) return;
+      node.id = id;
+      pairs.push([id, label]);
+    });
+    if (window.SiteShell && window.SiteShell.teamTabs) {
+      window.SiteShell.teamTabs(slot, pairs);
+    }
   }
 
   function renderDays() {

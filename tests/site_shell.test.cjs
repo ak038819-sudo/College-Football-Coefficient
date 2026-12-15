@@ -196,3 +196,121 @@ test('the five tabs come from the registry, in its order and its words', () => {
                    registry.tabs());
   dom.window.close();
 });
+
+/* ---- The team-page section bar ----------------------------------------
+ *
+ * Football's team page routes: nine tabs, each its own URL. The other three
+ * hold a club on ONE scroll -- the NBA's measured 4,034px -- and had no way
+ * to reach any of it but the scrollbar. `teamTabs` gives those three the same
+ * bar over the sections they already draw.
+ */
+function tabsDom(body) {
+  const dom = new JSDOM('<!doctype html><div id="slot"></div>' + body,
+    { url: 'https://example.test/nfl.html#league=nfl&section=teams&team=KC' });
+  const scrolled = [];
+  dom.window.document.querySelectorAll('h3').forEach(node => {
+    node.scrollIntoView = function () { scrolled.push(this.id); };
+  });
+  return { dom, scrolled, doc: dom.window.document,
+           slot: dom.window.document.getElementById('slot') };
+}
+const SECTIONS = '<h3 id="club-season">Season</h3><h3 id="club-roster">Roster</h3>'
+  + '<h3 id="club-season-by-season">Season by season</h3>';
+
+test('the section bar links every section, in page order', () => {
+  const { doc, slot } = tabsDom(SECTIONS);
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster'], ['club-season-by-season', 'Season by season']]);
+  assert.ok(nav, 'a bar');
+  assert.equal(nav.className, 'team-tabs');
+  const links = [...nav.querySelectorAll('a')];
+  assert.deepEqual(links.map(a => a.textContent),
+    ['Season', 'Roster', 'Season by season']);
+  assert.deepEqual(links.map(a => a.getAttribute('href')),
+    ['#club-season', '#club-roster', '#club-season-by-season']);
+  // The first section is where the reader is when the page opens, so it is
+  // the one marked -- and only it.
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')),
+    ['page', null, null]);
+  assert.equal(doc.querySelectorAll('nav.team-tabs').length, 1);
+});
+
+test('a section the page did not draw is left out of the bar', () => {
+  // The sections differ by club: a club with no coaches in the export draws
+  // no coaches heading. A link to a heading that is not there would scroll
+  // nowhere and mark nothing.
+  const { slot } = tabsDom('<h3 id="club-season">Season</h3>'
+    + '<h3 id="club-roster">Roster</h3>');
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-coaches', 'Head coaches'], ['club-roster', 'Roster']]);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent),
+    ['Season', 'Roster']);
+});
+
+test('one section is not a bar, and gets none', () => {
+  const { slot, doc } = tabsDom('<h3 id="club-roster">Roster</h3>');
+  assert.equal(shell.teamTabs(slot, [['club-roster', 'Roster']]), null);
+  assert.equal(doc.querySelectorAll('nav.team-tabs').length, 0);
+  // And neither does a club that drew nothing at all.
+  assert.equal(shell.teamTabs(slot, []), null);
+});
+
+test('pressing a tab moves the reader and leaves the URL alone', () => {
+  // All three pages ROUTE ON THE HASH. A bare '#club-roster' written into the
+  // address would not name a league or a section, and would throw the reader
+  // off the club entirely -- so the press must be prevented and scrolled by
+  // hand, not followed.
+  const { dom, doc, slot, scrolled } = tabsDom(SECTIONS);
+  const before = dom.window.location.hash;
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster']], { behavior: 'auto' });
+  const roster = nav.querySelectorAll('a')[1];
+  const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+  roster.dispatchEvent(event);
+  assert.equal(scrolled.join(), 'club-roster', 'the section is scrolled to');
+  assert.ok(event.defaultPrevented, 'the fragment must not be followed');
+  assert.equal(dom.window.location.hash, before, 'the club stays in the URL');
+  // And the bar now points at where the reader is.
+  assert.equal(roster.getAttribute('aria-current'), 'page');
+  assert.equal(nav.querySelectorAll('a')[0].getAttribute('aria-current'), null);
+  assert.equal(doc.getElementById('club-roster').id, 'club-roster');
+});
+
+test('scrolling moves the mark, not only a press', () => {
+  // A reader who scrolls has moved too. A bar that followed clicks alone
+  // would point at the top of the page for the whole of the rest of it.
+  const { dom, slot } = tabsDom(SECTIONS);
+  let notify = null;
+  function FakeObserver(callback) {
+    notify = callback;
+    this.observe = function () {};
+  }
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster']], { IntersectionObserver: FakeObserver });
+  assert.ok(notify, 'the bar must watch the sections');
+  const doc = dom.window.document;
+  notify([{ isIntersecting: true, target: doc.getElementById('club-roster'),
+            boundingClientRect: { top: 40 } },
+          { isIntersecting: false, target: doc.getElementById('club-season'),
+            boundingClientRect: { top: -300 } }]);
+  const links = [...nav.querySelectorAll('a')];
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')), [null, 'page']);
+  // Two on screen at once: the HIGHER one is the one the reader is reading.
+  notify([{ isIntersecting: true, target: doc.getElementById('club-roster'),
+            boundingClientRect: { top: 420 } },
+          { isIntersecting: true, target: doc.getElementById('club-season'),
+            boundingClientRect: { top: 90 } }]);
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')), ['page', null]);
+});
+
+test('all three preview pages build the bar from their own headings', () => {
+  for (const name of ['nfl.html', 'nba.html', 'basketball.html']) {
+    const page = read(name);
+    assert.match(page, /function teamSectionTabs\(slot, host\)/,
+      name + ' must build its own section list');
+    assert.match(page, /window\.SiteShell\.teamTabs\(slot, pairs\)/,
+      name + ' must go through the shared builder, not its own');
+    assert.match(page, /teamSectionTabs\(tabSlot, host\)/,
+      name + ' must call it once the sections exist');
+  }
+});
