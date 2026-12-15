@@ -38,6 +38,7 @@ LIVE_TEAMS_PATH = Path("ui/live_teams.js")
 FAVORITES_PATH = Path("ui/favorites.js")
 # The game-page helpers, shared with the other three league pages.
 GAME_PAGE_JS_PATH = Path("ui/game_page.js")
+TEAM_PAGE_CSS_PATH = Path("ui/team_page.css")
 TEAM_MODERN_CSS_PATH = Path("ui/team-modern.css")
 # The masthead -- frame, wordmark, mark, league pills, nav, search, freshness
 # line -- shared with ui/nfl.html, ui/nba.html and ui/basketball.html, which
@@ -82,8 +83,11 @@ def live_feed_url() -> str:
 # masthead, game_page.css the design shared with the other league pages, and
 # team-modern.css may refine it, which is the order they had when all three
 # were inline in the shell.
+# team_page.css BEFORE team-modern.css: the shared hero is the base and
+# football's own meters refine it, so the refinement must win on link order.
 STYLESHEETS = (SITE_SHELL_CSS_PATH, SITE_TABLES_CSS_PATH,
-               SITE_RATING_CSS_PATH, GAME_PAGE_CSS_PATH, TEAM_MODERN_CSS_PATH)
+               SITE_RATING_CSS_PATH, GAME_PAGE_CSS_PATH,
+               TEAM_PAGE_CSS_PATH, TEAM_MODERN_CSS_PATH)
 
 
 def stylesheet_links() -> str:
@@ -107,6 +111,7 @@ def render_from_exports() -> None:
                 TEAM_BRAND_COLORS_PATH,
                 STATIC_MANIFEST_PATH, NAVIGATION_PATH, SEARCH_PATH, STATS_PATH, GEOGRAPHY_PATH, LIVE_TEAMS_PATH,
                 FAVORITES_PATH, GAME_PAGE_JS_PATH, TEAM_MODERN_CSS_PATH,
+                TEAM_PAGE_CSS_PATH,
                 GAME_PAGE_CSS_PATH, SITE_SHELL_CSS_PATH,
                 SITE_TABLES_CSS_PATH, SITE_RATING_CSS_PATH]
     missing = [str(path) for path in required if not path.exists()]

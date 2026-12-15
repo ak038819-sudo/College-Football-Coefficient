@@ -110,5 +110,128 @@
     return made;
   }
 
-  return { leaguePills: leaguePills, navTabs: navTabs };
+  /* THE TEAM-PAGE TAB BAR, for the three leagues that hold a club on one
+   * scroll.
+   *
+   * Football's team page routes: nine tabs, each its own URL, built in
+   * ui/dashboard_shell.html. The other three render a club as one long page
+   * -- the NBA's measured 4,034px -- with no way to reach any of it but the
+   * scrollbar. This gives those three the SAME BAR over the sections they
+   * already have, so the four read alike, and it says plainly what it is by
+   * moving the reader rather than changing the page.
+   *
+   * `sections` is [[id, label], ...] in page order; the caller has already
+   * put those ids on its own headings, because only the page knows which of
+   * its headings is a section. A bar of fewer than two is not a bar, and is
+   * not drawn at all.
+   *
+   * The current section is marked from what is ON SCREEN, not from the last
+   * link pressed: a reader who scrolls has moved too, and a bar that only
+   * follows clicks would point at the wrong place for the rest of the page.
+   */
+  function teamTabs(host, sections, options) {
+    const opts = options || {};
+    const doc = opts.document || (host && host.ownerDocument) || document;
+    const usable = (sections || []).filter(function (pair) {
+      return pair && pair[0] && pair[1] && doc.getElementById(pair[0]);
+    });
+    if (usable.length < 2) return null;
+    const nav = doc.createElement('nav');
+    nav.className = 'team-tabs';
+    nav.setAttribute('aria-label', 'Sections of this club page');
+    const links = usable.map(function (pair, index) {
+      const link = doc.createElement('a');
+      link.href = '#' + pair[0];
+      link.textContent = pair[1];
+      link.dataset.section = pair[0];
+      if (index === 0) link.setAttribute('aria-current', 'page');
+      nav.appendChild(link);
+      return link;
+    });
+    host.appendChild(nav);
+    // An anchor whose href is a bare fragment would be written into the URL,
+    // and all three pages route on the hash -- a '#roster' in the bar would
+    // throw the reader off the club entirely. So the press scrolls and the
+    // URL is left alone.
+    links.forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        const target = doc.getElementById(link.dataset.section);
+        if (target && target.scrollIntoView) {
+          target.scrollIntoView({ block: 'start',
+            behavior: opts.behavior || 'smooth' });
+        }
+        mark(link.dataset.section);
+      });
+    });
+    function mark(id) {
+      links.forEach(function (link) {
+        if (link.dataset.section === id) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    /* WHICH SECTION THE READER IS IN, from ALL the headings.
+     *
+     * Codex, P2 on #291, and it was right: reading only the INTERSECTING
+     * entries of an IntersectionObserver callback cannot answer this when the
+     * reader scrolls UP. Coming back from the coaches table into a long
+     * schedule, the coaches heading merely EXITS -- the callback gets one
+     * non-intersecting entry -- while the schedule's heading is far above the
+     * viewport and intersects nothing either. The bar stayed on Head coaches
+     * for the whole of the schedule.
+     *
+     * An observer is the wrong instrument here for a second reason, measured
+     * on a real page: it fires only when a heading CROSSES the edge, so on a
+     * club short enough that every heading is on screen at once it never
+     * fires at all, and the bar never moved. (Chromium 1243 does resolve a
+     * percentage rootMargin's top and bottom against HEIGHT, not width, so
+     * the band was not empty -- the other half of that review did not hold.
+     * There is no band now either way.)
+     *
+     * So the position is read on scroll, from every heading: the last one at
+     * or above the reading line. The line is near the top of the viewport,
+     * not a third of the way down -- at a third, a SHORT section scrolled to
+     * the top puts the NEXT heading above the line too, and the bar jumps one
+     * ahead of the reader.
+     */
+    const view = opts.window
+      || (typeof window !== 'undefined' ? window : null);
+    const READING_LINE = 150;
+    function current() {
+      const line = Math.min((view && view.innerHeight ? view.innerHeight : 0) / 3,
+        READING_LINE);
+      // AT THE BOTTOM, the last section is the one being read, whether or not
+      // its heading ever reaches the line. Measured on an NCAAM club page:
+      // scrolled to its maximum of 1,613, the Roster heading was still 332px
+      // down, so the bar said Season while the roster filled the screen. A
+      // short last section can never pass the line, and the reader can go no
+      // further to make it.
+      const page = doc.documentElement;
+      if (view && page && view.innerHeight
+          && view.scrollY + view.innerHeight >= page.scrollHeight - 2) {
+        return usable[usable.length - 1][0];
+      }
+      let answer = usable[0][0];
+      usable.forEach(function (pair) {
+        const node = doc.getElementById(pair[0]);
+        if (node && node.getBoundingClientRect
+            && node.getBoundingClientRect().top <= line) answer = pair[0];
+      });
+      return answer;
+    }
+    nav.recompute = function () { mark(current()); };
+    if (view && view.addEventListener) {
+      let waiting = false;
+      view.addEventListener('scroll', function () {
+        if (waiting) return;
+        waiting = true;
+        const run = function () { waiting = false; nav.recompute(); };
+        if (view.requestAnimationFrame) view.requestAnimationFrame(run);
+        else run();
+      }, { passive: true });
+    }
+    return nav;
+  }
+
+  return { leaguePills: leaguePills, navTabs: navTabs, teamTabs: teamTabs };
 });

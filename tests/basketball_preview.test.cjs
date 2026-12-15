@@ -1242,6 +1242,72 @@ test('the Teams tab lists every Division I club by conference', async () => {
   dom.window.close();
 });
 
+/* THE SHARED HERO -- ui/team_page.css, 2026-12-15.
+ *
+ * Austin: "the NCAAF ones CLEARLY have more effort put into them than all the
+ * others." Measured at 1400px this was the SMALLEST club head of the four: a
+ * 28px mark inside the heading, so it ran at the text's size, and a 20px sans
+ * name against football's 120px mark and 42px collegiate title.
+ */
+test('the club head is the hero the four leagues share', async () => {
+  const dom = await open(undefined, undefined,
+    '#league=ncaambb&section=teams&team=1');
+  const doc = dom.window.document;
+  await settle(dom, () => doc.querySelector('#team-body .clubhead'));
+  const hero = doc.querySelector('#team-body .team-hero');
+  assert.ok(hero, 'a hero');
+  assert.ok(hero.classList.contains('panel'));
+  const head = hero.querySelector('.clubhead');
+  assert.ok(head, 'the head is INSIDE the hero');
+  assert.ok(head.classList.contains('team-hero-main'));
+  const name = hero.querySelector('.team-hero-name');
+  assert.ok(name, 'a named heading');
+  assert.equal(name.tagName, 'H2');
+  assert.match(name.textContent, /Michigan/);
+  // THE MARK IS OUT OF THE HEADING. Inside it, it took the text's size, which
+  // is why it measured 28px; the shared sheet sizes the head's first child.
+  assert.equal(name.querySelector('picture, img, .logo-mark'), null,
+    'the mark must not be inside the name, or it runs at the name\u2019s size');
+  // Michigan carries a logo in the fixture, so the mark must really be there
+  // AND be the head's first child -- which is the element the shared sheet
+  // sizes to 96px.
+  const mark = head.querySelector('picture, img, .logo-mark, .blank-mark');
+  assert.ok(mark, 'a club with a logo must draw its mark in the hero');
+  assert.equal(head.firstElementChild, mark,
+    'the mark must be the head\u2019s first child');
+  // The tiles are in the hero, not a row beneath the club.
+  const tiles = [...hero.querySelectorAll('.stat-tile')];
+  assert.equal(tiles.length, 3);
+  assert.equal(doc.querySelectorAll('#team-body .stat-tile').length, tiles.length,
+    'no tile may be left outside the hero');
+  dom.window.close();
+});
+
+test('the club page carries a bar over its own sections', async () => {
+  const dom = await open(undefined, undefined,
+    '#league=ncaambb&section=teams&team=1');
+  const doc = dom.window.document;
+  await settle(dom, () => doc.querySelector('#team-body .team-hero'));
+  const nav = doc.querySelector('#team-body nav.team-tabs');
+  assert.ok(nav, 'a section bar');
+  const links = [...nav.querySelectorAll('a')];
+  assert.ok(links.length >= 2, 'a bar of one is not a bar: ' + links.length);
+  for (const link of links) {
+    const target = doc.getElementById(link.getAttribute('href').slice(1));
+    assert.ok(target, link.textContent + ' must name a heading on the page');
+    assert.equal(target.tagName, 'H3');
+    assert.equal(target.textContent.trim(), link.textContent);
+  }
+  // Below the hero, above the sections it names.
+  const hero = doc.querySelector('#team-body .team-hero');
+  assert.ok(hero.compareDocumentPosition(nav)
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  const first = doc.getElementById(links[0].getAttribute('href').slice(1));
+  assert.ok(nav.compareDocumentPosition(first)
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  dom.window.close();
+});
+
 test('a club in the directory opens its page, and says so in the URL',
   async () => {
     const dom = await open(undefined, undefined,
