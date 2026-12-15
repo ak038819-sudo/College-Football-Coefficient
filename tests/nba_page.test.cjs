@@ -603,6 +603,10 @@ async function open(overrides, schedule, standings, hash, past, detail,
         return id;
       };
       window.__intervals = intervals;
+      // Recorded, not swallowed: opening a player must take the reader
+      // to the top of his page and pressing Back must not.
+      window.__scrolls = [];
+      window.scrollTo = (...args) => { window.__scrolls.push(args); };
       window.fetch = function (url) {
         const target = path.join(built.root, String(url));
         return Promise.resolve({
@@ -1417,11 +1421,14 @@ function settlePeople(dom, id, loading) {
 
 async function openPlayerPage(dom, name) {
   const host = await openPeople(dom);
-  const link = [...host.querySelectorAll('tbody tr td button')]
+  // AN ANCHOR, not a button: a player's name is an address since the
+  // People rebuild. jsdom follows a fragment href on the next task, so the
+  // press is a real navigation and `settlePeople` is what waits for it.
+  const link = [...host.querySelectorAll('tbody tr td a')]
     .find(node => node.textContent.trim() === name);
   assert.ok(link, 'no link for ' + name + ' among '
-    + allText(dom, '#people-body tbody tr td button').join(', '));
-  link.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+    + allText(dom, '#people-body tbody tr td a').join(', '));
+  link.click();
   await settlePeople(dom, 'player-body', /Loading the career/);
   return dom.window.document.getElementById('player-body');
 }
@@ -1475,7 +1482,7 @@ test('two letters find a player and one letter does not', async () => {
   assert.match(textOf(dom, '#people-body'), /Most points in this archive/);
   box.value = 'wemb';
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  assert.deepEqual(allText(dom, '#people-body tbody tr td button'),
+  assert.deepEqual(allText(dom, '#people-body tbody tr td a'),
     ['Victor Wembanyama']);
   assert.match(textOf(dom, '#people-body'), /1 player match/);
   box.value = 'zzzz';
@@ -2387,6 +2394,109 @@ test('a season nobody has the minutes for lists without ranking',
       [['', 'LeBron James'], ['', 'Nobody Atall']]);
     dom.window.close();
   });
+
+// --- the People rebuild, 2026-12-14 ----------------------------------------
+//
+// Three things the tab did not do: the one rating a PERSON carries on this
+// site was drawn at the weight of the minutes beside it, a name was a
+// button so it could not be middle-clicked or sent, and the players list
+// was the only board here that could not be reordered.
+
+test('the rating on the Player Elo board is drawn as a rating',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true, undefined, undefined, undefined, true);
+    const host = await openBoard(dom);
+    const heads = [...host.querySelectorAll('thead th')]
+      .map(node => node.textContent.trim());
+    const column = heads.indexOf('Elo');
+    assert.ok(column > 0, 'the board has an Elo column to measure: ' + heads);
+    const cells = [...host.querySelectorAll('tbody tr')]
+      .map(row => row.querySelectorAll('td')[column]);
+    assert.ok(cells.length, 'the board drew no rows');
+    // EVERY Elo cell and NO OTHER CELL. Marking the column but not the
+    // column alone would pass with the class on the whole row.
+    cells.forEach(cell => assert.ok(cell.classList.contains('rating-val'),
+      'an Elo cell is not drawn as a rating'));
+    // NOTHING ELSE carries the class -- not another column and not the row
+    // itself. Marking the <tr> would put rating type on every cell in it
+    // and still leave each Elo cell "containing" the class through nothing
+    // of its own, so the check is on the elements that carry it.
+    [...host.querySelectorAll('.rating-val')].forEach(node => {
+      assert.equal(node.tagName, 'TD',
+        'a ' + node.tagName + ' is drawn as a rating');
+      assert.equal([...node.parentNode.children].indexOf(node), column,
+        'column ' + [...node.parentNode.children].indexOf(node)
+          + ' is drawn as a rating and is not the rating');
+    });
+    assert.equal(host.querySelectorAll('.rating-val').length, cells.length,
+      'the ratings drawn are not exactly the Elo cells');
+    dom.window.close();
+  });
+
+test('a player\u2019s name is an address, on the list and on the board',
+  async () => {
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true, undefined, undefined, undefined, true);
+    const list = await openPeople(dom);
+    const name = [...list.querySelectorAll('tbody tr td a')]
+      .find(node => node.textContent.trim() === 'LeBron James');
+    assert.ok(name, 'the players list draws no anchor for LeBron James');
+    // His own id, and NOT the view he was found in: a shared link opens
+    // the man, not the board.
+    assert.equal(name.getAttribute('href'),
+      '#league=nba&section=people&player=1966');
+    assert.equal(list.querySelectorAll('tbody button').length, 0,
+      'a name on the players list is still a button');
+    const board = await openBoard(dom);
+    const onBoard = [...board.querySelectorAll('tbody tr td a')]
+      .find(node => node.textContent.trim() === 'LeBron James');
+    assert.ok(onBoard, 'the Player Elo board draws no anchor for him');
+    // `view=elo` is DROPPED. The board is where he was found, not where he
+    // lives, and leaving it on sent a reader back to the board on reload.
+    assert.equal(onBoard.getAttribute('href'),
+      '#league=nba&section=people&player=1966');
+    dom.window.close();
+  });
+
+test('opening a player goes to the top of his page, and Back does not',
+  async () => {
+    // CODEX P2 ON #290, and REAL. THE FIRST MEASUREMENT HID IT: uncached,
+    // the player panel renders short and the browser clamps the scroll to
+    // 0 of its own accord, so the page looked right; the second visit,
+    // with his file cached, stayed 1,200px down a 22,000px page.
+    const dom = await open(undefined, undefined, undefined, undefined,
+      undefined, undefined, true);
+    const host = await openPeople(dom);
+    dom.window.__scrolls = [];
+    [...host.querySelectorAll('tbody tr td a')][0].click();
+    await settlePeople(dom, 'player-body', /Loading the career/);
+    assert.deepEqual(dom.window.__scrolls, [[0, 0]],
+      'opening a player did not take the reader to the top of his page');
+    // And Back must NOT: the place in the board they came from is theirs.
+    dom.window.__scrolls = [];
+    dom.window.history.back();
+    await settle(dom, () => !dom.window.location.hash.includes('player='));
+    assert.deepEqual(dom.window.__scrolls, [],
+      'pressing Back threw the reader to the top of the board');
+    dom.window.close();
+  });
+
+test('the players list is a board a reader can reorder', async () => {
+  const dom = await open(undefined, undefined, undefined, undefined,
+    undefined, undefined, true);
+  const host = await openPeople(dom);
+  const heads = [...host.querySelectorAll('thead th')];
+  assert.ok(heads.length, 'the list drew no header');
+  heads.forEach(head => assert.ok(head.querySelector('button'),
+    '"' + head.textContent.trim() + '" is not a header a reader can press'));
+  // The name cell carries the name AND the span of seasons under it, so
+  // its own text sorts as "LeBron James2003-04 to 2026-27". The key is the
+  // name alone, or every man sorts by the year he arrived.
+  const who = host.querySelector('tbody tr td');
+  assert.equal(who.getAttribute('data-sort'), 'LeBron James');
+  dom.window.close();
+});
 
 // --- the board a reader can reorder -----------------------------------------
 //

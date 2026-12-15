@@ -165,12 +165,17 @@
   /* 5. A club's own page: a directory to reach it and a header over its
         season. `link` is a button that reads as a link, so a club name is
         the same control wherever it appears. */
-  button.link {
+  button.link, a.link {
     appearance: none; border: 0; background: transparent; padding: 0;
     font: inherit; color: inherit; cursor: pointer; text-align: left;
     border-bottom: 1px solid transparent;
   }
-  button.link:hover, button.link:focus-visible {
+  /* An anchor is underlined by default and a button is not; the quiet
+     amber underline on hover IS this page's affordance, so the browser's
+     own would be a second one. */
+  a.link { text-decoration: none; }
+  button.link:hover, button.link:focus-visible,
+  a.link:hover, a.link:focus-visible {
     border-bottom-color: var(--amber); color: var(--ink);
   }
   .back { margin: 0 0 10px; }
@@ -355,15 +360,28 @@
     return route.params.team ? String(route.params.team) : null;
   }
 
-  function writeTeam(id) {
+  /* A club's own address, without going there -- the same shape as
+   * playerHash, and read by the anchor a club name is. */
+  function teamHash(id) {
     var route = app.readRoute(window.location.hash);
     var params = {};
     Object.keys(route.params).forEach(function (key) {
-      if (key !== 'section' && key !== 'team') params[key] = route.params[key];
+      // ONE THING AT A TIME. A club's address carries no player and no
+      // game: an address is now a link somebody can copy and send, and
+      // `#section=teams&player=101` is two screens named at once. The NBA
+      // and NFL pages already clear the others this way.
+      if (key !== 'section' && key !== 'team'
+          && key !== 'player' && key !== 'game') {
+        params[key] = route.params[key];
+      }
     });
     params.section = 'teams';
     if (id) params.team = id;
-    var hash = app.writeRoute({ league: app.BASKETBALL, params: params });
+    return app.writeRoute({ league: app.BASKETBALL, params: params });
+  }
+
+  function writeTeam(id) {
+    var hash = teamHash(id);
     if (hash !== window.location.hash) window.location.hash = hash;
   }
 
@@ -376,17 +394,27 @@
     return route.params.player ? String(route.params.player) : null;
   }
 
-  function writePlayer(id) {
+  /* A player's own address, without going there. Shared with the anchor on
+   * a people row so a link's href and the navigation a press performs are
+   * the SAME hash, written once. */
+  function playerHash(id) {
     var route = app.readRoute(window.location.hash);
     var params = {};
     Object.keys(route.params).forEach(function (key) {
-      if (key !== 'section' && key !== 'player') {
+      // And a player's address carries no club and no game, for the same
+      // reason.
+      if (key !== 'section' && key !== 'player'
+          && key !== 'team' && key !== 'game') {
         params[key] = route.params[key];
       }
     });
     params.section = 'people';
     if (id) params.player = id;
-    var hash = app.writeRoute({ league: app.BASKETBALL, params: params });
+    return app.writeRoute({ league: app.BASKETBALL, params: params });
+  }
+
+  function writePlayer(id) {
+    var hash = playerHash(id);
     if (hash !== window.location.hash) window.location.hash = hash;
   }
 
@@ -748,19 +776,14 @@
 
   /* ---- the club directory, and a club's own page -------------------- */
 
+  /* A club's name is an ADDRESS, for the same reason a player's is. */
   function teamLink(key) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'link';
-    button.appendChild(named(key));
-    button.dataset.team = shortTeamId(key);
-    button.addEventListener('click', function () {
-      state.team = shortTeamId(key);
-      window.scrollTo(0, 0);
-      writeTeam(state.team);
-      render();
-    });
-    return button;
+    var link = document.createElement('a');
+    link.className = 'link';
+    link.href = teamHash(shortTeamId(key));
+    link.appendChild(named(key));
+    link.dataset.team = shortTeamId(key);
+    return link;
   }
 
   /* The board row for the club a short id names, or null. The board is the
@@ -1584,19 +1607,17 @@
     return (teams && teams[teamKey]) || null;
   }
 
+  /* A player's name is an ADDRESS, not a control: it can be middle-clicked,
+   * copied and sent, which a button never could although every one of these
+   * pages has had a real URL all along. The press still scrolls to the top
+   * and renders, because the hashchange handler does both. */
   function playerLink(providerId, label) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'link';
-    button.textContent = label || playerName(providerId);
-    button.dataset.player = String(providerId);
-    button.addEventListener('click', function () {
-      state.player = String(providerId);
-      window.scrollTo(0, 0);
-      writePlayer(state.player);
-      render();
-    });
-    return button;
+    var link = document.createElement('a');
+    link.className = 'link';
+    link.href = playerHash(String(providerId));
+    link.textContent = label || playerName(providerId);
+    link.dataset.player = String(providerId);
+    return link;
   }
 
   function renderPeople() {
@@ -1615,14 +1636,13 @@
 
   function renderPlayerSearch(host, seasons) {
     var newest = seasons[seasons.length - 1];
-    var note = document.createElement('p');
-    note.className = 'empty';
-    note.textContent = 'Players are loaded for '
-      + app.seasonRange(seasons) + '.';
-    host.appendChild(note);
-
+    // THE BOX FIRST, and the site's own field rather than a bare <input>:
+    // `.search input` in ui/site_shell.css is deliberately unscoped so a
+    // box outside the head is the same field, which is how the NBA's
+    // people box is drawn. Without the wrapper this was the only
+    // user-agent border on the site.
     var form = document.createElement('div');
-    form.className = 'filters';
+    form.className = 'search wide';
     var box = document.createElement('input');
     box.type = 'search';
     box.id = 'player-search';
@@ -1645,6 +1665,14 @@
       return renderPlayerResults(host);
     }
     renderLeaders(host, newest);
+    // Which seasons the archive holds is a caption on what the reader is
+    // looking at, not a notice over the search box: as the first line of
+    // the tab it read as a build note.
+    var note = document.createElement('p');
+    note.className = 'empty';
+    note.textContent = 'Players are loaded for '
+      + app.seasonRange(seasons) + '.';
+    host.appendChild(note);
   }
 
   function renderPlayerResults(host) {
@@ -1725,6 +1753,9 @@
       tr.appendChild(who);
       var club = document.createElement('td');
       club.appendChild(teamLink(row.team));
+      // The club cell holds a mark and a name, so its own text is not a
+      // key. The name is.
+      club.setAttribute('data-sort', teamName(row.team) || '');
       tr.appendChild(club);
       [row.games, row.points, app.perGame(row.points, row.games)]
         .forEach(function (value) {
@@ -1736,6 +1767,7 @@
         });
       body.appendChild(tr);
     });
+    sortable(table);
     scroller.appendChild(table);
     host.appendChild(scroller);
   }
@@ -2023,9 +2055,22 @@
       // The club is read from the URL and nowhere else, so a link and the
       // back button cannot disagree about which club is open.
       var club = teamIdFromHash();
-      if (club !== state.team) { state.team = club; changed = true; }
+      if (club !== state.team) {
+        state.team = club;
+        changed = true;
+        if (club) window.scrollTo(0, 0);
+      }
       var person = playerIdFromHash();
-      if (person !== state.player) { state.player = person; changed = true; }
+      if (person !== state.player) {
+        state.player = person;
+        changed = true;
+        // The press that opened a player used to scroll here itself. Now
+        // the name is an anchor, so the scroll belongs where the open
+        // player changes -- otherwise opening the forty-fifth scorer lands
+        // the reader halfway down his page. Only when one OPENS: pressing
+        // Back out of a player must keep the place in the board.
+        if (person) window.scrollTo(0, 0);
+      }
       // The open game comes from the URL and nowhere else, so a link, the
       // back button and a pressed card cannot disagree about it.
       var game = gameIdFromHash();

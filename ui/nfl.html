@@ -307,6 +307,24 @@
   /* NFL additions. The week strip reuses the day strip's shape: an NFL
      schedule is weekly, so there is no date strip to centre on a day. */
   .group { margin: 18px 0 0; }
+  /* ELEVEN LEADERBOARDS ARE SMALL MULTIPLES, not eleven pages.
+     Stacked full width they ran 4,137px with ~1,100px of empty panel to
+     the right of every value, and the reader scrolled past ten passers to
+     reach the rushers. Side by side the same rows read as one screen. */
+  /* `min(320px, 100%)` and NOT a bare 320px: a 320px phone leaves this grid
+     294px once .wrap's padding and the panel's own are taken, and a fixed
+     minimum then pushed the whole PAGE sideways (measured: scrollWidth 353
+     against a 320 viewport). The min() floor makes one column the whole
+     width wherever 320 will not fit. */
+  .leader-grid { display: grid; gap: 18px 24px; margin-top: 10px;
+                 grid-template-columns:
+                   repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+  .leader-grid .group { margin: 0; min-width: 0; }
+  .leader-grid .group h4 { margin: 0 0 6px; font-size: 12px;
+                           letter-spacing: 0.08em; text-transform: uppercase;
+                           color: var(--ink-dim); font-weight: 600; }
+  .leader-grid .teamcell { white-space: nowrap; }
+  .leader-grid td.teamcell > span.with-mark { gap: 6px; }
   .group h3 {
     font-family: var(--font-display); font-size: 14px; margin: 0 0 6px;
     letter-spacing: 0.6px; color: var(--ink-dim); text-transform: uppercase;
@@ -338,6 +356,11 @@
     font: inherit; font-size: 13px; padding: 0; cursor: pointer;
     text-align: left;
   }
+  /* A people row's name is an ANCHOR, so it can be middle-clicked, copied
+     and sent. It must read exactly as the buttons beside it: an anchor is
+     underlined by default and a button is not. */
+  a.expand { text-decoration: none; }
+  a.expand:hover, a.expand:focus-visible { text-decoration: underline; }
   /* A nine-column track record does not fit a 430px phone, and a table that
      does not fit pushes the whole PAGE sideways rather than scrolling
      itself. The scroller is what keeps the horizontal scroll inside the
@@ -594,7 +617,10 @@
   /* The reader's route with some parameters changed, where null removes one.
    * Everything not named is kept: the week they are looking at belongs to
    * them, not to the control they happened to press. */
-  function writeParams(changes) {
+  /* The URL this page would have after `changes`, without going there.
+   * Shared with the anchors on a people row so a link's href and the
+   * navigation a press performs are the SAME hash, computed once. */
+  function hashWith(changes) {
     var route = leagues.readRoute(window.location.hash);
     var params = {};
     Object.keys(route.params).forEach(function (key) {
@@ -604,7 +630,11 @@
       if (changes[key] === null) delete params[key];
       else params[key] = changes[key];
     });
-    var hash = leagues.writeRoute({ league: leagues.NFL, params: params });
+    return leagues.writeRoute({ league: leagues.NFL, params: params });
+  }
+
+  function writeParams(changes) {
+    var hash = hashWith(changes);
     // Pressing the tab already open must not cost the reader a second Back
     // to leave it. Chromium does not push an entry for an assignment that
     // does not change the URL -- measured 2026-10-27, and it is why the
@@ -652,9 +682,13 @@
 
   /* A player's own address. Players is the first view of People, so the
    * view states nothing -- one place, one string. */
+  function playerRoute(id) {
+    return { section: 'people', view: null, player: id || null,
+             team: null, game: null };
+  }
+
   function writePlayer(id) {
-    writeParams({ section: 'people', view: null, player: id || null,
-                  team: null, game: null });
+    writeParams(playerRoute(id));
   }
 
   /* The club code a link names, or null. The CODE and not the franchise key:
@@ -792,7 +826,16 @@
       changed = true;
     }
     var person = playerIdFromHash();
-    if (person !== state.player) { state.player = person; changed = true; }
+    if (person !== state.player) {
+      // THE SCROLL BELONGS HERE, not on the press. `openPlayer` used to call
+      // scrollTo itself; a name is an anchor now, so opening a man from the
+      // foot of the leaders left the reader halfway down his career table.
+      // Only when one OPENS: pressing Back out of a player must keep the
+      // place in the list they came from.
+      if (person) window.scrollTo(0, 0);
+      state.player = person;
+      changed = true;
+    }
     return changed;
   }
 
@@ -1900,16 +1943,21 @@
     host.appendChild(node);
   }
 
+  /* A player's name is an ADDRESS, not a control. The page routes on
+   * `hashchange`, so an anchor carrying the real hash needs no click
+   * handler -- and unlike a button it can be middle-clicked, copied and
+   * sent to somebody. Every player page here has had an address all along;
+   * only the way in was a button.
+   *
+   * A player opened from the Draft is shown under Players, so the URL says
+   * Players too, and it names the player himself: the page he is looking
+   * at is the thing a reader shares or reloads. */
   function playerButton(id, name) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'expand';
-    button.textContent = name;
-    // A player opened from the Draft is shown under Players, so the URL
-    // has to say Players too, and it names the player himself: the page he
-    // is looking at is the thing a reader shares or reloads.
-    button.addEventListener('click', function () { openPlayer(id); });
-    return button;
+    var link = document.createElement('a');
+    link.className = 'expand';
+    link.href = hashWith(playerRoute(id));
+    link.textContent = name;
+    return link;
   }
 
   function franchiseKey(code) { return 'nfl:nflverse:franchise:' + code; }
@@ -2294,6 +2342,12 @@
       cellInto(tr, app.playerSpan(row.first, row.last));
       body.appendChild(tr);
     });
+    // Twenty-five men who share a name fragment are not an ordering, so the
+    // reader gets to make one. NOT on the coach board, whose rows expand
+    // into their own seasons in place -- reordering the parents would
+    // scatter the children -- and NOT on the draft, which is grouped by
+    // round and ordered by pick, which is what a draft is.
+    sortable(node.querySelector('table'));
     host.appendChild(node);
   }
 
@@ -2306,30 +2360,66 @@
     }
     host.appendChild(heading('h3', app.seasonLabel(state.season)
       + ' regular-season leaders'));
+    var grid = document.createElement('div');
+    grid.className = 'leader-grid';
     Object.keys(LEADER_LABELS).forEach(function (stat) {
       var rows = leaders[stat];
       if (!rows || !rows.length) return;
-      var node = table('<tr><th class="rk">#</th><th>'
-        + LEADER_LABELS[stat] + '</th><th>Team</th>'
-        + '<th class="num"></th></tr>');
-      node.className = 'group';
-      var body = node.querySelector('tbody');
-      var rank = 0;
-      rows.forEach(function (row, at) {
-        // Equal values share a rank, so a two-way tie for tenth is two
-        // tenths rather than a tenth and an eleventh.
-        if (at === 0 || row.value !== rows[at - 1].value) rank = at + 1;
-        var tr = document.createElement('tr');
-        cellInto(tr, rank, 'rk');
-        var name = document.createElement('td');
-        name.appendChild(playerButton(row.id, row.name));
-        tr.appendChild(name);
-        cellInto(tr, row.team ? teamCode(franchiseKey(row.team)) : '');
-        cellInto(tr, app.statText(stat, row.value), 'num');
-        body.appendChild(tr);
-      });
-      host.appendChild(node);
+      grid.appendChild(leaderCard(stat, rows));
     });
+    host.appendChild(grid);
+  }
+
+  /* One statistic's top ten. The statistic names the CARD rather than a
+   * column, so the eleven of them tile instead of stacking, and a reader
+   * who wants the rushers no longer scrolls past the passers to reach
+   * them. */
+  function leaderCard(stat, rows) {
+    var card = document.createElement('div');
+    card.className = 'group';
+    card.appendChild(heading('h4', LEADER_LABELS[stat]));
+    // The value column carries NO heading: the card is already called
+    // "Passing yards", and repeating it over the numbers wrapped the
+    // header onto two lines and made one card in the row taller than its
+    // neighbours for no reading gained.
+    var node = table('<tr><th class="rk">#</th><th>Player</th>'
+      + '<th>Team</th><th class="num"></th></tr>');
+    var body = node.querySelector('tbody');
+    var rank = 0;
+    rows.forEach(function (row, at) {
+      // Equal values share a rank, so a two-way tie for tenth is two
+      // tenths rather than a tenth and an eleventh.
+      if (at === 0 || row.value !== rows[at - 1].value) rank = at + 1;
+      var tr = document.createElement('tr');
+      cellInto(tr, rank, 'rk');
+      var name = document.createElement('td');
+      name.appendChild(playerButton(row.id, row.name));
+      tr.appendChild(name);
+      tr.appendChild(clubCell(row.team));
+      cellInto(tr, app.statText(stat, row.value), 'num');
+      body.appendChild(tr);
+    });
+    card.appendChild(node);
+    return card;
+  }
+
+  /* A club behind its own mark, the way the scoreboard and the club
+   * directory draw one. A bare three-letter code is the only identity
+   * these rows carried, and the marks are already fetched for the pages
+   * either side of this one. */
+  function clubCell(code) {
+    var cell = document.createElement('td');
+    if (!code) return cell;
+    cell.className = 'teamcell';
+    var key = franchiseKey(code);
+    var box = document.createElement('span');
+    box.className = 'with-mark';
+    var mark = teamMark(key, 18);
+    if (mark) box.appendChild(mark);
+    box.appendChild(document.createTextNode(teamCode(key)));
+    cell.appendChild(box);
+    cell.setAttribute('data-sort', teamCode(key));
+    return cell;
   }
 
   function indexRow(index, id) {

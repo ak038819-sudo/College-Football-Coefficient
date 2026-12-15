@@ -169,9 +169,14 @@ function site() {
     id: 'g1', date: '2026-09-10', week: 1, type: 'REG',
     home: 'nfl:nflverse:franchise:BUF', away: 'nfl:nflverse:franchise:KC',
     home_points: 20, away_points: 17, rateable: 1 }],
+    // TWO statistics, because one leaderboard cannot show whether eleven
+    // of them tile or stack.
     leaders: { passing_yards: [
       { id: '00-1', name: 'Josh Allen', position: 'QB', team: 'BUF',
-        value: 1504 }] } };
+        value: 1504 }],
+      rushing_yards: [
+        { id: '00-2', name: 'James Cook', position: 'RB', team: 'BUF',
+          value: 611 }] } };
   const careers = [];
   for (let shard = 0; shard < 64; shard += 1) {
     const body = shard === 3
@@ -224,6 +229,16 @@ function site() {
       coverage: [{ season: 2026, teams: 32, rated_teams: 0, games: 1,
         finals: 1, complete: false, played_teams: 0 }],
       seasons: seasons, files: files }));
+  // The club marks the page fetches for itself. Without this file every
+  // mark degrades to the bare code, which is the behaviour the rebuild
+  // replaced, so a test that left it out could not tell the two apart.
+  // Beside the page and NOT under data/nfl/: the assets file is the UI's,
+  // not an export's, which is what ui/nfl.html's own comment says.
+  fs.writeFileSync(path.join(root, 'nfl_logo_assets.json'),
+    JSON.stringify({
+      'nfl:nflverse:franchise:BUF': { light: 'marks/buf.svg', dim: [] },
+      'nfl:nflverse:franchise:KC': { light: 'marks/kc.svg', dim: [] }
+    }));
   copyAssets(UI, 'nfl.html', root);
   return root;
 }
@@ -248,7 +263,7 @@ async function open(hash) {
     resources: 'usable',
     pretendToBeVisual: true,
     beforeParse(window) {
-      window.scrollTo = () => {};
+      window.scrollTo = (...args) => { (window.__scrolls ||= []).push(args); };
       window.fetch = url => {
         const target = path.join(root, String(url));
         return Promise.resolve({ ok: fs.existsSync(target),
@@ -264,10 +279,134 @@ async function open(hash) {
   return dom;
 }
 
+/* A control the reader presses, WHATEVER ELEMENT IT IS. A player's name is
+ * an anchor since the People rebuild -- so it can be middle-clicked, copied
+ * and sent -- and a tab is still a button. jsdom follows a fragment href on
+ * a dispatched click and fires hashchange, so a press drives the real route
+ * either way and this helper does not have to know which. */
 function button(document, scope, label) {
-  return [...document.querySelectorAll(scope + ' button')]
+  return [...document.querySelectorAll(scope + ' button, ' + scope + ' a')]
     .find(node => node.textContent === label);
 }
+
+/* jsdom FOLLOWS A FRAGMENT HREF ON THE NEXT TASK, not inside .click(), so a
+ * press on an anchor leaves location.hash unchanged for one turn of the
+ * loop. Every other test here already awaits `settle` after a press and so
+ * never noticed; one that asserts the URL straight after must wait. */
+function navigated() {
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+// --- the People rebuild, 2026-12-14 ----------------------------------------
+//
+// Eleven leaderboards were eleven full-width tables stacked down the tab,
+// 4,137px with ~1,100px of empty panel beside every value, each repeating
+// its own header; a club was a bare three-letter code; and a name was a
+// button, so it could not be middle-clicked, copied or sent.
+
+test('the season leaders are small multiples, not eleven stacked pages',
+  async () => {
+    const dom = await open();
+    const document = dom.window.document;
+    button(document, '#tabs', 'People').click();
+    const body = document.getElementById('people-body');
+    const grid = body.querySelector('.leader-grid');
+    assert.ok(grid, 'the leaders are not laid out as a grid');
+    const cards = [...grid.querySelectorAll(':scope > .group')];
+    assert.ok(cards.length > 1, 'only ' + cards.length + ' leader card');
+    // EVERY leaderboard is in the grid, so none is left stacked below it.
+    assert.equal(body.querySelectorAll('table').length, cards.length,
+      'a leaderboard is drawn outside the grid');
+    cards.forEach(card => {
+      const title = card.querySelector('h4');
+      assert.ok(title && title.textContent.trim(),
+        'a leader card has no heading of its own');
+      // The statistic names the CARD. Repeating it over the numbers
+      // wrapped the header onto two lines and made one card in a row
+      // taller than its neighbours for no reading gained.
+      const heads = [...card.querySelectorAll('thead th')]
+        .map(node => node.textContent.trim());
+      assert.deepEqual(heads, ['#', 'Player', 'Team', ''],
+        'the columns of "' + title.textContent + '" are ' + heads);
+    });
+    dom.window.close();
+  });
+
+test('a club on a leaderboard is drawn behind its own mark', async () => {
+  const dom = await open();
+  const document = dom.window.document;
+  button(document, '#tabs', 'People').click();
+  const body = document.getElementById('people-body');
+  const clubs = [...body.querySelectorAll('.leader-grid td.teamcell')];
+  assert.ok(clubs.length, 'no leaderboard row carries a club cell');
+  clubs.forEach(cell => {
+    assert.ok(cell.querySelector('img.mark'),
+      'a club on a leaderboard is a bare code: ' + cell.textContent);
+    // The cell holds a mark and a code, so its own text is not a key.
+    assert.equal(cell.getAttribute('data-sort'), cell.textContent.trim());
+  });
+  dom.window.close();
+});
+
+test('a player\u2019s name on a leaderboard is an address', async () => {
+  const dom = await open();
+  const document = dom.window.document;
+  button(document, '#tabs', 'People').click();
+  const body = document.getElementById('people-body');
+  const name = [...body.querySelectorAll('.leader-grid tbody a')]
+    .find(node => node.textContent === 'Josh Allen');
+  assert.ok(name, 'the leaderboard draws no anchor for Josh Allen');
+  assert.equal(name.getAttribute('href'),
+    '#league=nfl&section=people&player=00-1');
+  assert.equal(body.querySelectorAll('.leader-grid tbody button').length, 0,
+    'a name on a leaderboard is still a button');
+  dom.window.close();
+});
+
+test('opening a player goes to the top of his page, and Back does not',
+  async () => {
+    // CODEX P2 ON #290, and REAL: `openPlayer` used to call scrollTo itself
+    // and a name is an anchor now, so a man opened from the foot of the
+    // leaders opened halfway down his career table.
+    //
+    // THE FIRST MEASUREMENT HID IT. Uncached, the player panel renders
+    // short and the browser CLAMPS the scroll to 0 of its own accord, so
+    // the page looked right; the second visit, with his file cached,
+    // stayed where it was. The scroll must be the page's doing.
+    const dom = await open();
+    const document = dom.window.document;
+    button(document, '#tabs', 'People').click();
+    dom.window.__scrolls = [];
+    button(document, '#people-body', 'Josh Allen').click();
+    await settle(() => /Drafted 2018/.test(
+      document.getElementById('people-body').textContent));
+    assert.deepEqual(dom.window.__scrolls, [[0, 0]],
+      'opening a player did not take the reader to the top of his page');
+    // And Back must NOT: the place in the list they came from is theirs.
+    dom.window.__scrolls = [];
+    dom.window.history.back();
+    await settle(() => !/Drafted/.test(
+      document.getElementById('people-body').textContent));
+    assert.deepEqual(dom.window.__scrolls, [],
+      'pressing Back threw the reader to the top of the list');
+    await new Promise(resolve => setTimeout(resolve, 50));
+    dom.window.close();
+  });
+
+test('a leader card is never wider than the width it is given', () => {
+  // CODEX P2 ON #290: a bare `minmax(320px, 1fr)` pushed the whole PAGE
+  // sideways on a 320px phone (measured: scrollWidth 353 against a 320
+  // viewport), because .wrap's padding and the panel's own leave the grid
+  // 294px. A GUARD on the rule, not on a layout: jsdom has no layout
+  // engine, and the browser measurement is in the PR.
+  const page = fs.readFileSync(path.join(UI, 'nfl.html'), 'utf8');
+  const rule = /\.leader-grid \{[^}]*grid-template-columns:\s*([^;]+);/
+    .exec(page);
+  assert.ok(rule, '.leader-grid sets no grid-template-columns');
+  const columns = rule[1].replace(/\s+/g, ' ').trim();
+  assert.match(columns, /minmax\(\s*min\(\s*320px\s*,\s*100%\s*\)/,
+    'the column floor is a fixed width again: ' + columns);
+});
 
 test('a leader opens his page, with a career row through the season in '
   + 'progress', async () => {
@@ -327,11 +466,17 @@ test('opening a player from the draft says Players in the URL', async () => {
   await settle(() => /2026 draft/.test(body.textContent));
   assert.equal(dom.window.location.hash, '#league=nfl&section=people&view=draft');
   button(document, '#people-body', 'Josh Allen').click();
+  await navigated();
   // The player has his own address now, so the URL names him as well as
   // the view he is drawn in.
   assert.equal(dom.window.location.hash,
     '#league=nfl&section=people&player=00-1');
   dom.window.history.back();
+  // On the URL, not on the text: the draft is still drawn for the turn of
+  // the loop before the back lands, so waiting on the body passes before
+  // anything has moved.
+  await settle(() => dom.window.location.hash
+    === '#league=nfl&section=people&view=draft');
   await settle(() => /2026 draft/.test(body.textContent));
   assert.equal(dom.window.location.hash, '#league=nfl&section=people&view=draft');
   assert.doesNotMatch(body.textContent, /Drafted/,

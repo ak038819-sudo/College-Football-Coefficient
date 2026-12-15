@@ -318,6 +318,10 @@ async function open(overrides, schedule, hash) {
         Frozen.UTC = Real.UTC;
         window.Date = Frozen;
       }
+      // Recorded, not swallowed: opening a player must take the reader
+      // to the top of his page and pressing Back must not.
+      window.__scrolls = [];
+      window.scrollTo = (...args) => { window.__scrolls.push(args); };
       // jsdom has no fetch. The page's one fetch is its manifest, served
       // from the same directory the scripts are.
       window.fetch = function (url) {
@@ -1220,7 +1224,7 @@ test('the same coverage claiming to be a finished season draws no board',
 /* ---- the Teams tab: a directory, and a club's own page ---------------- */
 
 function clubLink(dom, label) {
-  return [...dom.window.document.querySelectorAll('#team-body button.link')]
+  return [...dom.window.document.querySelectorAll('#team-body .link')]
     .find(node => node.textContent === label);
 }
 
@@ -1231,7 +1235,7 @@ test('the Teams tab lists every Division I club by conference', async () => {
   const blocks = [...doc.querySelectorAll('#team-body .directory')];
   assert.deepEqual(blocks.map(node => node.querySelector('h3').textContent),
     ['ACC', 'Big 12', 'Big Ten']);
-  assert.deepEqual(blocks.map(node => node.querySelector('li button.link')
+  assert.deepEqual(blocks.map(node => node.querySelector('li .link')
     .textContent), ['Duke', 'BYU', 'Michigan']);
   // The rating beside a club is the board's, rounded for display.
   assert.equal(blocks[0].querySelector('.rating').textContent, '2211');
@@ -1425,7 +1429,7 @@ test('typing in the header box finds clubs and opens the Teams tab',
     assert.equal(doc.getElementById('teams').hidden, false,
       'typing did not take the reader to the Teams tab');
     assert.equal(dom.window.location.hash, '#league=ncaambb&section=teams');
-    const names = [...doc.querySelectorAll('#team-body li button.link')]
+    const names = [...doc.querySelectorAll('#team-body li .link')]
       .map(node => node.textContent);
     assert.deepEqual(names, ['Duke']);
     assert.match(doc.querySelector('#team-body .empty').textContent,
@@ -1544,7 +1548,7 @@ test('a run of seasons is named rather than listed with "and"', async () => {
   // three to say anything at all.
   const dom = await open({ extraSeasons: [2024, 2025] });
   const doc = peopleTab(dom, '');
-  await settle(dom, () => doc.querySelector('#people-body .filters'));
+  await settle(dom, () => doc.querySelector('#people-body .search input'));
   assert.match(doc.getElementById('people-body').textContent,
     /Players are loaded for 2023-24 through 2025-26\./);
   dom.window.close();
@@ -1589,7 +1593,7 @@ test('searching finds a player by name', async () => {
   box.dispatchEvent(new dom.window.Event('input'));
   await settle(dom, () => doc.getElementById('people-body')
     .textContent.includes('matches'));
-  const names = [...doc.querySelectorAll('#people-body .directory li button')]
+  const names = [...doc.querySelectorAll('#people-body .directory li a.link')]
     .map(node => node.textContent);
   assert.deepEqual(names, ['Otto Center']);
   box.value = 'nobody at all';
@@ -1701,12 +1705,124 @@ test('a player id nobody published says so rather than drawing a blank',
     dom.window.close();
   });
 
+// --- the People rebuild, 2026-12-14 ----------------------------------------
+//
+// The tab opened on a build note over a browser-default <input>, its names
+// were buttons rather than addresses, and its board was the only one on the
+// site a reader could not reorder.
+
+test('the People tab opens on the site\u2019s own search field',
+  async () => {
+    const dom = await open();
+    const doc = peopleTab(dom, '');
+    await settle(dom, () => doc.getElementById('player-search'));
+    const box = doc.getElementById('player-search');
+    // `.search input` in ui/site_shell.css is deliberately unscoped so a
+    // box outside the head is the same field. Without the wrapper this was
+    // the only user-agent border on the site.
+    assert.ok(box.closest('.search'),
+      'the box is not wrapped in the site\u2019s search field');
+    const body = doc.getElementById('people-body');
+    // THE BOX FIRST. Which seasons the archive holds is a caption on what
+    // the reader is looking at, not a notice over the box: as the opening
+    // line of the tab it read as a build note.
+    assert.ok(body.querySelector('.search')
+      .compareDocumentPosition(body.querySelector('table'))
+        & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      'the board is drawn above the search box');
+    const note = [...body.querySelectorAll('p')]
+      .find(node => /Players are loaded for/.test(node.textContent));
+    assert.ok(note, 'the loaded seasons are not said anywhere');
+    assert.ok(body.querySelector('table')
+      .compareDocumentPosition(note)
+        & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      'the loaded-seasons line is still drawn above the board');
+    dom.window.close();
+  });
+
+test('a name on the People board is an address, player and club',
+  async () => {
+    const dom = await open();
+    const doc = peopleTab(dom, '');
+    await settle(dom, () => doc.querySelector('#people-body tbody tr'));
+    const row = doc.querySelector('#people-body tbody tr');
+    const [who, club] = [...row.querySelectorAll('a.link')];
+    assert.ok(who, 'the player is not an anchor');
+    assert.match(who.getAttribute('href'), /section=people/);
+    assert.match(who.getAttribute('href'), /player=101/);
+    assert.ok(club, 'the club is not an anchor');
+    assert.match(club.getAttribute('href'), /section=teams/);
+    assert.equal(row.querySelectorAll('button').length, 0,
+      'a name on the board is still a button');
+    dom.window.close();
+  });
+
+test('a club link drops the player it was found beside', async () => {
+  // DRIVEN FROM A PLAYER'S PAGE, because that is the only state where the
+  // mutation is visible: the board itself is drawn under a URL that names
+  // no player, so a club href that "kept everything" would have nothing to
+  // keep there and the assertion would pass on a page that is broken.
+  // A player left on a club's URL draws a man behind a club page.
+  const dom = await open();
+  const doc = peopleTab(dom, '');
+  await settle(dom, () => doc.querySelector('#people-body tbody tr'));
+  doc.querySelector('#people-body tbody tr a.link').click();
+  await settle(dom, () => doc.querySelector('#people-body h2'));
+  assert.match(dom.window.location.hash, /player=101/);
+  const clubs = [...doc.querySelectorAll('#people-body a.link')]
+    .filter(node => /section=teams/.test(node.getAttribute('href') || ''));
+  assert.ok(clubs.length, 'his page names no club as an address');
+  clubs.forEach(node => assert.doesNotMatch(node.getAttribute('href'),
+    /player=/, 'a club link carries the open player with it'));
+  dom.window.close();
+});
+
+test('opening a player goes to the top of his page, and Back does not',
+  async () => {
+    // CODEX P2 ON #290, raised against ui/nfl.html and true of all three:
+    // the press used to scroll and a name is an anchor now. THE FIRST
+    // MEASUREMENT HID IT -- uncached, the panel renders short and the
+    // browser clamps the scroll itself.
+    const dom = await open();
+    const doc = peopleTab(dom, '');
+    await settle(dom, () => doc.querySelector('#people-body tbody tr'));
+    dom.window.__scrolls = [];
+    doc.querySelector('#people-body tbody tr a.link').click();
+    await settle(dom, () => doc.querySelector('#people-body h2'));
+    assert.deepEqual(dom.window.__scrolls, [[0, 0]],
+      'opening a player did not take the reader to the top of his page');
+    // And Back must NOT: the place in the board they came from is theirs.
+    dom.window.__scrolls = [];
+    dom.window.history.back();
+    await settle(dom, () => !dom.window.location.hash.includes('player='));
+    assert.deepEqual(dom.window.__scrolls, [],
+      'pressing Back threw the reader to the top of the board');
+    dom.window.close();
+  });
+
+test('the People board is one a reader can reorder', async () => {
+  const dom = await open();
+  const doc = peopleTab(dom, '');
+  await settle(dom, () => doc.querySelector('#people-body tbody tr'));
+  const heads = [...doc.querySelectorAll('#people-body thead th')];
+  assert.ok(heads.length, 'the board drew no header');
+  heads.forEach(head => assert.ok(head.querySelector('button'),
+    '"' + head.textContent.trim() + '" is not a header a reader can press'));
+  // The club cell holds a mark and a name, so its own text is not a key.
+  const club = doc.querySelectorAll('#people-body tbody tr td')[2];
+  assert.ok(club.getAttribute('data-sort'),
+    'the club cell carries no sort key of its own');
+  assert.equal(club.getAttribute('data-sort'),
+    club.querySelector('a.link').textContent.trim());
+  dom.window.close();
+});
+
 test('a player page is a link: the URL names him and Back leaves him',
   async () => {
     const dom = await open();
     const doc = peopleTab(dom, '');
     await settle(dom, () => doc.querySelector('#people-body tbody tr'));
-    doc.querySelector('#people-body tbody tr button').click();
+    doc.querySelector('#people-body tbody tr a.link').click();
     await settle(dom, () => doc.querySelector('#people-body h2'));
     assert.match(dom.window.location.hash, /player=101/);
     assert.match(dom.window.location.hash, /section=people/);
@@ -1745,7 +1861,7 @@ test('a roster name opens that player’s page', async () => {
     '#league=ncaambb&section=teams&team=1');
   const doc = dom.window.document;
   await settle(dom, () => doc.querySelector('#team-body table.roster tbody tr'));
-  doc.querySelector('#team-body table.roster tbody tr button').click();
+  doc.querySelector('#team-body table.roster tbody tr a.link').click();
   await settle(dom, () => doc.querySelector('#people-body h2'));
   assert.match(dom.window.location.hash, /section=people/);
   assert.match(doc.querySelector('#people-body h2').textContent, /Hal Guard/);
@@ -1854,8 +1970,8 @@ test('the marks are drawn on the cards and the club page too', async () => {
   const teams = [...document.querySelectorAll('#tabs button')]
     .find(button => button.textContent === 'Teams');
   teams.click();
-  await settle(dom, () => document.querySelector('#team-body button.link'));
-  assert.ok(document.querySelector('#team-body button.link .logo-mark'),
+  await settle(dom, () => document.querySelector('#team-body .link'));
+  assert.ok(document.querySelector('#team-body .link .logo-mark'),
             'the club directory names its clubs with their marks');
   dom.window.close();
 });
