@@ -170,17 +170,65 @@
         else link.removeAttribute('aria-current');
       });
     }
-    const Observer = opts.IntersectionObserver
-      || (typeof window !== 'undefined' && window.IntersectionObserver);
-    if (Observer) {
-      const seen = new Observer(function (entries) {
-        const top = entries.filter(function (e) { return e.isIntersecting; })
-          .sort(function (a, b) {
-            return a.boundingClientRect.top - b.boundingClientRect.top;
-          })[0];
-        if (top) mark(top.target.id);
-      }, { rootMargin: '-10% 0px -70% 0px' });
-      usable.forEach(function (pair) { seen.observe(doc.getElementById(pair[0])); });
+    /* WHICH SECTION THE READER IS IN, from ALL the headings.
+     *
+     * Codex, P2 on #291, and it was right: reading only the INTERSECTING
+     * entries of an IntersectionObserver callback cannot answer this when the
+     * reader scrolls UP. Coming back from the coaches table into a long
+     * schedule, the coaches heading merely EXITS -- the callback gets one
+     * non-intersecting entry -- while the schedule's heading is far above the
+     * viewport and intersects nothing either. The bar stayed on Head coaches
+     * for the whole of the schedule.
+     *
+     * An observer is the wrong instrument here for a second reason, measured
+     * on a real page: it fires only when a heading CROSSES the edge, so on a
+     * club short enough that every heading is on screen at once it never
+     * fires at all, and the bar never moved. (Chromium 1243 does resolve a
+     * percentage rootMargin's top and bottom against HEIGHT, not width, so
+     * the band was not empty -- the other half of that review did not hold.
+     * There is no band now either way.)
+     *
+     * So the position is read on scroll, from every heading: the last one at
+     * or above the reading line. The line is near the top of the viewport,
+     * not a third of the way down -- at a third, a SHORT section scrolled to
+     * the top puts the NEXT heading above the line too, and the bar jumps one
+     * ahead of the reader.
+     */
+    const view = opts.window
+      || (typeof window !== 'undefined' ? window : null);
+    const READING_LINE = 150;
+    function current() {
+      const line = Math.min((view && view.innerHeight ? view.innerHeight : 0) / 3,
+        READING_LINE);
+      // AT THE BOTTOM, the last section is the one being read, whether or not
+      // its heading ever reaches the line. Measured on an NCAAM club page:
+      // scrolled to its maximum of 1,613, the Roster heading was still 332px
+      // down, so the bar said Season while the roster filled the screen. A
+      // short last section can never pass the line, and the reader can go no
+      // further to make it.
+      const page = doc.documentElement;
+      if (view && page && view.innerHeight
+          && view.scrollY + view.innerHeight >= page.scrollHeight - 2) {
+        return usable[usable.length - 1][0];
+      }
+      let answer = usable[0][0];
+      usable.forEach(function (pair) {
+        const node = doc.getElementById(pair[0]);
+        if (node && node.getBoundingClientRect
+            && node.getBoundingClientRect().top <= line) answer = pair[0];
+      });
+      return answer;
+    }
+    nav.recompute = function () { mark(current()); };
+    if (view && view.addEventListener) {
+      let waiting = false;
+      view.addEventListener('scroll', function () {
+        if (waiting) return;
+        waiting = true;
+        const run = function () { waiting = false; nav.recompute(); };
+        if (view.requestAnimationFrame) view.requestAnimationFrame(run);
+        else run();
+      }, { passive: true });
     }
     return nav;
   }
