@@ -17,11 +17,9 @@ function lift(names) {
   assert.ok(traits, 'the shell must declare SCOUTING_TRAITS');
   const edges = shell.match(/^const MATCHUP_EDGE_SPAN[^\n]*\n^const MATCHUP_EDGE_EVEN[^\n]*/m);
   assert.ok(edges, 'the shell must declare the edge scale');
-  const card = shell.match(/^const MATCHUP_CARD_BG[^\n]*/m);
-  assert.ok(card, 'the shell must declare the card background it measures against');
   const units = shell.match(/^const MATCHUP_UNITS = \{[^\n]*\n^function matchupUnitSides[^\n]*/m);
   assert.ok(units, 'the shell must declare the unit pairs');
-  const source = [traits[0], edges[0], card[0], units[0]].concat(names.map(name => {
+  const source = [traits[0], edges[0], units[0]].concat(names.map(name => {
     const m = shell.match(new RegExp('^function ' + name + '\\([^]*?\\n\\}', 'm'));
     assert.ok(m, 'the shell must declare ' + name);
     return m[0];
@@ -35,18 +33,9 @@ function lift(names) {
 }
 
 const { scoutingOrdinal, matchupEdgeLabel, matchupEdgeClass, matchupMeterPosition,
-        matchupInterpretation, matchupMeterRow, renderMatchupMeters, matchupUnitToggle,
-        matchupLighten, matchupReadableColor, matchupRelativeLuminance } =
+        matchupInterpretation, matchupMeterRow, renderMatchupMeters, matchupUnitToggle } =
   lift(['scoutingOrdinal', 'matchupEdgeLabel', 'matchupEdgeClass', 'matchupMeterPosition',
-        'matchupInterpretation', 'matchupMeterRow', 'renderMatchupMeters', 'matchupUnitToggle',
-        'matchupLighten', 'matchupReadableColor', 'matchupRelativeLuminance']);
-
-// WCAG 2.1 contrast, the same formula the stylesheet test uses.
-function contrast(a, b) {
-  const [hi, lo] = [matchupRelativeLuminance(a), matchupRelativeLuminance(b)]
-    .sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
+        'matchupInterpretation', 'matchupMeterRow', 'renderMatchupMeters', 'matchupUnitToggle']);
 
 // One asset's worth of metrics: the same offensive and defensive percentile on
 // every trait, so a whole panel can be read in one assertion.
@@ -226,33 +215,36 @@ test('the toggle says which half is showing, in text as well as in colour', () =
   assert.match(flipped, /data-unit="defense" aria-pressed="true"/);
 });
 
-test('a school colour is lifted until it can be read on the card', () => {
-  // Navy on navy is the case that matters: BYU's #0057B8 measures 2.3:1 on the
-  // card and has to come up, Wyoming's near-white is already clear of it.
-  assert.ok(contrast('#0057B8', '#142d4c') < 4.5);
-  for (const brand of ['#0057B8', '#CC0000', '#000000', '#001E62', '#F8FAFC', '#BF5700']) {
-    const lifted = matchupReadableColor(brand, '#7fe3bc');
-    assert.match(lifted, /^#[0-9a-f]{6}$/);
-    assert.ok(contrast(lifted, '#142d4c') >= 4.5,
-      brand + ' lifted to ' + lifted + ' is still ' + contrast(lifted, '#142d4c').toFixed(2) + ':1');
-  }
-  // Lifting keeps the hue: BYU's navy comes up blue, not grey.
-  const navy = matchupReadableColor('#002E5D', '#7fe3bc');
-  const [nr, ng, nb] = [1, 3, 5].map(i => parseInt(navy.slice(i, i + 2), 16));
-  assert.ok(nb > nr + 40, 'a navy must stay blue once lifted: ' + navy);
-  const crimson = matchupReadableColor('#9E1B32', '#7fe3bc');
-  const [cr, cg, cb] = [1, 3, 5].map(i => parseInt(crimson.slice(i, i + 2), 16));
-  assert.ok(cr > cb + 40 && cr > cg + 40, 'a crimson must stay red once lifted: ' + crimson);
-  // A grey brand has no hue to keep, and stays grey.
-  const grey = matchupLighten([60, 60, 60], 0.7);
-  assert.match(grey, /^#b3b3b3$/);
-
-  // A colour that already reads is left exactly as it is.
-  assert.equal(matchupReadableColor('#F8FAFC', '#7fe3bc'), '#f8fafc');
-  // And anything that is not a colour falls back rather than being invented.
-  assert.equal(matchupReadableColor(null, '#7fe3bc'), '#7fe3bc');
-  assert.equal(matchupReadableColor('rebeccapurple', '#7fe3bc'), '#7fe3bc');
-  assert.equal(matchupReadableColor('#abc', '#7fe3bc'), '#7fe3bc');
+test('a school colour reaches the card RAW, with no lift of its own', () => {
+  // It used to be lifted here toward white until it cleared AA against a
+  // hard-coded '#142d4c' card. The team page follows the reader's theme now,
+  // so that card exists in one theme only and the lift pointed the WRONG WAY
+  // in the other -- a burnt orange lifted to pale orange is invisible on
+  // cream. The contrast is made in ui/team_page.css instead, by mixing with
+  // the page's own --ink; see tests/team_page_style.test.cjs, which measures
+  // it. What this pins is that nothing lifts a colour here any more.
+  assert.doesNotMatch(shell, /matchupReadableColor/,
+    'the colour lift is gone; it measured against a card that no longer exists');
+  assert.doesNotMatch(shell, /MATCHUP_CARD_BG/);
+  const fn = shell.match(/^function matchupBrandColor\([^]*?\n\}/m);
+  assert.ok(fn, 'the shell must still declare matchupBrandColor');
+  const context = { TEAM_BRAND_COLORS: { Utah: '#CC0000', Nowhere: 'rebeccapurple' },
+                    VERIFIED_PROFILE_COLORS: { Texas: '#BF5700' } };
+  const profile = shell.match(/^function teamProfileColor\([^]*?\n\}/m);
+  assert.ok(profile);
+  vm.runInNewContext(profile[0] + '\n' + fn[0]
+    + '\nthis.__out = matchupBrandColor;', context);
+  const brand = context.__out;
+  // A verified colour and a registry colour both come through unchanged, in
+  // lower case, so the page's CSS and the fill see exactly the school's hex.
+  assert.equal(brand('Texas', '#7fe3bc'), '#bf5700');
+  assert.equal(brand('Utah', '#7fe3bc'), '#cc0000');
+  // A club with no entry takes the registry's own neutral, not the fallback:
+  // teamProfileColor always answers with a hex.
+  assert.equal(brand('Unknown Club', '#7fe3bc'), '#304250');
+  // And a registry entry that is not a hex falls back rather than being
+  // handed to CSS, where it would be a guaranteed-invalid custom property.
+  assert.equal(brand('Nowhere', '#7fe3bc'), '#7fe3bc');
 });
 
 test('the sentence under a row names who produced and who allowed', () => {

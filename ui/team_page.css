@@ -1,0 +1,250 @@
+/* ONE TEAM PAGE FOR FOUR LEAGUES.
+ *
+ * Austin, 2026-12-15: "CAn we unify the look on team pages? the NCAAF ones
+ * CLEARLY have more effort put into them than all the others." Measured in
+ * Chromium at 1400px, the four club pages were:
+ *
+ *            mark    name                     identity line          tiles  tabs
+ *   NCAAF    120px   Graduate 42px            conf, season,            4      9
+ *                                             stadium, head coach
+ *   NFL       44px   not a heading at all     conf, season             3      0
+ *   NBA       44px   IBM Plex Sans 24px       none                     3      0
+ *   NCAAM     28px   IBM Plex Sans 20px       conf, season             3      0
+ *
+ * and football's was the only DARK screen on the whole site.
+ *
+ * This file is the hero the four now share: the frame with its chevron
+ * artwork, the big mark, the name in the collegiate face, the identity line
+ * and the row of stat tiles. It is linked by ui/nfl.html, ui/nba.html and
+ * ui/basketball.html directly and by ui/dashboard.html through
+ * build_dashboard.py's STYLESHEETS, the same arrangement ui/site_shell.css
+ * and ui/game_page.css already have.
+ *
+ * THE FOUR DO NOT SHARE THEIR MARKUP. Football's hero is a string built in
+ * ui/dashboard_shell.html as `.team-header` holding `.team-header-main` and
+ * `.team-stats`; the other three build DOM as `.team-hero` holding
+ * `.team-hero-main` and `.stat-tiles`. Every rule below therefore names BOTH
+ * -- naming one silently leaves three pages, or one, unstyled. This is the
+ * convention ui/site_rating.css already follows for `.stat-tile`/`.team-stat`.
+ *
+ * NO LITERAL COLOUR. Every value is a token the four pages declare for both
+ * themes, or a color-mix of one with the school's own colour. A literal would
+ * be right in one theme and wrong in the other, which is exactly the bug the
+ * dark team page was.
+ */
+
+/* The neutral surfaces, for a screen that draws these without a school
+   attached -- the game centre's matchup meters are on a game page. */
+:root {
+  --tm-school: var(--ink-dim);
+  --tm-card: color-mix(in srgb, var(--tm-school) 7%, var(--panel));
+  --tm-raised: color-mix(in srgb, var(--tm-school) 12%, var(--panel-2));
+  --tm-edge: color-mix(in srgb, var(--tm-school) 30%, var(--line));
+  --tm-accent: var(--amber);
+  --tm-dim: color-mix(in srgb, var(--ink-dim) 70%, var(--ink));
+}
+/* The school tint, declared on the element that CARRIES the colour.
+   --team-page-color is written on <body>, and a custom property resolves
+   against the element it is declared on, so --tm-school declared at :root
+   could never see it: :root is body's PARENT. Every team drew the neutral
+   fallback until this block existed, which is why Texas's meters came out
+   charcoal rather than burnt orange. */
+body:has(.team-header),
+body:has(.team-hero) {
+  --tm-school: var(--team-page-color, var(--ink-dim));
+  --tm-card: color-mix(in srgb, var(--tm-school) 7%, var(--panel));
+  --tm-raised: color-mix(in srgb, var(--tm-school) 12%, var(--panel-2));
+  --tm-edge: color-mix(in srgb, var(--tm-school) 30%, var(--line));
+}
+body:has(.team-header) .panel,
+body:has(.team-hero) .panel {
+  border-color: color-mix(in srgb, var(--tm-school) 22%, var(--line));
+}
+
+/* ---- The hero -------------------------------------------------------- */
+
+.team-header.panel,
+.team-hero.panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: clamp(17px, 2.8vw, 28px);
+  padding: clamp(19px, 3vw, 32px);
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 40%, var(--line));
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 82% -30%,
+      color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 22%, transparent), transparent 56%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 13%, var(--panel)) 0%,
+      color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 5%, var(--panel)) 54%,
+      var(--panel) 100%);
+  color: var(--ink);
+}
+/* The chevron artwork. It sits behind the content on its own layer and is
+   decoration only -- at this opacity no label depends on it. */
+.team-header.panel::before,
+.team-hero.panel::before {
+  content: ""; position: absolute; z-index: -1;
+  width: 61%; height: 83%; right: -4%; top: 0;
+  opacity: .5; pointer-events: none;
+  background:
+    linear-gradient(155deg, transparent 0 22%,
+      color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 26%, transparent) 23% 42%, transparent 43%),
+    linear-gradient(145deg, transparent 0 34%,
+      color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 16%, transparent) 35% 47%, transparent 48%),
+    linear-gradient(120deg, transparent 0 47%,
+      color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 32%, transparent) 48% 65%, transparent 66%);
+  clip-path: polygon(0 100%, 17% 57%, 31% 78%, 55% 15%, 72% 64%, 85% 40%, 100% 77%, 100% 100%);
+}
+.team-header .team-header-main,
+.team-hero .team-hero-main {
+  flex: initial; display: flex; align-items: center;
+  gap: clamp(13px, 2.2vw, 22px); min-width: 0;
+}
+/* The mark. Each league builds its own -- football a `.logo-mark` span or a
+   `.monogram`, the NFL and the NBA a `<picture>` or `<img>`, NCAAM a
+   `<picture>` whose `<img>` carries `.logo-mark` at a board's size. A size
+   set only on the leagues' own class would therefore leave one of them at
+   20px, which is what NCAAM measured, so the hero sizes whatever its first
+   child is. */
+.team-header .team-header-main > .logo-mark,
+.team-header .team-header-main > .monogram,
+.team-hero .team-hero-main > :first-child { flex-shrink: 0; }
+.team-hero .team-hero-main > picture,
+.team-hero .team-hero-main > img,
+.team-hero .team-hero-main > .logo-mark,
+.team-hero .team-hero-main > .blank-mark {
+  width: 96px; height: 96px; flex-shrink: 0;
+  display: block; object-fit: contain;
+}
+.team-hero .team-hero-main > picture > img { width: 100%; height: 100%; object-fit: contain; }
+/* The name. The collegiate face is the site's own -- it is the wordmark, the
+   board headings and football's team title -- and it was on no other league's
+   club page, which is most of why they read as a different site. */
+.team-header .team-title,
+.team-hero .team-hero-name {
+  font-family: var(--font-collegiate);
+  font-weight: 700;
+  font-size: clamp(26px, 3.7vw, 42px);
+  line-height: 1.1; letter-spacing: -.015em; color: var(--ink);
+  margin: 0;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
+}
+/* The Follow control, beside the name it follows. On the NBA it is also an
+   `.expand`, the class that page finds every control by, so this names the
+   element by its place in the heading rather than by one class. */
+.team-header .team-title .fav-toggle,
+.team-hero .team-hero-name > button,
+.team-hero .team-hero-name > a {
+  margin: 0; flex-shrink: 0;
+  font-family: var(--font-body); font-size: 12px; font-weight: 600;
+  letter-spacing: .04em;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink-dim); cursor: pointer; text-decoration: none;
+  line-height: 1.3;
+}
+.team-hero .team-hero-name > button:hover,
+.team-hero .team-hero-name > a:hover,
+.team-hero .team-hero-name > button[aria-pressed="true"] {
+  color: var(--ink); border-color: var(--ink-dim);
+}
+.team-header .team-sub,
+.team-hero .team-hero-main .sub {
+  flex-wrap: wrap; color: var(--ink-dim); font-size: 12px; margin-top: 4px;
+}
+.team-header .team-sub a,
+.team-header .team-stadiums a,
+.team-hero .team-hero-main .sub a { color: var(--amber); }
+.team-header .team-stadiums { color: var(--ink-dim); line-height: 1.55; }
+.team-header .team-stats,
+.team-hero .stat-tiles {
+  flex: initial; width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: clamp(8px, 1.5vw, 14px);
+}
+/* The tiles. Their type comes from ui/site_rating.css, which is the treatment
+   all four leagues already draw; this is the hero's own sizing only. */
+.team-header .team-stat,
+.team-hero .stat-tile {
+  min-width: 0; padding: 15px 17px;
+  border: 1px solid color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 26%, var(--line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--team-profile-color, var(--ink-dim)) 6%, var(--bg));
+}
+.team-header .team-stat .lbl,
+.team-hero .stat-tile .lbl { font-size: 11px; line-height: 1.45; letter-spacing: .07em; }
+.team-header .team-stat .val,
+.team-hero .stat-tile .val { font-size: clamp(21px, 3vw, 30px); overflow-wrap: anywhere; }
+.team-header .team-stat .sub,
+.team-hero .stat-tile .sub { line-height: 1.4; }
+.team-header .team-stat .elo-change.up { color: var(--green-hl); }
+.team-header .team-stat .elo-change.down { color: var(--red-ink); }
+
+/* ---- The tab bar ----------------------------------------------------- */
+
+/* Football's tabs are routes; the other three leagues hold one club on one
+   scroll, so theirs move the reader to a section of it. Both are a row of
+   links under the hero and both look the same, which is the point. */
+/* `.team-tabs` is named WITHOUT a combinator on purpose: the three pages
+   render their sections after the hero and fill the bar in once they know
+   what the sections are, so the nav sits in a slot of its own rather than
+   as the hero's next sibling. Football's `.page-tabs` is not unique to the
+   team page -- a conference page draws one too -- so that one keeps its
+   `.team-header ~` scope. */
+.team-header ~ .page-tabs,
+.team-tabs {
+  display: flex; gap: 5px; overflow-x: auto; flex-wrap: nowrap;
+  overscroll-behavior-x: contain; scrollbar-width: thin;
+  border-bottom: 1px solid var(--line); margin: 0 0 20px;
+  padding: 0 2px 4px;
+}
+/* The label's own ink. Football's tabs inherit a colour from the dashboard's
+   own `.page-tabs` rule; a bare anchor on the other three took the page link
+   colour and measured 1.79:1 on the dark theme. The current tab overrides
+   this with amber below. */
+.team-tabs a { color: var(--ink-dim); text-decoration: none; }
+.team-tabs a:hover, .team-tabs a:focus-visible { color: var(--ink); }
+.team-header ~ .page-tabs a,
+.team-tabs a {
+  flex-shrink: 0; min-height: 44px; display: inline-flex;
+  align-items: center; padding: 9px 14px;
+  border-radius: 7px 7px 0 0; white-space: nowrap;
+  font-size: 13px; transition: background .16s ease;
+}
+/* The current tab is an amber label over a real amber underline and NO wash.
+   A wash of the label's own colour darkens the ground under it: at 12% the
+   active tab measured 4.24:1 on cream and at 8% it was 4.47, both under AA.
+   The underline is an inset shadow, which needs no border -- the
+   `border-bottom-color` this used to set drew nothing, because these tabs
+   declare no border at all. */
+.team-header ~ .page-tabs a[aria-current="page"],
+.team-tabs a[aria-current="page"] {
+  color: var(--amber);
+  box-shadow: inset 0 -3px 0 var(--amber);
+}
+.team-header ~ .page-tabs a:hover,
+.team-header ~ .page-tabs a:focus-visible,
+.team-tabs a:hover,
+.team-tabs a:focus-visible {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.team-header ~ .team-section,
+.team-header ~ .grid-2.team-section > .panel { border-radius: 12px; }
+
+@media (max-width: 520px) {
+  .team-header.panel, .team-hero.panel { padding: 17px 14px; gap: 19px; border-radius: 12px; }
+  .team-header .team-header-main,
+  .team-hero .team-hero-main { align-items: flex-start; gap: 12px; min-width: 0; }
+  .team-header .team-title,
+  .team-hero .team-hero-name { font-size: clamp(22px, 6vw, 30px); }
+  .team-header .team-stat, .team-hero .stat-tile { padding: 12px 11px; }
+  .team-header .team-stat .val, .team-hero .stat-tile .val { font-size: clamp(20px, 5.3vw, 26px); }
+  .team-header .team-stat .lbl, .team-hero .stat-tile .lbl { font-size: 10px; }
+  .team-header ~ .page-tabs, .team-tabs { margin-bottom: 15px; }
+  .team-header ~ .page-tabs a, .team-tabs a { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-header ~ .page-tabs a, .team-tabs a { transition: none; }
+}

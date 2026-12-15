@@ -7,11 +7,45 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_team_style_is_scoped_and_built_with_cache_version():
-    css = (ROOT / "ui/team-modern.css").read_text()
+    """The hero and the tab bar, wherever they live.
+
+    They moved to ui/team_page.css on 2026-12-15, where the other three
+    leagues share them; ui/team-modern.css keeps football's own scouting and
+    matchup meters. Both files are read here because what this test is about
+    is that the team page HAS a scoped hero and tab bar -- not which file
+    spells them.
+    """
+    shared = (ROOT / "ui/team_page.css").read_text()
+    football = (ROOT / "ui/team-modern.css").read_text()
+    css = shared + football
     assert ".team-header.panel" in css
-    assert ".team-header ~ .page-tabs" in css
     assert "prefers-reduced-motion" in css
-    assert "@media(max-width: 520px)" in css
+    assert "max-width: 520px" in css
+    # The rule that LAYS THE BAR OUT -- not merely the selector appearing
+    # somewhere, which a media query or the reduced-motion block would
+    # satisfy on its own -- must name football's tabs and the other three
+    # leagues' alike, or one of them gets no bar.
+    layout = re.search(
+        r"((?:[^{}\n]*\n)*[^{}]*\.team-header ~ \.page-tabs[^{}]*)\{([^{}]*display:\s*flex[^{}]*)\}",
+        shared)
+    assert layout, "the shared sheet must lay the tab bar out"
+    assert ".team-tabs" in layout.group(1), layout.group(1)
+    # Every one of those is SCOPED to a team page. An unscoped rule would
+    # reach Home, Stats and Standings, which is what `body:has()` and the
+    # `.team-header`/`.team-hero` prefixes exist to prevent -- and the school
+    # tint has to be declared for BOTH markups or three of the four leagues
+    # silently draw the neutral one.
+    tint = re.search(r"(body:has\([^)]*\),?\s*)+\{[^{}]*--tm-school:[^{}]*\}", shared)
+    assert tint, "the shared sheet must declare the school tint on the body"
+    assert "body:has(.team-header)" in tint.group(0)
+    assert "body:has(.team-hero)" in tint.group(0)
+    # And neither file may take the page off the site's own palette: that is
+    # what made football's team page the only dark screen on the site.
+    for name, text in (("team_page.css", shared), ("team-modern.css", football)):
+        body = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        assert "color-scheme" not in body, name
+        for token in ("--bg:", "--ink:", "--panel:", "--line:", "--amber:"):
+            assert token not in body, f"{name} must not redeclare {token}"
 
 
 def test_every_stylesheet_is_linked_with_the_hash_of_its_own_bytes():

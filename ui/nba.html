@@ -595,6 +595,7 @@
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
+<link rel="stylesheet" href="team_page.css?v=c2e3c0bd8104">
 </head>
 <body>
 <div class="wrap">
@@ -713,7 +714,7 @@
 
 <script src="nba_loader.js?v=85d4bdda5400"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
-<script src="site_shell.js?v=891a080b88ef"></script>
+<script src="site_shell.js?v=79234cb5448a"></script>
 <script src="nba_app.js?v=ace071bc37fd"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <!-- The football site's table comparator, for the boards on this page. It is
@@ -2697,20 +2698,44 @@
       render();
     }));
     host.appendChild(back);
-    var clubhead = node('div', 'clubhead');
-    var headMark = teamMark(key, 44);
+    // THE HERO, shared with the other three leagues -- ui/team_page.css.
+    // This club head was a 44px mark and a 24px sans heading with NO identity
+    // line at all -- the only one of the four that did not say which
+    // conference the club is in. The tiles move inside it.
+    var hero = node('div', 'panel team-hero');
+    var clubhead = node('div', 'clubhead team-hero-main');
+    var headMark = teamMark(key, 96);
     if (headMark) clubhead.appendChild(headMark);
-    clubhead.appendChild(node('h2', '', nameFor(key, payload)));
-    host.appendChild(clubhead);
+    var block = node('div');
+    var title = node('h2', 'team-hero-name', nameFor(key, payload));
+    // Follow was a bare text link BELOW the tiles. It belongs beside the name
+    // it follows, which is where football's has always been.
+    var follow = linkTo(favorites().indexOf(key) >= 0 ? 'Following' : 'Follow',
+      function () { toggleFavorite(key); render(); });
+    // classList.add, NOT className: linkTo gives it `expand`, which is the
+    // class every control on this page is found by -- including the test
+    // that checks following stores under the NBA's own key.
+    follow.classList.add('star');
+    title.appendChild(follow);
+    block.appendChild(title);
     var row = (payload.board || []).filter(function (entry) {
       return entry.team === key;
     })[0];
+    var club = (payload.teams || {})[key] || {};
+    block.appendChild(node('div', 'sub',
+      [row && row.conference || club.conference,
+       loader.seasonLabel(payload.season)].filter(Boolean).join(' \u00b7 ')));
+    clubhead.appendChild(block);
+    hero.appendChild(clubhead);
+    host.appendChild(hero);
+    var tabSlot = node('div');
+    host.appendChild(tabSlot);
     var rows = app.teamSchedule(payload.games, key);
     // The rating used to be the third clause of a sentence. It is the
     // subject of the page, so it is a tile now -- `.stat-tile` from
     // ui/site_rating.css, the treatment all four leagues share.
     if (row) {
-      clubTiles(host, row, (payload.board || []).length);
+      clubTiles(hero, row, (payload.board || []).length);
     } else {
       host.appendChild(node('p', 'note', 'This club has no rating for '
         + loader.seasonLabel(payload.season) + '.'));
@@ -2722,11 +2747,6 @@
         titles + (titles === 1 ? ' title' : ' titles')
         + ' in the loaded archive.'));
     }
-    host.appendChild(linkTo(
-      favorites().indexOf(key) >= 0 ? 'Following' : 'Follow', function () {
-        toggleFavorite(key);
-        render();
-      }));
     // ABOVE THE SCHEDULE, which is 82 rows long: a squad underneath it is a
     // squad nobody scrolls to.
     squadPanel(host, key, payload);
@@ -2791,6 +2811,30 @@
       + 'at the time rather than recomputed from today’s ratings. A win '
       + 'chance marked est. is for a game not yet played: both clubs play in '
       + 'between, so it is an estimate from their current ratings.'));
+    teamSectionTabs(tabSlot, host);
+  }
+
+  /* The section bar, filled in once the sections exist.
+   *
+   * A club here is ONE page -- 4,034px of it, measured -- not nine routes as
+   * football's is, so the bar moves the reader down it. The sections are
+   * whatever this club drew, read off the headings rather than listed, and a
+   * club that drew only one gets no bar at all.
+   */
+  function teamSectionTabs(slot, host) {
+    var pairs = [];
+    Array.prototype.forEach.call(host.querySelectorAll('h3'), function (heading) {
+      var label = (heading.textContent || '').trim();
+      if (!label) return;
+      var id = 'club-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      if (!id || document.getElementById(id)) return;
+      heading.id = id;
+      pairs.push([id, label]);
+    });
+    if (window.SiteShell && window.SiteShell.teamTabs) {
+      window.SiteShell.teamTabs(slot, pairs);
+    }
   }
 
   // ---------------------------------------------------------------- history

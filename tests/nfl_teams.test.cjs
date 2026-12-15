@@ -368,7 +368,7 @@ test('pressing a club opens its page and puts it in the URL', async () => {
   await settle(() => doc.querySelector('.clubhead'));
   assert.equal(dom.window.location.hash,
     '#league=nfl&section=teams&team=KC');
-  assert.match(doc.querySelector('.clubhead h3').textContent,
+  assert.match(doc.querySelector('.clubhead .team-hero-name').textContent,
     /Kansas City Chiefs/);
   // The head line keeps the place and the season. The rating is the page's
   // headline number now: a .stat-tile, the treatment all four leagues share.
@@ -388,7 +388,7 @@ test('a link to a club opens that club, not the directory', async () => {
   const dom = await open(undefined, '#league=nfl&section=teams&team=BUF');
   const doc = dom.window.document;
   await settle(() => doc.querySelector('.clubhead'));
-  assert.match(doc.querySelector('.clubhead h3').textContent,
+  assert.match(doc.querySelector('.clubhead .team-hero-name').textContent,
     /Buffalo Bills/);
   assert.equal(doc.querySelectorAll('.club').length, 0,
     'the directory is drawn as well as the club');
@@ -475,11 +475,93 @@ test('an export with no history file says so under the table', async () => {
   dom.window.close();
 });
 
+/* THE SHARED HERO -- ui/team_page.css, 2026-12-15.
+ *
+ * Austin: "the NCAAF ones CLEARLY have more effort put into them than all the
+ * others." Measured at 1400px, this club head was a 44px mark and a name that
+ * was NOT A HEADING ELEMENT AT ALL, beside football's 120px mark and 42px
+ * title; and its rating tiles sat in a row BELOW it rather than in it.
+ */
+test('the club head is the hero the four leagues share', async () => {
+  const dom = await open(undefined, '#league=nfl&section=teams&team=KC');
+  const doc = dom.window.document;
+  await settle(() => doc.querySelector('.clubhead'));
+  const hero = doc.querySelector('.team-hero');
+  assert.ok(hero, 'a hero');
+  // A panel, so it takes the page's own surface in either theme.
+  assert.ok(hero.classList.contains('panel'));
+  const head = hero.querySelector('.clubhead');
+  assert.ok(head, 'the head is INSIDE the hero');
+  assert.ok(head.classList.contains('team-hero-main'),
+    'the head must carry the class the shared sheet lays out');
+  // The name is a real heading in the shared class, not a bare div.
+  const name = hero.querySelector('.team-hero-name');
+  assert.ok(name, 'a named heading');
+  assert.equal(name.tagName, 'H2');
+  assert.match(name.textContent, /Kansas City Chiefs/);
+  // Follow sits beside the name it follows.
+  const follow = name.querySelector('button.star');
+  assert.ok(follow, 'Follow is in the heading');
+  assert.match(follow.getAttribute('aria-label'), /Follow Kansas City Chiefs/);
+  // THE TILES ARE IN THE HERO. A tile row outside it is a row beneath the
+  // club rather than part of its identity, which is what this page had.
+  const tiles = [...hero.querySelectorAll('.stat-tile')];
+  assert.equal(tiles.length, 3);
+  assert.deepEqual(tiles.map(t => t.querySelector('.lbl').textContent),
+    ['Elo', 'Record', 'Season']);
+  assert.equal(doc.querySelectorAll('.stat-tile').length, tiles.length,
+    'no tile may be left outside the hero');
+  // The shared sheet sizes the head's FIRST CHILD, because the four leagues
+  // each build a different element for a mark. So where this club has one it
+  // must come before the name, and where the export carries none -- as this
+  // fixture does -- the name is simply first and nothing is sized.
+  const mark = head.querySelector('picture, img, .logo-mark, .monogram');
+  if (mark) {
+    assert.equal(head.firstElementChild, mark,
+      'a mark must be the head\u2019s first child, or the sheet sizes the name');
+  }
+  assert.equal(head.lastElementChild.className, 'nm',
+    'the name block is the head\u2019s last child');
+  await loaded(doc);
+  dom.window.close();
+});
+
+test('the club page carries a bar over its own sections', async () => {
+  const dom = await open(undefined, '#league=nfl&section=teams&team=KC');
+  const doc = dom.window.document;
+  await settle(() => doc.querySelector('.team-hero'));
+  await loaded(doc);
+  const nav = doc.querySelector('nav.team-tabs');
+  assert.ok(nav, 'a section bar');
+  const labels = [...nav.querySelectorAll('a')].map(a => a.textContent);
+  assert.ok(labels.length >= 2, 'a bar of one is not a bar: ' + labels.join());
+  // Every label names a heading that is really on the page, and every link
+  // points at that heading's id.
+  for (const link of nav.querySelectorAll('a')) {
+    const id = link.getAttribute('href').slice(1);
+    const target = doc.getElementById(id);
+    assert.ok(target, link.textContent + ' must name a heading on the page');
+    assert.equal(target.tagName, 'H3');
+    assert.equal(target.textContent.trim(), link.textContent);
+  }
+  // The bar is above the sections and below the hero, in that order.
+  const hero = doc.querySelector('.team-hero');
+  assert.equal(hero.compareDocumentPosition(nav)
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+    dom.window.Node.DOCUMENT_POSITION_FOLLOWING, 'the bar follows the hero');
+  const first = doc.getElementById(nav.querySelector('a').getAttribute('href').slice(1));
+  assert.equal(nav.compareDocumentPosition(first)
+    & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+    dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+    'the bar comes before the sections it names');
+  dom.window.close();
+});
+
 test('a club that did not play still has a page', async () => {
   const dom = await open(undefined, '#league=nfl&section=teams&team=HOU');
   const doc = dom.window.document;
   await settle(() => doc.querySelector('.clubhead'));
-  assert.match(doc.querySelector('.clubhead h3').textContent,
+  assert.match(doc.querySelector('.clubhead .team-hero-name').textContent,
     /Houston Texans/);
   assert.match(doc.querySelector('.clubhead .sub').textContent,
     /did not play in 2026/);
@@ -561,7 +643,7 @@ test('a club in the standings opens its page', async () => {
   assert.ok(link, 'the name in the standings is not a link');
   link.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   await settle(() => doc.querySelector('.clubhead'));
-  assert.match(doc.querySelector('.clubhead h3').textContent,
+  assert.match(doc.querySelector('.clubhead .team-hero-name').textContent,
     /Buffalo Bills/);
   await loaded(doc);
   dom.window.close();
@@ -575,7 +657,7 @@ test('a club in the Elo rail beside the slate opens its page', async () => {
   assert.ok(link, 'the name in the rail is not a link');
   link.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   await settle(() => doc.querySelector('.clubhead'));
-  assert.match(doc.querySelector('.clubhead h3').textContent,
+  assert.match(doc.querySelector('.clubhead .team-hero-name').textContent,
     /Los Angeles Rams/);
   await loaded(doc);
   dom.window.close();

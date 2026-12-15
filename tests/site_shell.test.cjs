@@ -196,3 +196,231 @@ test('the five tabs come from the registry, in its order and its words', () => {
                    registry.tabs());
   dom.window.close();
 });
+
+/* ---- The team-page section bar ----------------------------------------
+ *
+ * Football's team page routes: nine tabs, each its own URL. The other three
+ * hold a club on ONE scroll -- the NBA's measured 4,034px -- and had no way
+ * to reach any of it but the scrollbar. `teamTabs` gives those three the same
+ * bar over the sections they already draw.
+ */
+function tabsDom(body) {
+  const dom = new JSDOM('<!doctype html><div id="slot"></div>' + body,
+    { url: 'https://example.test/nfl.html#league=nfl&section=teams&team=KC' });
+  const scrolled = [];
+  dom.window.document.querySelectorAll('h3').forEach(node => {
+    node.scrollIntoView = function () { scrolled.push(this.id); };
+  });
+  return { dom, scrolled, doc: dom.window.document,
+           slot: dom.window.document.getElementById('slot') };
+}
+const SECTIONS = '<h3 id="club-season">Season</h3><h3 id="club-roster">Roster</h3>'
+  + '<h3 id="club-season-by-season">Season by season</h3>';
+
+test('the section bar links every section, in page order', () => {
+  const { doc, slot } = tabsDom(SECTIONS);
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster'], ['club-season-by-season', 'Season by season']]);
+  assert.ok(nav, 'a bar');
+  assert.equal(nav.className, 'team-tabs');
+  const links = [...nav.querySelectorAll('a')];
+  assert.deepEqual(links.map(a => a.textContent),
+    ['Season', 'Roster', 'Season by season']);
+  assert.deepEqual(links.map(a => a.getAttribute('href')),
+    ['#club-season', '#club-roster', '#club-season-by-season']);
+  // The first section is where the reader is when the page opens, so it is
+  // the one marked -- and only it.
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')),
+    ['page', null, null]);
+  assert.equal(doc.querySelectorAll('nav.team-tabs').length, 1);
+});
+
+test('a section the page did not draw is left out of the bar', () => {
+  // The sections differ by club: a club with no coaches in the export draws
+  // no coaches heading. A link to a heading that is not there would scroll
+  // nowhere and mark nothing.
+  const { slot } = tabsDom('<h3 id="club-season">Season</h3>'
+    + '<h3 id="club-roster">Roster</h3>');
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-coaches', 'Head coaches'], ['club-roster', 'Roster']]);
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.textContent),
+    ['Season', 'Roster']);
+});
+
+test('one section is not a bar, and gets none', () => {
+  const { slot, doc } = tabsDom('<h3 id="club-roster">Roster</h3>');
+  assert.equal(shell.teamTabs(slot, [['club-roster', 'Roster']]), null);
+  assert.equal(doc.querySelectorAll('nav.team-tabs').length, 0);
+  // And neither does a club that drew nothing at all.
+  assert.equal(shell.teamTabs(slot, []), null);
+});
+
+test('pressing a tab moves the reader and leaves the URL alone', () => {
+  // All three pages ROUTE ON THE HASH. A bare '#club-roster' written into the
+  // address would not name a league or a section, and would throw the reader
+  // off the club entirely -- so the press must be prevented and scrolled by
+  // hand, not followed.
+  const { dom, doc, slot, scrolled } = tabsDom(SECTIONS);
+  const before = dom.window.location.hash;
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster']], { behavior: 'auto' });
+  const roster = nav.querySelectorAll('a')[1];
+  const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+  roster.dispatchEvent(event);
+  assert.equal(scrolled.join(), 'club-roster', 'the section is scrolled to');
+  assert.ok(event.defaultPrevented, 'the fragment must not be followed');
+  assert.equal(dom.window.location.hash, before, 'the club stays in the URL');
+  // And the bar now points at where the reader is.
+  assert.equal(roster.getAttribute('aria-current'), 'page');
+  assert.equal(nav.querySelectorAll('a')[0].getAttribute('aria-current'), null);
+  assert.equal(doc.getElementById('club-roster').id, 'club-roster');
+});
+
+// A window the test drives: the bar reads innerHeight and scrollY off it and
+// listens for its scroll, so a test can put the reader anywhere.
+function fakeWindow(innerHeight) {
+  const listeners = [];
+  return {
+    innerHeight: innerHeight, scrollY: 0,
+    addEventListener: (name, fn) => { if (name === 'scroll') listeners.push(fn); },
+    requestAnimationFrame: fn => fn(),
+    scroll: function () { listeners.forEach(fn => fn()); },
+    listenerCount: () => listeners.length,
+  };
+}
+
+test('scrolling moves the mark, in BOTH directions', () => {
+  // A reader who scrolls has moved too. A bar that followed clicks alone
+  // would point at the top of the page for the whole of the rest of it.
+  //
+  // AND SCROLLING BACK UP MOVES IT TOO (Codex, P2 on #291). This used to read
+  // only the INTERSECTING entries of an IntersectionObserver callback, which
+  // cannot answer the question: coming back from a later section into a long
+  // earlier one, the later heading merely EXITS and the earlier one is far
+  // above the viewport, so nothing intersects and the bar stayed where the
+  // reader had been.
+  const { dom, slot } = tabsDom(SECTIONS);
+  const doc = dom.window.document;
+  const view = fakeWindow(900);
+  // jsdom lays nothing out, so each heading is told where it is.
+  const place = tops => Object.keys(tops).forEach(id => {
+    doc.getElementById(id).getBoundingClientRect = () => ({ top: tops[id] });
+  });
+  // Tall enough that the reader is never at the foot of it; the foot is its
+  // own case below.
+  Object.defineProperty(doc.documentElement, 'scrollHeight',
+    { value: 9000, configurable: true });
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster'], ['club-season-by-season', 'Season by season']],
+    { window: view });
+  assert.equal(view.listenerCount(), 1, 'the bar must listen for a scroll');
+  const links = [...nav.querySelectorAll('a')];
+  // Down into Roster: its heading is above the reading line, the next one is
+  // well below it.
+  place({ 'club-season': -1400, 'club-roster': 120, 'club-season-by-season': 2600 });
+  view.scrollY = 1500;
+  view.scroll();
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')),
+    [null, 'page', null]);
+  // NOW UP, back into the schedule. Roster's heading has left below the fold
+  // and Season's is far above: NOTHING is on screen to intersect.
+  place({ 'club-season': -900, 'club-roster': 950, 'club-season-by-season': 3400 });
+  view.scrollY = 1000;
+  view.scroll();
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')),
+    ['page', null, null], 'scrolling back up must move the mark back');
+  // At the very top, before any heading has passed the line, the first
+  // section is the answer rather than none of them.
+  place({ 'club-season': 700, 'club-roster': 2100, 'club-season-by-season': 4000 });
+  view.scrollY = 0;
+  view.scroll();
+  assert.deepEqual(links.map(a => a.getAttribute('aria-current')),
+    ['page', null, null]);
+});
+
+test('a short section scrolled to the top does not mark the next one', () => {
+  // The reading line is near the top of the viewport, not a third of the way
+  // down it. At a third, a SHORT section brought to the top puts the NEXT
+  // heading above the line as well, and the bar runs one ahead of the reader
+  // -- measured on an NFL club page, where Head coach jumped straight to
+  // Season by season.
+  const { dom, slot } = tabsDom(SECTIONS);
+  const doc = dom.window.document;
+  const view = fakeWindow(900);
+  Object.defineProperty(doc.documentElement, 'scrollHeight',
+    { value: 9000, configurable: true });
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster'], ['club-season-by-season', 'Season by season']],
+    { window: view });
+  // Roster's heading is at the top; the section beneath it is only 130px
+  // tall, so its heading is at 250 -- under a third of 900, over the line.
+  doc.getElementById('club-season').getBoundingClientRect = () => ({ top: -2000 });
+  doc.getElementById('club-roster').getBoundingClientRect = () => ({ top: 120 });
+  doc.getElementById('club-season-by-season').getBoundingClientRect =
+    () => ({ top: 250 });
+  view.scrollY = 2100;
+  view.scroll();
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.getAttribute('aria-current')),
+    [null, 'page', null]);
+});
+
+test('at the foot of the page the last section is the one being read', () => {
+  // Measured on an NCAAM club page: scrolled to its maximum of 1,613, the
+  // Roster heading was still 332px down, so the bar said Season while the
+  // roster filled the screen. A short last section can never reach the line
+  // and the reader can go no further to make it.
+  const { dom, slot } = tabsDom(SECTIONS);
+  const doc = dom.window.document;
+  const view = fakeWindow(900);
+  Object.defineProperty(doc.documentElement, 'scrollHeight',
+    { value: 2513, configurable: true });
+  const nav = shell.teamTabs(slot, [['club-season', 'Season'],
+    ['club-roster', 'Roster']], { window: view });
+  doc.getElementById('club-season').getBoundingClientRect = () => ({ top: -904 });
+  doc.getElementById('club-roster').getBoundingClientRect = () => ({ top: 332 });
+  view.scrollY = 1613;                       // 1613 + 900 === scrollHeight
+  view.scroll();
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.getAttribute('aria-current')),
+    [null, 'page']);
+  // One pixel short of the foot and the ordinary rule applies again.
+  view.scrollY = 1610;
+  view.scroll();
+  assert.deepEqual([...nav.querySelectorAll('a')].map(a => a.getAttribute('aria-current')),
+    ['page', null]);
+});
+
+test('the bar reads positions, not an observation band', () => {
+  // Codex read the spec as resolving a percentage rootMargin against the
+  // root's WIDTH for all four sides, which at 1400x900 would have left the
+  // band empty and the bar frozen. Measured in Chromium 1243 it resolves top
+  // and bottom against HEIGHT -- `-10% 0px -70% 0px` on a 900px viewport gave
+  // rootBounds height 180, not a negative -- so that half of the finding did
+  // not hold. The band is gone regardless: an observer fires only when a
+  // heading CROSSES an edge, so on a club short enough to show every heading
+  // at once it never fired and the bar never moved at all.
+  const source = fs.readFileSync(path.join(UI, 'site_shell.js'), 'utf8');
+  // Comments say these words -- they explain why the code does not -- so only
+  // the code is searched.
+  const spy = source.slice(source.indexOf('function teamTabs'))
+    .replace(/\/\*[^]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(spy, /rootMargin/);
+  assert.doesNotMatch(spy, /IntersectionObserver/,
+    'the bar must not depend on an observer firing');
+  assert.match(spy, /getBoundingClientRect\(\)\.top <= line/,
+    'the current section must be read from every heading\u2019s position');
+  assert.match(spy, /addEventListener\('scroll'/);
+  assert.match(spy, /passive: true/, 'the listener must not block scrolling');
+  assert.match(spy, /requestAnimationFrame/, 'and must be throttled to a frame');
+});
+
+test('all three preview pages build the bar from their own headings', () => {
+  for (const name of ['nfl.html', 'nba.html', 'basketball.html']) {
+    const page = read(name);
+    assert.match(page, /function teamSectionTabs\(slot, host\)/,
+      name + ' must build its own section list');
+    assert.match(page, /window\.SiteShell\.teamTabs\(slot, pairs\)/,
+      name + ' must go through the shared builder, not its own');
+    assert.match(page, /teamSectionTabs\(tabSlot, host\)/,
+      name + ' must call it once the sections exist');
+  }
+});
