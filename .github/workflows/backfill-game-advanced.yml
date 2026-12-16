@@ -64,7 +64,12 @@ jobs:
       group: rebuild-and-deploy-main
       cancel-in-progress: false
     steps:
+      # Full history. scripts/publish_to_main.sh reconciles by MERGING
+      # origin/main, and a shallow clone has no common ancestor with it: the
+      # first run died on "refusing to merge unrelated histories".
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v6
         with:
@@ -72,6 +77,22 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+
+      # publish_to_main.sh pushes HEAD to main, so the working tree has to BE
+      # main before anything is committed -- run from a feature branch it
+      # would put that whole branch on main sideways. (Git refused on the
+      # first run, which is luck, not a design.) The guard script is new on
+      # this branch, so it is kept aside before the tree moves; everything
+      # else this job runs already exists on main.
+      - name: Work on main, keeping this branch's guard
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tools
+          cp src/check_game_advanced_refetch.py /tmp/tools/
+          git fetch origin main
+          git checkout -B backfill-from-main origin/main
+          test -f src/fetch_cfbd_game_advanced.py
+          test -f scripts/publish_to_main.sh
 
       - name: Re-fetch and commit one season at a time
         env:
@@ -128,7 +149,7 @@ jobs:
               exit 1
             fi
             fetched="/tmp/refetch/game_advanced_$year.csv"
-            if ! python3 src/check_game_advanced_refetch.py "$path" "$fetched" --season "$year"; then
+            if ! python3 /tmp/tools/check_game_advanced_refetch.py "$path" "$fetched" --season "$year"; then
               echo "::endgroup::"
               echo "::error::Season $year would lose team-games and was NOT published. The committed file is unchanged."
               exit 1
