@@ -72,12 +72,22 @@ MIN_ALPHA = 160
 # Clubs whose artwork votes for a secondary color. The value is the club's own
 # primary, read exactly as a declared color is.
 HUE_OVERRIDES = {
-    # Gold wins the pixel vote over the purple these clubs lead with.
+    # Gold wins the pixel vote over the colour these clubs lead with.
     "nfl:nflverse:franchise:BAL": "#241773",
     "nba:espn:team:5": "#860038",   # Cleveland, wine before gold
     # Almost all of this mark is at value .18, under the pixel floor, so
-    # nothing passes and the club would have no color at all.
+    # nothing passes and the club would have no colour at all.
     "nfl:nflverse:franchise:HOU": "#03202f",
+    # A MARK IS NOT ONLY ITS CLUB'S COLOURS. The Viking's SKIN wins Minnesota's
+    # vote and the club came out orange (Codex caught it on PR #293), and the
+    # blue hypocycloid in the Steelers' logo beats the gold ones because there
+    # is more of it than of any single other colour.
+    "nfl:nflverse:franchise:MIN": "#4f2683",
+    "nfl:nflverse:franchise:PIT": "#ffb612",
+    # Secondary beats primary: the Jaguars' gold over their teal, and the
+    # lighter green of the Packers' G over the dark green around it.
+    "nfl:nflverse:franchise:JAX": "#006778",
+    "nfl:nflverse:franchise:GB": "#203731",
 }
 
 LEAGUES = (
