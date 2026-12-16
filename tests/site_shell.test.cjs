@@ -424,3 +424,68 @@ test('all three preview pages build the bar from their own headings', () => {
       name + ' must call it once the sections exist');
   }
 });
+
+/* THE CLUB'S OWN COLOR.
+ *
+ * ui/team_page.css has always tinted the hero from --team-profile-color and
+ * the page from --team-page-color; only football set them, so the other three
+ * leagues' clubs all drew the one neutral tint. These pin the half that is
+ * easy to get wrong: a club with NO color must not keep the last club's,
+ * because the body variable outlives the panel that set it.
+ */
+const COLORS = { nfl: { ARI: '#531d2f' }, nba: { bkn: 'not a color' } };
+
+function heroIn(dom) {
+  const hero = dom.window.document.createElement('div');
+  hero.className = 'panel team-hero';
+  dom.window.document.body.appendChild(hero);
+  return hero;
+}
+
+test('a club with a color paints its hero and its page', () => {
+  const dom = new JSDOM('<body></body>');
+  const hero = heroIn(dom);
+  const painted = shell.paintClub(hero, 'nfl', 'ARI', { colors: COLORS });
+  assert.equal(painted, '#531d2f');
+  assert.equal(hero.style.getPropertyValue('--team-profile-color'), '#531d2f');
+  assert.equal(dom.window.document.body.style.getPropertyValue('--team-page-color'),
+    '#531d2f', 'the page variable goes on BODY: the sheet declares '
+    + '--tm-school on body:has(.team-hero), and a custom property resolves '
+    + 'against the element it is declared on');
+});
+
+test('a club with no color does not inherit the last club’s', () => {
+  const dom = new JSDOM('<body></body>');
+  const first = heroIn(dom);
+  shell.paintClub(first, 'nfl', 'ARI', { colors: COLORS });
+  const second = heroIn(dom);
+  assert.equal(shell.paintClub(second, 'nfl', 'LV', { colors: COLORS }), null,
+    'the Raiders are silver and black and have no entry');
+  assert.equal(second.style.getPropertyValue('--team-profile-color'), '');
+  assert.equal(dom.window.document.body.style.getPropertyValue('--team-page-color'),
+    '', 'the body variable must be REMOVED, not left on the red club’s');
+});
+
+test('a value that is not a hex color is refused', () => {
+  const dom = new JSDOM('<body></body>');
+  const hero = heroIn(dom);
+  assert.equal(shell.paintClub(hero, 'nba', 'bkn', { colors: COLORS }), null);
+  assert.equal(hero.style.getPropertyValue('--team-profile-color'), '');
+  assert.equal(shell.clubColor('nba', 'nobody', COLORS), null);
+  assert.equal(shell.clubColor('wnba', 'ARI', COLORS), null,
+    'a league with no table is not an error');
+});
+
+test('every preview page loads the color table and paints with its own league', () => {
+  const leagues = { 'nfl.html': ['nfl', 'key'], 'nba.html': ['nba', 'key'],
+                    'basketball.html': ['ncaambb', 'row.team'] };
+  for (const [name, [league, key]] of Object.entries(leagues)) {
+    const page = read(name);
+    assert.match(page, /<script src="club_brand_colors\.js\?v=[0-9a-f]{12}"><\/script>/,
+      name + ' must load the generated table, stamped');
+    assert.ok(page.indexOf('club_brand_colors.js') < page.indexOf('site_shell.js'),
+      name + ' must load it BEFORE the module that reads it');
+    assert.ok(page.includes("window.SiteShell.paintClub(hero, '" + league + "', " + key + ")"),
+      name + ' must paint its hero with its own league and club key');
+  }
+});

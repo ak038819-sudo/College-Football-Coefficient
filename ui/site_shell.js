@@ -233,5 +233,48 @@
     return nav;
   }
 
-  return { leaguePills: leaguePills, navTabs: navTabs, teamTabs: teamTabs };
+  /* THE CLUB'S OWN COLOR ON ITS HERO.
+   *
+   * ui/team_page.css tints the hero with --team-profile-color and the rest of
+   * the page with --team-page-color, and football has set both since its team
+   * page was built. The other three leagues set neither, so every club in
+   * them drew the sheet's neutral tint. src/generate_club_brand_colors.py now
+   * writes window.CLUB_BRAND_COLORS for the three.
+   *
+   * The page variable goes on BODY, not :root: a custom property resolves
+   * against the element it is declared on, and the sheet declares --tm-school
+   * on `body:has(.team-hero)`, which :root is the parent of.
+   *
+   * A club with no chromatic color has no entry, and then both variables are
+   * REMOVED rather than left alone -- the body one outlives the panel that
+   * set it, so a silver-and-black club opened after a red one would otherwise
+   * wear the red one's tint.
+   */
+  function clubColor(league, key, table) {
+    const colors = table
+      || (typeof window !== 'undefined' && window.CLUB_BRAND_COLORS) || {};
+    const found = (colors[league] || {})[key];
+    return /^#[0-9a-f]{6}$/i.test(String(found)) ? String(found).toLowerCase() : null;
+  }
+
+  function paintClub(hero, league, key, options) {
+    const opts = options || {};
+    const doc = opts.document || (hero && hero.ownerDocument)
+      || (typeof document !== 'undefined' ? document : null);
+    const color = clubColor(league, key, opts.colors);
+    const body = doc && doc.body;
+    if (color) {
+      if (body) body.style.setProperty('--team-page-color', color);
+      if (hero) hero.style.setProperty('--team-profile-color', color);
+    } else {
+      if (body) body.style.removeProperty('--team-page-color');
+      if (hero) hero.style.removeProperty('--team-profile-color');
+    }
+    return color;
+  }
+
+  return {
+    leaguePills: leaguePills, navTabs: navTabs, teamTabs: teamTabs,
+    clubColor: clubColor, paintClub: paintClub
+  };
 });

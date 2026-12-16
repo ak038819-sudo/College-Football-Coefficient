@@ -202,7 +202,7 @@
 <link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
-<link rel="stylesheet" href="team_page.css?v=c2e3c0bd8104">
+<link rel="stylesheet" href="team_page.css?v=bc560f08206f">
 </head>
 <body>
 <div class="wrap">
@@ -263,7 +263,8 @@
 <script src="ncaambb_loader.js?v=242334498c5f"></script>
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="stats.js?v=6e0889312b0e"></script>
-<script src="site_shell.js?v=79234cb5448a"></script>
+<script src="club_brand_colors.js?v=177ec669e84b"></script>
+<script src="site_shell.js?v=29fde229907f"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script>
 (function () {
@@ -1013,6 +1014,9 @@
     // inside the text ran at the text's size.
     var hero = document.createElement('div');
     hero.className = 'panel team-hero';
+    // The club's own color, read from ui/club_brand_colors.js. Without it
+    // every club in this league drew ui/team_page.css's neutral tint.
+    if (window.SiteShell) window.SiteShell.paintClub(hero, 'ncaambb', row.team);
     var head = document.createElement('div');
     head.className = 'clubhead team-hero-main';
     head.appendChild(logoMark(row.team));
