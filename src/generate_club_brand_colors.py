@@ -59,7 +59,9 @@ MIN_OUTPUT_SATURATION = .45
 # floor; what `MAX_PIXEL_VALUE` holds back is a club's bright ACCENT, which
 # covers more of a mark than its darker primary does. Measured by lifting the
 # cap to 1.0 over all three leagues: the Vikings, the Lakers and the Chargers
-# all went gold, and the Knicks orange.
+# all went gold, and the Knicks orange. It is about the ACCENT only, and says
+# nothing about a mid-tone that is no club colour at all -- a mascot's skin --
+# which is why Minnesota still needs an override below.
 #
 # A DECLARED color takes no such cap, because there a bright gold may be the
 # only color the club has -- Iowa files black and #fcd116, Tennessee #ff8200
