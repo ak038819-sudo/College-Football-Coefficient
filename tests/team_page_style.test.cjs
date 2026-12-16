@@ -216,3 +216,66 @@ test('the school tint is declared on the body, not on :root', () => {
   assert.ok(root);
   assert.match(root[0], /--tm-school:\s*var\(--ink-dim\)/);
 });
+
+test('the rating reads on a tile the club has tinted, in both themes', () => {
+  // ui/site_rating.css sets .val in var(--amber): 4.96:1 on the site's cream.
+  // The tile carries 6% of the club's colour, which for a dark club takes it
+  // to 4.43 -- measured in Chromium on the Cardinals and the Hawks. Football
+  // hid it, because Texas's orange is a light tint and measured 4.61.
+  const rule = SHARED.match(
+    /\.team-header \.team-stat \.val,\s*\n\.team-hero \.stat-tile \.val \{[^}]*\}/);
+  assert.ok(rule, 'the sheet must set the rating’s own ink on the tile');
+  const share = rule[0].match(/color-mix\(in srgb, var\(--amber\) (\d+)%, var\(--ink\)\)/);
+  assert.ok(share, 'the ink must be a mix of the amber with the page’s OWN '
+    + 'ink: in the light theme that darkens it and in the dark theme it '
+    + 'lifts it, so one rule is right in both');
+  const fraction = Number(share[1]) / 100;
+
+  const clubs = Object.values(JSON.parse(
+    fs.readFileSync('ui/club_brand_colors.js', 'utf8')
+      .replace(/^[\s\S]*?=/, '').trim().replace(/;$/, '')))
+    .flatMap(table => Object.values(table));
+  const schools = Object.values(
+    JSON.parse(fs.readFileSync('ui/team_brand_colors.json', 'utf8')));
+  const colors = clubs.concat(schools, ['#304250']);
+  assert.ok(colors.length > 500, 'both registries must be the real ones, '
+    + 'not one of them; got ' + colors.length);
+
+  // How much of the club the tile actually carries is READ from the sheet,
+  // not written here: a heavier tint is the other way to break this, and
+  // against a hard-coded 6% that mutation passes.
+  const tileRule = SHARED.match(
+    /\.team-header \.team-stat,\s*\n\.team-hero \.stat-tile \{[^}]*\}/);
+  assert.ok(tileRule, 'the sheet must give the tile its club tint');
+  const tint = tileRule[0].match(
+    /background: color-mix\(in srgb, var\(--team-profile-color, var\(--ink-dim\)\) (\d+)%, var\(--bg\)\)/);
+  assert.ok(tint, 'the tint must be a share of the club over the page');
+
+  // theme, --amber, --ink, the surface the tile mixes the club into (--bg).
+  const themes = [['light', '#8f5c15', '#1a1f1b', '#f2f0e8'],
+                  ['dark', '#e8a33d', '#eef1ec', '#0e1512']];
+  for (const [theme, amber, ink, bg] of themes) {
+    const label = mix(amber, fraction, ink);
+    for (const club of colors) {
+      const tile = mix(club, Number(tint[1]) / 100, bg);
+      const ratio = contrast(label, tile);
+      assert.ok(ratio >= 4.96, 'on the ' + theme + ' theme the rating reads '
+        + ratio.toFixed(2) + ':1 over ' + club + '’s tile, under the '
+        + '4.96 the amber gets on an untinted surface');
+    }
+  }
+});
+
+test('the hero lays its mark and name out from the left', () => {
+  // ui/basketball.html's own `.clubhead` rule sets
+  // `justify-content: space-between`. The shared rule is more specific but
+  // declared nothing, so the cascade left it standing and the NCAAM club's
+  // name sat against the right edge with the mark alone on the left -- one
+  // hero of the four that did not match, on the day the shared hero shipped.
+  const rule = SHARED.match(
+    /\.team-header \.team-header-main,\s*\n\.team-hero \.team-hero-main \{[^}]*\}/);
+  assert.ok(rule, 'the sheet must lay the hero’s main block out');
+  assert.match(rule[0], /justify-content: flex-start/,
+    'the shared rule must state the alignment, not inherit whichever one a '
+    + 'page happens to own');
+});

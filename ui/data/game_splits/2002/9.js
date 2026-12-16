@@ -1,0 +1,1 @@
+(window.__CFB_GAME_SPLITS__=window.__CFB_GAME_SPLITS__||{}),Object.assign(window.__CFB_GAME_SPLITS__[2002]=window.__CFB_GAME_SPLITS__[2002]||{},{"230010057":{"home":[0.474,0.203,0.98,0.4,-0.049,1.18],"away":[0.25,-0.256,0.6,0.351,0.322,1.786]}});
