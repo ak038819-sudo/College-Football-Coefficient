@@ -25,16 +25,12 @@
 name: Backfill per-game advanced splits
 
 on:
-  # TEMPORARY, REMOVED BEFORE MERGE. `workflow_dispatch` answers 404 for a
-  # workflow that has never been on the default branch, so the first run has
-  # to be started by a push to the branch that introduces it. Scoped to this
-  # one file so no other commit on the branch starts a backfill, and harmless
-  # if it fires twice: a season that already reports splits is skipped.
-  push:
-    branches:
-      - claude/project-thread-1dikgi
-    paths:
-      - '.github/workflows/backfill-game-advanced.yml'
+  # The 2001-2025 backfill this was written for RAN on 2026-12-16 (run
+  # 49684918220): 25 seasons re-fetched, 0 team-games lost, 45,468 team-games
+  # now carry splits over 2001-2026. It stays dispatchable because a season
+  # CFBD later revises, or a future column, needs the same run. A temporary
+  # `push:` trigger started that first run, because workflow_dispatch answers
+  # 404 for a workflow that has never been on the default branch; it is gone.
   workflow_dispatch:
     inputs:
       start_year:

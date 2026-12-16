@@ -3985,7 +3985,7 @@ function teamProfileColor(name) {
 
 // Validated and versioned historical descriptive assets. The panel is optional,
 // and existing team sections continue working if the asset cannot be loaded.
-const SCOUTING_VERSIONS = {"2025": "62db385fded9", "2026": "9c7323c3f68a"};
+const SCOUTING_VERSIONS = {"2026": "9c7323c3f68a", "2025": "62db385fded9"};
 const _scoutingRequests = new Map();
 const SCOUTING_TRAITS = [
   ['rush_success_rate', 'Rush success'], ['rush_ppa', 'Rush PPA'],
@@ -10975,7 +10975,7 @@ function gameSplitRows(sides) {
     };
   }).filter(row => row.away != null || row.home != null);
 }
-function gameSplitsPanel(sides, an, hn) {
+function gameSplitsPanel(sides, an, hn, awayPlays, homePlays) {
   const rows = gameSplitRows(sides);
   if (!rows.length) return '';
   // Two decimals for PPA and explosiveness for the Efficiency group's reason:
@@ -10984,6 +10984,16 @@ function gameSplitsPanel(sides, an, hn) {
   const show = (value, kind) => value == null ? '&mdash;'
     : kind === 'pct' ? (value * 100).toFixed(1) + '%'
     : value.toFixed(2).replace('-', '\u2212');
+  // The play count these six averages rest on. Said in the note rather than
+  // as a row of its own, because the Matchup panel above already has a Plays
+  // column and this site does not repeat furniture. It earns its place on the
+  // games the provider barely measured: a 3-play sample reads as "0.0% rush
+  // success" and looks like a historic failure rather than a tiny sample.
+  const counts = [[an, awayPlays], [hn, homePlays]].filter(pair => pair[1] != null);
+  const sample = counts.length
+    ? ' Measured on ' + counts.map(pair => esc(pair[0]) + '\u2019s ' +
+        Number(pair[1]).toLocaleString() + ' plays').join(' and ') + '.'
+    : '';
   return '<div class="panel" id="gp-splits"><h2 class="section-title">Rushing and passing</h2>' +
     '<div class="table-scroll" tabindex="0" role="region" aria-label="Rushing and passing efficiency for both sides">' +
     '<table class="gp-table"><thead><tr><th></th><th class="num">' + esc(an) +
@@ -10995,7 +11005,7 @@ function gameSplitsPanel(sides, an, hn) {
     '<p class="section-note">Each row is that team\u2019s own <b>offence</b>; what it gave up is the ' +
     'other column. Garbage time is excluded by the provider, so these rest on fewer plays than the ' +
     'game really had. Success is measured against the down and distance, so a 4-yard gain can succeed ' +
-    'on first down and fail on third-and-10.</p></div>';
+    'on first down and fail on third-and-10.' + sample + '</p></div>';
 }
 function gameDrivesPanel(drives, an, hn) {
   if (!drives.length) return '';
@@ -11504,7 +11514,7 @@ function hydrateGamePage(version) {
         if (version !== renderVersion) return;
         const panel = document.getElementById('gp-splits');
         if (!panel) return;
-        const html = gameSplitsPanel(sides, an, hn);
+        const html = gameSplitsPanel(sides, an, hn, d && d.away_plays, d && d.home_plays);
         // A game the splits do not cover gets no empty section, for the reason
         // the team totals give: coverage is per game, not per season, and an
         // empty panel would read as an offence that never ran or threw.

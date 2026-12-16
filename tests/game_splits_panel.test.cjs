@@ -139,3 +139,26 @@ test('a season the exporter wrote nothing for asks for no file', () => {
   // A season in the manifest with no files is not an entry either.
   assert.equal(api({ game_splits: { 2026: {} } }).gameSplitsEntry(2026), null);
 });
+
+test('the note says what sample the six averages rest on', () => {
+  // A game the provider barely measured reads as "0.0% rush success", which
+  // looks like a historic failure rather than three plays.
+  const html = api().gameSplitsPanel(
+    { away: [0, -0.2, 0, 0, 0, 0], home: [0, -0.43, 0, 0, -0.08, 0] },
+    'North Carolina', 'Oklahoma', 3, 3);
+  assert.match(html, /Measured on North Carolina’s 3 plays and Oklahoma’s 3 plays\./);
+});
+
+test('a missing play count is left out rather than printed as none', () => {
+  const html = api().gameSplitsPanel(sides, 'Auburn', 'Alabama', null, 60);
+  assert.match(html, /Measured on Alabama’s 60 plays\./);
+  assert.doesNotMatch(html, /Auburn’s/);
+  // Neither side known: no sentence at all, not "Measured on .".
+  assert.doesNotMatch(
+    api().gameSplitsPanel(sides, 'Auburn', 'Alabama'), /Measured on/);
+});
+
+test('a team name in the sample sentence is escaped', () => {
+  const html = api().gameSplitsPanel(sides, 'Texas A&M', 'Alabama', 70, 60);
+  assert.match(html, /Texas A&amp;M’s 70 plays/);
+});
