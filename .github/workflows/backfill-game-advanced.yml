@@ -1,0 +1,192 @@
+# Re-fetch the per-game advanced stats so old seasons carry the RUSHING and
+# PASSING splits.
+#
+# WHY THIS RUNS HERE. CFBD is unreachable from a development container, so an
+# Actions runner is the only place /stats/game/advanced can be called.
+#
+# WHAT IT ADDS. src/fetch_cfbd_game_advanced.py learned CFBD's play-type split
+# columns after 2001-2025 had been fetched, so only 2026 carries them. Every
+# other season's file holds the four headline numbers alone. The splits are
+# what a game page's "Rushing and passing" panel draws.
+#
+# WHAT IT COSTS. One provider call a season: the endpoint answers a whole
+# season at once. Twenty-five calls for the full range.
+#
+# THE RISK IT GUARDS. Each season's CSV is REPLACED WHOLE, so a provider that
+# answers a 2003 request with fewer games than it did when the file was first
+# written would delete real measurements, and nothing downstream could tell --
+# the Elo engine would just take its fallback path for the games that vanished.
+# src/check_game_advanced_refetch.py compares the fetched file against the
+# committed one and the season is refused rather than published if any
+# team-game would be lost.
+#
+# Resumable: a season whose committed CSV already reports splits is skipped,
+# so a run that times out can be dispatched again over the same range.
+name: Backfill per-game advanced splits
+
+on:
+  # The 2001-2025 backfill this was written for RAN on 2026-12-16 (run
+  # 49684918220): 25 seasons re-fetched, 0 team-games lost, 45,468 team-games
+  # now carry splits over 2001-2026. It stays dispatchable because a season
+  # CFBD later revises, or a future column, needs the same run. A temporary
+  # `push:` trigger started that first run, because workflow_dispatch answers
+  # 404 for a workflow that has never been on the default branch; it is gone.
+  workflow_dispatch:
+    inputs:
+      start_year:
+        description: "First season to re-fetch"
+        required: true
+        default: "2001"
+      end_year:
+        description: "Last season to re-fetch"
+        required: true
+        default: "2025"
+      force:
+        description: "Re-fetch seasons whose CSV already reports splits"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    # Shares the deploy's lock because it pushes to main and writes data/raw,
+    # which the scheduled refresh also rewrites.
+    concurrency:
+      group: rebuild-and-deploy-main
+      cancel-in-progress: false
+    steps:
+      # Full history. scripts/publish_to_main.sh reconciles by MERGING
+      # origin/main, and a shallow clone has no common ancestor with it: the
+      # first run died on "refusing to merge unrelated histories".
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # publish_to_main.sh pushes HEAD to main, so the working tree has to BE
+      # main before anything is committed -- run from a feature branch it
+      # would put that whole branch on main sideways. (Git refused on the
+      # first run, which is luck, not a design.) The guard script is new on
+      # this branch, so it is kept aside before the tree moves; everything
+      # else this job runs already exists on main.
+      - name: Work on main, keeping this branch's guard
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tools
+          cp src/check_game_advanced_refetch.py /tmp/tools/
+          git fetch origin main
+          git checkout -B backfill-from-main origin/main
+          test -f src/fetch_cfbd_game_advanced.py
+          test -f scripts/publish_to_main.sh
+
+      - name: Re-fetch and commit one season at a time
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          # The fallbacks are for the push trigger above, which carries no
+          # inputs. They are the full range this backfill exists to cover.
+          START: ${{ inputs.start_year || '2001' }}
+          END: ${{ inputs.end_year || '2025' }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CFBD_API_KEY:-}" ]; then
+            echo "::error::CFBD_API_KEY is not set for this repository."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/refetch
+          for year in $(seq "$START" "$END"); do
+            echo "::group::season $year"
+            path="data/raw/game_advanced_$year.csv"
+            # Already widened. Checked on CONTENT, not on the header: the
+            # fetcher writes every column it knows, so an old file rewritten
+            # by a failed run could carry empty split columns.
+            if [ "$FORCE" != "true" ] && [ -f "$path" ] && \
+               python3 -c "
+          import csv, sys
+          rows = list(csv.DictReader(open('$path', encoding='utf-8')))
+          splits = [c for c in (rows[0] if rows else {}) if c.startswith(('off_rush_', 'off_pass_'))]
+          sys.exit(0 if any(r[c] not in (None, '') for r in rows for c in splits) else 1)
+          "; then
+              echo "Season $year already reports splits; skipped."
+              echo "::endgroup::"
+              continue
+            fi
+            # Fetched into a scratch directory, never over the committed file,
+            # so the guard below has both copies to compare and a refused
+            # season leaves the archive untouched.
+            # Checked explicitly: `set -e` does NOT stop a shell loop, and a
+            # season that failed must halt the run rather than be skipped
+            # while later seasons commit on top of the gap.
+            if ! python3 - "$year" <<'PY'; then
+          import os, sys
+          sys.path.insert(0, 'src')
+          from pathlib import Path
+          import fetch_cfbd_game_advanced as fetch
+          year = int(sys.argv[1])
+          headers = {"Authorization": "Bearer " + os.environ["CFBD_API_KEY"]}
+          written = fetch.write_game_advanced(year, headers, out_dir=Path('/tmp/refetch'))
+          sys.exit(0 if written else 1)
+          PY
+              echo "::endgroup::"
+              echo "::error::Season $year could not be fetched. Earlier seasons are committed; re-run this workflow from $year to resume."
+              exit 1
+            fi
+            fetched="/tmp/refetch/game_advanced_$year.csv"
+            if ! python3 /tmp/tools/check_game_advanced_refetch.py "$path" "$fetched" --season "$year"; then
+              echo "::endgroup::"
+              echo "::error::Season $year would lose team-games and was NOT published. The committed file is unchanged."
+              exit 1
+            fi
+            cp "$fetched" "$path"
+            if git diff --quiet -- "$path"; then
+              echo "Season $year is byte-identical to what is committed; nothing to publish."
+              echo "::endgroup::"
+              continue
+            fi
+            if ! scripts/publish_to_main.sh "Re-fetch $year per-game advanced stats with play-type splits [skip ci]" "$path"; then
+              echo "::endgroup::"
+              echo "::error::Could not publish season $year. Nothing was published for it; re-run this workflow from $year."
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+      # Read off the files on disk. This job never builds a database, so the
+      # coverage figure has to come from the CSVs themselves -- and it is the
+      # figure that decides how many seasons the game-page panel covers.
+      - name: Summarise split coverage
+        if: ${{ always() }}
+        run: |
+          python3 - <<'PY'
+          import csv, pathlib
+          total = 0
+          covered = []
+          for path in sorted(pathlib.Path('data/raw').glob('game_advanced_*.csv')):
+              season = path.stem.replace('game_advanced_', '')
+              rows = list(csv.DictReader(path.open(encoding='utf-8')))
+              splits = [c for c in (rows[0] if rows else {})
+                        if c.startswith(('off_rush_', 'off_pass_'))]
+              with_splits = sum(1 for r in rows
+                                if any(r[c] not in (None, '') for c in splits))
+              total += with_splits
+              if with_splits:
+                  covered.append(season)
+              print(f'{season}: {len(rows):,} team-games, {with_splits:,} with splits')
+          print(f'total: {total:,} team-games carry rushing/passing splits '
+                f'over {len(covered)} seasons')
+          if covered:
+              print(f'seasons covered: {covered[0]}-{covered[-1]}')
+          PY

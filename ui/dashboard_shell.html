@@ -10915,6 +10915,91 @@ function gameTeamStatsPanel(sides, an, hn) {
     '<p class="section-note">As the provider recorded them; nothing here is summed from ' +
     'player lines, which do not add up to a team total.</p></div>';
 }
+// Each side's RUSHING and PASSING efficiency for this one game, from the
+// play-type splits of CFBD's per-game advanced stats. The four headline
+// numbers of that table are already in the Matchup panel's Efficiency group;
+// these say WHERE the performance came from, which a single Success Rate
+// cannot: two offences that succeeded on 45% of their plays can have got
+// there in opposite ways.
+//
+// Each row is the team's OWN OFFENCE, the rule the Efficiency group already
+// follows -- a team's defensive split is its opponent's offensive split
+// exactly, in every row of the archive, so a second set would repeat the
+// first.
+//
+// The six values arrive as a positional row and the ORDER COMES FROM THE
+// MANIFEST (`game_split_fields`), never from a list repeated here: the
+// exporter owns the order, and a page that assumed it would mislabel every
+// number the day a column was added.
+const GAME_SPLIT_LABELS = {
+  rush_success_rate: ['Rush success', 'Share of this team\u2019s rushing plays that gained enough for the down and distance.', 'pct'],
+  rush_ppa: ['Rush PPA', 'Predicted points added per rushing play.', 'ppa'],
+  rush_explosiveness: ['Rush explosiveness', 'Average predicted points added on the rushes that succeeded.', 'ppa'],
+  pass_success_rate: ['Pass success', 'Share of this team\u2019s passing plays that gained enough for the down and distance.', 'pct'],
+  pass_ppa: ['Pass PPA', 'Predicted points added per passing play.', 'ppa'],
+  pass_explosiveness: ['Pass explosiveness', 'Average predicted points added on the passes that succeeded.', 'ppa']
+};
+function gameSplitsEntry(season) {
+  const entry = (STATIC_MANIFEST.game_splits || {})[String(season)];
+  return entry && entry.files ? entry : null;
+}
+function loadGameSplits(season, gameId) {
+  const entry = gameSplitsEntry(season);
+  if (!entry) return Promise.resolve(null);
+  const file = entry.files[String(boxScoreShard(gameId, entry.shards))];
+  if (!file) return Promise.resolve(null);
+  // Read the global only after the script resolves: the shard merges into it.
+  return loadDataScript(file)
+    .then(() => ((window.__CFB_GAME_SPLITS__ || {})[season] || {})[String(gameId)] || null);
+}
+// [{field, label, tip, away, home}] in the manifest's own order. A field the
+// manifest names but this page has no label for is still shown, spelled as
+// the exporter spells it, so a new column appears rather than disappearing.
+function gameSplitRows(sides) {
+  const fields = STATIC_MANIFEST.game_split_fields || [];
+  const away = (sides || {}).away || [], home = (sides || {}).home || [];
+  return fields.map((field, i) => {
+    const known = GAME_SPLIT_LABELS[field] || [];
+    return {
+      field, label: known[0] || teamStatLabel(field), tip: known[1] || '',
+      kind: known[2] || 'ppa',
+      away: away[i] == null ? null : Number(away[i]),
+      home: home[i] == null ? null : Number(home[i])
+    };
+  }).filter(row => row.away != null || row.home != null);
+}
+function gameSplitsPanel(sides, an, hn, awayPlays, homePlays) {
+  const rows = gameSplitRows(sides);
+  if (!rows.length) return '';
+  // Two decimals for PPA and explosiveness for the Efficiency group's reason:
+  // a single decimal rounds two very different offences onto one number. The
+  // real minus sign, as every other negative in these panels uses.
+  const show = (value, kind) => value == null ? '&mdash;'
+    : kind === 'pct' ? (value * 100).toFixed(1) + '%'
+    : value.toFixed(2).replace('-', '\u2212');
+  // The play count these six averages rest on. Said in the note rather than
+  // as a row of its own, because the Matchup panel above already has a Plays
+  // column and this site does not repeat furniture. It earns its place on the
+  // games the provider barely measured: a 3-play sample reads as "0.0% rush
+  // success" and looks like a historic failure rather than a tiny sample.
+  const counts = [[an, awayPlays], [hn, homePlays]].filter(pair => pair[1] != null);
+  const sample = counts.length
+    ? ' Measured on ' + counts.map(pair => esc(pair[0]) + '\u2019s ' +
+        Number(pair[1]).toLocaleString() + ' plays').join(' and ') + '.'
+    : '';
+  return '<div class="panel" id="gp-splits"><h2 class="section-title">Rushing and passing</h2>' +
+    '<div class="table-scroll" tabindex="0" role="region" aria-label="Rushing and passing efficiency for both sides">' +
+    '<table class="gp-table"><thead><tr><th></th><th class="num">' + esc(an) +
+    '</th><th class="num">' + esc(hn) + '</th></tr></thead><tbody>' +
+    rows.map(row => '<tr><td' + (row.tip ? ' title="' + esc(row.tip) + '"' : '') + '>' +
+      esc(row.label) + '</td><td class="num">' + show(row.away, row.kind) +
+      '</td><td class="num">' + show(row.home, row.kind) + '</td></tr>').join('') +
+    '</tbody></table></div>' +
+    '<p class="section-note">Each row is that team\u2019s own <b>offence</b>; what it gave up is the ' +
+    'other column. Garbage time is excluded by the provider, so these rest on fewer plays than the ' +
+    'game really had. Success is measured against the down and distance, so a 4-yard gain can succeed ' +
+    'on first down and fail on third-and-10.' + sample + '</p></div>';
+}
 function gameDrivesPanel(drives, an, hn) {
   if (!drives.length) return '';
   const scoring = scoringDrives(drives);
@@ -11348,7 +11433,13 @@ function hydrateGamePage(version) {
         coverageRow(['scores', 'kickoff', 'team_advanced', 'game_advanced', 'elo', 'coe2'], season) +
         '<div class="gp-facts">' +
         '<div class="gp-fact"><b>Box score &amp; advanced stats</b>' +
-        esc(coverageReason('game_advanced', season) || 'Available for this season.') + '</div>' +
+        esc(coverageReason('game_advanced', season) || 'Available for this season.') +
+        // Said here rather than as an empty panel: the rushing/passing splits
+        // are a later addition to the provider's per-game feed and the archive
+        // carries them for some seasons only, so a reader who does not see the
+        // section is told why instead of wondering.
+        esc(gameSplitsEntry(season) ? ' Rushing and passing splits included.'
+          : ' No rushing and passing splits for this season.') + '</div>' +
         (g.completed ? '<div class="gp-fact"><b>Highlights</b><a href="https://www.youtube.com/results?search_query=' + q + '" target="_blank" rel="noopener noreferrer">Search YouTube &rarr;</a></div>' : '') +
         '<div class="gp-fact"><b>Teams</b>' + (away ? teamLink(an, 'xs', season) : esc(an)) + ' ' + (home ? teamLink(hn, 'xs', season) : esc(hn)) + '</div></div></div>';
       target().innerHTML = hero + (g.completed ? '' : gamePregameIntelligence(g, an, hn)) +
@@ -11356,6 +11447,7 @@ function hydrateGamePage(version) {
         gameStory(g, d, season, an, hn) + gameVenuePanel(g, hn) +
         (g.completed && driveArchiveEntry(season) ? '<div id="gp-drives" class="panel"><h2 class="section-title">Scoring summary</h2><p class="empty-note">Loading drives…</p></div>' : '') +
         (g.completed && teamBoxEntry(season) ? '<div id="gp-team-stats" class="panel"><h2 class="section-title">Team stats</h2><p class="empty-note">Loading team totals…</p></div>' : '') +
+        (g.completed && gameSplitsEntry(season) ? '<div id="gp-splits" class="panel"><h2 class="section-title">Rushing and passing</h2><p class="empty-note">Loading play-type splits…</p></div>' : '') +
         (g.completed ? '<div id="gp-players" class="panel"><h2 class="section-title">Player box score</h2><p class="empty-note">Loading player stats…</p></div>' : '') +
         // No placeholder: only fourteen seasons have a line at all, and a
         // panel saying "loading" that then vanishes on every pre-2013 game
@@ -11410,6 +11502,20 @@ function hydrateGamePage(version) {
         if (version === renderVersion && document.getElementById('gp-team-stats'))
           document.getElementById('gp-team-stats').innerHTML =
             '<h2 class="section-title">Team stats</h2><p class="empty-note">Team totals could not be loaded.</p>';
+      });
+      if (g.completed && gameSplitsEntry(season)) loadGameSplits(season, id).then(sides => {
+        if (version !== renderVersion) return;
+        const panel = document.getElementById('gp-splits');
+        if (!panel) return;
+        const html = gameSplitsPanel(sides, an, hn, d && d.away_plays, d && d.home_plays);
+        // A game the splits do not cover gets no empty section, for the reason
+        // the team totals give: coverage is per game, not per season, and an
+        // empty panel would read as an offence that never ran or threw.
+        if (html) panel.outerHTML = html; else panel.remove();
+      }).catch(() => {
+        if (version === renderVersion && document.getElementById('gp-splits'))
+          document.getElementById('gp-splits').innerHTML =
+            '<h2 class="section-title">Rushing and passing</h2><p class="empty-note">Play-type splits could not be loaded.</p>';
       });
       loadSeries(g.home_id, g.away_id).then(rows => {
         if (version === renderVersion) document.getElementById('gp-series').innerHTML = seriesHtml(rows, g, an, hn);
