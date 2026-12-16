@@ -633,6 +633,80 @@ def write_drive_shards(drives_dir: Path, season: int, games: dict) -> dict:
     return {"shards": BOX_SCORE_SHARDS, "files": files}
 
 
+# Each side's RUSHING and PASSING efficiency for one game, from
+# game_team_advanced's play-type splits. The four headline numbers of that
+# table (plays, Success Rate, PPA, explosiveness) already reach the game page
+# through build_game_details; these twelve columns reached nothing but
+# src/build_adjusted_stats.py, so the one thing a reader could not see was
+# WHERE a performance came from -- an offence that succeeded on the ground and
+# one that succeeded through the air carry the same Success Rate.
+#
+# OFFENCE ONLY, on the rule DETAIL_FIELDS already states and which was
+# re-measured over all 45,468 team-game rows in data/raw/game_advanced_*.csv:
+# a team's def_* split is its opponent's off_* split to six decimals in every
+# row, and every row is paired. Exporting both would be the same numbers twice.
+#
+# Positional rows rather than named keys: the names are six long strings that
+# would otherwise be repeated for both sides of every game, and the archive is
+# re-fetchable for 2001-2026.
+GAME_SPLIT_FIELDS = ["rush_success_rate", "rush_ppa", "rush_explosiveness",
+                     "pass_success_rate", "pass_ppa", "pass_explosiveness"]
+GAME_SPLIT_COLUMNS = ["off_" + f for f in GAME_SPLIT_FIELDS]
+
+
+def build_game_splits(conn: sqlite3.Connection) -> dict:
+    """{season: {game_id: {"away": [six values], "home": [...]}}}.
+
+    Empty when the table or its split columns are absent, so a checkout
+    without them exports unchanged and the page draws no section.
+
+    A side whose six values are all NULL is left out rather than written as a
+    row of nulls: CFBD reported the game but not the splits, and the two are
+    different facts. A side that cannot be told apart from the `games` row is
+    left out for the reason build_team_box gives -- one team's numbers under
+    the other team's name is the failure a reader could not detect.
+    """
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                        "AND name='game_team_advanced'").fetchone():
+        return {}
+    have = {r[1] for r in conn.execute("PRAGMA table_info(game_team_advanced)")}
+    if not set(GAME_SPLIT_COLUMNS) <= have:
+        return {}
+    sides = {(gid, home): "home" for gid, home in conn.execute(
+        "SELECT game_id, home_team_id FROM games WHERE home_team_id IS NOT NULL")}
+    sides.update({(gid, away): "away" for gid, away in conn.execute(
+        "SELECT game_id, away_team_id FROM games WHERE away_team_id IS NOT NULL")})
+    out: dict = defaultdict(dict)
+    for row in conn.execute(
+            "SELECT season_year, game_id, team_id, " + ", ".join(GAME_SPLIT_COLUMNS) +
+            "  FROM game_team_advanced ORDER BY season_year, game_id"):
+        season, game_id, team_id = row[0], row[1], row[2]
+        side = sides.get((game_id, team_id))
+        if side is None:
+            continue
+        values = [_r(v, 3) for v in row[3:]]
+        if all(v is None for v in values):
+            continue
+        out[int(season)].setdefault(str(game_id), {})[side] = values
+    return {season: dict(games) for season, games in out.items()}
+
+
+def write_game_split_shards(splits_dir: Path, season: int, games: dict) -> dict:
+    """One season's play-type splits as shards, on the box scores' own rule."""
+    shards: dict = {}
+    for game_id, value in games.items():
+        shards.setdefault(box_score_shard(game_id), {})[game_id] = value
+    files = {}
+    for shard in sorted(shards):
+        version = _write_js_expr(
+            splits_dir / str(season) / f"{shard}.js",
+            "(window.__CFB_GAME_SPLITS__=window.__CFB_GAME_SPLITS__||{{}}),"
+            "Object.assign(window.__CFB_GAME_SPLITS__[%d]=window.__CFB_GAME_SPLITS__[%d]||{{}},"
+            "{payload});" % (season, season), shards[shard])
+        files[str(shard)] = f"data/game_splits/{season}/{shard}.js?v={version}"
+    return {"shards": BOX_SCORE_SHARDS, "files": files}
+
+
 # The conventional team box score -- first downs, third downs, total yards,
 # turnovers, penalties, time of possession -- sharded on the same rule, so a
 # game page's third request lands beside the other two. Small next to the
@@ -1051,6 +1125,21 @@ def export(conn: sqlite3.Connection, out_dir: Path = OUT_DIR) -> dict:
             selected = {gid: value for gid, value in games.items() if gid in known and value}
             if selected:
                 team_box[str(season)] = write_team_box_shards(team_box_dir, season, selected)
+    # The rushing/passing splits of the same games, sharded the same way, so a
+    # game page's fourth request lands in the same shard index as the other
+    # three.
+    splits_dir = out_dir / "game_splits"
+    if splits_dir.exists():
+        shutil.rmtree(splits_dir)                                    # no orphan shards
+    game_splits = {}
+    all_game_splits = build_game_splits(conn)
+    if all_game_splits:
+        splits_dir.mkdir(parents=True)
+        for season, games in sorted(all_game_splits.items()):
+            known = {str(row[0]) for row in payloads.get(season, {}).get("games", []) if row[4]}
+            selected = {gid: value for gid, value in games.items() if gid in known and value}
+            if selected:
+                game_splits[str(season)] = write_game_split_shards(splits_dir, season, selected)
     # The same lines, turned the other way up: by player rather than by game, so
     # a player page can show a career game by game without fetching a season of
     # box scores per season played.
@@ -1207,6 +1296,12 @@ def export(conn: sqlite3.Connection, out_dir: Path = OUT_DIR) -> dict:
                 # Which seasons have the conventional team box score, so a game
                 # page knows whether to ask for a shard before fetching one.
                 "team_box": team_box,
+                # Which seasons have the per-game rushing/passing splits, and
+                # what the six positions of a row mean. Absent rather than
+                # empty when no season has them, so the page can tell "the
+                # archive does not carry this" from "this game had none".
+                **({"game_splits": game_splits,
+                    "game_split_fields": GAME_SPLIT_FIELDS} if game_splits else {}),
                 # P1-05/06: which seasons have a week-by-week Elo table, so the view
                 # knows whether it exists before fetching anything.
                 "elo_timeline": elo_timeline,
