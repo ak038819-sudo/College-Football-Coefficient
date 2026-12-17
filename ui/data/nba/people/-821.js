@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-821]={"b":{"first":1974,"i":-821,"last":1975,"n":"Happy Hairston","s":"Happy Hairston"},"r":[[1974,1515.4,0.618,0.939,-0.321,2634.0,1,5407.3,"rated"],[1975,1508.9,0.358,0.826,-0.468,2283.0,1,4686.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-821]={"b":{"first":1974,"i":-821,"last":1975,"n":"Happy Hairston","s":"Happy Hairston"},"r":[[1974,1515.4,0.618,0.939,-0.321,2634.0,1,5407.3,"rated"],[1975,1508.9,0.358,0.826,-0.468,2283.0,1,4686.8,"rated"]],"s":[]};
