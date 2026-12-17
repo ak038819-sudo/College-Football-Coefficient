@@ -248,13 +248,22 @@ class TestItIsCorroboratedAgainstTheArchivesOwnScores:
 
     def test_a_side_the_archive_does_not_carry_is_not_checked(self,
                                                               database):
+        """The unresolved side itself is never checked -- it has no score in
+        the archive to check it against, and guessing one would invent
+        agreement. The two sides the archive DOES carry are checked, and here
+        they hold nothing, which is the honest reading: the plays of this
+        game named a team we do not know and neither of ours was credited."""
         add_shots(database, count=10, attempted=2, made=True, x=25, y=7,
                   team=None, espn_team_id=99)
         set_final(database, 20, 15)
-        assert shot_value.summarize(database)['scores'][
-            'sides_checked'] == 0, (
-            'an unresolved side has no score in the archive to check it '
-            'against, and guessing one would invent agreement')
+        scores = shot_value.summarize(database)['scores']
+        assert [entry['side'] for entry in [scores['worst']]] != ['espn:99']
+        assert scores['sides_checked'] == 2, (
+            'the game was touched, so both sides the archive names are '
+            'accounted for')
+        assert scores['sides_with_nothing_attributed'] == 2
+        assert scores['worst_read'] is None, (
+            'no side here holds a shot, so there is no reading to judge')
 
     def test_a_game_with_no_stored_score_is_not_checked(self, database):
         add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
@@ -375,3 +384,92 @@ class TestTheWorkflowRunsIt:
             'the plays are collected to be measured; a run that collects '
             'them and measures nothing proves only that ESPN answered')
         assert '--report' in measured[0]
+
+
+class TestASideWithNoShotsIsNotASideReadWrong:
+    """Measured over the whole of 2025-26 (run 48391884675) the furthest-out
+    side was 0 attributed against 102 on record: a side this archive holds no
+    shot for. That is a fact about coverage, not about arithmetic.
+
+    Two things were wrong. Checking only the rows this layer HOLDS meant a
+    side whose shots were never stored was not checked at all, so the worst
+    failure there is passed in silence while the sides around it agreed. And
+    pooling such a side with the sides off by a basket hides both -- the
+    misread, because a -102 dwarfs it, and the missing side, because it reads
+    as though its shots were read wrong."""
+
+    def test_a_side_with_no_stored_shots_is_still_checked(self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        set_final(database, 20, 102)
+        scores = shot_value.summarize(database)['scores']
+        assert scores['sides_checked'] == 2, (
+            'the away side holds not one shot, and that is exactly the '
+            'failure that must not pass in silence')
+        assert scores['worst']['side'] == AWAY
+        assert scores['worst']['difference'] == -102
+        assert scores['worst']['shots_held'] is False
+
+    def test_a_side_attributed_nothing_is_counted_apart(self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        set_final(database, 20, 102)
+        scores = shot_value.summarize(database)['scores']
+        assert scores['sides_with_nothing_attributed'] == 1
+        assert scores['sides_matching'] == 1, (
+            'the home side was attributed its 20 exactly')
+
+    def test_the_worst_read_ignores_the_sides_with_no_shots(self, database):
+        """The point of the split: a misread must stay visible behind a side
+        the archive holds nothing for."""
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        set_final(database, 23, 102)
+        scores = shot_value.summarize(database)['scores']
+        assert scores['worst']['side'] == AWAY, (
+            'the away side is further out in absolute terms')
+        assert scores['worst_read']['side'] == HOME, (
+            'but the only side whose shots we hold is the home one, and a '
+            '-3 on it is the number that says the reading is off')
+        assert scores['worst_read']['difference'] == -3
+        assert scores['worst_read']['shots_held'] is True
+
+    def test_both_are_said_in_the_report(self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        set_final(database, 23, 102)
+        text = shot_value.render(shot_value.summarize(database))
+        assert 'attributed nothing at all' in text
+        assert 'furthest out of the sides we DO hold shots for' in text
+        assert HOME in text and AWAY in text
+
+    def test_nothing_is_said_when_every_side_has_shots(self, database):
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        add_shots(database, count=5, attempted=3, made=True, x=25, y=30,
+                  team=AWAY, espn_team_id=44, start=100)
+        set_final(database, 20, 15)
+        text = shot_value.render(shot_value.summarize(database))
+        assert 'attributed nothing at all' not in text, (
+            'a line about missing sides where there are none is noise')
+
+    def test_a_game_this_layer_never_touched_is_not_counted_against_it(
+            self, database):
+        """The denominator is the games this layer HAS plays for. Counting
+        every game in the archive would report a season as 99% wrong until
+        the last game was collected."""
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7)
+        add_shots(database, count=10, attempted=2, made=True, x=25, y=7,
+                  team=AWAY, espn_team_id=44, start=100)
+        set_final(database, 20, 20)
+        database.execute(
+            'INSERT INTO game (game_key, provider_id, season, season_label,'
+            ' season_type, status, start_date, start_date_utc,'
+            ' playing_date, home_team_key, away_team_key, home_points,'
+            ' away_points, rateable, division_one, exclusions)'
+            ' VALUES (?, 777, 2027, ?, ?, ?, ?, ?, ?, ?, ?, 80, 70, 1, 1,'
+            ' ?)',
+            ('ncaambb:cbbd:game:777', '2026-27', 'regular', 'final',
+             '2025-11-05T01:00:00.000Z', '2025-11-05', '2025-11-04', HOME,
+             AWAY, '[]'))
+        database.commit()
+        scores = shot_value.summarize(database)['scores']
+        assert scores['sides_checked'] == 2, (
+            'the uncollected game has no plays here, so it is not this '
+            "measurement's to be wrong about")
+        assert scores['holds'] is True
