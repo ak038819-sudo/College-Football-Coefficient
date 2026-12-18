@@ -199,7 +199,7 @@
      ui/dashboard_shell.html. Linked after this page's own rules because it
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
-<link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
+<link rel="stylesheet" href="site_shell.css?v=54fd370ec3ea">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 <link rel="stylesheet" href="team_page.css?v=bc560f08206f">
@@ -266,6 +266,8 @@
 <script src="club_brand_colors.js?v=9893f28271f1"></script>
 <script src="site_shell.js?v=29fde229907f"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
+<script src="share_card.js?v=17efa171a1b6"></script>
+<script src="share_button.js?v=4166e318c918"></script>
 <script>
 (function () {
   'use strict';
@@ -274,6 +276,7 @@
   var shell = window.SiteShell;      // the shared masthead controls
   // The shared game-page helpers, the same module every league page reads.
   var gp = window.gamePage;
+  var share = window.shareButton;    // the Share button, drawn as a picture
   var BASE = 'data/ncaambb/';
   // Which panel each tab shows. A league having a section is not the same as
   // this page having a panel for it: basketball genuinely holds teams and
@@ -600,6 +603,76 @@
     var teams = window.NCAAMBB_TEAMS || {};
     var team = teams[key];
     return (team && (team.short || team.name)) || key;
+  }
+
+  /* The mark a SHARE CARD draws for a school.
+   *
+   * A card is always painted on the dark palette, whatever theme the
+   * sender's device is in, so it takes the `-dark` cut -- the light-ink one
+   * this page's own dark theme uses -- rather than asking a media query
+   * what theme the reader happens to be in. A school with no banked mark
+   * gets none, exactly as a cell on the page does. */
+  function shareMark(key) {
+    var teams = window.NCAAMBB_TEAMS || {};
+    var team = teams[key];
+    var id = team && team.logo;
+    return { logo: id ? LOGO_BASE + id + '-dark.png' : null, plate: false };
+  }
+
+  /* A game, as a card: the score where the game has started, each side's win
+   * chance where it has not. */
+  function gameShareCard(row, season) {
+    var done = row.status === 'final';
+    var started = done || row.status === 'in_progress';
+    var tie = done && row.home_points === row.away_points;
+    var homeWon = done && !tie && row.home_points > row.away_points;
+    var chance = gp.percents(row.home_wp);
+    var side = function (key, points, isHome) {
+      return Object.assign(shareMark(key), {
+        name: teamName(key),
+        detail: row.neutral ? 'Neutral' : isHome ? 'Home' : 'Away',
+        value: started ? String(points)
+          : chance ? (isHome ? chance.home : chance.away) + '%' : '—',
+        outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
+      });
+    };
+    var stats = [];
+    if (chance) {
+      /* `wp_live` marks a number computed from the ratings the clubs hold
+       * NOW, for a game with no stored chain -- so the card names it what
+       * it is rather than calling it a pregame expectation. */
+      stats.push({ label: teamName(row.home) + (done ? ' pregame win chance'
+                     : row.wp_live ? ' win chance now' : ' win chance'),
+                   value: chance.home + '%' });
+    }
+    if (row.home_elo != null || row.away_elo != null) {
+      stats.push({ label: 'Elo', value: gp.eloValue(row.away_elo) + ' – '
+                   + gp.eloValue(row.home_elo) });
+    }
+    return window.shareCard.gameCard({
+      league: 'Men’s College Basketball',
+      title: started
+        ? teamName(row.away) + ' ' + row.away_points + ', '
+          + teamName(row.home) + ' ' + row.home_points
+        : teamName(row.away) + (row.neutral ? ' vs. ' : ' at ')
+          + teamName(row.home),
+      /* The DAY, then the tip-off time where the export states one.
+       * `tipText` is a clock alone, so a card built from it on its own said
+       * "2:30 AM" and never which night that was. */
+      subtitle: [app.seasonLabel(season) + ' season', app.dayOf(row),
+                 app.timeKnown(row) ? app.tipText(row) : null,
+                 row.venue].filter(Boolean).join(' · '),
+      badges: gameBadges(row).map(function (badge) {
+        return typeof badge === 'string' ? badge : badge.text;
+      }),
+      separator: row.neutral ? 'vs.' : 'at',
+      sides: [side(row.away, row.away_points, false),
+              side(row.home, row.home_points, true)],
+      stats: stats,
+      footnote: 'Win chances are this model’s own.',
+      url: location.host + location.pathname + location.hash,
+      slug: [row.away, row.home, season].join('-').toLowerCase()
+    });
   }
 
   /* A school's mark, drawn beside its name.
@@ -1378,6 +1451,11 @@
     when.textContent = app.timeKnown(row)
       ? app.tipText(row) : (app.dayOf(row) || 'Date to be decided');
     top.appendChild(when);
+    /* Given the card-BUILDING function, not a card: the numbers are read
+     * when the reader taps, from the game the page is holding then. */
+    top.appendChild(share.control(function () {
+      return gameShareCard(row, season);
+    }, { ariaLabel: 'Share this game as an image' }));
     hero.appendChild(top);
     var meta = document.createElement('p');
     meta.className = 'gp-meta';
@@ -2083,6 +2161,7 @@
   }
 
   function start() {
+    share.attach(document);
     leagueButtons();
     var opening = tabFromHash();
     if (opening) state.tab = opening;

@@ -1,0 +1,312 @@
+// The share card's geometry, with no canvas anywhere.
+//
+// ui/share_card.js returns a flat list of paint operations, which is what
+// makes these assertions possible: a test can read what the card WILL draw --
+// every string, its box, its colour -- without a browser. The painting is
+// tested separately, in tests/share_button.test.cjs, against a recording
+// context.
+//
+// What is pinned here is what a reader would notice: the mark and the
+// wordmark, a score that does not get painted over by a long school name, a
+// board that is as tall as it has rows, a missing logo leaving no image
+// operation behind, and a list longer than the card saying so.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const card=require('../ui/share_card.js');
+
+// A measurer with a known, exact answer, so a clipping assertion is about
+// the clipping and not about the estimate: six tenths of the font's own size
+// a character, which is close enough to a real serif face that a card
+// measured with it lays out as a browser would.
+const sizeOf=face=>{
+  const match=/([0-9]+(?:\.[0-9]+)?)px/.exec(String(face));
+  return match?Number(match[1]):16;
+};
+const measure=(value,face)=>String(value).length*sizeOf(face)*0.6;
+
+const GAME={
+  league:'College Football',
+  title:'Ohio State 34, Michigan 21',
+  subtitle:'Final · Nov 30, 2026 · Ohio Stadium',
+  badges:['Final','Week 14'],
+  sides:[
+    {name:'Michigan',detail:'Away · 10-2',value:'21',logo:'mich.png',outcome:'lost'},
+    {name:'Ohio State',detail:'Home · 12-0',value:'34',logo:'osu.png',outcome:'won'}
+  ],
+  stats:[{label:'Win chance',value:'68%'},{label:'Δ Elo',value:'+12.4'}],
+  footnote:'Elo 1932 → 1944',
+  url:'elocast.app/#game=401',
+  slug:'ohio-state-michigan-2026'
+};
+
+const BOARD={
+  league:'College Football',
+  title:'Elo Top 25',
+  subtitle:'Through Nov 30, 2026',
+  columns:['Team','Elo'],
+  rows:Array.from({length:30},(_,i)=>({
+    rank:i+1,name:'Team '+(i+1),value:String(2000-i*7),logo:'t'+i+'.png',note:'12-0'
+  })),
+  url:'elocast.app/#section=rankings&view=top25',
+  slug:'elo-top-25-2026'
+};
+
+const texts=laid=>laid.ops.filter(op=>op.op==='text').map(op=>op.text);
+const imageOps=laid=>laid.ops.filter(op=>op.op==='image');
+
+test('a game card draws both teams, both scores and the heading',()=>{
+  const laid=card.layout(card.gameCard(GAME),{measure,mark:'mark.svg'});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('Ohio State 34, Michigan 21'));
+  assert.ok(drawn.includes('Michigan'));
+  assert.ok(drawn.includes('Ohio State'));
+  assert.ok(drawn.includes('21'));
+  assert.ok(drawn.includes('34'));
+  assert.ok(drawn.includes('Final · Nov 30, 2026 · Ohio Stadium'));
+  // The stat strip, by label and by value.
+  assert.ok(drawn.includes('WIN CHANCE'));
+  assert.ok(drawn.includes('68%'));
+  assert.equal(laid.width,1080);
+});
+
+test('every card carries the mark, the split wordmark and the link',()=>{
+  const laid=card.layout(card.gameCard(GAME),{measure,mark:'brand/mark.svg'});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('Elo'));
+  assert.ok(drawn.includes('cast'));
+  // The amber half is the second half, as the site's own head splits it.
+  const cast=laid.ops.find(op=>op.op==='text'&&op.text==='cast');
+  assert.equal(cast.color,card.PALETTE.amber);
+  assert.ok(drawn.includes('elocast.app/#game=401'));
+  assert.ok(imageOps(laid).some(op=>op.src==='brand/mark.svg'));
+});
+
+test('a card with no mark available still draws the wordmark',()=>{
+  const laid=card.layout(card.gameCard(GAME),{measure,mark:null});
+  assert.ok(texts(laid).includes('Elo'));
+  assert.deepEqual(imageOps(laid).map(op=>op.src),['mich.png','osu.png']);
+});
+
+test('a team with no logo leaves no image operation',()=>{
+  const spec=JSON.parse(JSON.stringify(GAME));
+  spec.sides[0].logo=null;
+  const laid=card.layout(card.gameCard(spec),{measure,mark:null});
+  assert.deepEqual(imageOps(laid).map(op=>op.src),['osu.png']);
+});
+
+test('a mark measured dim on dark gets a plate behind it, and only then',()=>{
+  const plated=JSON.parse(JSON.stringify(GAME));
+  plated.sides[0].plate=true;
+  const laid=card.layout(card.gameCard(plated),{measure,mark:null});
+  const plates=laid.ops.filter(op=>op.op==='fill'&&op.color===card.PALETTE.plate);
+  assert.equal(plates.length,1);
+  const bare=card.layout(card.gameCard(GAME),{measure,mark:null});
+  assert.equal(bare.ops.filter(op=>op.op==='fill'&&op.color===card.PALETTE.plate).length,0);
+});
+
+test('a long school name is clipped short of the score, not painted over it',()=>{
+  const long=JSON.parse(JSON.stringify(GAME));
+  long.sides[1].name='Southeastern Louisiana State Polytechnic University';
+  const laid=card.layout(card.gameCard(long),{measure,mark:null});
+  const name=laid.ops.find(op=>op.op==='text'&&/^Southeastern/.test(op.text));
+  const score=laid.ops.find(op=>op.op==='text'&&op.text==='34');
+  assert.ok(name.text.endsWith('…'),'the name is clipped: '+name.text);
+  // The right edge of the clipped name, measured the same way the layout
+  // measured it, clears the left edge of the right-aligned score.
+  const nameRight=name.x+measure(name.text,name.font);
+  const scoreLeft=score.x-measure('34',score.font);
+  assert.ok(nameRight<scoreLeft,
+    'name ends at '+nameRight+', score starts at '+scoreLeft);
+});
+
+test('clip returns the string untouched when it fits',()=>{
+  assert.equal(card.clip('Ohio State','400 30px x',1000,measure),'Ohio State');
+  assert.equal(card.clip('','400 30px x',10,measure),'');
+  // And never returns something wider than the box.
+  const cut=card.clip('Ohio State','400 30px x',90,measure);
+  assert.ok(measure(cut,'400 30px x')<=90,cut);
+});
+
+test('a board card is as tall as it has rows',()=>{
+  const five=card.layout(card.boardCard(
+    Object.assign({},BOARD,{rows:BOARD.rows.slice(0,5)})),{measure,mark:null});
+  const ten=card.layout(card.boardCard(
+    Object.assign({},BOARD,{rows:BOARD.rows.slice(0,10)})),{measure,mark:null});
+  assert.ok(ten.height>five.height);
+  assert.equal(ten.height-five.height,5*58);
+  // The background covers the whole card, whatever that height came out as:
+  // a card whose background stops short is a white band in Messages.
+  const bg=ten.ops[0];
+  assert.equal(bg.op,'fill');
+  assert.equal(bg.color,card.PALETTE.bg);
+  assert.equal(bg.h,ten.height);
+  assert.equal(bg.w,ten.width);
+});
+
+test('a board longer than the card is cut and says so',()=>{
+  const built=card.boardCard(BOARD);
+  assert.equal(built.rows.length,card.MAX_ROWS);
+  assert.equal(built.rows.length,25);
+  assert.match(built.footnote,/Top 25 of 30/);
+  const laid=card.layout(built,{measure,mark:null});
+  assert.equal(imageOps(laid).filter(op=>/^t\d+\.png$/.test(op.src)).length,25);
+  assert.ok(texts(laid).some(t=>/Top 25 of 30/.test(t)));
+});
+
+test('a board shorter than the cap keeps its own footnote and all its rows',()=>{
+  const built=card.boardCard(Object.assign({},BOARD,
+    {rows:BOARD.rows.slice(0,12),footnote:'Ratings through Week 14'}));
+  assert.equal(built.rows.length,12);
+  assert.equal(built.footnote,'Ratings through Week 14');
+});
+
+test('a row with no rank of its own is numbered by position',()=>{
+  const built=card.boardCard({rows:[{name:'A'},{name:'B'},{name:'C'}]});
+  assert.deepEqual(built.rows.map(r=>r.rank),['1','2','3']);
+});
+
+test('the file name names the card',()=>{
+  assert.equal(card.fileName(card.gameCard(GAME)),
+    'elocast-ohio-state-michigan-2026.png');
+  assert.equal(card.fileName(card.boardCard(BOARD)),'elocast-elo-top-25-2026.png');
+  // A slug of punctuation alone still produces a usable name.
+  assert.equal(card.fileName({slug:'!!!'}),'elocast-card.png');
+  assert.equal(card.fileName({}),'elocast-card.png');
+});
+
+test('a side with nothing to show reads as unknown rather than empty',()=>{
+  const built=card.gameCard({sides:[{},{name:'Duke'}]});
+  assert.equal(built.sides[0].name,'Unknown team');
+  assert.equal(built.sides[0].value,'—');
+  assert.equal(built.sides[1].value,'—');
+  // An outcome the caller did not set is not invented.
+  assert.equal(built.sides[1].outcome,'');
+});
+
+test('a stat with no value is dropped rather than drawn empty',()=>{
+  const built=card.gameCard(Object.assign({},GAME,{stats:[
+    {label:'Win chance',value:'68%'},{label:'Δ Elo',value:''},{label:'',value:'3'}
+  ]}));
+  assert.deepEqual(built.stats,[{label:'Win chance',value:'68%'}]);
+});
+
+test('at most four stats and two sides reach the card',()=>{
+  const built=card.gameCard(Object.assign({},GAME,{
+    sides:[{name:'A'},{name:'B'},{name:'C'}],
+    stats:[1,2,3,4,5,6].map(n=>({label:'L'+n,value:String(n)}))
+  }));
+  assert.equal(built.sides.length,2);
+  assert.equal(built.stats.length,4);
+});
+
+test('the layout measures with the measurer it is given',()=>{
+  // Two different measurers must not produce the same geometry, or the
+  // painter's exact canvas metrics are being thrown away and every clip is
+  // guesswork. The wordmark's amber half is positioned by measuring the
+  // first half, so it moves.
+  const wide=card.layout(card.gameCard(GAME),
+    {measure:(v)=>String(v).length*18,mark:null});
+  const narrow=card.layout(card.gameCard(GAME),
+    {measure:(v)=>String(v).length*5,mark:null});
+  const castX=laid=>laid.ops.find(op=>op.op==='text'&&op.text==='cast').x;
+  assert.ok(castX(wide)>castX(narrow));
+});
+
+test('layout works with no measurer at all, and still clips',()=>{
+  // The fallback estimator: a test or an old browser with no canvas must
+  // still get a card whose long names are shortened, not one that silently
+  // overflows because nothing could be measured.
+  const long=JSON.parse(JSON.stringify(GAME));
+  long.sides[1].name='Southeastern Louisiana State Polytechnic University';
+  const laid=card.layout(card.gameCard(long),{});
+  const name=laid.ops.find(op=>op.op==='text'&&/^Southeastern/.test(op.text));
+  assert.ok(name.text.endsWith('…'),name.text);
+});
+
+test('images() lists each source once, in paint order',()=>{
+  const twice=JSON.parse(JSON.stringify(GAME));
+  twice.sides[1].logo='mich.png';
+  const laid=card.layout(card.gameCard(twice),{measure,mark:'mark.svg'});
+  assert.deepEqual(card.images(laid),['mark.svg','mich.png']);
+});
+
+test('a pregame card shows the win chance where a score would be',()=>{
+  const pregame=card.gameCard({
+    title:'Michigan at Ohio State',badges:['Upcoming'],
+    sides:[{name:'Michigan',value:'32%'},{name:'Ohio State',value:'68%'}],
+    separator:'at'
+  });
+  const laid=card.layout(pregame,{measure,mark:null});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('32%'));
+  assert.ok(drawn.includes('68%'));
+  assert.ok(drawn.includes('at'));
+  assert.ok(drawn.includes('UPCOMING'));
+});
+
+test('a long heading shrinks to fit before it is ever clipped',()=>{
+  const size=title=>{
+    const laid=card.layout(card.gameCard(Object.assign({},GAME,{title})),
+      {measure,mark:null});
+    const op=laid.ops.find(o=>o.op==='text'&&o.text.slice(0,10)===title.slice(0,10));
+    return {px:Number(/([0-9.]+)px/.exec(op.font)[1]),text:op.text};
+  };
+  const short=size('Duke 7, Navy 3');
+  const long=size('San Francisco 49ers 31, Los Angeles Chargers 21');
+  assert.equal(short.px,52);
+  assert.ok(long.px<short.px,'a long heading came out at '+long.px+'px');
+  assert.ok(!long.text.endsWith('…'),'and was not clipped: '+long.text);
+  // Longer than any size can hold: shrunk as far as it goes, then clipped.
+  const huge=size('Southeastern Louisiana State Polytechnic University 101, '
+    +'Northwestern Oklahoma Agricultural and Mechanical College 98');
+  assert.equal(huge.px,34);
+  assert.ok(huge.text.endsWith('…'));
+});
+
+test('a stat value shrinks rather than losing its last characters',()=>{
+  const laid=card.layout(card.gameCard(Object.assign({},GAME,{stats:[
+    {label:'Closing line',value:'San Francisco 49ers −7.5'},
+    {label:'Total',value:'47.5'}
+  ]})),{measure,mark:null});
+  const line=laid.ops.find(op=>op.op==='text'&&/^San Francisco/.test(op.text));
+  const total=laid.ops.find(op=>op.op==='text'&&op.text==='47.5');
+  assert.ok(!line.text.endsWith('…'),line.text);
+  assert.ok(Number(/([0-9.]+)px/.exec(line.font)[1])
+    <Number(/([0-9.]+)px/.exec(total.font)[1]));
+});
+
+test('a stat label naming a team wraps onto a second line',()=>{
+  const laid=card.layout(card.gameCard(Object.assign({},GAME,{stats:[
+    {label:'Los Angeles Chargers pregame win chance',value:'16.1%'},
+    {label:'Closing line',value:'SF −9.5'}
+  ]})),{measure,mark:null});
+  const label=laid.ops.filter(op=>op.op==='text'&&/CHARGERS|CHANCE/.test(op.text));
+  assert.equal(label.length,2,label.map(op=>op.text).join(' | '));
+  assert.ok(label.every(op=>!op.text.endsWith('…')),
+    label.map(op=>op.text).join(' | '));
+  // The two lines are at the same size, one above the other, and the value
+  // sits below both of them.
+  assert.equal(label[0].font,label[1].font);
+  assert.ok(label[1].y>label[0].y);
+  const value=laid.ops.find(op=>op.op==='text'&&op.text==='16.1%');
+  assert.ok(value.y>label[1].y);
+  // And the strip grew to hold them: the card is taller than the same card
+  // with short labels.
+  const short=card.layout(card.gameCard(Object.assign({},GAME,{stats:[
+    {label:'Win chance',value:'16.1%'},{label:'Closing line',value:'SF −9.5'}
+  ]})),{measure,mark:null});
+  assert.ok(laid.height>short.height);
+});
+
+test('wrap keeps whole words, and clips only what cannot fit at all',()=>{
+  const face='400 20px x';
+  assert.deepEqual(card.wrap(measure,'one two three',face,120,2,card.clip),
+    ['one two','three']);
+  // 120px holds ten characters at this measurer; a single word longer than
+  // the box is kept on its own line rather than cut in half.
+  assert.deepEqual(card.wrap(measure,'short',face,120,2,card.clip),['short']);
+  const squeezed=card.wrap(measure,'alpha beta gamma delta epsilon',
+    face,120,2,card.clip);
+  assert.equal(squeezed.length,2);
+  assert.ok(squeezed[1].endsWith('…'),squeezed.join(' | '));
+});

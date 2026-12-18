@@ -1539,6 +1539,8 @@ __STATIC_MANIFEST_JSON__
 <script src="search.js?v=__SEARCH_VERSION__"></script>
 <script src="favorites.js?v=__FAVORITES_VERSION__"></script>
 <script src="game_page.js?v=__GAME_PAGE_VERSION__"></script>
+<script src="share_card.js?v=__SHARE_CARD_VERSION__"></script>
+<script src="share_button.js?v=__SHARE_BUTTON_VERSION__"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
 // Logo manifest (data foundation step): the same {name: [{start, end, bg, ...}]}
@@ -1817,6 +1819,110 @@ function logoMarkup(name, kind, size, yearOverride, onDark) {
   }
   const hue = hashHue(name);
   return '<span class="monogram' + sizeClass + '" style="background:hsl(' + hue + ',48%,38%)">' + initials(name) + '</span>';
+}
+
+
+// ---------------- Share cards ----------------
+// The picture a reader sends to a friend: ui/share_card.js draws it,
+// ui/share_button.js gets it to the device's share sheet. What belongs HERE
+// is only the football-specific part -- which mark to draw, and which of this
+// page's numbers go on the card.
+//
+// A card is always drawn on the dark palette, so it asks for the same mark a
+// row that is dark in both themes asks for: the light-ink artwork where the
+// set has it, with the page's own plate behind one measured dim against dark.
+// That is logoMarkup's `onDark` branch, as a source rather than as markup.
+function shareMark(name, year) {
+  const entry = pickDatedLogoEntry(DATED_LOGOS, name, year);
+  if (!entry) return { logo: null, plate: false };
+  return { logo: entry.darkSrc || entry.src,
+           plate: (entry.dim || []).includes('dark') };
+}
+
+// The address the card points at: whatever route the reader is looking at.
+// Without the scheme, which is noise on a card and which every phone adds
+// back when the link is tapped.
+function shareUrl() {
+  return location.host + location.pathname.replace(/\/dashboard\.html$/, '/')
+    + location.hash;
+}
+
+// A game, as a card. Completed games lead with the score; a game that has not
+// kicked off leads with the matchup and shows each side's win chance where
+// the score will go, which is what the page's own hero does.
+function gameShareCard(g, season, away, home) {
+  const an = away ? away.name : 'Unknown team', hn = home ? home.name : 'Unknown team';
+  const pct = g.p_home == null ? null : probPct(g.p_home);
+  const tie = g.completed && g.home_score === g.away_score;
+  const homeWon = g.completed && g.home_score > g.away_score;
+  const outcome = isHome => !g.completed || tie ? ''
+    : (isHome === homeWon ? 'won' : 'lost');
+  const side = (team, name, score, isHome) => Object.assign(
+    shareMark(name, season),
+    { name: name,
+      /* seasonRecord(), not recordCell(): the cell returns markup, and
+       * markup painted on a canvas draws as markup. */
+      detail: [g.neutral ? 'Neutral' : isHome ? 'Home' : 'Away',
+               seasonRecord(name, season)].filter(Boolean).join(' · '),
+      value: g.completed ? String(score)
+        : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
+      outcome: outcome(isHome) });
+  const badges = [g.completed ? 'Final' + (g.ot ? ' · OT' : '') : 'Upcoming'];
+  if (g.phase === 2) badges.push('CFP'); else if (g.phase === 1) badges.push('Bowl');
+  if (g.neutral) badges.push('Neutral site');
+  /* The strip reads across the two rows above it: a pair is always away
+   * first, then home, in the order the card has just drawn them. The team
+   * goes in the LABEL, never in the value -- a name inside a 40px value is
+   * what pushed "50% Fresno State" into an ellipsis. */
+  const stats = [];
+  if (pct) {
+    stats.push({ label: hn + (g.completed ? ' pregame win chance' : ' win chance'),
+                 value: pct.home + '%' });
+  }
+  if (g.away_pre_elo != null || g.home_pre_elo != null) {
+    stats.push({ label: 'Elo before',
+                 value: eloValue(g.away_pre_elo) + ' – ' + eloValue(g.home_pre_elo) });
+  }
+  if (g.completed && (g.away_post_elo != null || g.home_post_elo != null)) {
+    stats.push({ label: 'Elo after',
+                 value: eloValue(g.away_post_elo) + ' – ' + eloValue(g.home_post_elo) });
+  }
+  return shareCard.gameCard({
+    league: 'College Football',
+    title: g.completed
+      ? an + ' ' + g.away_score + ', ' + hn + ' ' + g.home_score
+      : an + (g.neutral ? ' vs. ' : ' at ') + hn,
+    subtitle: [season + ' season',
+               g.phase === 2 ? 'College Football Playoff' : g.phase === 1 ? 'Bowl game'
+                 : g.week != null ? 'Week ' + g.week : null,
+               g.completed ? fmtGameDate(g)
+                 : g.kickoff_utc ? fmtKickoff(g.kickoff_utc, Boolean(g.time_tbd)) : null,
+               g.stadium || null].filter(Boolean).join(' · '),
+    badges: badges,
+    separator: g.neutral ? 'vs.' : 'at',
+    sides: [side(away, an, g.away_score, false), side(home, hn, g.home_score, true)],
+    stats: stats,
+    footnote: 'Elo ratings and win chances are this model’s own.',
+    url: shareUrl(),
+    slug: [slugify(an), slugify(hn), season].join('-')
+  });
+}
+
+// A ranked board, as a card. `rows` is [rank, team name, value, note];
+// `valueLabel` heads the right-hand column, which is this model's rating on
+// its own board and its rank beside a poll's.
+function boardShareCard(title, subtitle, rows, season, slug, valueLabel) {
+  return shareCard.boardCard({
+    league: 'College Football',
+    title: title,
+    subtitle: subtitle,
+    columns: ['Team', valueLabel === undefined ? 'Elo' : valueLabel],
+    rows: rows.map(([rank, name, value, note]) => Object.assign(
+      shareMark(name, season),
+      { rank: rank, name: name, value: value, note: note || '' })),
+    url: shareUrl(),
+    slug: slug
+  });
 }
 
 
@@ -2437,9 +2543,15 @@ function top25AsOfEloBoard(rows, stage, season) {
         (row.record.text ? '<span class="rec">' + esc(row.record.text) + '</span>' : '') +
         '</span><span class="v">' + eloValue(row.elo) + '</span></li>').join('') + '</ol>'
     : '<div class="empty-note">No Elo ratings for ' + season + '.</div>';
+  const share = rows.length ? shareButton.html(() => boardShareCard(
+    'Elo Top 25', 'After ' + stage.label.toLowerCase() + ', ' + season,
+    rows.slice(0, 25).map(row => [row.rank, row.name, eloValue(row.elo),
+                                  row.record.text || '']),
+    season, 'elo-top-25-' + season + '-' + stage.key),
+    { ariaLabel: 'Share the Elo Top 25 as an image' }) : '';
   return '<div class="panel board-col">' +
     panelHead('Elo Top 25', '<a class="side-link" href="' +
-      esc(routeHref({ subview: 'elo' })) + '">All ratings &rarr;</a>') +
+      esc(routeHref({ subview: 'elo' })) + '">All ratings &rarr;</a>' + share) +
     body + '<p class="side-note">This model’s rating after ' + esc(stage.label.toLowerCase()) +
     ', and each team’s record by then.</p></div>';
 }
@@ -2461,7 +2573,19 @@ function top25AsOfPollBoard(poll, timeline, stage, eloRank) {
       (team ? teamLink(team.name, 'xs') : '<span>' + esc(row.school) + '</span>') + '</span>' +
       '<span class="elo-rk">' + (mine ? 'Elo #' + mine : '') + '</span></li>';
   }).join('') + '</ol>';
-  return '<div class="panel board-col"><h2 class="section-title">' + title + '</h2>' + body +
+  const share = shareButton.html(() => boardShareCard(
+    title, (release.season_type === 'postseason' ? 'Final ballot'
+      : 'Week ' + release.week + ' ballot') + ' · after '
+      + stage.label.toLowerCase(),
+    track.rows[index].map(row => {
+      const team = row.team == null ? null : timeline.teams[row.team];
+      const mine = team ? eloRank.get(team.name) : null;
+      return [row.rank, team ? team.name : row.school,
+              mine ? 'Elo #' + mine : '', ''];
+    }), timeline.season || state.year,
+    slugify(title) + '-' + (timeline.season || state.year) + '-' + stage.key,
+    'Elo rank'), { ariaLabel: 'Share the ' + title + ' as an image' });
+  return '<div class="panel board-col">' + panelHead(title, share) + body +
     '<p class="side-note">The ' + esc(release.season_type === 'postseason' ? 'final ballot'
       : 'week ' + release.week + ' ballot') + ', which is the one voted on the games up to ' +
     esc(stage.label.toLowerCase()) + '. Elo # = this model’s rank then. Polls do not affect ' +
@@ -5417,6 +5541,11 @@ function renderFavoriteTeams() {
     '<ul class="fav-grid">' + teams.map(favoriteCard).join('') + '</ul></section>';
 }
 
+/* One delegated listener for every Share button this page ever draws --
+ * views are rebuilt as strings on each render, so a listener bound to a
+ * button would be gone a render later. See ui/share_button.js. */
+shareButton.attach(document);
+
 document.addEventListener('click', e => {
   const button = e.target.closest && e.target.closest('[data-fav-slug]');
   if (!button) return;
@@ -7450,8 +7579,16 @@ function top25EloBoard() {
         teamLink(r.team, 'xs') + recordCell(r.team, state.year) +
         '</span><span class="v">' + eloValue(r.elo) + '</span></li>').join('') + '</ol>'
     : '<div class="empty-note">No Elo ratings for ' + state.year + '.</div>';
+  const share = rows.length ? shareButton.html(() => boardShareCard(
+    'Elo Top 25',
+    'This model’s rating' + (state.year === UPCOMING.season && UPCOMING.ratings_as_of
+      ? ' through ' + UPCOMING.ratings_as_of : ' · ' + state.year + ' season'),
+    rows.map((r, i) => [i + 1, r.team, eloValue(r.elo),
+                        seasonRecord(r.team, state.year)]),
+    state.year, 'elo-top-25-' + state.year),
+    { ariaLabel: 'Share the Elo Top 25 as an image' }) : '';
   return '<div class="panel board-col">' +
-    panelHead('Elo Top 25', '<a class="side-link" href="' + esc(routeHref({ subview: 'elo' })) + '">All ratings &rarr;</a>') +
+    panelHead('Elo Top 25', '<a class="side-link" href="' + esc(routeHref({ subview: 'elo' })) + '">All ratings &rarr;</a>' + share) +
     body + '<p class="side-note">This model\u2019s rating' +
     (state.year === UPCOMING.season && UPCOMING.ratings_as_of ? ' through ' + esc(UPCOMING.ratings_as_of) : '') +
     '.</p></div>';
@@ -7499,7 +7636,17 @@ function top25PollBoard(key, releaseOverride) {
       (votes ? '<span class="fpv">(' + votes + ')</span>' : '') + '</span>' +
       '<span class="elo-rk">' + (mine ? 'Elo #' + mine : '') + '</span></li>';
   }).join('') + '</ol>';
-  return '<div class="panel board-col"><h2 class="section-title">' + title + '</h2>' + body +
+  const share = shareButton.html(() => boardShareCard(
+    title, (release.season_type === 'postseason' ? 'Final ballot'
+      : 'Week ' + release.week + ' ballot') + ' · ' + state.year + ' season',
+    release.rows.map(([rank, id, school, votes]) => {
+      const team = id != null ? TEAM_BY_ID.get(String(id)) : null;
+      const mine = team ? eloRank.get(team.name) : null;
+      return [rank, team ? team.name : school, mine ? 'Elo #' + mine : '',
+              votes ? '(' + votes + ')' : ''];
+    }), state.year, slugify(title) + '-' + state.year, 'Elo rank'),
+    { ariaLabel: 'Share the ' + title + ' as an image' });
+  return '<div class="panel board-col">' + panelHead(title, share) + body +
     '<p class="side-note">' + pollLabel(key, release) +
     (key === 'ap' ? ' \u00b7 (n) = first-place votes' : '') +
     // The Elo # cell is empty for a season this model does not rate, so the
@@ -11313,7 +11460,13 @@ function hydrateGamePage(version) {
           (t ? teamLink(name, 'lg', season) : esc(name)) +
           (g.completed ? '<span class="gp-score">' + score + '</span>' : '<span class="gp-score">' + (pct ? (isHome ? pct.home : pct.away) + '%' : '—') + '</span>') + '</div>';
       };
-      const hero = '<div class="panel gp-hero' + (g.completed ? '' : ' gp-pregame-hero') + '"><div class="gl-top">' + badges.join('') + '<span class="gl-when">' + esc(when) + '</span></div>' +
+      // The share button is given the CARD-BUILDING FUNCTION, not a card:
+      // the numbers are read when the reader taps, from the game this page
+      // is holding then, which is what keeps a live game's card honest.
+      const shareControl = shareButton.html(
+        () => gameShareCard(g, season, away, home),
+        { ariaLabel: 'Share this game as an image' });
+      const hero = '<div class="panel gp-hero' + (g.completed ? '' : ' gp-pregame-hero') + '"><div class="gl-top">' + badges.join('') + '<span class="gl-when">' + esc(when) + '</span>' + shareControl + '</div>' +
         '<p class="gp-meta">' + season + ' season · ' + stage + (g.stadium ? ' · Venue: ' + esc(g.stadium) : '') + '</p>' +
         '<div class="gp-board">' + side(away, an, g.away_score, false) + '<div class="gp-mid">' + (g.neutral ? 'vs.' : 'at') + '</div>' + side(home, hn, g.home_score, true) + '</div>' +
         lineScoreTable(d, g, an, hn) + '</div>';
