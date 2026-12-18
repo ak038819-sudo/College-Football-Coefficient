@@ -1781,7 +1781,11 @@ test('the People tab opens on the site\u2019s own search field',
   async () => {
     const dom = await open();
     const doc = peopleTab(dom, '');
-    await settle(dom, () => doc.getElementById('player-search'));
+    // The board is waited for TOO. The search box is drawn before the table,
+    // and reading the table alone cost one failure in five of the parallel
+    // suite -- compareDocumentPosition(null), never seen when run alone.
+    await settle(dom, () => doc.getElementById('player-search')
+      && doc.querySelector('#people-body table'));
     const box = doc.getElementById('player-search');
     // `.search input` in ui/site_shell.css is deliberately unscoped so a
     // box outside the head is the same field. Without the wrapper this was
