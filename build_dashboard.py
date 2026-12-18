@@ -135,11 +135,28 @@ def render_from_exports() -> None:
              # committed snapshot. See docs/live-score-delivery.md.
              .replace("__LIVE_FEED_URL__", live_feed_url()))
     final = final.replace("</head>", stylesheet_links() + "\n</head>", 1)
+    # SORTED. `glob` returns filesystem order, so this dict came out in a
+    # different order on different machines and `ui/dashboard.html` -- which
+    # is committed -- churned by a line for no reason at all.
     versions = ({p.stem: hashlib.sha256(p.read_bytes()).hexdigest()[:12]
-                 for p in SCOUTING_PATH.glob("*.js")}
+                 for p in sorted(SCOUTING_PATH.glob("*.js"))}
                 if SCOUTING_PATH.exists() else {})
     final = final.replace("__SCOUTING_VERSIONS__", __import__("json").dumps(versions))
-    OUT_PATH.write_text(final, encoding="utf-8")
+    # WRITTEN ATOMICALLY, because six test files build this page at module
+    # load while nine read it, and `node --test` runs files in PARALLEL: a
+    # reader caught the file MID-WRITE and two unrelated tests failed on two
+    # consecutive runs of main, each passing on its own. A rename within the
+    # directory is atomic on POSIX, so a reader sees either the whole previous
+    # page or the whole new one, and every one of those builds writes the same
+    # bytes. Not NamedTemporaryFile: /tmp can be a different filesystem, and
+    # os.replace across filesystems raises.
+    scratch = OUT_PATH.with_name(f"{OUT_PATH.name}.{os.getpid()}.tmp")
+    try:
+        scratch.write_text(final, encoding="utf-8")
+        os.replace(scratch, OUT_PATH)
+    finally:
+        if scratch.exists():
+            scratch.unlink()
     print(f"\nBuilt {OUT_PATH} ({OUT_PATH.stat().st_size:,} bytes)")
 
 

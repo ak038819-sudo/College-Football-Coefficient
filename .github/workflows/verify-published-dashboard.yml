@@ -1,8 +1,18 @@
 name: Verify Published Elocast Dashboard
 
 on:
-  push:
-    branches: [main]
+  # NOT `push: branches: [main]`, which is what this was and which could not
+  # work. That fired in the SAME MINUTE as the deploy it is meant to verify,
+  # so it fetched the page Pages was still serving -- the PREVIOUS one -- and
+  # compared its stylesheet stamps with this commit's. It went red on every
+  # merge that changed a stylesheet's stamp (PR #291 added one, PR #293
+  # changed one) and passed every time it was dispatched by hand afterwards,
+  # which is the signature of a race and not of a bad deploy.
+  #
+  # `deployment_status` fires when GitHub Pages has actually published, which
+  # is the first moment this check CAN be true. It also fires for the data
+  # refreshes' own publishes, which push's `[skip ci]` never reached.
+  deployment_status:
   workflow_dispatch:
 
 permissions:
@@ -11,10 +21,22 @@ permissions:
 
 jobs:
   verify-public-pages:
+    # A deployment_status fires for every state, and for environments other
+    # than Pages; only a successful Pages publish says the site has changed.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'github-pages')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The tree Pages JUST PUBLISHED, which is the one the published page
+          # has to match -- not the branch head, which a `[skip ci]` data
+          # commit may already have moved past. Empty on a manual dispatch,
+          # and checkout then takes the default branch as it always did.
+          ref: ${{ github.event.deployment.sha }}
       - name: Check exact published URLs and Pages configuration
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -62,8 +84,14 @@ jobs:
           echo "::error::Published GitHub Pages HTML does not match merged Modern dashboard."
           cat /tmp/published-headers || true
           exit 1
+      # ON FAILURE ONLY, both of these. They ran on every push to main, which
+      # was a handful a day because the data refreshes commit `[skip ci]` and
+      # never triggered this workflow at all. `deployment_status` fires for
+      # those publishes too -- hourly in season -- so evidence and a comment
+      # on every run would be an artifact and a comment an hour on a check
+      # that passed.
       - name: Upload fetched public-site evidence
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: elocast-public-pages-diagnostic
@@ -75,7 +103,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Post published-file diagnosis to existing pipeline alert
-        if: always()
+        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

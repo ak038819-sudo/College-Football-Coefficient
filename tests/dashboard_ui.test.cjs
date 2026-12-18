@@ -211,7 +211,12 @@ test('dashboard navigation, discovery, leaders, tools and stadium interactions',
    await route('#section=stats&view=teams&season=2026&category=ratings&statConf=Big+12&sort=elo&dir=desc',()=>d.querySelector('.stats-table th:nth-child(2)')?.textContent.startsWith('Team'));
    assert.ok(d.querySelectorAll('.stats-table tbody tr').length>0);
    const teamLink=d.querySelector('.stats-table tbody a');const href=teamLink.getAttribute('href');assert.ok(href.includes('from='));
-   teamLink.click();await until(w,()=>w.location.hash.startsWith('#team='));
+   // WAIT FOR THE LINK, not for the hash. The hash changes synchronously and
+   // the team panel renders after it, so on a loaded machine this read a null
+   // back link: one failure in five of the PARALLEL suite, and never once
+   // when the file ran alone.
+   teamLink.click();
+   await until(w,()=>w.location.hash.startsWith('#team=')&&d.querySelector('.back-link'));
    const back=d.querySelector('.back-link');assert.ok(back.getAttribute('href').includes('statConf=Big'));back.click();
    await until(w,()=>d.querySelector('#stats-conf')?.value==='Big 12');
    // National leaders is ONE TABLE, a row a statistic. It used to be a card
