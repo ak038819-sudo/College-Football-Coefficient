@@ -165,6 +165,20 @@ test('a reader who dismisses the sheet gets no surprise download',async()=>{
   assert.deepEqual(h.downloads,[]);
 });
 
+test('an expired tap (NotAllowedError) still gets the reader their file',async()=>{
+  // Not a dismissal: the permission or the tap's transient activation
+  // failed, which a cold cache can cause while the fonts and marks load.
+  // Treating it as a cancel leaves no sheet, no file and nothing said.
+  const h=harness();
+  const denied=Object.assign(new Error('not allowed'),{name:'NotAllowedError'});
+  const outcome=await share.shareImage(GAME,{
+    document:h.doc,canvas:h.canvas,mark:null,
+    navigator:{canShare:()=>true,share:()=>Promise.reject(denied)}
+  });
+  assert.equal(outcome,'downloaded');
+  assert.deepEqual(h.downloads,['elocast-osu-mich.png']);
+});
+
 test('a share that fails for any other reason falls back to the download',async()=>{
   const h=harness();
   const outcome=await share.shareImage(GAME,{

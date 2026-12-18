@@ -1547,7 +1547,7 @@
 <script src="favorites.js?v=f60a9b0ee68c"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script src="share_card.js?v=17efa171a1b6"></script>
-<script src="share_button.js?v=4166e318c918"></script>
+<script src="share_button.js?v=44766d60ef04"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
 // Logo manifest (data foundation step): the same {name: [{start, end, bg, ...}]}
@@ -1912,6 +1912,77 @@ function gameShareCard(g, season, away, home) {
     footnote: 'Elo ratings and win chances are this model’s own.',
     url: shareUrl(),
     slug: [slugify(an), slugify(hn), season].join('-')
+  });
+}
+
+/* A game the LIVE FEED is holding, as a card.
+ *
+ * The home scoreboard's games are drawn by liveDetail() and not by
+ * hydrateGamePage(), so a scheduled game, one under way, and a final the
+ * archive has not caught up with all reach that renderer instead. Codex
+ * caught on #296 that those readers had no Share button at all.
+ *
+ * It reads the feed's own shape -- `g.away.points`, `g.status` -- rather
+ * than the archive's, and falls back to the archived fixture for the venue
+ * and the Elo move exactly as the panel above it does.
+ */
+function liveShareCard(g) {
+  const season = liveSeason();
+  const archive = liveSeasonData?.byId?.get(g.id);
+  const prediction = livePrediction(g), pct = prediction && probPct(prediction.pHome);
+  const names = side => {
+    const team = liveTeamId(side);
+    return { name: team?.name || String(side?.name || 'Unknown team'),
+             mark: team?.name || liveLogoName(side, team) };
+  };
+  const away = names(g.away), home = names(g.home);
+  const scored = Number.isInteger(g.away?.points) && Number.isInteger(g.home?.points);
+  const done = g.status === 'completed' && scored;
+  const tie = done && g.away.points === g.home.points;
+  const homeWon = done && g.home.points > g.away.points;
+  const side = (who, raw, isHome) => Object.assign(shareMark(who.mark, season), {
+    name: who.name,
+    detail: [g.neutral_site ? 'Neutral' : isHome ? 'Home' : 'Away',
+             seasonRecord(who.name, season)].filter(Boolean).join(' · '),
+    value: Number.isInteger(raw?.points) ? String(raw.points)
+      : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
+    outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
+  });
+  const stats = [];
+  if (pct) {
+    /* This number is the PREGAME expectation whatever the scoreboard says,
+     * because `livePrediction` reads the stored chain or the published Elo
+     * -- nothing here watches the clock. A game under way must not be given
+     * a bare "win chance", which reads as a live number the model never
+     * computed. Only a game that has not started gets that wording. */
+    stats.push({ label: home.name + (g.status === 'scheduled'
+                   ? ' win chance' : ' pregame win chance'),
+                 value: pct.home + '%' });
+  }
+  if (archive?.completed && Number.isFinite(archive.home_elo_change)) {
+    stats.push({ label: (archive.home_elo_change >= 0 ? home.name : away.name) + ' Elo move',
+                 value: '+' + Math.abs(archive.home_elo_change).toFixed(1) });
+  }
+  return shareCard.gameCard({
+    league: 'College Football',
+    title: done
+      ? away.name + ' ' + g.away.points + ', ' + home.name + ' ' + g.home.points
+      : away.name + (g.neutral_site ? ' vs. ' : ' at ') + home.name,
+    subtitle: [season + ' season', liveLabel(g),
+               g.venue || archive?.stadium || UPCOMING_BY_ID.get(g.id)?.venue]
+      .filter(Boolean).join(' · '),
+    badges: [liveLabel(g)].concat(g.neutral_site ? ['Neutral site'] : []),
+    separator: g.neutral_site ? 'vs.' : 'at',
+    sides: [side(away, g.away, false), side(home, g.home, true)],
+    stats: stats,
+    /* An estimated win chance is said to be one. The panel above says so
+     * too, and a card that leaves it out is a stronger claim than the page
+     * it came from. */
+    footnote: prediction?.estimated
+      ? 'Win chance estimated from currently published Elo.'
+      : 'Elo ratings and win chances are this model’s own.',
+    url: shareUrl(),
+    slug: [slugify(away.name), slugify(home.name), season].join('-')
   });
 }
 
@@ -7217,7 +7288,9 @@ function liveDetail(g) {
   const archivedPregame = g.status === 'scheduled' && archive && !archive.completed;
   const hero = '<div class="panel gp-hero' + (archivedPregame ? ' gp-pregame-hero' : '') + '"><div class="gl-top"><span class="gbadge ' +
     (g.status === 'completed' ? 'final' : 'upcoming') + '">' + esc(liveLabel(g)) + '</span>' +
-    '<span>' + esc(String(g.tv || '')) + esc(freshness) + '</span></div><div class="gp-board">' +
+    '<span>' + esc(String(g.tv || '')) + esc(freshness) + '</span>' +
+    shareButton.html(() => liveShareCard(g),
+      { ariaLabel: 'Share this game as an image' }) + '</div><div class="gp-board">' +
     [g.away, g.home].map(t => {
       const team = liveTeamId(t), name = team?.name || String(t?.name || 'Unknown team');
       const chance = t === g.home ? pct?.home : pct?.away;

@@ -251,13 +251,19 @@
                            text: card.url || '' })
           .then(function () { return 'shared'; })
           .catch(function (err) {
-            /* A reader who dismisses the sheet is not an error, and must not
-             * be answered with a surprise download into their Files app.
-             * Every other failure falls back, because the picture exists and
-             * the point was to get it out. */
-            if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) {
-              return 'cancelled';
-            }
+            /* AbortError, and ONLY AbortError, is the reader dismissing the
+             * sheet. That is not a failure and must not be answered with a
+             * surprise file in their Downloads.
+             *
+             * NotAllowedError is NOT a dismissal, which this treated as one
+             * until Codex caught it on #296: it is the permission or the
+             * TRANSIENT ACTIVATION failing, and the tap's activation is
+             * exactly what a cold cache can outlive while the fonts and the
+             * marks load. Treating it as a cancel left the reader with no
+             * sheet, no file and a button that had quietly given up. It
+             * falls back like every other failure, because the picture
+             * exists and the point was to get it out. */
+            if (err && err.name === 'AbortError') return 'cancelled';
             download(doc, blob, name);
             return 'downloaded';
           });
