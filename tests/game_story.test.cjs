@@ -67,6 +67,8 @@ test('active game story waits for the official model update', () => {
     probPct: () => ({home: 70, away: 30}), liveTeamId: t => ({name: t.name}),
     liveSeason: () => 2026, liveLabel: () => 'Final', teamLink: name => name,
     liveEloPanel: () => 'Elo table', livePlayerPanel: () => 'Player box',
+    // The REAL share module, for the button the hero now carries.
+    shareButton: require('../ui/share_button.js'),
   };
   vm.runInNewContext(sourceOf('liveDetail') + '\nthis.detail = liveDetail;', live);
   const html = live.detail({id: 12, status: 'completed', venue: 'Sample Field',

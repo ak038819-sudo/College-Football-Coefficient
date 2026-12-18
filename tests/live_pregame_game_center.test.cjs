@@ -31,8 +31,24 @@ const stub = {
  livePlayerPanel:()=>'<section id="players">Players</section>',
  stadiumHref:()=> '#stadium=1',
  feedAgeNote:()=>'',
+ // The REAL module, not a stand-in: a stub would let the button's markup
+ // drift from what the page actually draws.
+ shareButton:require('../ui/share_button.js'),
 };
-vm.runInNewContext(block+'\nthis.show=liveDetail;',stub);
+/* The card builder the hero's button is wired to lives further up the shell,
+ * so it is lifted too rather than stubbed: that is what makes the assertions
+ * below about the card a reader actually gets. Its own small helpers (the
+ * mark, the record, the slug, the URL) are stand-ins; `shareCard` is real. */
+const cardSource=shell.match(/function liveShareCard\(g\) \{[\s\S]*?\n\}(?=\n)/)?.[0];
+assert.ok(cardSource,'liveShareCard source found');
+Object.assign(stub,{
+ shareCard:require('../ui/share_card.js'),
+ shareMark:()=>({logo:null,plate:false}),
+ seasonRecord:()=>'',
+ slugify:name=>String(name).toLowerCase(),
+ shareUrl:()=>'elocast.test/#game=999',
+});
+vm.runInNewContext(block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
 test('scheduled scoreboard games display the new pregame model instead of old live Elo table',()=>{
  const html=stub.show(g('scheduled'));
  assert.match(html,/gp-pregame-hero/);
@@ -53,6 +69,42 @@ test('scheduled game without an archival fixture keeps working with its legacy f
  assert.doesNotMatch(html,/gp-pregame-insights|gp-scouting-slot/);
  assert.match(html,/old-live-elo/);
 });
+/* The scoreboard's own games go through THIS renderer and not
+ * hydrateGamePage(), so a Share button added only to the archive's hero
+ * reaches none of them -- a scheduled game, one under way, and a final the
+ * archive has not caught up with. Codex caught exactly that on #296.
+ */
+test('every game this renderer draws carries a Share button',()=>{
+ const share=require('../ui/share_button.js');
+ for(const status of ['scheduled','in_progress','completed']){
+   const html=stub.show(g(status));
+   const key=/data-share-key="(s\d+)"/.exec(html);
+   assert.ok(key,status+' has no share button');
+   // The button is wired to a real card: the key resolves, and the card is
+   // this game rather than a placeholder.
+   const card=share.resolve(key[1]);
+   assert.equal(card.kind,'game');
+   // Array.from: a vm-realm array is not deep-equal to a host one, and a
+   // `.map` on a vm array stays in that realm.
+   assert.deepEqual(Array.from(card.sides,side=>side.name),['Away','Home']);
+ }
+});
+
+test('the live card leads with the score once the game is final',()=>{
+ const share=require('../ui/share_button.js');
+ const played=Object.assign(g('completed'),
+   {home:{id:2,name:'Home',points:27},away:{id:1,name:'Away',points:20}});
+ const key=/data-share-key="(s\d+)"/.exec(stub.show(played))[1];
+ const card=share.resolve(key);
+ assert.equal(card.title,'Away 20, Home 27');
+ assert.deepEqual(Array.from(card.sides,side=>side.value),['20','27']);
+ assert.deepEqual(Array.from(card.sides,side=>side.outcome),['lost','won']);
+ // And a game with no score shows each side's win chance in its place.
+ const soon=/data-share-key="(s\d+)"/.exec(stub.show(g('scheduled')))[1];
+ assert.deepEqual(Array.from(share.resolve(soon).sides,side=>side.value),
+   ['36%','64%']);
+});
+
 test('live feed hydration triggers guarded scouting only for scheduled archival fixtures',()=>{
  const hydration=shell.match(/function hydrateLiveGamePage\(version\) \{[\s\S]*?\n\}(?=\n\/\/ Recheck)/)?.[0];
  assert.ok(hydration);

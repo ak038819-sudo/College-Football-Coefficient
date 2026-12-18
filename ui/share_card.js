@@ -1,0 +1,544 @@
+/* The picture a reader sends to a friend.
+ *
+ * A share button that hands over a LINK is a different thing: the receiver
+ * taps it, waits for a single-page app to boot, and reads the screen the
+ * sender was looking at. What Austin asked for is the screen itself, as an
+ * image, in Messages. That cannot be a screenshot of the page -- a phone
+ * screenshot of a long table crops at the fold, the marks are at whatever
+ * size the layout gave them, and nothing about it says where it came from.
+ *
+ * So a share card is DRAWN, from the same numbers the page drew, at a fixed
+ * size with the site's own palette and wordmark. This module is the drawing
+ * with the canvas taken out of it: `layout()` turns a card into a flat list
+ * of paint operations -- rectangles, text, images, rules -- and nothing
+ * here touches a document, a canvas or the network. ui/share_button.js
+ * paints that list and opens the share sheet.
+ *
+ * That split is what makes the geometry testable. A test can assert that a
+ * 25-row board is 25 rows tall, that a long school name is clipped rather
+ * than painted over the rating beside it, and that a team with no mark
+ * leaves no image operation behind, with no canvas anywhere.
+ *
+ * THE CALLER RESOLVES THE LOGO. Each league keeps its marks somewhere
+ * different -- football in ui/assets/logos via the manifest, the NFL and NBA
+ * as data URIs, college basketball in ui/assets/ncaambb -- and all of them
+ * are same-origin or inline, which is what keeps the canvas untainted and
+ * `toBlob` legal. A card takes a `logo` that is already a URL; it never
+ * guesses one.
+ */
+(function (root) {
+  'use strict';
+
+  /* The card is always the DARK palette, whatever theme the sender's device
+   * is in. It is a branded picture leaving the site, not a view of the page:
+   * two friends sharing the same game should send the same card. Values are
+   * the site's own tokens from ui/dashboard_shell.html. */
+  var PALETTE = {
+    bg: '#0e1512',
+    panel: '#161f1a',
+    panel2: '#1c2621',
+    line: '#2a352e',
+    ink: '#eef1ec',
+    inkDim: '#a8b3ac',
+    amber: '#e8a33d',
+    /* The wash a mark measured dim-on-dark sits on, exactly as the page's
+     * `.plate-on-dark` does -- a wash of the page's own ink, never a brand
+     * colour. */
+    plate: 'rgba(238,241,236,0.13)',
+    win: '#4f9d69',
+    loss: '#8f5c5c'
+  };
+
+  var DISPLAY = "'Roboto Slab', Georgia, serif";
+  var COLLEGIATE = "'Graduate', 'Roboto Slab', Georgia, serif";
+
+  var WIDTH = 1080;
+  var PAD = 56;
+  var HEAD_H = 132;
+  var FOOT_H = 104;
+  var ROW_H = 58;
+  /* A board card draws at most this many rows. Every board the site shares
+   * is a Top 25, and a card that scrolls is not a card; a longer list is
+   * cut and says so in the footnote rather than painting a 4,000px image
+   * Messages will downscale into mush. */
+  var MAX_ROWS = 25;
+
+  function text(value) {
+    return value === null || value === undefined ? '' : String(value);
+  }
+
+  /* An average glyph width, as a fraction of the font size.
+   *
+   * Only the FALLBACK measurer uses this. The painter passes the canvas's
+   * own `measureText`, which is exact; this exists so that `layout()` runs
+   * in a test with no canvas at all and still clips long names, rather than
+   * silently returning the geometry of a browser-free world where nothing
+   * ever overflows.
+   */
+  var AVERAGE_GLYPH = 0.56;
+
+  function estimate(value, size) {
+    return text(value).length * size * AVERAGE_GLYPH;
+  }
+
+  /* `value`, shortened with an ellipsis until it fits `maxWidth`.
+   *
+   * `measure(string, font)` returns a width in pixels. Returns the string
+   * unchanged when it already fits, and never returns something wider than
+   * the box: a name painted over the rating beside it is the failure this
+   * exists to prevent, and canvas text does not clip itself.
+   */
+  function clip(value, font, maxWidth, measure) {
+    var full = text(value);
+    if (!full || !(maxWidth > 0)) return full;
+    if (measure(full, font) <= maxWidth) return full;
+    var cut = full;
+    while (cut.length > 1) {
+      cut = cut.slice(0, -1);
+      if (measure(cut + '…', font) <= maxWidth) return cut.replace(/\s+$/, '') + '…';
+    }
+    return '…';
+  }
+
+  function font(weight, size, family) {
+    return weight + ' ' + size + 'px ' + (family || DISPLAY);
+  }
+
+  /* The largest of `sizes` at which `value` fits the box, or the smallest
+   * one when none does.
+   *
+   * A clipped heading is a card that says "San Francisco 49ers 31, Los
+   * Angeles C…", which is a worse answer than the same sentence a few
+   * points smaller. Shrinking is tried FIRST, and only a string that is too
+   * long even at the smallest size is clipped.
+   */
+  function fit(measure, value, sizes, maxWidth, weight, family) {
+    for (var i = 0; i < sizes.length; i += 1) {
+      if (measure(text(value), font(weight, sizes[i], family)) <= maxWidth) {
+        return sizes[i];
+      }
+    }
+    return sizes[sizes.length - 1];
+  }
+
+  /* --------------------------------------------------------------- cards */
+
+  /* A finished game, or one that has not kicked off.
+   *
+   * `sides` is away first, then home, which is the order every game page on
+   * the site draws and the order a score is read aloud. A side carries the
+   * name, the resolved mark, the number to show big (a score, or a win
+   * chance before kickoff) and whether it won.
+   */
+  function gameCard(spec) {
+    var s = spec || {};
+    var sides = (s.sides || []).slice(0, 2).map(function (side) {
+      var one = side || {};
+      return {
+        name: text(one.name) || 'Unknown team',
+        detail: text(one.detail),
+        value: text(one.value) || '—',
+        logo: one.logo || null,
+        plate: Boolean(one.plate),
+        outcome: one.outcome === 'won' ? 'won'
+          : one.outcome === 'lost' ? 'lost' : ''
+      };
+    });
+    return {
+      kind: 'game',
+      league: text(s.league),
+      title: text(s.title),
+      subtitle: text(s.subtitle),
+      badges: (s.badges || []).map(text).filter(Boolean).slice(0, 3),
+      sides: sides,
+      separator: text(s.separator) || 'at',
+      stats: normalStats(s.stats),
+      footnote: text(s.footnote),
+      url: text(s.url),
+      slug: text(s.slug) || 'game'
+    };
+  }
+
+  /* A ranked board: the Top 25, an Elo table, any list of rank-name-value. */
+  function boardCard(spec) {
+    var s = spec || {};
+    var all = s.rows || [];
+    var rows = all.slice(0, MAX_ROWS).map(function (row, index) {
+      var one = row || {};
+      return {
+        rank: one.rank === undefined || one.rank === null
+          ? String(index + 1) : text(one.rank),
+        name: text(one.name) || 'Unknown team',
+        note: text(one.note),
+        value: text(one.value),
+        logo: one.logo || null,
+        plate: Boolean(one.plate)
+      };
+    });
+    return {
+      kind: 'board',
+      league: text(s.league),
+      title: text(s.title),
+      subtitle: text(s.subtitle),
+      badges: [],
+      columns: (s.columns || []).map(text),
+      rows: rows,
+      /* A list longer than the card says so where the reader can see it,
+       * rather than ending at 25 as if that were the whole board. */
+      footnote: all.length > rows.length
+        ? (text(s.footnote) ? text(s.footnote) + ' · ' : '')
+          + 'Top ' + rows.length + ' of ' + all.length
+        : text(s.footnote),
+      url: text(s.url),
+      slug: text(s.slug) || 'board'
+    };
+  }
+
+  function normalStats(list) {
+    return (list || []).filter(function (stat) {
+      return stat && text(stat.label) && text(stat.value);
+    }).slice(0, 4).map(function (stat) {
+      return { label: text(stat.label), value: text(stat.value) };
+    });
+  }
+
+  /* The name of the file the share sheet hands to Messages. A card with no
+   * name of its own is still better than `image.png`. */
+  function fileName(card) {
+    var slug = text(card && card.slug).toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return 'elocast-' + (slug || 'card') + '.png';
+  }
+
+  /* -------------------------------------------------------------- layout */
+
+  function painter(options) {
+    var opts = options || {};
+    var measure = opts.measure || function (value, spec) {
+      /* The font is a CSS shorthand -- `600 40px 'Roboto Slab', serif` --
+       * and the size is the part before `px`, not the weight in front of
+       * it. Reading the first number instead gives every string the size of
+       * its WEIGHT, which is how a fallback measurer comes to believe
+       * nothing ever overflows. */
+      var match = /([0-9]+(?:\.[0-9]+)?)px/.exec(String(spec));
+      return estimate(value, match ? Number(match[1]) : 16);
+    };
+    var ops = [];
+    return {
+      ops: ops,
+      measure: measure,
+      fill: function (x, y, w, h, color, radius) {
+        ops.push({ op: 'fill', x: x, y: y, w: w, h: h, color: color,
+                   radius: radius || 0 });
+        return this;
+      },
+      rule: function (x, y, w, color) {
+        ops.push({ op: 'fill', x: x, y: y, w: w, h: 2, color: color, radius: 0 });
+        return this;
+      },
+      write: function (value, x, y, spec) {
+        var options2 = spec || {};
+        var face = font(options2.weight || 400, options2.size || 28,
+                        options2.family);
+        var body = options2.maxWidth
+          ? clip(value, face, options2.maxWidth, measure)
+          : text(value);
+        if (!body) return this;
+        ops.push({ op: 'text', text: body, x: x, y: y, font: face,
+                   color: options2.color || PALETTE.ink,
+                   align: options2.align || 'left',
+                   baseline: options2.baseline || 'alphabetic',
+                   letterSpacing: options2.letterSpacing || 0 });
+        return this;
+      },
+      image: function (src, x, y, size, plate) {
+        if (!src) return this;
+        if (plate) {
+          ops.push({ op: 'fill', x: x - 6, y: y - 6, w: size + 12,
+                     h: size + 12, color: PALETTE.plate, radius: 10 });
+        }
+        ops.push({ op: 'image', src: src, x: x, y: y, w: size, h: size });
+        return this;
+      }
+    };
+  }
+
+  /* The masthead every card carries: the mark, the wordmark split at "cast"
+   * exactly as the site's own head splits it, and the league on the right.
+   * `mark` is the resolved URL of ui/brand/mark.svg, or null -- the wordmark
+   * stands on its own without it rather than leaving a hole. */
+  function header(p, card, mark) {
+    p.fill(0, 0, WIDTH, HEAD_H, PALETTE.panel);
+    var x = PAD;
+    if (mark) {
+      p.image(mark, PAD, (HEAD_H - 60) / 2, 60, false);
+      x = PAD + 60 + 20;
+    }
+    var face = { size: 46, weight: 400, family: COLLEGIATE };
+    p.write('Elo', x, HEAD_H / 2 + 16, face);
+    p.write('cast', x + p.measure('Elo', font(400, 46, COLLEGIATE)),
+            HEAD_H / 2 + 16, { size: 46, weight: 400, family: COLLEGIATE,
+                               color: PALETTE.amber });
+    if (card.league) {
+      p.write(card.league.toUpperCase(), WIDTH - PAD, HEAD_H / 2 + 8, {
+        size: 22, weight: 500, color: PALETTE.inkDim, align: 'right',
+        letterSpacing: 2, maxWidth: 420
+      });
+    }
+    p.rule(0, HEAD_H - 3, WIDTH, PALETTE.amber);
+  }
+
+  function footer(p, card, top) {
+    p.fill(0, top, WIDTH, FOOT_H, PALETTE.panel);
+    p.rule(0, top, WIDTH, PALETTE.line);
+    if (card.footnote) {
+      p.write(card.footnote, PAD, top + 40, {
+        size: 22, color: PALETTE.inkDim, maxWidth: WIDTH - PAD * 2
+      });
+    }
+    p.write(card.url || 'elocast', PAD, top + 76, {
+      size: 22, weight: 500, color: PALETTE.amber,
+      maxWidth: WIDTH - PAD * 2
+    });
+  }
+
+  /* `value` split into at most `maxLines` lines that each fit `maxWidth`.
+   *
+   * Only the stat labels wrap. A label names a team -- "Los Angeles
+   * Chargers pregame win chance" -- and no size small enough to fit that on
+   * one line is still a label; two lines at the same size is what a reader
+   * expects to see. The last line is clipped if even the wrap cannot
+   * contain it, so the box is never overrun.
+   */
+  function wrap(measure, value, face, maxWidth, maxLines, clipper) {
+    var words = text(value).split(/\s+/).filter(Boolean);
+    var lines = [];
+    var line = '';
+    words.forEach(function (word) {
+      var candidate = line ? line + ' ' + word : word;
+      if (!line || measure(candidate, face) <= maxWidth) { line = candidate; return; }
+      lines.push(line);
+      line = word;
+    });
+    if (line) lines.push(line);
+    if (lines.length <= maxLines) return lines;
+    var kept = lines.slice(0, maxLines);
+    kept[maxLines - 1] = clipper(kept[maxLines - 1] + ' '
+      + lines.slice(maxLines).join(' '), face, maxWidth, measure);
+    return kept;
+  }
+
+  /* The heading and the line under it, at the largest size that fits.
+   * Returns how far down the card it reached. */
+  function titleBlock(p, card, y) {
+    var used = 0;
+    if (card.title) {
+      var size = fit(p.measure, card.title, [52, 46, 40, 34],
+                     WIDTH - PAD * 2, 700);
+      p.write(card.title, PAD, y + size / 3 + 1, {
+        size: size, weight: 700, maxWidth: WIDTH - PAD * 2
+      });
+      used += size + 14;
+    }
+    if (card.subtitle) {
+      p.write(card.subtitle, PAD, y + used + 12, {
+        size: 24, color: PALETTE.inkDim, maxWidth: WIDTH - PAD * 2
+      });
+      used += 40;
+    }
+    return used;
+  }
+
+  /* A game card: the badges, the heading, then a row per team -- mark, name,
+   * detail, and the number hard against the right edge where two scores read
+   * as a score. A stat strip underneath when the game has one. */
+  function layoutGame(card, p) {
+    var y = HEAD_H + 44;
+    if (card.badges.length) {
+      var bx = PAD;
+      card.badges.forEach(function (badge) {
+        var label = badge.toUpperCase();
+        var w = p.measure(label, font(500, 20, DISPLAY)) + 28;
+        p.fill(bx, y - 26, w, 36, PALETTE.panel2, 8);
+        p.write(label, bx + 14, y, { size: 20, weight: 500,
+                                     color: PALETTE.inkDim,
+                                     letterSpacing: 1 });
+        bx += w + 12;
+      });
+      y += 48;
+    }
+    y += titleBlock(p, card, y);
+    y += 20;
+    card.sides.forEach(function (side, index) {
+      var h = 132;
+      p.fill(PAD, y, WIDTH - PAD * 2, h, PALETTE.panel, 14);
+      if (side.outcome) {
+        p.fill(PAD, y, 8, h,
+               side.outcome === 'won' ? PALETTE.amber : PALETTE.line, 0);
+      }
+      var markSize = 72;
+      p.image(side.logo, PAD + 36, y + (h - markSize) / 2, markSize,
+              side.plate);
+      var textX = PAD + 36 + markSize + 28;
+      /* The value is drawn first so the name knows how much room is left:
+       * a 76px score of "34" and one of "127" take different widths, and a
+       * name clipped to a guess is either short of the edge or over it. */
+      var value = side.value;
+      var valueWidth = p.measure(value, font(700, 76, DISPLAY));
+      p.write(value, WIDTH - PAD - 36, y + h / 2 + 26, {
+        size: 76, weight: 700, align: 'right',
+        color: side.outcome === 'lost' ? PALETTE.inkDim : PALETTE.ink
+      });
+      var room = WIDTH - PAD - 36 - valueWidth - 32 - textX;
+      var nameSize = fit(p.measure, side.name, [40, 35, 30], room, 600);
+      p.write(side.name, textX, y + h / 2 + (side.detail ? -2 : 12), {
+        size: nameSize, weight: 600, maxWidth: room
+      });
+      if (side.detail) {
+        p.write(side.detail, textX, y + h / 2 + 36, {
+          size: 24, color: PALETTE.inkDim, maxWidth: room
+        });
+      }
+      y += h;
+      if (index === 0) {
+        p.write(card.separator, WIDTH / 2, y + 30, {
+          size: 22, color: PALETTE.inkDim, align: 'center', letterSpacing: 2
+        });
+        y += 44;
+      }
+    });
+    y += 36;
+    if (card.stats.length) {
+      var cellW = (WIDTH - PAD * 2) / card.stats.length;
+      var labelFace = font(400, 20);
+      var wrapped = card.stats.map(function (stat) {
+        return wrap(p.measure, stat.label.toUpperCase(), labelFace,
+                    cellW - 24, 2, clip);
+      });
+      var labelLines = wrapped.reduce(function (most, lines) {
+        return Math.max(most, lines.length);
+      }, 1);
+      var strip = 104 + labelLines * 26;
+      p.fill(PAD, y, WIDTH - PAD * 2, strip, PALETTE.panel, 14);
+      card.stats.forEach(function (stat, index) {
+        var cx = PAD + cellW * index + cellW / 2;
+        wrapped[index].forEach(function (line, row) {
+          p.write(line, cx, y + 42 + row * 26, {
+            size: 20, color: PALETTE.inkDim, align: 'center', letterSpacing: 1
+          });
+        });
+        p.write(stat.value, cx, y + 56 + labelLines * 26 + 14, {
+          size: fit(p.measure, stat.value, [40, 34, 28, 24], cellW - 24, 700),
+          weight: 700, align: 'center', maxWidth: cellW - 24
+        });
+      });
+      y += strip + 36;
+    }
+    return y;
+  }
+
+  /* A board card: a heading, an optional column label row, then one row per
+   * entry -- rank, mark, name, note, value. */
+  function layoutBoard(card, p) {
+    var y = HEAD_H + 44;
+    y += titleBlock(p, card, y);
+    y += 16;
+    if (card.columns.length) {
+      p.write(card.columns[0].toUpperCase(), PAD + 8, y + 18, {
+        size: 20, color: PALETTE.inkDim, letterSpacing: 1
+      });
+      if (card.columns[1]) {
+        p.write(card.columns[1].toUpperCase(), WIDTH - PAD - 8, y + 18, {
+          size: 20, color: PALETTE.inkDim, letterSpacing: 1, align: 'right'
+        });
+      }
+      y += 30;
+      p.rule(PAD, y, WIDTH - PAD * 2, PALETTE.line);
+      y += 14;
+    }
+    card.rows.forEach(function (row, index) {
+      if (index % 2 === 1) {
+        p.fill(PAD, y, WIDTH - PAD * 2, ROW_H, PALETTE.panel, 0);
+      }
+      var mid = y + ROW_H / 2;
+      p.write(row.rank, PAD + 36, mid + 10, {
+        size: 28, weight: 600, align: 'right', color: PALETTE.inkDim
+      });
+      var markSize = 36;
+      p.image(row.logo, PAD + 56, mid - markSize / 2, markSize, row.plate);
+      var textX = PAD + 56 + markSize + 16;
+      var valueWidth = row.value
+        ? p.measure(row.value, font(700, 30, DISPLAY)) : 0;
+      if (row.value) {
+        p.write(row.value, WIDTH - PAD - 16, mid + 11, {
+          size: 30, weight: 700, align: 'right'
+        });
+      }
+      var noteWidth = row.note
+        ? p.measure(row.note, font(400, 22, DISPLAY)) + 16 : 0;
+      var room = WIDTH - PAD - 16 - valueWidth - 24 - noteWidth - textX;
+      var nameEnd = textX + Math.min(
+        room, p.measure(row.name, font(500, 30, DISPLAY)));
+      p.write(row.name, textX, mid + 11, {
+        size: 30, weight: 500, maxWidth: room
+      });
+      if (row.note) {
+        p.write(row.note, nameEnd + 16, mid + 10, {
+          size: 22, color: PALETTE.inkDim
+        });
+      }
+      y += ROW_H;
+    });
+    return y + 28;
+  }
+
+  /* The card as a width, a height and a flat list of paint operations.
+   *
+   * `options.measure(string, font)` measures text -- the painter passes the
+   * canvas's own. `options.mark` is the resolved URL of the Elocast mark.
+   */
+  function layout(card, options) {
+    var p = painter(options);
+    var opts = options || {};
+    header(p, card, opts.mark || null);
+    var bodyEnd = card.kind === 'board' ? layoutBoard(card, p)
+      : layoutGame(card, p);
+    var height = Math.round(bodyEnd + FOOT_H);
+    footer(p, card, height - FOOT_H);
+    /* The background is painted FIRST but sized LAST: the height is not
+     * known until the body has been laid out, and a card whose background
+     * stops short of its content is a white band in Messages. */
+    p.ops.unshift({ op: 'fill', x: 0, y: 0, w: WIDTH, h: height,
+                    color: PALETTE.bg, radius: 0 });
+    return { width: WIDTH, height: height, ops: p.ops };
+  }
+
+  /* Every image a laid-out card needs, deduplicated -- what the painter has
+   * to load before it can paint. */
+  function images(laid) {
+    var seen = [];
+    (laid.ops || []).forEach(function (op) {
+      if (op.op === 'image' && seen.indexOf(op.src) === -1) seen.push(op.src);
+    });
+    return seen;
+  }
+
+  var api = {
+    PALETTE: PALETTE,
+    WIDTH: WIDTH,
+    MAX_ROWS: MAX_ROWS,
+    DISPLAY: DISPLAY,
+    COLLEGIATE: COLLEGIATE,
+    clip: clip,
+    wrap: wrap,
+    font: font,
+    gameCard: gameCard,
+    boardCard: boardCard,
+    fileName: fileName,
+    layout: layout,
+    images: images
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.shareCard = api;
+}(typeof globalThis === 'object' ? globalThis : this));
