@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1616]={"b":{"first":1975,"i":-1616,"last":1976,"n":"Tal Skinner","s":"Tal Skinner"},"r":[[1975,1460.0,-1.599,-1.455,-0.144,1574.0,1,3231.3,"rated"],[1976,1476.5,-0.939,-0.994,0.055,1224.0,1,2512.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1616]={"b":{"first":1975,"i":-1616,"last":1976,"n":"Tal Skinner","s":"Tal Skinner"},"r":[[1975,1460.0,-1.599,-1.455,-0.144,1574.0,1,3231.2,"rated"],[1976,1476.5,-0.939,-0.994,0.055,1224.0,1,2512.7,"rated"]],"s":[]};
