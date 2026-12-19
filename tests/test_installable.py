@@ -227,21 +227,35 @@ def test_theme_color_is_declared_for_each_theme(page):
     assert found['#0e1512'] == 'dark' and found['#f2f0e8'] == 'light'
 
 
-def test_the_app_bar_is_hidden_until_the_page_is_running_as_an_app():
-    """Every rule that reveals the bar hangs off body.is-app. A rule that
-    forgot the gate would put a fixed bar across the bottom of the site in an
-    ordinary browser tab, which is the one failure mode of this whole change
-    that no test driving the page would notice -- jsdom does not lay out."""
-    style = SHELL.read_text(encoding='utf-8').split('</style>', 1)[0]
-    # Rules on the BAR, not on what is inside it: a link styled display:flex
-    # reveals nothing while its container is display:none.
-    reveals = [(selector.strip(), body) for selector, body in
-               re.findall(r'([^{}]*)\{([^{}]*)\}', style)
-               if re.search(r'\.app-tabs\s*$', selector)
-               and re.search(r'display:\s*(?!none)', body)]
-    assert reveals, 'nothing in the stylesheet ever shows the bar'
-    for selector, body in reveals:
-        assert 'body.is-app' in selector, f'{selector} shows the bar unconditionally'
+def test_the_bottom_bar_is_hidden_until_the_screen_is_a_phone():
+    """The bar is `nav.site-tabs` in ui/site_shell.css now, shared by all four
+    leagues and by the app and the browser tab alike -- football's own
+    `.app-tabs` was a second bar and is gone. A rule that fixed it to the foot
+    of the screen OUTSIDE the phone query would put a bar across the bottom of
+    the desktop site, which is the one failure mode of this whole change that
+    no test driving the page would notice -- jsdom does not lay out."""
+    css = (ROOT / 'ui' / 'site_shell.css').read_text(encoding='utf-8')
+    shell = SHELL.read_text(encoding='utf-8')
+    assert '<nav class="app-tabs"' not in shell, 'the second bottom bar is back'
+    assert not re.search(r'^\s*[^{}\n]*\.app-tabs[^{}\n]*\{', shell, re.M), (
+        'the second bottom bar still has rules')
+    # The spans of the phone queries, by counting braces: the sheet is ours
+    # and the nesting is one level deep, so this is exact where a regex over
+    # the whole file is not.
+    phone = []
+    for query in re.finditer(r'@media \(max-width: 719px\) \{', css):
+        depth, index = 1, query.end()
+        while depth and index < len(css):
+            depth += {'{': 1, '}': -1}.get(css[index], 0)
+            index += 1
+        phone.append((query.end(), index))
+    assert phone, 'the sheet has no phone query'
+    fixed = [match.start() for match in re.finditer(
+        r'nav\.site-tabs[^{}]*\{[^{}]*position:\s*fixed', css)]
+    assert fixed, 'nothing in the stylesheet ever fixes the bar to the foot'
+    for at in fixed:
+        assert any(start <= at < end for start, end in phone), (
+            f'{css[at:at + 60]!r} fixes the bar at every width')
 
 
 def test_the_app_clears_the_top_safe_area():

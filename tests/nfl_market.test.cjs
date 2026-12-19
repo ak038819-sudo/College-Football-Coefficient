@@ -327,7 +327,7 @@ function click(dom, selector) {
 }
 
 async function openMarket(dom) {
-  click(dom, '#tabs button[data-tab="stats"]');
+  click(dom, '#tabs [data-tab="stats"]');
   click(dom, '#subnav button[data-view="market"]');
   await settle(() => dom.window.document.querySelector(
     '#market-body table, #market-body .empty'));
@@ -340,7 +340,7 @@ function cells(tr) {
 
 test('the Stats tab now offers a second view', async () => {
   const dom = await open();
-  click(dom, '#tabs button[data-tab="stats"]');
+  click(dom, '#tabs [data-tab="stats"]');
   const views = [...dom.window.document.querySelectorAll('#subnav button')]
     .map(node => node.dataset.view);
   assert.deepEqual(views, ['history', 'market']);

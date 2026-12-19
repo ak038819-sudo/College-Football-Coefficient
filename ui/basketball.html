@@ -199,7 +199,7 @@
      ui/dashboard_shell.html. Linked after this page's own rules because it
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
-<link rel="stylesheet" href="site_shell.css?v=54fd370ec3ea">
+<link rel="stylesheet" href="site_shell.css?v=eeeaf72378b1">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 <link rel="stylesheet" href="team_page.css?v=bc560f08206f">
@@ -264,7 +264,7 @@
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="stats.js?v=6e0889312b0e"></script>
 <script src="club_brand_colors.js?v=9893f28271f1"></script>
-<script src="site_shell.js?v=29fde229907f"></script>
+<script src="site_shell.js?v=39b8d3b4efbe"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script src="share_card.js?v=903b9e7c39d9"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
@@ -468,7 +468,9 @@
     if (hash !== window.location.hash) window.location.hash = hash;
   }
 
-  function writeTab(name) {
+  /* A tab's own address, without going there -- the same shape as teamHash
+   * and playerHash, and read by the anchor each tab now is. */
+  function tabHash(name) {
     var route = app.readRoute(window.location.hash);
     var params = {};
     // Every other parameter is kept: the day and the filter belong to the
@@ -488,7 +490,11 @@
     // back to the slate they came from.
     delete params.game;
     if (name !== 'home') params.section = name;
-    var hash = app.writeRoute({ league: app.BASKETBALL, params: params });
+    return app.writeRoute({ league: app.BASKETBALL, params: params });
+  }
+
+  function writeTab(name) {
+    var hash = tabHash(name);
     // Pressing the same tab twice must not cost a second Back to leave.
     // Chromium pushes no entry for an assignment that leaves the URL the
     // same (measured 2026-10-27), so this guard is what makes that true
@@ -547,6 +553,8 @@
     shell.navTabs(el('tabs'), app, {
       current: state.tab,
       ready: function (name) { return routableTab(name) === true; },
+      // A section has an address, so a tab is a link that can be copied.
+      href: function (name) { return tabHash(name); },
       onPick: function (name) {
         state.tab = name;
         // The hash first, so the hashchange it fires finds the state it
