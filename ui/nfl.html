@@ -387,7 +387,7 @@
      ui/dashboard_shell.html. Linked after this page's own rules because it
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
-<link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
+<link rel="stylesheet" href="site_shell.css?v=54fd370ec3ea">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 <link rel="stylesheet" href="team_page.css?v=bc560f08206f">
@@ -499,6 +499,8 @@
 <script src="site_shell.js?v=29fde229907f"></script>
 <script src="nfl_app.js?v=9b983b2ded47"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
+<script src="share_card.js?v=17efa171a1b6"></script>
+<script src="share_button.js?v=44766d60ef04"></script>
 <script>
 (function () {
   'use strict';
@@ -507,6 +509,7 @@
   var shell = window.SiteShell;      // the shared masthead controls
   var app = window.nflApp;           // the NFL's own rules
   var gp = window.gamePage;          // the game page every league shares
+  var share = window.shareButton;    // the Share button, drawn as a picture
   var BASE = 'data/nfl/';
   /* FIVE TABS, the same five every league shows, named and ordered by the
    * shared registry. This page used to draw EIGHT of its own: Standings and
@@ -1254,6 +1257,68 @@
     img.width = img.height = size || 22;
     img.loading = 'lazy';
     return img;
+  }
+
+  /* The mark a SHARE CARD draws for a club.
+   *
+   * A card is always painted on the dark palette, whatever theme the
+   * sender's device is in, so it takes the light-ink cut where the set has
+   * one and the page's own plate where that cut is measured dim against
+   * dark -- the same two facts `teamMark` reads, asked of one theme instead
+   * of the reader's. */
+  function shareMark(key) {
+    var marks = logoState.marks && logoState.marks[key];
+    if (!marks) return { logo: null, plate: false };
+    return { logo: marks.dark || marks.light || null,
+             plate: (marks.dim || []).indexOf('dark') >= 0 };
+  }
+
+  /* A game, as a card: the score where the game is final, each side's win
+   * chance where it is not. */
+  function gameShareCard(game) {
+    var done = app.isFinal(game);
+    var tie = done && game.home_points === game.away_points;
+    var homeWon = done && !tie && game.home_points > game.away_points;
+    var chance = gp.percents(game.home_wp);
+    var side = function (key, points, isHome) {
+      return Object.assign(shareMark(key), {
+        name: teamName(key),
+        detail: game.neutral ? 'Neutral' : isHome ? 'Home' : 'Away',
+        value: done ? String(points)
+          : chance ? (isHome ? chance.home : chance.away) + '%' : '—',
+        outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
+      });
+    };
+    var stats = [];
+    if (chance) {
+      /* The club goes in the LABEL. A name inside a 40px value is what
+       * turned "16.1% Los Angeles Chargers" into an ellipsis. */
+      stats.push({ label: teamName(game.home)
+                     + (done ? ' pregame win chance' : ' win chance'),
+                   value: chance.home + '%' });
+    }
+    var spread = spreadFact(game);
+    if (spread) stats.push({ label: 'Closing line', value: spread });
+    return window.shareCard.gameCard({
+      league: 'NFL',
+      title: done
+        ? teamName(game.away) + ' ' + game.away_points + ', '
+          + teamName(game.home) + ' ' + game.home_points
+        : teamName(game.away) + (game.neutral ? ' vs. ' : ' at ')
+          + teamName(game.home),
+      subtitle: [state.season + ' season', app.weekLabel(game),
+                 kickoffText(game), game.venue].filter(Boolean).join(' · '),
+      badges: gameBadges(game).map(function (badge) {
+        return typeof badge === 'string' ? badge : badge.text;
+      }),
+      separator: game.neutral ? 'vs.' : 'at',
+      sides: [side(game.away, game.away_points, false),
+              side(game.home, game.home_points, true)],
+      stats: stats,
+      footnote: 'Win chances are this model’s own.',
+      url: location.host + location.pathname + location.hash,
+      slug: [game.away, game.home, state.season].join('-').toLowerCase()
+    });
   }
 
   function boardSeeds() {
@@ -3092,6 +3157,10 @@
     when.className = 'gl-when';
     when.textContent = kickoffText(game);
     top.appendChild(when);
+    /* Given the card-BUILDING function, not a card: the numbers are read
+     * when the reader taps, from the game the page is holding then. */
+    top.appendChild(share.control(function () { return gameShareCard(game); },
+      { ariaLabel: 'Share this game as an image' }));
     hero.appendChild(top);
     var meta = document.createElement('p');
     meta.className = 'gp-meta';
@@ -3383,6 +3452,7 @@
   }
 
   function start() {
+    share.attach(document);
     leagueButtons();
     watchTheme();
     applyRoute();

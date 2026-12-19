@@ -38,6 +38,11 @@ LIVE_TEAMS_PATH = Path("ui/live_teams.js")
 FAVORITES_PATH = Path("ui/favorites.js")
 # The game-page helpers, shared with the other three league pages.
 GAME_PAGE_JS_PATH = Path("ui/game_page.js")
+# The share card -- the picture a reader sends to a friend -- and the button
+# that draws it. Shared with the other three league pages, which link them
+# directly; see ui/share_card.js.
+SHARE_CARD_JS_PATH = Path("ui/share_card.js")
+SHARE_BUTTON_JS_PATH = Path("ui/share_button.js")
 TEAM_PAGE_CSS_PATH = Path("ui/team_page.css")
 TEAM_MODERN_CSS_PATH = Path("ui/team-modern.css")
 # The masthead -- frame, wordmark, mark, league pills, nav, search, freshness
@@ -110,7 +115,8 @@ def render_from_exports() -> None:
     required = [SHELL_PATH, DATA_PATH, CONFERENCE_PAGES_PATH, LOGO_MANIFEST_PATH,
                 TEAM_BRAND_COLORS_PATH,
                 STATIC_MANIFEST_PATH, NAVIGATION_PATH, SEARCH_PATH, STATS_PATH, GEOGRAPHY_PATH, LIVE_TEAMS_PATH,
-                FAVORITES_PATH, GAME_PAGE_JS_PATH, TEAM_MODERN_CSS_PATH,
+                FAVORITES_PATH, GAME_PAGE_JS_PATH,
+                SHARE_CARD_JS_PATH, SHARE_BUTTON_JS_PATH, TEAM_MODERN_CSS_PATH,
                 TEAM_PAGE_CSS_PATH,
                 GAME_PAGE_CSS_PATH, SITE_SHELL_CSS_PATH,
                 SITE_TABLES_CSS_PATH, SITE_RATING_CSS_PATH]
@@ -131,15 +137,34 @@ def render_from_exports() -> None:
              .replace("__SEARCH_VERSION__", hashlib.sha256(SEARCH_PATH.read_bytes()).hexdigest()[:12])
              .replace("__FAVORITES_VERSION__", hashlib.sha256(FAVORITES_PATH.read_bytes()).hexdigest()[:12])
              .replace("__GAME_PAGE_VERSION__", hashlib.sha256(GAME_PAGE_JS_PATH.read_bytes()).hexdigest()[:12])
+             .replace("__SHARE_CARD_VERSION__", hashlib.sha256(SHARE_CARD_JS_PATH.read_bytes()).hexdigest()[:12])
+             .replace("__SHARE_BUTTON_VERSION__", hashlib.sha256(SHARE_BUTTON_JS_PATH.read_bytes()).hexdigest()[:12])
              # Empty unless a deployment sets it, which keeps the page on the
              # committed snapshot. See docs/live-score-delivery.md.
              .replace("__LIVE_FEED_URL__", live_feed_url()))
     final = final.replace("</head>", stylesheet_links() + "\n</head>", 1)
+    # SORTED. `glob` returns filesystem order, so this dict came out in a
+    # different order on different machines and `ui/dashboard.html` -- which
+    # is committed -- churned by a line for no reason at all.
     versions = ({p.stem: hashlib.sha256(p.read_bytes()).hexdigest()[:12]
-                 for p in SCOUTING_PATH.glob("*.js")}
+                 for p in sorted(SCOUTING_PATH.glob("*.js"))}
                 if SCOUTING_PATH.exists() else {})
     final = final.replace("__SCOUTING_VERSIONS__", __import__("json").dumps(versions))
-    OUT_PATH.write_text(final, encoding="utf-8")
+    # WRITTEN ATOMICALLY, because six test files build this page at module
+    # load while nine read it, and `node --test` runs files in PARALLEL: a
+    # reader caught the file MID-WRITE and two unrelated tests failed on two
+    # consecutive runs of main, each passing on its own. A rename within the
+    # directory is atomic on POSIX, so a reader sees either the whole previous
+    # page or the whole new one, and every one of those builds writes the same
+    # bytes. Not NamedTemporaryFile: /tmp can be a different filesystem, and
+    # os.replace across filesystems raises.
+    scratch = OUT_PATH.with_name(f"{OUT_PATH.name}.{os.getpid()}.tmp")
+    try:
+        scratch.write_text(final, encoding="utf-8")
+        os.replace(scratch, OUT_PATH)
+    finally:
+        if scratch.exists():
+            scratch.unlink()
     print(f"\nBuilt {OUT_PATH} ({OUT_PATH.stat().st_size:,} bytes)")
 
 

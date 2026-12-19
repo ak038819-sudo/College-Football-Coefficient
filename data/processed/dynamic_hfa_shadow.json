@@ -9415,6 +9415,10 @@
     },
     "401874295": {
       "away_id": 72,
+      "candidate_brier": 0.28183994,
+      "candidate_log_loss": 0.75690947,
+      "flat_brier": 0.29436267,
+      "flat_log_loss": 0.78209206,
       "home_bonus": 62.356,
       "home_id": 18,
       "kickoff_utc": "2026-12-19T01:00:00.000Z",
@@ -9422,6 +9426,8 @@
       "p_candidate": 0.469114,
       "p_flat": 0.457448,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 1.0,
+      "scored_at": "2026-12-19T06:59:44.556876Z",
       "season": 2026
     },
     "401874296": {
@@ -9459,6 +9465,10 @@
     },
     "401874403": {
       "away_id": 64,
+      "candidate_brier": 0.07464808,
+      "candidate_log_loss": 0.31912871,
+      "flat_brier": 0.07684649,
+      "flat_log_loss": 0.32463932,
       "home_bonus": 0.0,
       "home_id": 34,
       "kickoff_utc": "2026-12-15T22:30:00.000Z",
@@ -9466,10 +9476,16 @@
       "p_candidate": 0.726782,
       "p_flat": 0.722788,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 1.0,
+      "scored_at": "2026-12-18T05:54:49.163536Z",
       "season": 2026
     },
     "401874404": {
       "away_id": 112,
+      "candidate_brier": 0.08678621,
+      "candidate_log_loss": 0.34898317,
+      "flat_brier": 0.08875573,
+      "flat_log_loss": 0.3537065,
       "home_bonus": 0.0,
       "home_id": 43,
       "kickoff_utc": "2026-12-16T02:00:00.000Z",
@@ -9477,10 +9493,16 @@
       "p_candidate": 0.705405,
       "p_flat": 0.702081,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 1.0,
+      "scored_at": "2026-12-18T05:54:49.163536Z",
       "season": 2026
     },
     "401874405": {
       "away_id": 107,
+      "candidate_brier": 0.58893653,
+      "candidate_log_loss": 1.45852963,
+      "flat_brier": 0.5891284,
+      "flat_log_loss": 1.45906722,
       "home_bonus": 50.81,
       "home_id": 60,
       "kickoff_utc": "2026-12-18T16:00:00.000Z",
@@ -9488,10 +9510,16 @@
       "p_candidate": 0.767422,
       "p_flat": 0.767547,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 0.0,
+      "scored_at": "2026-12-18T22:27:36.054001Z",
       "season": 2026
     },
     "401874406": {
       "away_id": 55,
+      "candidate_brier": 0.08041024,
+      "candidate_log_loss": 0.33347055,
+      "flat_brier": 0.07353859,
+      "flat_log_loss": 0.31632849,
       "home_bonus": 0.0,
       "home_id": 121,
       "kickoff_utc": "2026-12-18T19:30:00.000Z",
@@ -9499,10 +9527,137 @@
       "p_candidate": 0.716433,
       "p_flat": 0.72882,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 1.0,
+      "scored_at": "2026-12-19T01:39:52.017256Z",
+      "season": 2026
+    },
+    "401874407": {
+      "away_id": 102,
+      "home_bonus": 0.0,
+      "home_id": 65,
+      "kickoff_utc": "2026-12-21T16:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.416099,
+      "p_flat": 0.408651,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874408": {
+      "away_id": 82,
+      "home_bonus": 0.0,
+      "home_id": 45,
+      "kickoff_utc": "2026-12-21T19:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.657067,
+      "p_flat": 0.651089,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874409": {
+      "away_id": 117,
+      "home_bonus": 0.0,
+      "home_id": 116,
+      "kickoff_utc": "2026-12-22T18:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.524231,
+      "p_flat": 0.526429,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874410": {
+      "away_id": 80,
+      "home_bonus": 0.0,
+      "home_id": 61,
+      "kickoff_utc": "2026-12-22T22:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.54975,
+      "p_flat": 0.549667,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874411": {
+      "away_id": 16,
+      "home_bonus": 0.0,
+      "home_id": 1,
+      "kickoff_utc": "2026-12-23T01:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.795468,
+      "p_flat": 0.795194,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874412": {
+      "away_id": 49,
+      "home_bonus": 0.0,
+      "home_id": 63,
+      "kickoff_utc": "2026-12-23T19:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.62535,
+      "p_flat": 0.621861,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874413": {
+      "away_id": 44,
+      "home_bonus": 0.0,
+      "home_id": 25,
+      "kickoff_utc": "2026-12-23T22:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.372835,
+      "p_flat": 0.369672,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874414": {
+      "away_id": 118,
+      "home_bonus": 0.0,
+      "home_id": 26,
+      "kickoff_utc": "2026-12-24T02:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.680451,
+      "p_flat": 0.671471,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874415": {
+      "away_id": 24,
+      "home_bonus": 0.0,
+      "home_id": 48,
+      "kickoff_utc": "2026-12-24T19:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.415212,
+      "p_flat": 0.413986,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401874416": {
+      "away_id": 11,
+      "home_bonus": 0.0,
+      "home_id": 14,
+      "kickoff_utc": "2026-12-25T00:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.610439,
+      "p_flat": 0.609097,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
+      "season": 2026
+    },
+    "401915245": {
+      "away_id": 6,
+      "home_bonus": 0.0,
+      "home_id": 4,
+      "kickoff_utc": "2026-12-24T00:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.448708,
+      "p_flat": 0.443013,
+      "recorded_at": "2026-12-18T05:54:49.163536Z",
       "season": 2026
     },
     "401932016": {
       "away_id": 67,
+      "candidate_brier": 0.25712506,
+      "candidate_log_loss": 0.70739825,
+      "flat_brier": 0.25288226,
+      "flat_log_loss": 0.69891176,
       "home_bonus": 0.0,
       "home_id": 10,
       "kickoff_utc": "2026-12-17T00:30:00.000Z",
@@ -9510,6 +9665,8 @@
       "p_candidate": 0.492925,
       "p_flat": 0.497126,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 1.0,
+      "scored_at": "2026-12-18T05:54:49.163536Z",
       "season": 2026
     }
   },
@@ -9524,11 +9681,11 @@
     "version": "centered_hfa_v1"
   },
   "summary": {
-    "candidate_brier": 0.201048,
-    "candidate_log_loss": 0.589764,
-    "flat_brier": 0.200843,
-    "flat_log_loss": 0.58916,
-    "games": 553
+    "candidate_brier": 0.20134,
+    "candidate_log_loss": 0.590455,
+    "flat_brier": 0.201148,
+    "flat_log_loss": 0.589875,
+    "games": 559
   },
   "version": "centered_hfa_v1"
 }
