@@ -868,29 +868,109 @@
     border-left: 3px solid var(--green-hl);
     padding: 6px 10px;
   }
+  /* A first-round card is the one place on this site where exactly two named
+     teams meet and the host matters, so it is drawn as a matchup rather than a
+     table row: each side's brand colour under the same dark scrim a scoreboard
+     row uses, each team's mark as a watermark behind its own half, and the
+     model's own win chance for the pair across the foot. The brand colours
+     only ever appear UNDER the scrim or in the bar, never behind text on
+     their own -- tests/cfp_game_cards.test.cjs holds the composite of the
+     scrim's lightest point over every registered brand colour to 4.5:1 for
+     both inks this card uses. */
   .game-card {
-    display: grid;
-    grid-template-columns: 42px 1fr;
-    gap: 10px;
-    align-items: center;
-    background: var(--panel-2);
-    border-radius: 3px;
-    padding: 8px 14px;
-    margin-bottom: 6px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #ffffff1f;
+    padding: 0;
+    margin-bottom: 10px;
+    color: #f8f9f5;
+    background-color: #101b19;
+    background-image:
+      linear-gradient(100deg, #0b1512e8 0%, #0b1512cc 50%, #0b1512e8 100%),
+      linear-gradient(100deg, var(--away-brand, #304250) 0 47%, var(--home-brand, #304250) 53% 100%);
   }
+  /* Each mark behind its own side, large and faint. A watermark is decoration:
+     it carries no alt text, is hidden from assistive technology, and never
+     intercepts a click meant for the team link above it. */
+  .cfp-art {
+    position: absolute; top: 50%; width: 128px; height: 128px;
+    transform: translateY(-50%); object-fit: contain;
+    opacity: 0.17; pointer-events: none; z-index: 0;
+  }
+  .cfp-art-away { left: -16px; }
+  .cfp-art-home { right: -16px; }
+  .game-card > .cfp-head, .game-card > .game-matchup, .game-card > .cfp-odds {
+    position: relative; z-index: 1;
+  }
+  .cfp-head {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px 0;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #cfd8d2;
+  }
+  /* A fixed warm ink, not var(--amber): this card is dark in BOTH themes, and
+     the light theme's amber (#b5741a, chosen against a light page) measures
+     2.61:1 on the card's own composite. The guard test holds both of the
+     card's inks to 4.5:1 over every registered brand colour. */
+  .cfp-host { margin-left: auto; color: #f4bd51; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
   .game-num {
     font-family: var(--font-mono);
-    color: var(--ink-dim);
-    font-size: 13px;
+    color: #cfd8d2;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
   }
-  .game-matchup { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .team-chip { display: flex; align-items: center; gap: 8px; min-width: 130px; }
-  .team-chip > div { display: flex; flex-direction: column; }
-  .team-chip .name { font-weight: 600; font-size: 14px; }
-  .team-chip .conf { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); }
-  .team-chip.home .name { color: var(--amber); }
-  .at { font-family: var(--font-display); color: var(--ink-dim); font-size: 13px; }
-  .coe-mini { font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); margin-left: auto; }
+  /* Each side sits over its OWN half of the split, which is what makes the two
+     colours mean anything: the visitor to the left of the "@", the host to the
+     right of it and hard against the right edge. */
+  .game-matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; gap: 12px; padding: 8px 14px 10px; }
+  .team-chip { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .team-chip > div { display: flex; flex-direction: column; min-width: 0; }
+  .team-chip .name { font-weight: 600; font-size: 14px; text-shadow: 0 1px 3px #000;
+    color: #f8f9f5; }
+  .team-chip .conf { font-family: var(--font-mono); font-size: 10px; color: #cfd8d2;
+    text-shadow: 0 1px 3px #000; }
+  /* The host, picked out in the same warm ink as the line above it -- the
+     higher seed plays this one at home and that is the card's whole point. */
+  .team-chip.home { justify-self: end; flex-direction: row-reverse; }
+  .team-chip.home > div { align-items: flex-end; text-align: right; }
+  .team-chip.home .name { color: #f4bd51; }
+  /* The "@" is the card's hinge -- the visitor is to its left, the host to its
+     right -- so it is drawn as a mark rather than a stray character adrift in
+     the middle of a wide card. */
+  .at { font-family: var(--font-display); color: #cfd8d2; font-size: 13px;
+    display: grid; place-items: center; width: 26px; height: 26px;
+    border: 1px solid #ffffff2b; border-radius: 50%; background: #0b1512a6; }
+  /* The win chance for this pair, from the same logistic the Simulate button
+     and the published Title Odds run, with the host's term applied -- a first
+     round game is played at the higher seed's home. The bar is the only place
+     a brand colour is shown undimmed, and it carries no text. */
+  .cfp-odds { padding: 0 14px 10px; }
+  .cfp-bar { display: flex; height: 7px; border-radius: 4px; overflow: hidden;
+    background: #ffffff1f; }
+  .cfp-bar > span { display: block; height: 100%; min-width: 2px; }
+  .cfp-bar .cfp-bar-away { background: var(--away-brand, #304250); }
+  .cfp-bar .cfp-bar-home { background: var(--home-brand, #304250);
+    border-left: 1px solid #0b1512; }
+  .cfp-odds-labels { display: flex; justify-content: space-between; gap: 12px;
+    margin-top: 5px; font-family: var(--font-mono); font-size: 11px; color: #cfd8d2; }
+  .cfp-odds-labels .pc { color: #f8f9f5; font-weight: 600; }
+  .cfp-odds-labels .cfp-odds-home { text-align: right; }
+  /* A phone has no room for two chips, the "@" and the ratings on one line, so
+     the ratings drop under the matchup instead of squeezing the names. */
+  /* A phone cannot hold two sides and an "@" across one line without cutting
+     the names, so the two sides stack and both read from the left. */
+  @media (max-width: 560px) {
+    .game-matchup { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .team-chip.home { justify-self: start; flex-direction: row; }
+    .team-chip.home > div { align-items: flex-start; text-align: left; }
+    .at { justify-self: start; margin-left: 8px; }
+    /* The same artwork is a much larger share of a narrow card, so it is
+       drawn smaller and fainter there. */
+    .cfp-art { width: 104px; height: 104px; opacity: 0.13; }
+  }
 
   /* Bracket tree: CSS Grid with explicitly computed row-spans (see
      renderBracketTree's gridRow() JS helper), not flexbox space-around.
@@ -3856,6 +3936,64 @@ function runSimulationAndAnimate() {
   revealBracketSequence();
 }
 
+// One first-round card. The card is drawn as a matchup rather than a table
+// row: each side's brand colour under the scrim (see the .game-card rules),
+// each team's dated mark as a watermark behind its own half, and the win
+// chance for the pair across the foot.
+//
+// That chance is winProbability() -- the function the Simulate button and the
+// published Title Odds both run -- with `hosted` true, because a first-round
+// game is played at the higher seed's home. No constant for `scale` or
+// `home_field` lives here: an incomplete sim_meta draws the card with no bar
+// rather than a number from a guessed parameter.
+function firstRoundCard(g, pf, season) {
+  const meta = pf.sim_meta || {};
+  const scale = Number(meta.scale), homeField = Number(meta.home_field);
+  const rated = Number.isFinite(Number(g.home_rating)) && Number.isFinite(Number(g.away_rating)) &&
+    g.home_rating != null && g.away_rating != null;
+  const pct = (rated && Number.isFinite(scale) && scale > 0 && Number.isFinite(homeField))
+    ? probPct(winProbability(Number(g.home_rating), Number(g.away_rating), scale, homeField, true))
+    : null;
+  const brand = name => TEAM_BRAND_COLORS[name] || '#304250';
+  const art = name => {
+    const entry = pickDatedLogoEntry(DATED_LOGOS, name, season);
+    return entry ? (entry.darkSrc || entry.src) : null;
+  };
+  // Conference, this season's record and the rating, on the side they belong
+  // to. They used to be a single "1698 vs 1856" at the far right of the card,
+  // which asked the reader to work out which number was whose.
+  const chip = (name, seed, conf, rating, side) => {
+    const rec = seasonRecord(name, season);
+    const line = [esc(conf), rec, 'Elo ' + eloValue(rating)].filter(Boolean).join(' \u00b7 ');
+    return teamAnchor(name, logoMarkup(name, 'team', undefined, season, true) +
+      '<div><span class="name">(' + seed + ') ' + esc(name) + '</span><span class="conf">' +
+      line + '</span></div>', 'team-chip' + side);
+  };
+  const watermark = (name, side) => {
+    const src = art(name);
+    return src ? '<img class="cfp-art cfp-art-' + side + '" src="' + esc(src) +
+      '" alt="" aria-hidden="true" loading="lazy">' : '';
+  };
+  return '<article class="game-card" style="--away-brand:' + esc(brand(g.away)) +
+    ';--home-brand:' + esc(brand(g.home)) + '">' +
+    watermark(g.away, 'away') + watermark(g.home, 'home') +
+    '<div class="cfp-head"><span class="game-num">Game ' + g.home_seed + ' v ' + g.away_seed +
+    '</span><span class="cfp-host">' + esc(g.home) + ' hosts</span></div>' +
+    '<div class="game-matchup">' +
+    chip(g.away, g.away_seed, g.away_conf, g.away_rating, '') +
+    '<div class="at">@</div>' +
+    chip(g.home, g.home_seed, g.home_conf, g.home_rating, ' home') +
+    '</div>' +
+    (pct ? '<div class="cfp-odds"><div class="cfp-bar" role="img" aria-label="' +
+      esc(g.away) + ' ' + pct.away + ' percent, ' + esc(g.home) + ' ' + pct.home +
+      ' percent to win this game"><span class="cfp-bar-away" style="width:' + pct.away +
+      '%"></span><span class="cfp-bar-home" style="width:' + pct.home + '%"></span></div>' +
+      '<div class="cfp-odds-labels"><span>' + esc(g.away) + ' <span class="pc">' + pct.away +
+      '%</span></span><span class="cfp-odds-home"><span class="pc">' + pct.home + '%</span> ' +
+      esc(g.home) + '</span></div></div>' : '') +
+    '</article>';
+}
+
 function renderBracket() {
   const pf = DATA.playoff_by_year[state.year];
   if (!pf) return '<div class="empty-note">No bracket for this season.</div>';
@@ -3876,18 +4014,13 @@ function renderBracket() {
 
   html += '<div class="bracket-section-label">First Round (' + pf.first_round.length +
     ' games, at the higher seed’s home)</div>';
-  pf.first_round.forEach(g => {
-    html += '<div class="game-card"><div class="game-num">' + g.home_seed + 'v' + g.away_seed + '</div><div class="game-matchup">' +
-      teamAnchor(g.away, logoMarkup(g.away, 'team') + '<div><span class="name">(' + g.away_seed + ') ' + esc(g.away) + '</span><span class="conf">' + esc(g.away_conf) + '</span></div>', 'team-chip') +
-      '<div class="at">@</div>' +
-      teamAnchor(g.home, logoMarkup(g.home, 'team') + '<div><span class="name">(' + g.home_seed + ') ' + esc(g.home) + '</span><span class="conf">' + esc(g.home_conf) + '</span></div>', 'team-chip home') +
-      '<div class="coe-mini">' + eloValue(g.away_rating) + ' vs ' + eloValue(g.home_rating) + '</div>' +
-      '</div></div>';
-  });
+  pf.first_round.forEach(g => { html += firstRoundCard(g, pf, state.year); });
   html += '<p class="section-note">Seeds 1–' + F.bye_seeds + ' are already in the ' +
     'quarterfinals. Everything from the quarterfinals on is at a neutral site, so the ' +
-    'host’s edge applies in these ' + pf.first_round.length + ' games only. The two ' +
-    'numbers on each card are the teams’ ' + esc(F.ranking) + ' ratings.</p>';
+    'host’s edge applies in these ' + pf.first_round.length + ' games only. Each side ' +
+    'carries its conference, its record and its ' + esc(F.ranking) + ' rating, and the ' +
+    'bar beneath them is this model’s win chance for the pair — the same logistic ' +
+    'the Simulate button runs, with the host’s edge applied.</p>';
   html += '</div>';
   return html;
 }
