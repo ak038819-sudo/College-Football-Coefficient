@@ -444,3 +444,130 @@ test("the shared URL drops the reader's own back-link breadcrumb",()=>{
   assert.equal(at('#section=rankings&view=top25'),
     'elocast.test/ui/#section=rankings&view=top25');
 });
+
+// ---- The matchup strip: two teams, a column per measure, then the gap ----
+const COMPARE = {
+  label:'Matchup', columns:['Elo','Win chance','Bowling Merits'],
+  awayName:'BYU', homeName:'Georgia',
+  away:['1628','23%','14.221'], home:['1837','77%','19.880'],
+  gapName:'Georgia', gap:['+209','+54 pts','+5.659'],
+};
+const withCompare = over =>
+  card.gameCard(Object.assign({},GAME,{compare:Object.assign({},COMPARE,over)}));
+
+test('a pregame card compares the two teams column by column',()=>{
+  const drawn=texts(card.layout(withCompare({}),{measure,mark:null}));
+  ['MATCHUP','ELO','WIN CHANCE','BOWLING MERITS'].forEach(h=>
+    assert.ok(drawn.includes(h),'missing heading '+h));
+  ['BYU','Georgia','1628','1837','23%','77%','14.221','19.880']
+    .forEach(v=>assert.ok(drawn.includes(v),'missing '+v));
+  // The gap row says WHOSE: a bare '+209' has no direction.
+  assert.ok(drawn.includes('Georgia by'));
+  ['+209','+54 pts','+5.659'].forEach(v=>
+    assert.ok(drawn.includes(v),'missing gap '+v));
+});
+
+test('the gap row is in the amber the rest of the card leads with',()=>{
+  const laid=card.layout(withCompare({}),{measure,mark:null});
+  const gap=laid.ops.filter(op=>op.op==='text'&&op.text==='+209');
+  assert.equal(gap.length,1);
+  assert.equal(gap[0].color,card.PALETTE.amber);
+});
+
+test('a card with no gap row is a row shorter',()=>{
+  const height=spec=>card.layout(spec,{measure,mark:null}).height;
+  assert.equal(height(withCompare({gapName:'',gap:[]})),
+               height(withCompare({}))-44);
+});
+
+test('a strip whose rows have slipped a column is not drawn at all',()=>{
+  // Cells one column out of step would be read as fact and cannot be
+  // corrected once the picture has been sent.
+  assert.equal(withCompare({home:['1837','77%']}).compare,null);
+  assert.equal(withCompare({gap:['+209']}).compare,null);
+  assert.equal(withCompare({columns:[]}).compare,null);
+  // And a strip with nothing in it at all is no strip, not an empty panel.
+  assert.equal(withCompare({columns:[],away:[],home:[],gap:[]}).compare,null);
+});
+
+test('a strip carries at most four columns',()=>{
+  const wide=withCompare({
+    columns:['Elo','Win chance','Bowling Merits','Merits','Record'],
+    away:['1','2','3','4','5'], home:['6','7','8','9','10'],
+    gap:['a','b','c','d','e']});
+  assert.equal(wide.compare.columns.length,4);
+  assert.equal(wide.compare.away.length,4);
+  assert.equal(wide.compare.gap.length,4);
+});
+
+test('the matchup strip is built from the numbers a page already has',()=>{
+  const pct={away:23,home:77};
+  const bowl=(a,h)=>({label:'Bowling Merits',away:a,home:h,decimals:3});
+  // Favourite is the home side, so the gap row is signed its way.
+  const full=card.matchup('BYU','Georgia',1628.4,1836.7,pct,bowl(14.221,19.880));
+  assert.deepEqual(full.columns,['Elo','Win chance','Bowling Merits']);
+  assert.deepEqual(full.away,['1628','23%','14.221']);
+  assert.deepEqual(full.home,['1837','77%','19.880']);
+  assert.equal(full.gapName,'Georgia');
+  // Elo whole, the win-chance gap in POINTS and not percent, and the extra
+  // column at the places it asked for.
+  assert.deepEqual(full.gap,['+209','+54 pts','+5.659']);
+  // A team ahead on Elo but BEHIND on another measure gets a signed minus
+  // there, rather than a plus that would reverse what happened.
+  const mixed=card.matchup('BYU','Georgia',1628,1837,pct,bowl(19.880,14.221));
+  assert.equal(mixed.gap[2],'\u22125.659');
+  // One side missing: the column is left out, not drawn blank.
+  assert.deepEqual(card.matchup('BYU','Georgia',1628,1837,pct,
+    bowl(null,19.880)).columns,['Elo','Win chance']);
+  // No extra column at all, which is what the other three leagues pass.
+  assert.deepEqual(card.matchup('BYU','Georgia',1628,1837,pct,null).columns,
+    ['Elo','Win chance']);
+  // The underdog named: when the away side is favoured, the row is its own.
+  const flipped=card.matchup('BYU','Georgia',1837,1628,{away:77,home:23},null);
+  assert.equal(flipped.gapName,'BYU');
+  assert.deepEqual(flipped.gap,['+209','+54 pts']);
+  // Elo alone, and win chance alone, each stand up on their own.
+  assert.deepEqual(card.matchup('BYU','Georgia',1628,1837,null,null).columns,['Elo']);
+  assert.deepEqual(card.matchup('BYU','Georgia',null,null,pct,null).columns,
+    ['Win chance']);
+  // Nothing to compare at all is no strip.
+  assert.equal(card.matchup('BYU','Georgia',null,null,null,null),null);
+});
+
+test('the win-chance column keeps the decimals the page itself shows',()=>{
+  // The NFL's sides read 83.1% and 16.9%; a strip that rounded them to
+  // 83 and 17 would disagree with the card it is part of. College
+  // football's own percentages are whole, and stay whole.
+  const fine=card.matchup('Seattle','Philadelphia',1677,1350,
+    {away:83.1,home:16.9},null);
+  assert.deepEqual(fine.away,['1677','83.1%']);
+  assert.deepEqual(fine.home,['1350','16.9%']);
+  assert.equal(fine.gapName,'Seattle');
+  assert.deepEqual(fine.gap,['+327','+66.2 pts']);
+  const whole=card.matchup('BYU','Georgia',1628,1837,{away:23,home:77},null);
+  assert.deepEqual(whole.away,['1628','23%']);
+  assert.deepEqual(whole.gap,['+209','+54 pts']);
+});
+
+test('the gap is the one a reader gets by subtracting the drawn numbers',()=>{
+  // 1836.7 - 1628.4 is 208.3, but the card draws 1837 and 1628, and a
+  // reader who subtracts those two must not be contradicted by the row
+  // underneath them.
+  const raw=card.matchup('BYU','Georgia',1628.4,1836.7,null,null);
+  assert.deepEqual(raw.away,['1628']);
+  assert.deepEqual(raw.home,['1837']);
+  assert.deepEqual(raw.gap,['+209']);
+});
+
+test('a long club name shrinks in the matchup strip before it is clipped',()=>{
+  const laid=card.layout(withCompare(
+    {awayName:'Portland Trail Blazers',homeName:'Charlotte Hornets'}),
+    {measure,mark:null});
+  const name=laid.ops.filter(op=>op.op==='text'
+    &&op.text==='Portland Trail Blazers');
+  assert.equal(name.length,1,'the whole name is drawn, not an ellipsis');
+  // Smaller than the row beside it, which has room at the full size.
+  const short=laid.ops.find(op=>op.op==='text'&&op.text==='Charlotte Hornets');
+  assert.ok(/([0-9.]+)px/.exec(name[0].font)[1]
+    < /([0-9.]+)px/.exec(short.font)[1]);
+});

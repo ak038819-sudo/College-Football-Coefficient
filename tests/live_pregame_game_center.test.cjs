@@ -16,7 +16,7 @@ const stub = {
  liveSnapshot:{updated_at:null,player_boxscores:{}},
  liveSeasonData:{byId:new Map([[999,archive]])},
  UPCOMING_BY_ID:new Map(),
- livePrediction:()=>({pHome:.64,estimated:false}),
+ livePrediction:()=>({pHome:.64,estimated:false,homeElo:1700,awayElo:1600}),
  probPct:()=>({home:64,away:36}),
  liveTeamId:t=>({name:t.name}),
  liveLabel:x=>x.status,
@@ -41,7 +41,21 @@ const stub = {
  * mark, the record, the slug, the URL) are stand-ins; `shareCard` is real. */
 const cardSource=shell.match(/function liveShareCard\(g\) \{[\s\S]*?\n\}(?=\n)/)?.[0];
 assert.ok(cardSource,'liveShareCard source found');
+/* The matchup strip's own builder is lifted REAL for the same reason: it is
+ * what decides which columns a pregame card carries, and a stand-in would
+ * let that drift from the page. The rollup store starts empty, which is the
+ * state a card is built in before the two team shards land. */
+const sourceOf=name=>{
+ const found=shell.match(new RegExp('function '+name+'\\([\\s\\S]*?\\n\\}(?=\\n)'));
+ assert.ok(found,name+' source found');
+ return found[0];
+};
+const compareSource=['const _shareBowling = new Map();',
+ "const bowlingMeritText = v => (v < 0 ? '\u2212' : '') + Math.abs(Number(v)).toFixed(3);",
+ sourceOf('shareBowlingMerits'),sourceOf('matchupCompare'),
+ sourceOf('eloValue')].join('\n');
 Object.assign(stub,{
+ primeBowlingMerits:()=>{},
  shareCard:require('../ui/share_card.js'),
  shareMark:()=>({logo:null,plate:false}),
  seasonRecord:()=>'',
@@ -49,7 +63,7 @@ Object.assign(stub,{
  shareUrl:()=>'elocast.test/#game=999',
  recentForm:()=>['W','L','W'],
 });
-vm.runInNewContext(block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
+vm.runInNewContext(compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
 test('scheduled scoreboard games display the new pregame model instead of old live Elo table',()=>{
  const html=stub.show(g('scheduled'));
  assert.match(html,/gp-pregame-hero/);
@@ -122,4 +136,22 @@ test('live feed hydration triggers guarded scouting only for scheduled archival 
  assert.match(hydration,/g\.status === 'scheduled' && archived && !archived\.completed/);
  assert.match(hydration,/hydrateGameScouting\(archived, liveSeason\(\), an, hn, version\)/);
  assert.match(hydration,/g\.status === 'completed' && archived\?\.completed/);
+});
+
+test('a pregame card compares the two teams instead of repeating one percentage',()=>{
+ const share=require('../ui/share_button.js');
+ const key=/data-share-key="(s\d+)"/.exec(stub.show(g('scheduled')))[1];
+ const card=share.resolve(key);
+ // Elo and win chance, both sides, with the gap signed for the favourite.
+ assert.deepEqual(Array.from(card.compare.columns),['Elo','Win chance']);
+ assert.deepEqual(Array.from(card.compare.away),['1600','36%']);
+ assert.deepEqual(Array.from(card.compare.home),['1700','64%']);
+ assert.equal(card.compare.gapName,'Home');
+ assert.deepEqual(Array.from(card.compare.gap),['+100','+28 pts']);
+ // And the lone tile that used to repeat the home side's 64% is gone.
+ assert.deepEqual(Array.from(card.stats,s=>s.label),[]);
+ // A game under way keeps that tile, because it has no strip.
+ const live=share.resolve(/data-share-key="(s\d+)"/.exec(stub.show(g('in_progress')))[1]);
+ assert.equal(live.compare,null);
+ assert.deepEqual(Array.from(live.stats,s=>s.value),['64%']);
 });

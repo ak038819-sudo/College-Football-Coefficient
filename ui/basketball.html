@@ -266,7 +266,7 @@
 <script src="club_brand_colors.js?v=9893f28271f1"></script>
 <script src="site_shell.js?v=39b8d3b4efbe"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=903b9e7c39d9"></script>
+<script src="share_card.js?v=4fe11c1c05a6"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <script>
 (function () {
@@ -665,8 +665,14 @@
         outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
       });
     };
+    /* Before tip-off the two teams are compared in a strip of their own:
+     * the ratings, the win chance and the gap between them, in place of a
+     * tile repeating one of the percentages drawn above it. */
+    var compare = started ? null
+      : window.shareCard.matchup(teamName(row.away), teamName(row.home),
+                                 row.away_elo, row.home_elo, chance, null);
     var stats = [];
-    if (chance) {
+    if (chance && !compare) {
       /* `wp_live` marks a number computed from the ratings the clubs hold
        * NOW, for a game with no stored chain -- so the card names it what
        * it is rather than calling it a pregame expectation. */
@@ -674,7 +680,7 @@
                      : row.wp_live ? ' win chance now' : ' win chance'),
                    value: chance.home + '%' });
     }
-    if (row.home_elo != null || row.away_elo != null) {
+    if (!compare && (row.home_elo != null || row.away_elo != null)) {
       stats.push({ label: 'Elo', value: gp.eloValue(row.away_elo) + ' – '
                    + gp.eloValue(row.home_elo) });
     }
@@ -698,6 +704,7 @@
       sides: [side(row.away, row.away_points, false),
               side(row.home, row.home_points, true)],
       stats: stats,
+      compare: compare,
       footnote: 'Win chances are this model’s own.',
       url: location.host + location.pathname + location.hash,
       slug: [row.away, row.home, season].join('-').toLowerCase()

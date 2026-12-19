@@ -161,6 +161,7 @@
       separator: text(s.separator) || 'at',
       stats: normalStats(s.stats),
       periods: normalPeriods(s.periods),
+      compare: normalCompare(s.compare),
       leaders: normalLeaders(s.leaders),
       footnote: text(s.footnote),
       url: text(s.url),
@@ -206,6 +207,108 @@
   /* How many results of a side's recent form a card draws. Five is a
    * season's shape at a glance; more is a chart, and this is a pip row. */
   var FORM_PIPS = 5;
+
+  /* How many decimals a number is written with, at most three: the strip
+   * follows the page rather than imposing a precision of its own. */
+  function decimalsOf(value) {
+    var parts = String(value).split('.');
+    return parts.length < 2 ? 0 : Math.min(parts[1].length, 3);
+  }
+
+  /* The typographic minus the rest of the site sets, not a hyphen. */
+  var MINUS = '\u2212';
+
+  /* The two teams measured against each other, as a `compare` spec.
+   *
+   * One signing rule for all four leagues: every gap is signed from the
+   * FAVOURED team's point of view and the strip says whose, because a bare
+   * difference on a row called "gap" has no direction. A team ahead on the
+   * rating but behind on another measure gets a minus in that column
+   * rather than a plus that would reverse what happened.
+   *
+   * `pct` is {away, home} whole percentages, or null. `extra` is an
+   * optional further column, {label, away, home, decimals}; it is drawn
+   * only when BOTH sides have a number, because a blank cell beside a real
+   * one reads as a zero.
+   */
+  function matchup(awayName, homeName, awayElo, homeElo, pct, extra) {
+    var hasElo = isFinite(Number(awayElo)) && awayElo !== null
+      && awayElo !== undefined && isFinite(Number(homeElo))
+      && homeElo !== null && homeElo !== undefined;
+    var e = extra || {};
+    var hasExtra = e.away !== null && e.away !== undefined && e.away !== ''
+      && e.home !== null && e.home !== undefined && e.home !== '';
+    if (!hasElo && !pct) return null;
+    var homeFirst = pct ? pct.home >= pct.away : Number(homeElo) >= Number(awayElo);
+    var columns = [], away = [], home = [], gap = [];
+    /* The gap is taken from the numbers the card DRAWS, not from the raw
+     * ones behind them: a reader who subtracts 1628 from 1837 must get the
+     * 209 printed underneath, and raw values would have said 208. */
+    var add = function (label, a, h, round, show) {
+      var shownAway = round(a), shownHome = round(h);
+      columns.push(label);
+      away.push(show(shownAway));
+      home.push(show(shownHome));
+      var d = homeFirst ? shownHome - shownAway : shownAway - shownHome;
+      gap.push((d < 0 ? MINUS : '+') + show(round(Math.abs(d))));
+    };
+    if (hasElo) {
+      add('Elo', Number(awayElo), Number(homeElo), Math.round, String);
+    }
+    if (pct) {
+      /* Shown with exactly the decimals the page itself gives: the sides
+       * above read "83.1%" on one league and "83%" on another, and a strip
+       * that rounded them would disagree with the card it is part of. */
+      var places = Math.max(decimalsOf(pct.away), decimalsOf(pct.home));
+      add('Win chance', Number(pct.away), Number(pct.home),
+          function (v) { return Number(Number(v).toFixed(places)); },
+          function (v) { return Number(v).toFixed(places) + '%'; });
+      /* A difference in win chance is in PERCENTAGE POINTS, not percent:
+       * 84% against 16% is 68 points, and "+68%" would be a different and
+       * wrong claim. */
+      gap[gap.length - 1] = gap[gap.length - 1].replace('%', ' pts');
+    }
+    if (hasExtra) {
+      var places = e.decimals === undefined ? 1 : e.decimals;
+      add(text(e.label) || 'Extra', Number(e.away), Number(e.home),
+          function (v) { return Number(Number(v).toFixed(places)); },
+          function (v) { return Number(v).toFixed(places); });
+    }
+    return { label: 'Matchup', columns: columns,
+             awayName: text(awayName), homeName: text(homeName),
+             away: away, home: home,
+             gapName: homeFirst ? text(homeName) : text(awayName), gap: gap };
+  }
+
+  /* How many columns a matchup strip will carry. Four cells plus the team
+   * name is what the card's width reads at 28px without crowding. */
+  var COMPARE_COLUMNS = 4;
+
+  /* The two teams side by side, or null.
+   *
+   * One column per measure, one row per team, and an optional third row
+   * holding the gap between them. Every row must be as long as the column
+   * headings: a strip whose cells have slipped a column by one is read as
+   * fact and cannot be corrected once it has been sent.
+   */
+  function normalCompare(compare) {
+    var c = compare || {};
+    var columns = (c.columns || []).map(text).filter(Boolean)
+      .slice(0, COMPARE_COLUMNS);
+    var row = function (values) {
+      return (values || []).map(text).slice(0, COMPARE_COLUMNS);
+    };
+    var away = row(c.away), home = row(c.home), gap = row(c.gap);
+    if (!columns.length) return null;
+    if (away.length !== columns.length || home.length !== columns.length) {
+      return null;
+    }
+    if (gap.length && gap.length !== columns.length) return null;
+    return { label: text(c.label) || 'Matchup', columns: columns,
+             awayName: text(c.awayName), homeName: text(c.homeName),
+             away: away, home: home,
+             gapName: text(c.gapName), gap: gap };
+  }
 
   /* The period-by-period score, or null.
    *
@@ -513,9 +616,61 @@
       });
       y += strip + 36;
     }
+    y += compareStrip(p, card.compare, y);
     y += periodStrip(p, card.periods, y);
     y += leaderPanel(p, card.leaders, y);
     return y;
+  }
+
+  /* The two teams measured against each other: a heading row of column
+   * names, a row per team, and the gap between them in the site's amber
+   * where the eye lands last. Returns the height it took, or 0. */
+  function compareStrip(p, compare, y) {
+    if (!compare) return 0;
+    var rows = compare.gap.length ? 3 : 2;
+    var height = 46 + rows * 44 + 12;
+    p.fill(PAD, y, WIDTH - PAD * 2, height, PALETTE.panel, 14);
+    var nameW = 300;
+    var cellW = (WIDTH - PAD * 2 - nameW - 28) / compare.columns.length;
+    var columnX = function (index) {
+      return PAD + 28 + nameW + cellW * index + cellW / 2;
+    };
+    p.write(compare.label.toUpperCase(), PAD + 28, y + 36, {
+      size: 20, color: PALETTE.inkDim, letterSpacing: 1, maxWidth: nameW
+    });
+    compare.columns.forEach(function (label, index) {
+      p.write(label.toUpperCase(), columnX(index), y + 36, {
+        size: 20, color: PALETTE.inkDim, align: 'center', maxWidth: cellW - 12
+      });
+    });
+    var lines = [[compare.awayName, compare.away, false],
+                 [compare.homeName, compare.home, false]];
+    if (compare.gap.length) {
+      /* The gap is signed from ONE team's point of view, so the row says
+       * whose: a bare "+209" on a row called Gap is a number without a
+       * direction, which is the one thing a comparison must not be. */
+      lines.push([compare.gapName ? compare.gapName + ' by' : 'Gap',
+                  compare.gap, true]);
+    }
+    lines.forEach(function (line, index) {
+      var top = y + 46 + index * 44;
+      /* A long club name SHRINKS before it is clipped: "Portland Trail
+       * Blazers" was ending in an ellipsis in a column 300px wide. */
+      p.write(line[0], PAD + 28, top + 30, {
+        size: fit(p.measure, line[0], [28, 25, 22, 20], nameW - 16,
+                  line[2] ? 400 : 500),
+        weight: line[2] ? 400 : 500, maxWidth: nameW - 16,
+        color: line[2] ? PALETTE.inkDim : PALETTE.ink
+      });
+      line[1].forEach(function (value, column) {
+        p.write(value, columnX(column), top + 30, {
+          size: 28, align: 'center', maxWidth: cellW - 12,
+          weight: line[2] ? 700 : 400,
+          color: line[2] ? PALETTE.amber : PALETTE.inkDim
+        });
+      });
+    });
+    return height + 28;
   }
 
   /* The period-by-period score: a label row, then a row per side, with the
@@ -690,6 +845,7 @@
     wrap: wrap,
     font: font,
     gameCard: gameCard,
+    matchup: matchup,
     boardCard: boardCard,
     fileName: fileName,
     layout: layout,
