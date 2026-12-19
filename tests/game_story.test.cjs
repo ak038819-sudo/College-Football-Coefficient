@@ -15,7 +15,10 @@ function sourceOf(name) {
 const ctx = {esc: value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
   stadiumHref: id => `#section=teams&view=stadiums&stadium=${id}`,
   STATIC_MANIFEST: {drives: {2025: {shards: 32, files: {0: 'data/drives/2025/0.js'}}}}};
+// gameLeaderLines is lifted with it: the panel reads the leaders through
+// that one helper, which the share card reads too.
 vm.runInNewContext(sourceOf('gameStory') + '\n' + sourceOf('storyPlayerLeaders') +
+  '\n' + sourceOf('gameLeaderLines') +
   '\n' + sourceOf('driveArchiveEntry') +
   '\nthis.story = gameStory; this.leaders = storyPlayerLeaders;', ctx);
 

@@ -47,6 +47,7 @@ Object.assign(stub,{
  seasonRecord:()=>'',
  slugify:name=>String(name).toLowerCase(),
  shareUrl:()=>'elocast.test/#game=999',
+ recentForm:()=>['W','L','W'],
 });
 vm.runInNewContext(block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
 test('scheduled scoreboard games display the new pregame model instead of old live Elo table',()=>{
@@ -103,6 +104,16 @@ test('the live card leads with the score once the game is final',()=>{
  const soon=/data-share-key="(s\d+)"/.exec(stub.show(g('scheduled')))[1];
  assert.deepEqual(Array.from(share.resolve(soon).sides,side=>side.value),
    ['36%','64%']);
+});
+
+test('each side of a live card carries its recent form',()=>{
+ const share=require('../ui/share_button.js');
+ const key=/data-share-key="(s\d+)"/.exec(stub.show(g('scheduled')))[1];
+ const sides=share.resolve(key).sides;
+ // The stand-in returns one run; what is pinned is that the card asks for a
+ // run per side at all, which is what draws the pips.
+ assert.deepEqual(Array.from(sides,side=>Array.from(side.form||[])),
+   [['W','L','W'],['W','L','W']]);
 });
 
 test('live feed hydration triggers guarded scouting only for scheduled archival fixtures',()=>{

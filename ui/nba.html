@@ -718,7 +718,7 @@
 <script src="site_shell.js?v=29fde229907f"></script>
 <script src="nba_app.js?v=ace071bc37fd"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=17efa171a1b6"></script>
+<script src="share_card.js?v=903b9e7c39d9"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <!-- The football site's table comparator, for the boards on this page. It is
      loaded for `CfbStats.enhanceTable` and the per-cell sort keys behind it;
@@ -1614,6 +1614,46 @@
              plate: (marks.dim || []).indexOf('dark') >= 0 };
   }
 
+  /* A club's last few results this season, oldest first, through the game
+   * on screen. From the season payload the page already holds. */
+  function recentForm(key, game) {
+    var games = (seasonPayload(state.season) || {}).games || [];
+    return games.filter(function (other) {
+      return app.isFinal(other)
+        && (other.home === key || other.away === key)
+        && String(other.date || '') <= String(game.date || '');
+    }).sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date));
+    }).slice(-5).map(function (other) {
+      var home = other.home === key;
+      var mine = home ? other.home_points : other.away_points;
+      var theirs = home ? other.away_points : other.home_points;
+      if (mine === null || mine === undefined
+          || theirs === null || theirs === undefined) return '';
+      return mine === theirs ? 'T' : mine > theirs ? 'W' : 'L';
+    }).filter(Boolean);
+  }
+
+  /* The period line score of the game whose page is open, once its detail
+   * has arrived -- and only where the published plays reconcile with the
+   * box score's final, which is the page's own guard. A card that showed a
+   * strip the page withheld would be the contradiction that guard exists
+   * to prevent, sent to someone who cannot check it. */
+  var openGameDetail = { id: null, entry: null };
+
+  function shareLineScore(game) {
+    if (!game || String(openGameDetail.id) !== String(game.id)) return null;
+    var entry = openGameDetail.entry;
+    if (!entry || !app.detailReconciles(entry)) return null;
+    var rows = app.lineScore(entry);
+    if (!rows.length) return null;
+    return { labels: rows.map(function (row) { return app.periodLabel(row.period); }),
+             away: rows.map(function (row) { return row.away; }),
+             home: rows.map(function (row) { return row.home; }),
+             awayTotal: String(game.away_points), homeTotal: String(game.home_points),
+             awayName: seasonName(game.away), homeName: seasonName(game.home) };
+  }
+
   /* A game, as a card: the score where the game is final, each side's win
    * chance where it is not. */
   function gameShareCard(game) {
@@ -1625,6 +1665,7 @@
       return Object.assign(shareMark(key), {
         name: seasonName(key),
         detail: isHome ? 'Home' : 'Away',
+        form: recentForm(key, game),
         value: done ? String(points)
           : chance ? (isHome ? chance.home : chance.away) + '%' : '—',
         outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
@@ -1655,6 +1696,7 @@
       sides: [side(game.away, game.away_points, false),
               side(game.home, game.home_points, true)],
       stats: stats,
+      periods: shareLineScore(game),
       footnote: 'Win chances are this model’s own.',
       url: location.host + location.pathname + location.hash,
       slug: [game.away, game.home, state.season].join('-').toLowerCase()
@@ -2352,6 +2394,10 @@
     }
     var payload = monthPayloadFor(game);
     var entry = payload && payload.games ? payload.games[game.id] : null;
+    // Kept for the share card, which is built at the tap and cannot fetch.
+    // Keyed by game id, so a reader who moves on does not get the previous
+    // game's line score on their card.
+    openGameDetail = { id: game.id, entry: entry };
     // BEFORE the play-by-play check below, because a game can carry team
     // statistics and no reduced plays: the two layers are loaded by
     // different modules and either can be the one that has not run.

@@ -310,3 +310,137 @@ test('wrap keeps whole words, and clips only what cannot fit at all',()=>{
   assert.equal(squeezed.length,2);
   assert.ok(squeezed[1].endsWith('…'),squeezed.join(' | '));
 });
+
+// ---- Depth: the line score, the leaders and each side's recent form -------
+
+const DEEP = Object.assign({}, GAME, {
+  periods: {labels:['1','2','3','4'], away:[0,0,7,0], home:[7,10,14,7],
+            awayTotal:'7', homeTotal:'38',
+            awayName:'South Alabama', homeName:'Fresno State'},
+  leaders: [{label:'Passing',name:'J. Smith',detail:'312 yds, 3 TD'},
+            {label:'Rushing',name:'R. Jones',detail:'118 yds'}],
+});
+DEEP.sides = GAME.sides.map((side,i)=>Object.assign({},side,
+  {form: i ? ['W','W','L','W','W'] : ['L','W','L','L','T']}));
+
+test('a line score reaches the card, period by period, with the final',()=>{
+  const laid=card.layout(card.gameCard(DEEP),{measure,mark:null});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('BY QUARTER'));
+  // Every period of both rows, and the two finals.
+  assert.deepEqual(drawn.filter(t=>t==='14'),['14']);
+  ['0','7','10','14'].forEach(v=>assert.ok(drawn.includes(v),'missing '+v));
+  assert.ok(drawn.includes('38'));
+  assert.ok(drawn.includes('T'));
+  assert.ok(drawn.includes('South Alabama'));
+});
+
+test('a line score that disagrees with itself is left out entirely',()=>{
+  // Four labels, three numbers: the export is inconsistent, and a strip a
+  // reader cannot question is the wrong place to guess.
+  const broken=Object.assign({},DEEP,{periods:Object.assign({},DEEP.periods,
+    {away:[0,0,7]})});
+  assert.equal(card.gameCard(broken).periods,null);
+  const missing=Object.assign({},DEEP,{periods:Object.assign({},DEEP.periods,
+    {home:[7,10,null,7]})});
+  assert.equal(card.gameCard(missing).periods,null);
+  assert.equal(card.gameCard(GAME).periods,null);
+  // And the card is shorter without it.
+  assert.ok(card.layout(card.gameCard(GAME),{measure,mark:null}).height
+    <card.layout(card.gameCard(DEEP),{measure,mark:null}).height);
+});
+
+test('leaders are drawn, at most three, and never without a line',()=>{
+  const laid=card.layout(card.gameCard(DEEP),{measure,mark:null});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('LEADERS'));
+  assert.ok(drawn.includes('J. Smith'));
+  assert.ok(drawn.includes('312 yds, 3 TD'));
+  assert.ok(drawn.includes('PASSING'));
+  const many=card.gameCard(Object.assign({},DEEP,{leaders:[
+    {label:'A',name:'One',detail:'1'},{label:'B',name:'Two',detail:'2'},
+    {label:'C',name:'Three',detail:'3'},{label:'D',name:'Four',detail:'4'},
+    {label:'E',name:'',detail:'5'},{label:'F',name:'Six',detail:''}]}));
+  assert.deepEqual(many.leaders.map(l=>l.name),['One','Two','Three']);
+});
+
+test("a leader's name is clipped short of the line beside it",()=>{
+  const laid=card.layout(card.gameCard(Object.assign({},DEEP,{leaders:[
+    {label:'Passing',name:'Bartholomew Fitzwilliam-Harrington III',
+     detail:'312 yds, 3 TD'}]})),{measure,mark:null});
+  const name=laid.ops.find(op=>op.op==='text'&&/^Bartholomew/.test(op.text));
+  const line=laid.ops.find(op=>op.op==='text'&&op.text==='312 yds, 3 TD');
+  assert.ok(name.text.endsWith('…'),name.text);
+  assert.ok(name.x+measure(name.text,name.font)
+    <line.x-measure(line.text,line.font));
+});
+
+test('recent form draws one pip a result, newest last, winners in amber',()=>{
+  const laid=card.layout(card.gameCard(DEEP),{measure,mark:null});
+  // The line score's total column is also headed "T", so a pip is selected
+  // by its own 17px face rather than by its letter.
+  const pips=laid.ops.filter(op=>op.op==='text'&&/^[WLT]$/.test(op.text)
+    &&/17px/.test(op.font));
+  assert.equal(pips.length,10);
+  // Left to right is oldest to newest: the home side's run ends W, W.
+  const home=pips.slice(5).map(op=>op.text);
+  assert.deepEqual(home,['W','W','L','W','W']);
+  // A won game is amber-on-background; the others are quiet.
+  const won=pips.filter(op=>op.text==='W');
+  assert.ok(won.every(op=>op.color===card.PALETTE.bg));
+  const lost=pips.filter(op=>op.text==='L');
+  assert.ok(lost.every(op=>op.color===card.PALETTE.inkDim));
+});
+
+test('form keeps the last five results and drops anything unreadable',()=>{
+  const built=card.gameCard(Object.assign({},DEEP,{sides:[
+    Object.assign({},GAME.sides[0],
+      {form:['W','L','W','W','L','W','T','W']}),
+    Object.assign({},GAME.sides[1],{form:['W','?','win','l',null,'tie']})]}));
+  assert.deepEqual(built.sides[0].form,['W','W','L','W','T','W'].slice(-5));
+  // 'win' and 'tie' read as W and T by their first letter; '?' and null go.
+  assert.deepEqual(built.sides[1].form,['W','W','L','T']);
+});
+
+test('a form row that will not fit beside the detail is not drawn at all',()=>{
+  // A clipped run reads as a shorter season than the team had.
+  const wide=Object.assign({},DEEP);
+  wide.sides=DEEP.sides.map(side=>Object.assign({},side,
+    {detail:'Neutral · 7–6 · a very long qualifier that fills the row'}));
+  const laid=card.layout(card.gameCard(wide),
+    {measure:(v,f)=>String(v).length*18,mark:null});
+  assert.equal(laid.ops.filter(op=>op.op==='text'&&/^[WLT]$/.test(op.text)
+    &&/17px/.test(op.font)).length,0);
+});
+
+test('the line-score panel is two rows tall whatever the period count',()=>{
+  // The sides are the rows; the periods are the COLUMNS. Sizing by the
+  // period count left an overtime game with a panel of empty space.
+  const height=labels=>{
+    const spec=Object.assign({},DEEP,{periods:Object.assign({},DEEP.periods,{
+      labels,away:labels.map(()=>0),home:labels.map(()=>7)})});
+    return card.layout(card.gameCard(spec),{measure,mark:null}).height;
+  };
+  assert.equal(height(['1','2','3','4']),height(['1','2','3','4','OT','2OT']));
+});
+
+test("the shared URL drops the reader's own back-link breadcrumb",()=>{
+  // `from` records where THIS reader came from. Printed on a card it is
+  // noise, and it says something about the sender rather than the game.
+  const fs=require('node:fs');
+  const vm=require('node:vm');
+  const shell=fs.readFileSync(require('node:path')
+    .join(__dirname,'..','ui','dashboard_shell.html'),'utf8');
+  const source=shell.match(/function shareUrl\(\) \{[\s\S]*?\n\}(?=\n)/)?.[0];
+  assert.ok(source,'shareUrl source found');
+  const at=hash=>{
+    const ctx={location:{host:'elocast.test',pathname:'/ui/dashboard.html',hash}};
+    vm.runInNewContext(source+'\nthis.out=shareUrl();',ctx);
+    return ctx.out;
+  };
+  assert.equal(at('#game=401874395&season=2026&from=%23section%3Dhome'),
+    'elocast.test/ui/#game=401874395&season=2026');
+  assert.equal(at('#from=%23section%3Dhome&game=9'),'elocast.test/ui/#game=9');
+  assert.equal(at('#section=rankings&view=top25'),
+    'elocast.test/ui/#section=rankings&view=top25');
+});

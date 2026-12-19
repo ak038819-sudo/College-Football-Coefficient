@@ -499,7 +499,7 @@
 <script src="site_shell.js?v=29fde229907f"></script>
 <script src="nfl_app.js?v=9b983b2ded47"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=17efa171a1b6"></script>
+<script src="share_card.js?v=903b9e7c39d9"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <script>
 (function () {
@@ -1273,6 +1273,27 @@
              plate: (marks.dim || []).indexOf('dark') >= 0 };
   }
 
+  /* A club's last few results in this season, oldest first, through the
+   * game on screen. Read from the season payload the page is already
+   * holding: a card is built at the tap and cannot wait for a fetch. */
+  function recentForm(key, game) {
+    var games = (seasonPayload() || {}).games || [];
+    return games.filter(function (other) {
+      return app.isFinal(other)
+        && (other.home === key || other.away === key)
+        && String(other.date || '') <= String(game.date || '');
+    }).sort(function (a, b) {
+      return String(a.date).localeCompare(String(b.date));
+    }).slice(-5).map(function (other) {
+      var home = other.home === key;
+      var mine = home ? other.home_points : other.away_points;
+      var theirs = home ? other.away_points : other.home_points;
+      if (mine === null || mine === undefined
+          || theirs === null || theirs === undefined) return '';
+      return mine === theirs ? 'T' : mine > theirs ? 'W' : 'L';
+    }).filter(Boolean);
+  }
+
   /* A game, as a card: the score where the game is final, each side's win
    * chance where it is not. */
   function gameShareCard(game) {
@@ -1284,6 +1305,7 @@
       return Object.assign(shareMark(key), {
         name: teamName(key),
         detail: game.neutral ? 'Neutral' : isHome ? 'Home' : 'Away',
+        form: recentForm(key, game),
         value: done ? String(points)
           : chance ? (isHome ? chance.home : chance.away) + '%' : '—',
         outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
