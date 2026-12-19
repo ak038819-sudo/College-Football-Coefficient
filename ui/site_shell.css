@@ -255,9 +255,24 @@ nav.site-tabs button:hover:not([aria-pressed="true"]):not([disabled]) {
 
 nav.site-tabs button[disabled] { opacity: 0.35; cursor: default; }
 
-/* On a phone the five tabs move to a bar along the bottom, where a thumb
-   reaches them. The three preview pages already did this and football did it
-   only in the installed app; now every league does it in both.
+/* The icon belongs to the phone bar alone. In the masthead the tabs are
+   words at 17px and a drawing beside each would be noise. */
+nav.site-tabs svg { display: none; }
+
+/* ONE BOTTOM BAR, FOR FOUR LEAGUES AND FOR THE INSTALLED APP.
+
+   On a phone the five tabs move to a bar along the bottom, where a thumb
+   reaches them. There were two of these: this one, five words in a 37px
+   strip, and football's `.app-tabs`, five icon links with the current one
+   marked, drawn only in an installed window. The icon bar was the better of
+   the two and only one page had it. This is now that bar, for every league
+   and in a browser tab as well, and `.app-tabs` is gone.
+
+   THE FAULT THAT PROMPTED IT: this bar used to paint EVERY tab `--amber` and
+   turn the underline off, so the only difference between the tab you were on
+   and the other four was font-weight 600 at 12px, which a reader cannot see.
+   Measured on all four leagues, both themes, 2026-12-19. The resting ink is
+   `--ink-dim` here and the current tab is the only amber thing in the bar.
 
    padding-bottom carries the home-screen indicator's inset, which is 0 in a
    browser tab and so costs nothing there. */
@@ -269,18 +284,47 @@ nav.site-tabs button[disabled] { opacity: 0.35; cursor: default; }
     bottom: 0;
     z-index: 5;
     margin: 0;
-    gap: 0;
+    gap: 2px;
     background: var(--panel);
     border-top: 1px solid var(--line);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
   }
   nav.site-tabs a,
   nav.site-tabs button {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    /* 44px is the smallest target a thumb hits reliably. These were 36. */
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     text-align: center;
-    font-size: 12px;
-    padding: 10px 4px;
+    font-size: 11px;
+    letter-spacing: 0.2px;
+    padding: 4px 2px;
     border-bottom: 0;
+    color: var(--ink-dim);
+  }
+  /* Football colours every link amber through
+     `:root a:any-link:not(.active):not(.action-button)`, which is (0,4,1) and
+     outweighs the rule above, so the resting ink has to be stated again at a
+     weight over it or all five tabs look selected at once -- which is exactly
+     what they did. This selector is (0,4,2). Measured in Chromium, not
+     assumed. */
+  nav.site-tabs a:any-link:not(.active):not([aria-current="page"]) {
+    color: var(--ink-dim);
+  }
+  nav.site-tabs svg { display: block; width: 24px; height: 24px; }
+  /* A label that cannot fit is clipped, never wrapped: a second line would
+     make one tab taller than the four beside it. */
+  nav.site-tabs span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   nav.site-tabs a.active,
   nav.site-tabs a[aria-current="page"],
@@ -294,7 +338,7 @@ nav.site-tabs button[disabled] { opacity: 0.35; cursor: default; }
    has a calc() of its own with the home-screen inset in it, and it is more
    specific, so it still wins there. */
 @media (max-width: 719px) {
-  .wrap { padding-bottom: 96px; }
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ---- Search ----------------------------------------------------------- */

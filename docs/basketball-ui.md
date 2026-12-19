@@ -157,7 +157,8 @@ zeroed clock, which reads as the period expiring.
 ## 4. The bottom tabs keep their names and change their contents
 
 `Home · Stats · Standings · Teams · People` already works for both, and is the
-bar `#app-tabs` renders today. Search defaults to the selected league, with the
+bar `nav.site-tabs` renders at the foot of a phone screen (it was `#app-tabs`,
+football's own, until the four leagues were given one bar on 2026-12-19). Search defaults to the selected league, with the
 placeholder naming it ("Search college basketball…").
 
 **A feature appears only in the leagues where it is ready.** Basketball starts

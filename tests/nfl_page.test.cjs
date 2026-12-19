@@ -16,6 +16,11 @@ const { copyAssets } = require('./page_assets.cjs');
 const UI = path.join(__dirname, '..', 'ui');
 const loader = require(path.join(UI, 'nfl_loader.js'));
 const app = require(path.join(UI, 'nfl_app.js'));
+const isCurrent = node => node.getAttribute('aria-current') === 'page'
+  || node.getAttribute('aria-pressed') === 'true';
+// A tab this league cannot draw stays a disabled <button>: an <a> cannot be
+// disabled, so a ready tab is a link and `.disabled` on it is undefined.
+const isBlocked = node => node.tagName === 'BUTTON' && node.disabled === true;
 
 const KC = 'nfl:nflverse:franchise:KC';
 const BUF = 'nfl:nflverse:franchise:BUF';
@@ -261,7 +266,7 @@ const FOLD = {
 
 function go(dom, name) {
   const [tab, view] = FOLD[name] || [name, null];
-  click(dom, `#tabs button[data-tab="${tab}"]`);
+  click(dom, `#tabs [data-tab="${tab}"]`);
   if (view) click(dom, `#subnav button[data-view="${view}"]`);
 }
 
@@ -345,7 +350,7 @@ test('the league selector offers the launched leagues, with the NFL selected',
     // name the leagues that existed when it was written.
     assert.equal(leagues.pageFor(leagues.NBA), 'nba.html');
     const pressed = buttons.filter(
-      b => b.getAttribute('aria-pressed') === 'true');
+      isCurrent);
     assert.equal(pressed.length, 1);
     assert.equal(pressed[0].textContent, 'NFL');
     dom.window.close();
@@ -361,9 +366,9 @@ test('an export without the people layer says so on the People tab',
       .sections('nfl').includes('people'));
     const dom = await open();
     const document = dom.window.document;
-    const tab = [...document.querySelectorAll('#tabs button')]
+    const tab = [...document.querySelectorAll('#tabs [data-tab]')]
       .find(node => node.textContent === 'People');
-    assert.ok(tab && !tab.disabled, 'the People tab is offered');
+    assert.ok(tab && !isBlocked(tab), 'the People tab is offered');
     tab.click();
     assert.equal(document.getElementById('people').hidden, false);
     assert.match(document.getElementById('people-body').textContent,
@@ -776,7 +781,7 @@ test('a saved follow is read back on the next visit', async () => {
   dom.window.localStorage.setItem(NFL_KEY, JSON.stringify([BUF]));
   go(dom, 'rankings');
   const pressed = [...dom.window.document.querySelectorAll('#board .star')]
-    .filter(b => b.getAttribute('aria-pressed') === 'true')
+    .filter(isCurrent)
     .map(b => b.getAttribute('aria-label'));
   assert.deepEqual(pressed, ['Unfollow Buffalo Bills']);
   dom.window.close();
@@ -943,7 +948,7 @@ function visible(dom) {
 
 function pressedTab(dom) {
   const button = dom.window.document.querySelector(
-    '#tabs button[aria-pressed="true"]');
+    '#tabs [aria-current="page"]');
   return button ? button.textContent : null;
 }
 
@@ -957,13 +962,13 @@ test('the tab row is the five every league shows, in that order',
   async () => {
     const leagues = require(path.join(UI, 'ncaambb_app.js'));
     const dom = await open();
-    const drawn = [...dom.window.document.querySelectorAll('#tabs button')]
+    const drawn = [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
       .map(node => [node.dataset.tab, node.textContent]);
     assert.deepEqual(drawn, leagues.tabs());
     // And every one of them works here: the NFL is the league with the most
     // behind it, so a disabled tab would mean the fold lost something.
-    assert.deepEqual([...dom.window.document.querySelectorAll('#tabs button')]
-      .filter(node => node.disabled).map(node => node.dataset.tab), []);
+    assert.deepEqual([...dom.window.document.querySelectorAll('#tabs [data-tab]')]
+      .filter(isBlocked).map(node => node.dataset.tab), []);
     dom.window.close();
   });
 

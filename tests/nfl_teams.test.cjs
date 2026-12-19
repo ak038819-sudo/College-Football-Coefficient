@@ -334,7 +334,7 @@ const FOLD = {
 
 function go(dom, name) {
   const [tab, view] = FOLD[name] || [name, null];
-  click(dom, `#tabs button[data-tab="${tab}"]`);
+  click(dom, `#tabs [data-tab="${tab}"]`);
   if (view) click(dom, `#subnav button[data-view="${view}"]`);
 }
 

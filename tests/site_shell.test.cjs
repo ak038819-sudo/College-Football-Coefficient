@@ -197,6 +197,226 @@ test('the five tabs come from the registry, in its order and its words', () => {
   dom.window.close();
 });
 
+/* ---- The one bottom bar -----------------------------------------------
+ *
+ * On a phone the five tabs are a bar at the foot of the screen. There were
+ * two of these: `nav.site-tabs`, five words, which painted EVERY tab amber
+ * and so marked nothing, and football's `.app-tabs`, five icon links with
+ * the current one marked, drawn only in an installed window. The icon bar
+ * was the better of the two and only one page had it. These hold the
+ * survivor to carrying what that bar needs, in all four leagues.
+ */
+
+test('a tab is a real link when the page gives it a hash', () => {
+  // A SECTION HAS AN ADDRESS. `#league=nfl&section=teams` has worked typed
+  // all along, but the control was a <button>, so it could not be
+  // middle-clicked, copied or sent -- the same fault the people rows had.
+  const { dom, node } = host();
+  const made = shell.navTabs(node, registry, {
+    current: 'standings',
+    href: name => '#league=nfl' + (name === 'home' ? '' : '&section=' + name)
+  });
+  assert.deepEqual(made.map(a => a.tagName), made.map(() => 'A'));
+  assert.deepEqual(made.map(a => a.getAttribute('href')),
+    registry.tabs().map(pair =>
+      '#league=nfl' + (pair[0] === 'home' ? '' : '&section=' + pair[0])));
+  // aria-current is what a navigation LINK says; aria-pressed is a button's
+  // word and must not be on an anchor as well.
+  const current = made.filter(a => a.getAttribute('aria-current') === 'page');
+  assert.equal(current.length, 1);
+  assert.equal(current[0].dataset.tab, 'standings');
+  assert.deepEqual(made.filter(a => a.hasAttribute('aria-pressed')), []);
+  dom.window.close();
+});
+
+test('a tab link routes once: the press, not the browser', () => {
+  // Both would move the reader, and both together push two history entries
+  // for one move, so Back lands on the screen they just left.
+  const { dom, node } = host();
+  const picked = [];
+  const made = shell.navTabs(node, registry, {
+    current: 'home', href: name => '#section=' + name,
+    onPick: name => picked.push(name)
+  });
+  const events = made.map(a => {
+    const event = new dom.window.MouseEvent('click',
+      { bubbles: true, cancelable: true });
+    a.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.deepEqual(picked, registry.tabs().map(pair => pair[0]));
+  assert.deepEqual(events, made.map(() => true));
+  dom.window.close();
+});
+
+test('a modified click is left to the browser', () => {
+  // Cmd or Ctrl opens the section in a new tab, Shift in a new window, the
+  // middle button in a background tab. Cancelling those would take away the
+  // whole reason these are links rather than buttons, and would move the
+  // reader off the tab they were reading from as well.
+  for (const held of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true },
+                      { altKey: true }, { button: 1 }]) {
+    const { dom, node } = host();
+    const picked = [];
+    const made = shell.navTabs(node, registry, {
+      current: 'home', href: name => '#section=' + name,
+      onPick: name => picked.push(name)
+    });
+    const stats = made.find(a => a.dataset.tab === 'stats');
+    const event = new dom.window.MouseEvent('click',
+      Object.assign({ bubbles: true, cancelable: true }, held));
+    stats.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, false, JSON.stringify(held));
+    assert.deepEqual(picked, [], JSON.stringify(held));
+    dom.window.close();
+  }
+});
+
+test('a tab the league cannot draw stays a disabled button', () => {
+  // An <a> cannot be disabled. A tab with no panel behind it must not be a
+  // link a reader can follow, so it keeps the element that can refuse.
+  const { dom, node } = host();
+  const made = shell.navTabs(node, registry, {
+    current: 'home', ready: name => name !== 'stats',
+    href: name => '#section=' + name
+  });
+  const stats = made.find(b => b.dataset.tab === 'stats');
+  assert.equal(stats.tagName, 'BUTTON');
+  assert.equal(stats.disabled, true);
+  assert.equal(stats.hasAttribute('href'), false);
+  assert.deepEqual(made.filter(b => b.dataset.tab !== 'stats')
+    .map(a => a.tagName), ['A', 'A', 'A', 'A']);
+  dom.window.close();
+});
+
+test('every tab carries an icon that draws and a label of its own', () => {
+  // Five words in a 37px strip read as a footer, not as the way around the
+  // site. An EMPTY <svg> satisfies a search for an icon and draws nothing,
+  // so the shapes inside it are what is checked.
+  const { dom, node } = host();
+  const made = shell.navTabs(node, registry, { current: 'home' });
+  for (const tab of made) {
+    const icon = tab.querySelector('svg[viewBox]');
+    assert.ok(icon, tab.dataset.tab + ' has no icon');
+    assert.ok(icon.querySelector('path, circle'),
+      tab.dataset.tab + ' has an empty icon');
+    // The word beside it is the accessible name; the drawing must not be
+    // announced as a second one.
+    assert.equal(icon.getAttribute('aria-hidden'), 'true');
+    const label = tab.querySelector('span');
+    assert.ok(label, tab.dataset.tab + ' has no label element');
+    assert.equal(label.textContent, registry.tabLabel(tab.dataset.tab));
+  }
+  dom.window.close();
+});
+
+/* The phone bar's own rules, read out of the sheet.
+ *
+ * Returns the rules inside the `max-width: 719px` block that address
+ * `nav.site-tabs`, as [selector, declarations] pairs. The nesting is one
+ * level deep and the sheet is ours, so a brace counter is honest here; a
+ * regex over the whole file is not, because the same selectors appear in
+ * the masthead rules above with different values.
+ */
+function phoneBarRules() {
+  const css = read('site_shell.css');
+  const rules = [];
+  const query = /@media \(max-width: 719px\) \{/g;
+  let match;
+  while ((match = query.exec(css)) !== null) {
+    let depth = 1;
+    let index = match.index + match[0].length;
+    const start = index;
+    while (depth > 0 && index < css.length) {
+      if (css[index] === '{') depth += 1;
+      else if (css[index] === '}') depth -= 1;
+      index += 1;
+    }
+    const body = css.slice(start, index - 1);
+    for (const rule of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector = rule[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
+      if (/nav\.site-tabs/.test(selector)) rules.push([selector, rule[2]]);
+    }
+  }
+  return rules;
+}
+
+const MARKS_CURRENT = /\.active|aria-current|aria-pressed="true"/;
+
+test('the phone bar paints only the current tab amber', () => {
+  // THE FAULT THIS CHANGE WAS ABOUT. The bar used to set `color: var(--amber)`
+  // on every tab and turn the underline off, so the only difference between
+  // the tab you were on and the other four was font-weight 600 at 12px, which
+  // a reader cannot see. Measured on all four leagues in both themes.
+  const rules = phoneBarRules();
+  assert.ok(rules.length >= 4, 'the phone bar has no rules');
+  const amber = rules.filter(([, body]) => /color:\s*var\(--amber\)/.test(body));
+  assert.ok(amber.length >= 1, 'nothing in the bar is amber');
+  for (const [selector] of amber) {
+    assert.match(selector, MARKS_CURRENT,
+      selector + ' paints a tab amber without it being the current one');
+  }
+  // And the resting ink is stated, or the site's own `:root a:any-link` rule
+  // -- (0,4,1), which outweighs a plain `nav.site-tabs a` -- makes all five
+  // amber again. That is HOW the bug happened, so the selector that beats it
+  // is pinned, not merely the colour.
+  const resting = rules.filter(([selector, body]) =>
+    /color:\s*var\(--ink-dim\)/.test(body) && /a:any-link/.test(selector));
+  assert.equal(resting.length, 1);
+  assert.match(resting[0][0], /:not\(\.active\)/);
+  assert.match(resting[0][0], /:not\(\[aria-current="page"\]\)/);
+  // THREE NAMES FOR ONE THING. Football's anchors carry `.active` and
+  // aria-current, the built heads' links carry aria-current alone, and a tab
+  // that is still a button carries aria-pressed. The amber rule has to name
+  // all three or a whole league's bar marks nothing -- which is how four
+  // leagues came to differ in the first place.
+  const marked = amber.map(([selector]) => selector).join(' ');
+  for (const form of [/a\.active/, /a\[aria-current="page"\]/,
+                      /button\[aria-pressed="true"\]/]) {
+    assert.match(marked, form);
+  }
+});
+
+test('the phone bar is fixed, thumb-sized, and shows its icons', () => {
+  const rules = phoneBarRules();
+  const find = (test) => rules.find(([selector]) => test.test(selector));
+  const bar = find(/^nav\.site-tabs$/);
+  assert.ok(bar, 'the bar itself has no rule');
+  assert.match(bar[1], /position:\s*fixed/);
+  assert.match(bar[1], /bottom:\s*0/);
+  const items = find(/nav\.site-tabs a,\s*\n?\s*nav\.site-tabs button/);
+  assert.ok(items, 'the tabs have no rule');
+  // 44px is the smallest target a thumb hits reliably. These were 36.
+  const height = /min-height:\s*(\d+)px/.exec(items[1]);
+  assert.ok(height && Number(height[1]) >= 44,
+    'a tab is ' + (height ? height[1] : 'no') + 'px tall');
+  const icon = find(/nav\.site-tabs svg/);
+  assert.ok(icon, 'the icons are never shown');
+  assert.match(icon[1], /display:\s*block/);
+  // And hidden in the masthead, where the tabs are words at 17px and a
+  // drawing beside each would be noise.
+  assert.match(read('site_shell.css'),
+    /\nnav\.site-tabs svg \{ display: none; \}/);
+});
+
+test('the icons here and the ones football draws are the same drawings', () => {
+  // TWO COPIES, HELD TOGETHER. Football's masthead is static HTML and loads
+  // no script, so ui/dashboard_shell.html carries these paths literally
+  // while ui/site_shell.js builds them for the three heads that are built.
+  // Nothing else connects the two, and a bar whose icons differ by league is
+  // the inconsistency this change was made to end.
+  const markup = read('dashboard_shell.html');
+  const bar = markup.slice(markup.indexOf('<nav class="tabs site-tabs"'));
+  const anchors = bar.slice(0, bar.indexOf('</nav>'));
+  const sections = [...anchors.matchAll(/<a data-section="([a-z]+)"[\s\S]*?<\/a>/g)];
+  assert.equal(sections.length, 5, 'football does not draw five tabs');
+  for (const [block, section] of sections) {
+    const drawn = [...block.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(drawn, shell.tabIconPaths(section),
+      section + ' is drawn differently in the two heads');
+  }
+});
+
 /* ---- The team-page section bar ----------------------------------------
  *
  * Football's team page routes: nine tabs, each its own URL. The other three
