@@ -9432,6 +9432,10 @@
     },
     "401874296": {
       "away_id": 78,
+      "candidate_brier": 0.31892562,
+      "candidate_log_loss": 0.83180024,
+      "flat_brier": 0.31133945,
+      "flat_log_loss": 0.81639562,
       "home_bonus": 58.318,
       "home_id": 130,
       "kickoff_utc": "2026-12-19T17:00:00.000Z",
@@ -9439,6 +9443,8 @@
       "p_candidate": 0.564735,
       "p_flat": 0.557978,
       "recorded_at": "2026-12-13T23:52:23.129877Z",
+      "result": 0.0,
+      "scored_at": "2026-12-19T21:45:39.408741Z",
       "season": 2026
     },
     "401874297": {
@@ -9641,6 +9647,39 @@
       "recorded_at": "2026-12-18T05:54:49.163536Z",
       "season": 2026
     },
+    "401874417": {
+      "away_id": 91,
+      "home_bonus": 0.0,
+      "home_id": 75,
+      "kickoff_utc": "2026-12-26T17:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.481841,
+      "p_flat": 0.481701,
+      "recorded_at": "2026-12-19T21:45:39.408741Z",
+      "season": 2026
+    },
+    "401874418": {
+      "away_id": 97,
+      "home_bonus": 0.0,
+      "home_id": 88,
+      "kickoff_utc": "2026-12-26T19:00:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.402688,
+      "p_flat": 0.395149,
+      "recorded_at": "2026-12-19T21:45:39.408741Z",
+      "season": 2026
+    },
+    "401874419": {
+      "away_id": 74,
+      "home_bonus": 0.0,
+      "home_id": 96,
+      "kickoff_utc": "2026-12-26T20:30:00.000Z",
+      "neutral": true,
+      "p_candidate": 0.536436,
+      "p_flat": 0.537944,
+      "recorded_at": "2026-12-19T21:45:39.408741Z",
+      "season": 2026
+    },
     "401915245": {
       "away_id": 6,
       "home_bonus": 0.0,
@@ -9681,11 +9720,11 @@
     "version": "centered_hfa_v1"
   },
   "summary": {
-    "candidate_brier": 0.20134,
-    "candidate_log_loss": 0.590455,
-    "flat_brier": 0.201148,
-    "flat_log_loss": 0.589875,
-    "games": 559
+    "candidate_brier": 0.20155,
+    "candidate_log_loss": 0.590886,
+    "flat_brier": 0.201345,
+    "flat_log_loss": 0.59028,
+    "games": 560
   },
   "version": "centered_hfa_v1"
 }
