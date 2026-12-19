@@ -113,6 +113,25 @@ def paired_fraction(conn: sqlite3.Connection, season: int) -> float:
     return min(fractions) if fractions else 0.0
 
 
+def prune_unproduced_assets(out: Path, versions: dict) -> list:
+    """Delete season assets this export run did not produce, and name them.
+
+    A season that fails the coverage gate must not stay SELECTABLE. These
+    assets are COMMITTED, and `build_dashboard.py` builds the page's
+    `SCOUTING_VERSIONS` by globbing this directory rather than reading the
+    dict `export` returns, so a refused season whose file was left behind
+    keeps its entry in the season picker and goes on serving exactly the data
+    the gate just turned down.
+    """
+    removed = []
+    for stale in sorted(out.glob("*.js")):
+        if stale.stem not in versions:
+            print(f"{stale.stem}: removed, not produced by this export")
+            stale.unlink()
+            removed.append(stale.stem)
+    return removed
+
+
 def export(db_path: str, output: str = "ui/data/scouting", as_of: str | None = None) -> dict:
     paths = [SOURCE_ROOT / f"game_advanced_{year}.csv" for year in ARCHIVED_SEASONS]
     if not all(p.is_file() and p.stat().st_size for p in paths):
@@ -204,6 +223,7 @@ def export(db_path: str, output: str = "ui/data/scouting", as_of: str | None = N
             path = out / f"{year}.js"
             path.write_text(text, encoding="utf-8")
             versions[str(year)] = hashlib.sha256(text.encode()).hexdigest()[:12]
+        prune_unproduced_assets(out, versions)
         return versions
     finally:
         scratch.close()

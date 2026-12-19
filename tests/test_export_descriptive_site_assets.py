@@ -1,4 +1,5 @@
 """Protect truthful source-refresh fallback and nonmutating scouting exports."""
+import ast
 import csv
 from pathlib import Path
 from src.export_descriptive_site_assets import has_split_observations, SPLIT_COLUMNS
@@ -112,3 +113,40 @@ def test_no_metrics_at_all_is_zero_coverage_and_so_is_skipped(monkeypatch):
     monkeypatch.setattr(assets, "readiness_report", lambda *a, **k: {"seasons": {}})
     assert assets.paired_fraction(None, 2015) == 0.0
     assert assets.paired_fraction(None, 2015) < assets.MIN_WIDE_PAIRED_FRACTION
+
+
+# ---- a refused season must not stay on disk ---------------------------------
+#
+# Codex caught this on PR #297: the widened export SKIPS a season that misses
+# the coverage bar, but all 19 season assets are COMMITTED, and
+# `build_dashboard.py` builds `SCOUTING_VERSIONS` by globbing
+# `ui/data/scouting/*.js` -- not from the dict `export` returns. So a refused
+# season whose file survived the run stayed in the page's season picker and
+# went on serving the data the gate had just turned down.
+
+def test_a_season_the_run_refused_is_removed_from_the_asset_directory(tmp_path):
+    for year in (2008, 2009, 2025, 2026):
+        (tmp_path / f"{year}.js").write_text(f"window.x={year};\n")
+    removed = assets.prune_unproduced_assets(
+        tmp_path, {"2009": "aaaaaaaaaaaa", "2025": "b" * 12, "2026": "c" * 12})
+    assert removed == ["2008"]
+    assert sorted(p.name for p in tmp_path.glob("*.js")) == [
+        "2009.js", "2025.js", "2026.js"]
+
+
+def test_every_season_the_run_produced_survives_the_prune(tmp_path):
+    for year in (2008, 2026):
+        (tmp_path / f"{year}.js").write_text(f"window.x={year};\n")
+    assert assets.prune_unproduced_assets(
+        tmp_path, {"2008": "a" * 12, "2026": "b" * 12}) == []
+    assert sorted(p.name for p in tmp_path.glob("*.js")) == ["2008.js", "2026.js"]
+
+
+def test_the_export_prunes_before_it_returns(tmp_path):
+    """The helper is only worth having if `export` actually calls it."""
+    source = ast.parse(Path("src/export_descriptive_site_assets.py").read_text())
+    export = next(n for n in source.body
+                  if isinstance(n, ast.FunctionDef) and n.name == "export")
+    called = [n.func.id for n in ast.walk(export)
+              if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+    assert "prune_unproduced_assets" in called
