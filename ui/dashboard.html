@@ -1424,7 +1424,7 @@
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="team_page.css?v=bc560f08206f">
-<link rel="stylesheet" href="team-modern.css?v=66269655fb08">
+<link rel="stylesheet" href="team-modern.css?v=c67ae79006bf">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -3985,7 +3985,7 @@ function teamProfileColor(name) {
 
 // Validated and versioned historical descriptive assets. The panel is optional,
 // and existing team sections continue working if the asset cannot be loaded.
-const SCOUTING_VERSIONS = {"2025": "1f36d8043c04", "2026": "9c7323c3f68a"};
+const SCOUTING_VERSIONS = {"2024": "f82d268c40df", "2017": "142f6aacf99a", "2026": "52d7ab434bf5", "2015": "1d9df4643a5b", "2016": "f2024516e13e", "2020": "42d29c545b8a", "2009": "866b12775037", "2025": "ac0ee2b8b8b1", "2021": "df1c0dc5f73d", "2008": "d22acc751c8d", "2014": "7580792a6910", "2013": "1e8eb1bf4fdd", "2023": "3438491af23a", "2018": "63c1bc1e760f", "2022": "35f3925a72ed", "2019": "61eac48a1a58", "2010": "d2ae31c68b22", "2011": "dfb0a3f984fb", "2012": "9afcdf99c9bb"};
 const _scoutingRequests = new Map();
 const SCOUTING_TRAITS = [
   ['rush_success_rate', 'Rush success'], ['rush_ppa', 'Rush PPA'],
@@ -4175,7 +4175,7 @@ function scoutingScale() {
  * Six ratios, one per named row, each against the same 0-100 scale, is a meter
  * list, and the page already had one. It now says what the scale is.
  */
-function renderModernScouting(panel, team, bundle) {
+function renderModernScouting(panel, team, bundle, year) {
   if (!panel) return;
   const record = bundle && bundle.teams && bundle.teams[String(team.id)];
   if (!record || bundle.schema_version !== 'elocast-descriptive-v1') {
@@ -4198,9 +4198,17 @@ function renderModernScouting(panel, team, bundle) {
     '</select><div id="tm-opponent-result" aria-live="polite">Choose an opponent to compare units.</div></section>';
   const sourceLabel = String(bundle.advanced_source_path || '').includes('/research/')
     ? 'Archived verified snapshot' : 'Verified synced source';
+  // How much of the season this rests on. 1.0 is said as nothing at all: a
+  // complete season needs no caveat, and a line that appeared on every panel
+  // would stop being read by the time it mattered.
+  const covered = Number(bundle.paired_fraction);
+  const coverNote = covered > 0 && covered < 1
+    ? ' · ' + (covered * 100).toFixed(1) + '% of this season\u2019s matchups carry both sides'
+    : '';
   panel.innerHTML = '<h2 class="section-title">Opponent-adjusted scouting</h2>' +
+    scoutingSeasonPicker(year) +
     '<p class="section-note">FBS games completed before ' +
-    esc(bundle.as_of_exclusive) + ' · ' + sourceLabel + '</p>' +
+    esc(bundle.as_of_exclusive) + ' · ' + sourceLabel + coverNote + '</p>' +
     '<div class="tm-scout-meta">' + note + ' · ' + complete + ' of 6 split traits rated</div>' +
     '<div class="tm-scout-grid">' + views.map(side => '<div class="tm-scout-card">' +
       '<h3>' + (side === 'offense' ? 'Offense' : 'Defense') + '</h3>' +
@@ -4231,15 +4239,45 @@ function renderModernScouting(panel, team, bundle) {
   };
   opponentSelect.addEventListener('change', drawMatchup);
 }
-function fillModernScouting(team) {
+// Which seasons a reader may ask for. Taken from SCOUTING_VERSIONS, which the
+// build writes from the assets that were actually exported, so a season the
+// exporter skipped for thin coverage can never be offered here.
+function scoutingSeasons() {
+  return Object.keys(SCOUTING_VERSIONS || {}).map(Number)
+    .filter(Number.isFinite).sort((a, b) => b - a);
+}
+// One control, and only when there is a choice to make. The panel showed the
+// team's latest season and nothing else until the 2026-12-16 backfill gave
+// every season from 2008 its play-type splits.
+function scoutingSeasonPicker(year) {
+  const seasons = scoutingSeasons();
+  if (seasons.length < 2) return '';
+  return '<div class="tm-scout-season"><label for="tm-scout-season">Season</label>' +
+    '<select id="tm-scout-season">' + seasons.map(season =>
+      '<option value="' + season + '"' + (season === Number(year) ? ' selected' : '') +
+      '>' + season + '</option>').join('') + '</select></div>';
+}
+// A team's own latest season, but never one the scouting export skipped: a
+// team whose last year was 2007 would otherwise ask for a file nobody wrote
+// and read "not available" with no way to reach the years that do exist.
+function scoutingSeasonFor(team) {
+  const seasons = scoutingSeasons();
+  if (!seasons.length) return latestSeasonFor(team.name);
+  const latest = Number(latestSeasonFor(team.name));
+  const covered = seasons.filter(season => season <= latest);
+  return covered.length ? covered[0] : seasons[seasons.length - 1];
+}
+function fillModernScouting(team, season) {
   const panel = document.getElementById('tp-scouting');
   if (!panel) return;
-  const year = latestSeasonFor(team.name);
+  const year = season == null ? scoutingSeasonFor(team) : Number(season);
   const renderAt = renderVersion;
   panel.innerHTML = '<h2 class="section-title">Opponent-adjusted scouting</h2><p class="empty-note">Loading verified FBS statistics…</p>';
   scoutingAsset(year).then(bundle => {
     if (renderAt !== renderVersion || !document.getElementById('tp-scouting')) return;
-    renderModernScouting(panel, team, bundle);
+    renderModernScouting(panel, team, bundle, year);
+    const picker = panel.querySelector('#tm-scout-season');
+    if (picker) picker.addEventListener('change', () => fillModernScouting(team, picker.value));
   });
 }
 
