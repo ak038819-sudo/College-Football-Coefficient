@@ -1546,7 +1546,7 @@
 <script src="search.js?v=3a1460ff4b97"></script>
 <script src="favorites.js?v=f60a9b0ee68c"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=17efa171a1b6"></script>
+<script src="share_card.js?v=903b9e7c39d9"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
@@ -1850,14 +1850,58 @@ function shareMark(name, year) {
 // Without the scheme, which is noise on a card and which every phone adds
 // back when the link is tapped.
 function shareUrl() {
+  /* `from` is this reader's own back-link breadcrumb, not part of the place
+   * the card points at, so it is dropped before the URL is printed. */
+  const hash = location.hash.replace(/&from=[^&]*/g, '')
+    .replace(/^#from=[^&]*&?/, '#');
   return location.host + location.pathname.replace(/\/dashboard\.html$/, '/')
-    + location.hash;
+    + hash;
+}
+
+/* A team's last few results in a season, oldest first, through `throughDate`.
+ *
+ * Read from the season file the page has ALREADY loaded -- a card is built
+ * at the tap and cannot wait for a fetch -- so a team whose season is not
+ * in memory gets no form row rather than a wrong one.
+ */
+function recentForm(teamId, season, throughDate, limit) {
+  const data = _seasonGames.get(Number(season));
+  if (!data || teamId == null) return [];
+  const id = Number(teamId);
+  return data.games
+    .filter(g => g.completed && (g.home_id === id || g.away_id === id)
+      && (!throughDate || String(g.date) <= String(throughDate)))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .slice(-(limit || 5))
+    .map(g => {
+      const home = g.home_id === id;
+      const mine = home ? g.home_score : g.away_score;
+      const theirs = home ? g.away_score : g.home_score;
+      if (!Number.isFinite(mine) || !Number.isFinite(theirs)) return '';
+      return mine === theirs ? 'T' : mine > theirs ? 'W' : 'L';
+    }).filter(Boolean);
+}
+
+/* The box score of the game whose page is open, once it has arrived.
+ *
+ * hydrateGamePage fetches it for the panels; this keeps the result so the
+ * share card can name the game's leaders without a second fetch. Keyed by
+ * game id, because a reader who moves to another game must not get the
+ * previous game's leaders on their card. */
+let openGameBoxScore = { id: null, teams: [] };
+
+function shareLeaders(gameId) {
+  if (String(openGameBoxScore.id) !== String(gameId)) return [];
+  return gameLeaderLines(openGameBoxScore.teams).map(line => ({
+    label: line.label, name: line.name,
+    detail: line.yards + ' yds · ' + line.team
+  }));
 }
 
 // A game, as a card. Completed games lead with the score; a game that has not
 // kicked off leads with the matchup and shows each side's win chance where
 // the score will go, which is what the page's own hero does.
-function gameShareCard(g, season, away, home) {
+function gameShareCard(g, season, away, home, detail) {
   const an = away ? away.name : 'Unknown team', hn = home ? home.name : 'Unknown team';
   const pct = g.p_home == null ? null : probPct(g.p_home);
   const tie = g.completed && g.home_score === g.away_score;
@@ -1871,6 +1915,9 @@ function gameShareCard(g, season, away, home) {
        * markup painted on a canvas draws as markup. */
       detail: [g.neutral ? 'Neutral' : isHome ? 'Home' : 'Away',
                seasonRecord(name, season)].filter(Boolean).join(' · '),
+      // Through THIS game, not through today: a card about a December game
+      // showing the team's January form would be answering another question.
+      form: recentForm(team ? team.id : null, season, g.date, 5),
       value: g.completed ? String(score)
         : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
       outcome: outcome(isHome) });
@@ -1909,6 +1956,16 @@ function gameShareCard(g, season, away, home) {
     separator: g.neutral ? 'vs.' : 'at',
     sides: [side(away, an, g.away_score, false), side(home, hn, g.home_score, true)],
     stats: stats,
+    // The same rows the page's own line score draws, from the same guard:
+    // a strip that disagrees with the score above it is worse than none.
+    periods: (() => {
+      const rows = lineScoreRows(detail, g);
+      return rows && { labels: rows.labels, away: rows.away, home: rows.home,
+                       awayTotal: String(g.away_score),
+                       homeTotal: String(g.home_score),
+                       awayName: an, homeName: hn };
+    })(),
+    leaders: shareLeaders(g.game_id),
     footnote: 'Elo ratings and win chances are this model’s own.',
     url: shareUrl(),
     slug: [slugify(an), slugify(hn), season].join('-')
@@ -1933,7 +1990,8 @@ function liveShareCard(g) {
   const names = side => {
     const team = liveTeamId(side);
     return { name: team?.name || String(side?.name || 'Unknown team'),
-             mark: team?.name || liveLogoName(side, team) };
+             mark: team?.name || liveLogoName(side, team),
+             id: team ? team.id : null };
   };
   const away = names(g.away), home = names(g.home);
   const scored = Number.isInteger(g.away?.points) && Number.isInteger(g.home?.points);
@@ -1944,6 +2002,9 @@ function liveShareCard(g) {
     name: who.name,
     detail: [g.neutral_site ? 'Neutral' : isHome ? 'Home' : 'Away',
              seasonRecord(who.name, season)].filter(Boolean).join(' · '),
+    // Through this game's own date where the archive knows it, so a card
+    // about tonight's game does not carry next week's results.
+    form: recentForm(who.id, season, archive?.date, 5),
     value: Number.isInteger(raw?.points) ? String(raw.points)
       : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
     outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
@@ -11313,9 +11374,13 @@ function gameStory(g, d, season, an, hn) {
     (g.completed ? '<a href="#gp-players">Player box score →</a>' : '') +
     '<a href="#gp-series">Series history →</a></nav></section>';
 }
-function storyPlayerLeaders(teams, season, rosterData) {
+// The game's leading passer, rusher and receiver by yards, from a box score.
+// ONE implementation: the Game Story panel draws these and so does the share
+// card, and two readings of "who led this game" that disagree is the kind of
+// thing a reader screenshots.
+function gameLeaderLines(teams) {
   const specs = [['Passing', /pass/i], ['Rushing', /rush/i], ['Receiving', /receiv/i]];
-  const leaders = specs.map(([label, category]) => {
+  return specs.map(([label, category]) => {
     const candidates = (teams || []).flatMap(team => (team.categories || [])
       .filter(c => category.test(c.name || '') && /^(yds|yards)$/i.test((c.type || '').trim()))
       .flatMap(c => (c.lines || []).map(line => ({...line, team: team.name}))));
@@ -11324,6 +11389,10 @@ function storyPlayerLeaders(teams, season, rosterData) {
       .sort((a, b) => b.yards - a.yards);
     return ranked.length ? {label, ...ranked[0]} : null;
   }).filter(Boolean);
+}
+
+function storyPlayerLeaders(teams, season, rosterData) {
+  const leaders = gameLeaderLines(teams);
   if (!leaders.length) return '<h3>Player leaders</h3><p class="section-note">' +
     (season != null && season < 2004 ? 'CFBD player box scores begin in 2004.' :
       'Player lines are not available for this game yet.') + '</p>';
@@ -11544,7 +11613,7 @@ function hydrateGamePage(version) {
       // the numbers are read when the reader taps, from the game this page
       // is holding then, which is what keeps a live game's card honest.
       const shareControl = shareButton.html(
-        () => gameShareCard(g, season, away, home),
+        () => gameShareCard(g, season, away, home, d),
         { ariaLabel: 'Share this game as an image' });
       const hero = '<div class="panel gp-hero' + (g.completed ? '' : ' gp-pregame-hero') + '"><div class="gl-top">' + badges.join('') + '<span class="gl-when">' + esc(when) + '</span>' + shareControl + '</div>' +
         '<p class="gp-meta">' + season + ' season · ' + stage + (g.stadium ? ' · Venue: ' + esc(g.stadium) : '') + '</p>' +
@@ -11693,6 +11762,9 @@ function hydrateGamePage(version) {
         .then(([archive, rosterData]) => {
         if (version !== renderVersion) return;
         const teams = archive[String(id)] || liveSnapshot?.player_boxscores?.[String(id)] || [];
+        // Kept for the share card, which is built at the tap and cannot
+        // fetch. A card tapped before this lands simply has no leaders.
+        openGameBoxScore = { id: id, teams: teams };
         const leaders = document.getElementById('story-leaders');
         if (leaders) leaders.innerHTML = storyPlayerLeaders(teams, season, rosterData);
         const panel = document.getElementById('gp-players');
