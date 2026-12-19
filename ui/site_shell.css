@@ -424,3 +424,40 @@ nav.site-tabs svg { display: none; }
 }
 
 .site-head .badge.fresh { color: var(--green-hl); border-color: var(--green-hl); }
+
+/* ---- The Share button ------------------------------------------------
+ *
+ * It draws a picture of the screen it sits on and hands it to the device's
+ * share sheet (ui/share_card.js, ui/share_button.js). Quiet by design: it
+ * is an offer, not the point of the panel it sits in, so it is an outlined
+ * control in the page's own ink rather than another amber call to action.
+ *
+ * Here rather than in each page's own <style>: all four leagues link this
+ * sheet, and a control that looked different on the NBA page to the one on
+ * the football page is exactly the drift ui/site_shell.css exists to stop.
+ */
+.share-button {
+  padding: 7px 14px;
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.share-button:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--amber);
+}
+
+/* While the card is being drawn. The label changes too, so this is the
+ * second signal rather than the only one. */
+.share-button:disabled { opacity: 0.6; cursor: progress; }
+
+/* On the game hero and a board head, where the button sits beside a
+ * heading rather than in a row of its own. */
+.gp-hero .share-button, .panel-head .share-button { margin-left: auto; }
