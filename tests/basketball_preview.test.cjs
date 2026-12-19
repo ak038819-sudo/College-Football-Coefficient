@@ -20,6 +20,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const { copyAssets } = require('./page_assets.cjs');
+const isCurrent = node => node.getAttribute('aria-current') === 'page'
+  || node.getAttribute('aria-pressed') === 'true';
+// A tab this league cannot draw stays a disabled <button>: an <a> cannot be
+// disabled, so a ready tab is a link and `.disabled` on it is undefined.
+const isBlocked = node => node.tagName === 'BUTTON' && node.disabled === true;
 
 const UI = path.join(__dirname, '..', 'ui');
 // The fixture's games are TODAY's, because the page opens on today and the
@@ -501,7 +506,7 @@ test('the league selector is there, with basketball selected', async () => {
   assert.deepEqual(buttons.map(b => b.getAttribute('aria-label')),
     ['College Football', "Men's College Basketball",
       'National Football League', 'National Basketball Association']);
-  const pressed = buttons.filter(b => b.getAttribute('aria-pressed') === 'true');
+  const pressed = buttons.filter(isCurrent);
   assert.equal(pressed.length, 1);
   assert.equal(pressed[0].textContent, 'NCAAM');
   dom.window.close();
@@ -513,7 +518,7 @@ test('the tab row is the five every league shows, in that order',
     // scoreboard Home opens. One nav across the three leagues is the point.
     const app = require('../ui/ncaambb_app.js');
     const dom = await open();
-    const drawn = [...dom.window.document.querySelectorAll('#tabs button')]
+    const drawn = [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
       .map(node => [node.dataset.tab, node.textContent]);
     assert.deepEqual(drawn, app.tabs());
     dom.window.close();
@@ -531,11 +536,11 @@ test('the Stats tab is present and disabled, not silently missing', async () => 
   // An empty tab is worse than an absent one, and a tab that vanishes is
   // worse than one that says "not yet".
   const dom = await open();
-  const tabs = [...dom.window.document.querySelectorAll('#tabs button')];
+  const tabs = [...dom.window.document.querySelectorAll('#tabs [data-tab]')];
   const stats = tabs.find(b => b.textContent === 'Stats');
   assert.ok(stats, 'Stats is listed');
-  assert.equal(stats.disabled, true);
-  assert.equal(tabs.find(b => b.textContent === 'Standings').disabled, false);
+  assert.equal(isBlocked(stats), true);
+  assert.equal(isBlocked(tabs.find(b => b.textContent === 'Standings')), false);
   dom.window.close();
 });
 
@@ -547,14 +552,14 @@ test('every enabled tab has a panel, and clicking one never empties the page',
     // left a blank page.
     const dom = await open();
     const document = dom.window.document;
-    const tabs = [...document.querySelectorAll('#tabs button')];
+    const tabs = [...document.querySelectorAll('#tabs [data-tab]')];
     const drawn = () => !document.getElementById('standings').hidden
       || !document.getElementById('scoreboard').hidden
       || !document.getElementById('people').hidden
       || !document.getElementById('teams').hidden;
     assert.ok(drawn(), 'something is drawn to begin with');
     for (const button of tabs) {
-      if (button.disabled) continue;
+      if (isBlocked(button)) continue;
       button.click();
       assert.ok(drawn(), `${button.textContent} leaves the page empty`);
     }
@@ -562,7 +567,7 @@ test('every enabled tab has a panel, and clicking one never empties the page',
                                 ['Stats', false]]) {
       const button = tabs.find(b => b.textContent === name);
       assert.ok(button, `${name} is still listed rather than vanishing`);
-      assert.equal(button.disabled, !live,
+      assert.equal(isBlocked(button), !live,
         live ? `${name} has a panel now and must be clickable`
           : `${name} has no panel on this page, so it must not be clickable`);
     }
@@ -668,7 +673,7 @@ async function scoreboard(dom) {
   const document = dom.window.document;
   // The scoreboard is Home now: Games was a sixth tab drawing the panel
   // Home already draws, and every league shows the same five.
-  const games = [...document.querySelectorAll('#tabs button')]
+  const games = [...document.querySelectorAll('#tabs [data-tab]')]
     .find(button => button.textContent === 'Home');
   games.click();
   await settle(dom, () => document.querySelector('#cards .card'));
@@ -821,8 +826,8 @@ function visible(dom) {
 }
 
 function pressed(dom) {
-  const button = [...dom.window.document.querySelectorAll('#tabs button')]
-    .find(b => b.getAttribute('aria-pressed') === 'true');
+  const button = [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
+    .find(isCurrent);
   return button ? button.textContent : null;
 }
 
@@ -846,13 +851,13 @@ test('pressing a tab puts it in the URL, in the shared league form',
   async () => {
     const dom = await open();
     const document = dom.window.document;
-    const home = [...document.querySelectorAll('#tabs button')]
+    const home = [...document.querySelectorAll('#tabs [data-tab]')]
       .find(b => b.textContent === 'Home');
     home.click();
     // Home states no section, exactly as switchLeague writes it, so the two
     // ways of arriving at basketball's home screen are one string.
     assert.equal(dom.window.location.hash, '#league=ncaambb');
-    const standings = [...document.querySelectorAll('#tabs button')]
+    const standings = [...document.querySelectorAll('#tabs [data-tab]')]
       .find(b => b.textContent === 'Standings');
     standings.click();
     assert.equal(dom.window.location.hash,
@@ -863,7 +868,7 @@ test('pressing a tab puts it in the URL, in the shared league form',
 test('the back button returns to the tab before it', async () => {
   const dom = await open();
   const document = dom.window.document;
-  const tab = name => [...document.querySelectorAll('#tabs button')]
+  const tab = name => [...document.querySelectorAll('#tabs [data-tab]')]
     .find(b => b.textContent === name);
   tab('Home').click();
   assert.deepEqual(visible(dom), ['scoreboard']);
@@ -883,7 +888,7 @@ test('Back to the bare URL restores the tab that URL reloads as',
     // that reloads as the board -- the same address showing two things.
     const dom = await open();
     const document = dom.window.document;
-    const home = [...document.querySelectorAll('#tabs button')]
+    const home = [...document.querySelectorAll('#tabs [data-tab]')]
       .find(b => b.textContent === 'Home');
     home.click();
     assert.deepEqual(visible(dom), ['scoreboard']);
@@ -899,7 +904,7 @@ test('the bare URL draws the same tab whether reloaded or returned to',
     // Two ways of being at the same address, which must agree.
     const reloaded = await open();
     const returned = await open();
-    const home = [...returned.window.document.querySelectorAll('#tabs button')]
+    const home = [...returned.window.document.querySelectorAll('#tabs [data-tab]')]
       .find(b => b.textContent === 'Home');
     home.click();
     returned.window.history.back();
@@ -937,7 +942,7 @@ test("another league's hash leaves the tab alone, rather than resetting it",
     // difference matters, because the bare URL now legitimately means "the
     // default" and that must not spread to every hash this page can't read.
     const dom = await open();
-    const home = [...dom.window.document.querySelectorAll('#tabs button')]
+    const home = [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
       .find(b => b.textContent === 'Home');
     home.click();
     assert.deepEqual(visible(dom), ['scoreboard']);
@@ -957,7 +962,7 @@ test("another league's hash leaves the tab alone, rather than resetting it",
 test('pressing a tab keeps the rest of the reader\'s route', async () => {
   const dom = await open(undefined, undefined,
     '#league=ncaambb&day=2026-01-02&section=home');
-  const standings = [...dom.window.document.querySelectorAll('#tabs button')]
+  const standings = [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
     .find(b => b.textContent === 'Standings');
   standings.click();
   // The day belongs to the reader, not to the tab they pressed.
@@ -1393,7 +1398,7 @@ test('leaving the Teams tab takes the club out of the URL', async () => {
     '#league=ncaambb&section=teams&team=1');
   const doc = dom.window.document;
   await settle(dom, () => doc.querySelector('#team-body .clubhead'));
-  [...doc.querySelectorAll('#tabs button')]
+  [...doc.querySelectorAll('#tabs [data-tab]')]
     .find(node => node.textContent === 'Standings').click();
   await settle(dom, () => !doc.getElementById('standings').hidden);
   assert.equal(dom.window.location.hash,
@@ -1566,7 +1571,7 @@ test('typing while a club is open replaces it with the results', async () => {
 
 function peopleTab(dom, hash) {
   const doc = dom.window.document;
-  const button = [...doc.querySelectorAll('#tabs button')]
+  const button = [...doc.querySelectorAll('#tabs [data-tab]')]
     .find(b => b.textContent === 'People');
   button.click();
   return doc;
@@ -1576,8 +1581,8 @@ test('the People tab is enabled only when the export carries people',
   async () => {
     const withPeople = await open();
     const enabled = [...withPeople.window.document
-      .querySelectorAll('#tabs button')].find(b => b.textContent === 'People');
-    assert.equal(enabled.disabled, false);
+      .querySelectorAll('#tabs [data-tab]')].find(b => b.textContent === 'People');
+    assert.equal(isBlocked(enabled), false);
     withPeople.window.close();
 
     // An export with no people at all -- which is every basketball export
@@ -1907,7 +1912,7 @@ test('leaving People takes the player out of the URL with it', async () => {
     '#league=ncaambb&section=people&player=101');
   const doc = dom.window.document;
   await settle(dom, () => doc.querySelector('#people-body h2'));
-  [...doc.querySelectorAll('#tabs button')]
+  [...doc.querySelectorAll('#tabs [data-tab]')]
     .find(b => b.textContent === 'Standings').click();
   assert.doesNotMatch(dom.window.location.hash, /player=/);
   dom.window.close();
@@ -2037,7 +2042,7 @@ test('the marks are drawn on the cards and the club page too', async () => {
   const document = await scoreboard(dom);
   assert.ok(document.querySelector('#cards .card img.logo-mark'),
             'a game card names its clubs with their marks');
-  const teams = [...document.querySelectorAll('#tabs button')]
+  const teams = [...document.querySelectorAll('#tabs [data-tab]')]
     .find(button => button.textContent === 'Teams');
   teams.click();
   await settle(dom, () => document.querySelector('#team-body .link'));
@@ -2247,7 +2252,7 @@ test('pressing a tab closes the game, in the URL as well as on the page',
   async () => {
     const dom = await openGame(GAME_ROUTE);
     const doc = dom.window.document;
-    const standings = [...doc.querySelectorAll('.tabs button')]
+    const standings = [...doc.querySelectorAll('.tabs [data-tab]')]
       .find(node => node.textContent === 'Standings');
     standings.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
     await settle(dom, () => !doc.getElementById('standings').hidden);

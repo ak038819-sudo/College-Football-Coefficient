@@ -115,11 +115,21 @@ and iOS writes that clock in light ink whatever is behind it, which was white
 on the light theme's cream. An opaque bar takes its colour from `theme-color`,
 now declared once per colour scheme.
 
-One trap worth recording: the site colours every link amber through a
-`:root a:any-link:not(.active):not(.action-button)` rule that outweighs a plain
-`.app-tabs a`, so the bar's resting ink had to be stated at a higher weight.
-Measured in Chromium rather than assumed — before that rule, the active icon
-and the four inactive ones were all `rgb(181, 116, 26)`.
+**2026-12-19: the bar is no longer the app's own.** `.app-tabs` was a second
+bottom bar, drawn only in an installed window and only on football's page. The
+masthead's five tabs, `nav.site-tabs` in `ui/site_shell.css`, are that bar now
+— at 720px and under, for all four leagues, in the app and in a browser tab
+alike, with the same icons and the current tab marked. What stays the app's
+alone is the chrome around it: the three About links come off the masthead, the
+release label goes, and `.wrap` pads itself clear of the status bar above and
+the home-screen indicator below.
+
+One trap worth recording, and it bit twice: the site colours every link amber
+through a `:root a:any-link:not(.active):not(.action-button)` rule, which is
+(0,4,1) and outweighs a plain `nav.site-tabs a`, so the bar's resting ink has
+to be stated at a higher weight. Measured in Chromium rather than assumed —
+before the rule, the current tab and the four others were all the same amber,
+and that is exactly how the shared bar came to mark nothing on any league.
 
 ## The shape of Home
 
