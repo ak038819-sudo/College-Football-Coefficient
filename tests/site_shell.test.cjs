@@ -249,6 +249,29 @@ test('a tab link routes once: the press, not the browser', () => {
   dom.window.close();
 });
 
+test('a modified click is left to the browser', () => {
+  // Cmd or Ctrl opens the section in a new tab, Shift in a new window, the
+  // middle button in a background tab. Cancelling those would take away the
+  // whole reason these are links rather than buttons, and would move the
+  // reader off the tab they were reading from as well.
+  for (const held of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true },
+                      { altKey: true }, { button: 1 }]) {
+    const { dom, node } = host();
+    const picked = [];
+    const made = shell.navTabs(node, registry, {
+      current: 'home', href: name => '#section=' + name,
+      onPick: name => picked.push(name)
+    });
+    const stats = made.find(a => a.dataset.tab === 'stats');
+    const event = new dom.window.MouseEvent('click',
+      Object.assign({ bubbles: true, cancelable: true }, held));
+    stats.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, false, JSON.stringify(held));
+    assert.deepEqual(picked, [], JSON.stringify(held));
+    dom.window.close();
+  }
+});
+
 test('a tab the league cannot draw stays a disabled button', () => {
   // An <a> cannot be disabled. A tab with no panel behind it must not be a
   // link a reader can follow, so it keeps the element that can refuse.

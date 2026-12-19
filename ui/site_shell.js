@@ -200,8 +200,19 @@
       }
       tab.addEventListener('click', function (event) {
         if (!can) return;
-        // The page routes on the hash. Letting the browser follow the href
-        // as well would push a second history entry for the same move.
+        // A MODIFIED CLICK IS THE READER ASKING THE BROWSER, NOT THE PAGE.
+        // Cmd or Ctrl opens the section in a new tab, Shift in a new window,
+        // and the middle button in a background tab -- which is the whole
+        // reason these are links rather than buttons. Routing here instead
+        // would take that away and move the tab they were reading from.
+        if (link && event && (event.metaKey || event.ctrlKey || event.shiftKey
+            || event.altKey
+            || (typeof event.button === 'number' && event.button !== 0))) {
+          return;
+        }
+        // An ordinary press: the page routes on the hash, and letting the
+        // browser follow the href as well would push a second history entry
+        // for the same move.
         if (link && event && typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
