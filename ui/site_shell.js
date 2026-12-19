@@ -84,28 +84,131 @@
    * and this season has nothing in it. Whichever a page passes, a tab that
    * is not ready is never marked current.
    */
+  /* THE FIVE TAB ICONS, in one place.
+   *
+   * On a phone the five tabs are a bar along the bottom of the screen, and
+   * five words in a 37px strip read as a footer rather than as the way
+   * around the site. An icon above each word is what a reader recognises
+   * there. Football drew these in a bar of its own, `.app-tabs`, shown only
+   * in the installed app; the other three leagues had no icons at all and
+   * no mark on the tab you were on, which is the fault this fixes.
+   *
+   * The paths are the ones football already drew. ui/dashboard_shell.html
+   * still carries them literally, because football's masthead is static HTML
+   * and loads no script; `tests/site_shell.test.cjs` holds the two copies to
+   * each other so they cannot drift apart in silence.
+   *
+   * `rankings` is football's own name for the section the registry calls
+   * `standings`. Both resolve to the same icon so one map serves both heads.
+   */
+  const TAB_ICON_PATHS = {
+    home: ['M3 11.4 12 4l9 7.4', 'M5.7 9.8V20h12.6V9.8', 'M10 20v-4.6h4V20'],
+    stats: ['M4 20h16', 'M7 20V12.5', 'M12 20V5', 'M17 20v-5'],
+    standings: ['M7 4h10v4.6a5 5 0 0 1-10 0V4Z',
+                'M7 5.6H4.4v1.5A3.6 3.6 0 0 0 8 10.7',
+                'M17 5.6h2.6v1.5A3.6 3.6 0 0 1 16 10.7',
+                'M12 13.6V17', 'M8 20h8'],
+    teams: ['M12 3.6 19 6.1v5.3c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6.1l7-2.5Z'],
+    people: ['M5.4 20a6.6 6.6 0 0 1 13.2 0']
+  };
+
+  const TAB_ICON_CIRCLES = { people: { cx: 12, cy: 8.2, r: 3.5 } };
+
+  function tabIconPaths(name) {
+    const key = name === 'rankings' ? 'standings' : name;
+    return TAB_ICON_PATHS[key] ? TAB_ICON_PATHS[key].slice() : null;
+  }
+
+  /* The icon as an <svg> element, or null for a tab with no icon. The
+   * element is built rather than written as a string so a page with a
+   * Content-Security-Policy and no innerHTML still gets it. */
+  function tabIcon(name, doc) {
+    const paths = tabIconPaths(name);
+    if (!paths) return null;
+    const where = doc || (typeof document !== 'undefined' ? document : null);
+    if (!where) return null;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = where.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    // The word beside it is the accessible name; the drawing adds nothing a
+    // screen reader needs and must not be announced twice.
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const circle = TAB_ICON_CIRCLES[name === 'rankings' ? 'standings' : name];
+    if (circle) {
+      const node = where.createElementNS(NS, 'circle');
+      node.setAttribute('cx', String(circle.cx));
+      node.setAttribute('cy', String(circle.cy));
+      node.setAttribute('r', String(circle.r));
+      svg.appendChild(node);
+    }
+    paths.forEach(function (d) {
+      const node = where.createElementNS(NS, 'path');
+      node.setAttribute('d', d);
+      svg.appendChild(node);
+    });
+    return svg;
+  }
+
   function navTabs(host, registry, options) {
     if (!host) return [];
     const opts = options || {};
     const ready = opts.ready || function () { return true; };
+    const doc = host.ownerDocument || document;
     const made = [];
     host.innerHTML = '';
     registry.tabs().forEach(function (pair) {
       const name = pair[0];
       const can = ready(name) === true;
       if (!can && opts.hideUnready) return;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = pair[1];
-      button.dataset.tab = name;
-      if (!can) button.disabled = true;
-      button.setAttribute('aria-pressed', String(can && name === opts.current));
-      button.addEventListener('click', function () {
+      const current = can && name === opts.current;
+      // A SECTION HAS AN ADDRESS, SO A TAB IS A LINK. Every one of these
+      // five has had a real URL all along -- `#league=nfl&section=teams`
+      // works typed -- but the control was a <button>, so it could not be
+      // middle-clicked, copied or sent. `options.href(name)` is the page's
+      // own hash builder, the same one its route handler writes, so the
+      // link and the press are one route by construction. A page that
+      // passes none keeps buttons; a tab this league cannot draw stays a
+      // disabled button, because an <a> cannot be disabled.
+      const link = can && typeof opts.href === 'function';
+      const tab = doc.createElement(link ? 'a' : 'button');
+      if (link) {
+        tab.setAttribute('href', opts.href(name));
+      } else {
+        tab.type = 'button';
+        if (!can) tab.disabled = true;
+      }
+      const icon = tabIcon(name, doc);
+      if (icon) tab.appendChild(icon);
+      // The label is its own element so the phone bar can stack it under
+      // the icon and clip it rather than wrap the pair.
+      const label = doc.createElement('span');
+      label.textContent = pair[1];
+      tab.appendChild(label);
+      tab.dataset.tab = name;
+      // aria-current is what a navigation link says; aria-pressed is what a
+      // button says. ui/site_shell.css paints both the same.
+      if (link) {
+        if (current) tab.setAttribute('aria-current', 'page');
+      } else {
+        tab.setAttribute('aria-pressed', String(current));
+      }
+      tab.addEventListener('click', function (event) {
         if (!can) return;
+        // The page routes on the hash. Letting the browser follow the href
+        // as well would push a second history entry for the same move.
+        if (link && event && typeof event.preventDefault === 'function') {
+          event.preventDefault();
+        }
         if (opts.onPick) opts.onPick(name);
       });
-      host.appendChild(button);
-      made.push(button);
+      host.appendChild(tab);
+      made.push(tab);
     });
     return made;
   }
@@ -275,6 +378,7 @@
 
   return {
     leaguePills: leaguePills, navTabs: navTabs, teamTabs: teamTabs,
+    tabIcon: tabIcon, tabIconPaths: tabIconPaths,
     clubColor: clubColor, paintClub: paintClub
   };
 });

@@ -131,14 +131,17 @@
      navigator.standalone on iOS below 16.4). A browser tab keeps the masthead
      it has always had: the top tabs, the About links, no bottom bar.
 
-     In the app the five sections move to a bar along the bottom, where a thumb
-     reaches them, and the three About pages come off the chrome entirely --
-     Data Coverage, How It Works and Track Record are reference reading, not
-     places to go, and three more targets in a five-target bar would make every
-     one of them smaller. Their routes still work; nothing links to them. */
-  .app-tabs { display: none; }
-  body.is-app .header-links,
-  body.is-app .nav-row nav.tabs { display: none; }
+     The five sections move to a bar along the bottom on a phone, where a thumb
+     reaches them -- in the app and in a browser tab alike, and for all four
+     leagues, from `nav.site-tabs` in ui/site_shell.css. The app used to have
+     a bar of its own here instead.
+
+     What is still the app's alone: the three About pages come off the chrome
+     entirely -- Data Coverage, How It Works and Track Record are reference
+     reading, not places to go, and three more targets in a five-target bar
+     would make every one of them smaller. Their routes still work; nothing
+     links to them. */
+  body.is-app .header-links { display: none; }
   body.is-app .nav-row { margin-top: 0; }
   body.is-app .global-search { max-width: none; }
   /* The masthead is a wordmark and a search field in the app. The release
@@ -156,9 +159,17 @@
        on a notched phone, where viewport-fit=cover puts the page edge under
        the notch; max() keeps the site's own gutter where there is no notch. */
     padding-top: calc(14px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    /* The bar is only at the foot of the screen on a phone. In an installed
+       window wider than that the tabs are in the masthead, and 84px of
+       padding under the footer would be clearing nothing. */
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     padding-left: max(20px, env(safe-area-inset-left, 0px));
     padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+  @media (max-width: 719px) {
+    body.is-app .wrap {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
   }
   @media (max-width: 520px) {
     body.is-app .wrap {
@@ -166,38 +177,6 @@
       padding-right: max(12px, env(safe-area-inset-right, 0px));
     }
   }
-  body.is-app .app-tabs {
-    display: flex;
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    z-index: 30;
-    gap: 2px;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-  }
-  .app-tabs a {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 5px 2px;
-    color: var(--ink-dim);
-    text-decoration: none;
-    font: 11px/1.1 var(--font-display);
-    letter-spacing: 0.2px;
-    text-align: center;
-  }
-  /* The site colours every link amber through a :root a:any-link rule that
-     outweighs a plain `.app-tabs a`, so the bar's resting ink has to be stated
-     at a weight above it or all five icons look selected at once. Measured in
-     Chromium, not assumed: both were rgb(181, 116, 26) before this rule. */
-  body.is-app .app-tabs a:any-link:not(.active) { color: var(--ink-dim); }
-  .app-tabs a[aria-current="page"] { color: var(--amber); }
-  .app-tabs svg { display: block; width: 25px; height: 25px; }
-  .app-tabs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   .skip-link { position: absolute; left: -10000px; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1457,11 +1436,11 @@
     </nav>
     <div class="nav-row">
       <nav class="tabs site-tabs" id="tabs" aria-label="Primary">
-        <a data-section="home" href="#section=home">Home</a>
-        <a data-section="stats" href="#section=stats">Stats</a>
-        <a data-section="rankings" href="#section=rankings">Standings</a>
-        <a data-section="teams" href="#section=teams">Teams</a>
-        <a data-section="people" href="#section=people">People</a>
+        <a data-section="home" href="#section=home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11.4 12 4l9 7.4"/><path d="M5.7 9.8V20h12.6V9.8"/><path d="M10 20v-4.6h4V20"/></svg><span>Home</span></a>
+        <a data-section="stats" href="#section=stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16"/><path d="M7 20V12.5"/><path d="M12 20V5"/><path d="M17 20v-5"/></svg><span>Stats</span></a>
+        <a data-section="rankings" href="#section=rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4h10v4.6a5 5 0 0 1-10 0V4Z"/><path d="M7 5.6H4.4v1.5A3.6 3.6 0 0 0 8 10.7"/><path d="M17 5.6h2.6v1.5A3.6 3.6 0 0 1 16 10.7"/><path d="M12 13.6V17"/><path d="M8 20h8"/></svg><span>Standings</span></a>
+        <a data-section="teams" href="#section=teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.6 19 6.1v5.3c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6.1l7-2.5Z"/></svg><span>Teams</span></a>
+        <a data-section="people" href="#section=people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.5"/><path d="M5.4 20a6.6 6.6 0 0 1 13.2 0"/></svg><span>People</span></a>
       </nav>
       <a href="bowling-merits-preview.html?preview=1" class="bowling-merits-research-link" title="Experimental Bowling Merits standings; research only" hidden>Bowling Merits (Research)</a>
       <div class="global-search" role="search">
@@ -1506,19 +1485,13 @@
 
 </div>
 
-<!-- The app's own navigation. Hidden in a browser tab by CSS, and the only way
-     around the five sections in an installed window, where the masthead's tabs
-     are hidden instead. The links carry the same data-section attributes as
-     #tabs so renderNavigation() marks the current one in both at once; the
-     icons are inline so they are part of the document the service worker
-     already caches, with no extra request to fail offline. -->
-<nav class="app-tabs" id="app-tabs" aria-label="App sections">
-  <a data-section="home" href="#section=home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11.4 12 4l9 7.4"/><path d="M5.7 9.8V20h12.6V9.8"/><path d="M10 20v-4.6h4V20"/></svg><span>Home</span></a>
-  <a data-section="stats" href="#section=stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h16"/><path d="M7 20V12.5"/><path d="M12 20V5"/><path d="M17 20v-5"/></svg><span>Stats</span></a>
-  <a data-section="rankings" href="#section=rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4h10v4.6a5 5 0 0 1-10 0V4Z"/><path d="M7 5.6H4.4v1.5A3.6 3.6 0 0 0 8 10.7"/><path d="M17 5.6h2.6v1.5A3.6 3.6 0 0 1 16 10.7"/><path d="M12 13.6V17"/><path d="M8 20h8"/></svg><span>Standings</span></a>
-  <a data-section="teams" href="#section=teams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.6 19 6.1v5.3c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6.1l7-2.5Z"/></svg><span>Teams</span></a>
-  <a data-section="people" href="#section=people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.5"/><path d="M5.4 20a6.6 6.6 0 0 1 13.2 0"/></svg><span>People</span></a>
-</nav>
+<!-- THE APP HAS NO BAR OF ITS OWN ANY MORE.
+     `.app-tabs` was a second bottom bar, five icon links, drawn only in an
+     installed window and only on this page. The masthead's own five tabs
+     are that bar on every league now -- fixed to the foot of the screen at
+     720px and under, with the same icons and the current one marked -- so
+     the app and the browser tab, and football and the other three, are one
+     control. See ui/site_shell.css. -->
 
 <script id="dashboard-data" type="application/json">
 __DATA_JSON__
@@ -5891,7 +5864,7 @@ document.addEventListener('change',e=>{
 });
 
 function renderNavigation() {
-  document.querySelectorAll('#tabs a, #app-tabs a').forEach(a => {
+  document.querySelectorAll('#tabs a').forEach(a => {
     const destination = state.section === 'games' || state.section === 'live' ? 'home' : ['matchups', 'playoff'].includes(state.section) ? 'stats' : state.section;
     const selected = a.dataset.section === destination;
     a.classList.toggle('active', selected);

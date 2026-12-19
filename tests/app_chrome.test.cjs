@@ -79,16 +79,21 @@ test('the masthead draws the five tabs every league draws',async()=>{
   } finally { dom.window.close(); }
 });
 
-test('the app bar and the masthead offer the same sections',async()=>{
+test('every tab carries the icon and the label the bottom bar needs',async()=>{
+  // THERE IS ONE BAR NOW. `#app-tabs` was a second bottom bar, drawn only in
+  // an installed window and only on this page; the masthead's own five tabs
+  // are the bar at the foot of a phone screen for all four leagues. So what
+  // used to be "the two navigations agree" is "the one navigation carries
+  // what the bar needs": an icon that draws, a label of its own, and a real
+  // href. The icons the three built heads use are in ui/site_shell.js and are
+  // held to these by `tests/site_shell.test.cjs`.
   const {dom,d}=open();
   try {
     await booted(dom.window,d);
-    const sections=nav=>Array.from(d.querySelectorAll(nav+' a'),a=>a.dataset.section);
-    // Not a count and not a hardcoded list: the two navigations have to agree,
-    // in order, or the app offers somewhere the site does not.
-    assert.deepEqual(sections('#app-tabs'),sections('#tabs'));
-    assert.ok(sections('#tabs').length>=5,'the masthead lost its tabs');
-    for(const a of d.querySelectorAll('#app-tabs a')){
+    const tabs=Array.from(d.querySelectorAll('#tabs a'));
+    assert.ok(tabs.length>=5,'the masthead lost its tabs');
+    assert.equal(d.querySelector('#app-tabs'),null,'the second bottom bar is back');
+    for(const a of tabs){
       // An empty <svg> satisfies a search for an icon and draws nothing, so
       // the shapes inside it are what is actually checked.
       const icon=a.querySelector('svg[viewBox]');
@@ -130,10 +135,10 @@ test('an older iPhone is recognised by navigator.standalone alone',async()=>{
   } finally { dom.window.close(); }
 });
 
-test('the app bar marks the section you are on, everywhere the masthead does',async()=>{
+test('the one bar marks the section you are on',async()=>{
   const {dom,w,d}=open({display:true});
-  const current=nav=>{
-    const a=d.querySelector(nav+' a[aria-current="page"]');
+  const current=()=>{
+    const a=d.querySelector('#tabs a[aria-current="page"]');
     return a&&a.dataset.section;
   };
   try {
@@ -144,10 +149,12 @@ test('the app bar marks the section you are on, everywhere the masthead does',as
                                   // for still lights the entry it lives under.
                                   ['#section=games','home'],['#section=playoff','stats']]){
       w.location.hash=hash;
-      await until(w,()=>current('#app-tabs')===expected);
-      assert.equal(current('#app-tabs'),expected,hash);
-      assert.equal(current('#tabs'),expected,hash+' in the masthead');
-      assert.ok(d.querySelector('#app-tabs a[aria-current="page"]').classList.contains('active'));
+      await until(w,()=>current()===expected);
+      assert.equal(current(),expected,hash);
+      // Exactly one: the bar painting two tabs at once is the fault this
+      // whole change was about, in its other form.
+      assert.equal(d.querySelectorAll('#tabs a[aria-current="page"]').length,1,hash);
+      assert.ok(d.querySelector('#tabs a[aria-current="page"]').classList.contains('active'));
     }
   } finally { dom.window.close(); }
 });

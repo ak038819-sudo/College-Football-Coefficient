@@ -16,6 +16,11 @@ const { copyAssets } = require('./page_assets.cjs');
 const UI = path.join(__dirname, '..', 'ui');
 const loader = require(path.join(UI, 'nba_loader.js'));
 const app = require(path.join(UI, 'nba_app.js'));
+const isCurrent = node => node.getAttribute('aria-current') === 'page'
+  || node.getAttribute('aria-pressed') === 'true';
+// A tab this league cannot draw stays a disabled <button>: an <a> cannot be
+// disabled, so a ready tab is a link and `.disabled` on it is undefined.
+const isBlocked = node => node.tagName === 'BUTTON' && node.disabled === true;
 
 const NYK = 'nba:espn:team:18';
 const SAS = 'nba:espn:team:24';
@@ -672,7 +677,7 @@ test('the page opens on a slate of cards, not a refusal', async () => {
 
 test('the four tabs are the shared ones this export can fill', async () => {
   const dom = await open();
-  const drawn = [...dom.window.document.querySelectorAll('#tabs button')]
+  const drawn = [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
     .map(node => [node.dataset.tab, node.textContent]);
   // No People: schema 1 carries no people layer, and an empty tab is worse
   // than an absent one.
@@ -691,7 +696,7 @@ test('the league picker offers four, with the NBA pressed', async () => {
     ['College Football', "Men's College Basketball",
       'National Football League', 'National Basketball Association']);
   const pressed = buttons.filter(
-    b => b.getAttribute('aria-pressed') === 'true');
+    isCurrent);
   assert.equal(pressed.length, 1);
   assert.equal(pressed[0].textContent, 'NBA');
   dom.window.close();
@@ -828,7 +833,7 @@ test('scheduleRecord counts what the league counts and nothing else', () => {
 
 test('standings group by conference and never by a division', async () => {
   const dom = await open();
-  click(dom, '#tabs button[data-tab="standings"]');
+  click(dom, '#tabs [data-tab="standings"]');
   await settle(dom, () => dom.window.document.querySelector('#groups tr'));
   assert.deepEqual(allText(dom, '#groups .group h3'),
     ['Eastern Conference', 'Western Conference']);
@@ -843,7 +848,7 @@ test('standings order by record, with the rating only as the tiebreak',
     // West reads SA then OKC under either rule. The Knicks at 1640.4 sit in
     // the East, which is the point: a rating-ordered table would mix them.
     const dom = await open();
-    click(dom, '#tabs button[data-tab="standings"]');
+    click(dom, '#tabs [data-tab="standings"]');
     await settle(dom, () => dom.window.document.querySelector('#groups tr'));
     const west = [...dom.window.document.querySelectorAll(
       '#groups .group')].pop();
@@ -1084,7 +1089,7 @@ test('Back off a season link returns to the season the bare URL means',
 test('the Stats tab draws the track record, the conferences and the titles',
   async () => {
     const dom = await open();
-    click(dom, '#tabs button[data-tab="stats"]');
+    click(dom, '#tabs [data-tab="stats"]');
     await settle(dom, () => dom.window.document.querySelector(
       '#champions tbody tr'));
     assert.match(textOf(dom, '#track-record'), /0\.24694/);
@@ -1341,7 +1346,7 @@ test('pressing a tab closes an open game', async () => {
   const dom = await open(undefined, undefined, undefined, undefined,
     undefined, true);
   await openGamePage(dom);
-  const tabs = [...dom.window.document.querySelectorAll('nav.tabs button')];
+  const tabs = [...dom.window.document.querySelectorAll('nav.tabs [data-tab]')];
   const standings = tabs.find(node => /Standings/.test(node.textContent));
   standings.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   await settle(dom, () => dom.window.document.querySelector('#groups tr'));
@@ -1481,7 +1486,7 @@ test('a clock under ten seconds is padded so a column of times reads',
  * in `#people-body`, so waiting for content resolved before the index had
  * loaded and the assertions then read an empty list. */
 async function openPeople(dom) {
-  const tabs = [...dom.window.document.querySelectorAll('nav.tabs button')];
+  const tabs = [...dom.window.document.querySelectorAll('nav.tabs [data-tab]')];
   const people = tabs.find(node => /People/.test(node.textContent));
   assert.ok(people, 'there is no People tab to press');
   people.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
@@ -1514,14 +1519,14 @@ async function openPlayerPage(dom, name) {
 test('People is a tab only where the export carries players', async () => {
   const bare = await open();
   assert.deepEqual(
-    [...bare.window.document.querySelectorAll('#tabs button')]
+    [...bare.window.document.querySelectorAll('#tabs [data-tab]')]
       .map(node => node.dataset.tab),
     ['home', 'stats', 'standings', 'teams']);
   bare.window.close();
   const dom = await open(undefined, undefined, undefined, undefined,
     undefined, undefined, true);
   assert.deepEqual(
-    [...dom.window.document.querySelectorAll('#tabs button')]
+    [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
       .map(node => [node.dataset.tab, node.textContent]),
     [['home', 'Home'], ['stats', 'Stats'], ['standings', 'Standings'],
       ['teams', 'Teams'], ['people', 'People']]);
@@ -1757,7 +1762,7 @@ test('pressing a tab closes an open player', async () => {
   const dom = await open(undefined, undefined, undefined, undefined,
     undefined, undefined, true);
   await openPlayerPage(dom, 'Victor Wembanyama');
-  const tabs = [...dom.window.document.querySelectorAll('nav.tabs button')];
+  const tabs = [...dom.window.document.querySelectorAll('nav.tabs [data-tab]')];
   const standings = tabs.find(node => /Standings/.test(node.textContent));
   standings.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   await settle(dom, () => dom.window.document.querySelector('#groups tr'));
@@ -1808,7 +1813,7 @@ async function openBracket(dom) {
 }
 
 async function goToStandings(dom) {
-  const tabs = [...dom.window.document.querySelectorAll('nav.tabs button')];
+  const tabs = [...dom.window.document.querySelectorAll('nav.tabs [data-tab]')];
   const standings = tabs.find(node => /Standings/.test(node.textContent));
   standings.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
   await settle(dom, () => dom.window.document.querySelector('#groups tr'));
@@ -1825,7 +1830,7 @@ test('Playoffs is a view of the standings, not a tab of its own', async () => {
       .map(node => node.textContent),
     ['Conferences', 'Elo', 'Playoffs']);
   assert.deepEqual(
-    [...dom.window.document.querySelectorAll('#tabs button')]
+    [...dom.window.document.querySelectorAll('#tabs [data-tab]')]
       .map(node => node.dataset.tab),
     ['home', 'stats', 'standings', 'teams']);
   dom.window.close();

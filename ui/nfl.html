@@ -387,7 +387,7 @@
      ui/dashboard_shell.html. Linked after this page's own rules because it
      introduces classes rather than overriding any: see ui/game_page.css. -->
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
-<link rel="stylesheet" href="site_shell.css?v=990f3dd0ac06">
+<link rel="stylesheet" href="site_shell.css?v=a79b2cef3eef">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
 <link rel="stylesheet" href="team_page.css?v=bc560f08206f">
@@ -496,7 +496,7 @@
 <script src="ncaambb_app.js?v=4828bd5e0199"></script>
 <script src="stats.js?v=6e0889312b0e"></script>
 <script src="club_brand_colors.js?v=9893f28271f1"></script>
-<script src="site_shell.js?v=29fde229907f"></script>
+<script src="site_shell.js?v=4a877aa77cb7"></script>
 <script src="nfl_app.js?v=9b983b2ded47"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
 <script>
@@ -646,7 +646,11 @@
     if (hash !== window.location.hash) window.location.hash = hash;
   }
 
-  function writeTab(name, view) {
+  /* What pressing a tab changes in the URL, without going there. Split out
+   * of writeTab so the tab's own href and the navigation the press performs
+   * are the SAME hash, computed once -- the pattern the people rows already
+   * use for a player's name. */
+  function tabChanges(name, view) {
     var chosen = view || defaultView(name);
     var changes = { section: name === 'home' ? null : name };
     // The tab alone means its first view, so that view states nothing: one
@@ -661,7 +665,15 @@
     // the Draft was on screen, and a reload opened something else.
     changes.game = null;
     changes.player = null;
-    writeParams(changes);
+    return changes;
+  }
+
+  function tabHash(name, view) {
+    return hashWith(tabChanges(name, view));
+  }
+
+  function writeTab(name, view) {
+    writeParams(tabChanges(name, view));
   }
 
   function writeTeam(code) {
@@ -930,6 +942,8 @@
     shell.navTabs(el('tabs'), leagues, {
       current: state.tab,
       ready: function (name) { return routableTab(name) === true; },
+      // A section has an address, so a tab is a link that can be copied.
+      href: function (name) { return tabHash(name); },
       onPick: function (name) {
         state.tab = name;
         state.view = defaultView(name);
