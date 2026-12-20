@@ -141,7 +141,14 @@
         logo: one.logo || null,
         plate: Boolean(one.plate),
         outcome: one.outcome === 'won' ? 'won'
-          : one.outcome === 'lost' ? 'lost' : ''
+          : one.outcome === 'lost' ? 'lost' : '',
+        /* The side's last few results, oldest first, as 'W', 'L' or 'T'.
+         * Anything else is dropped rather than drawn as an unknown letter:
+         * a pip a reader cannot read is worse than one fewer pip. */
+        form: (one.form || []).map(function (mark) {
+          var letter = text(mark).trim().toUpperCase().slice(0, 1);
+          return letter === 'W' || letter === 'L' || letter === 'T' ? letter : '';
+        }).filter(Boolean).slice(-FORM_PIPS)
       };
     });
     return {
@@ -153,6 +160,8 @@
       sides: sides,
       separator: text(s.separator) || 'at',
       stats: normalStats(s.stats),
+      periods: normalPeriods(s.periods),
+      leaders: normalLeaders(s.leaders),
       footnote: text(s.footnote),
       url: text(s.url),
       slug: text(s.slug) || 'game'
@@ -192,6 +201,51 @@
       url: text(s.url),
       slug: text(s.slug) || 'board'
     };
+  }
+
+  /* How many results of a side's recent form a card draws. Five is a
+   * season's shape at a glance; more is a chart, and this is a pip row. */
+  var FORM_PIPS = 5;
+
+  /* The period-by-period score, or null.
+   *
+   * The guard is the game page's own, kept because a card is sent and never
+   * corrected: both sides present, the same length as the labels, every
+   * value a number. A strip that disagrees with the score above it is worse
+   * than no strip, and this one cannot be questioned by whoever receives
+   * it.
+   */
+  function normalPeriods(periods) {
+    var p = periods || {};
+    var labels = (p.labels || []).map(text);
+    var row = function (values) {
+      return (values || []).map(function (value) {
+        /* `Number(null)` is 0 and `Number('')` is 0, so a missing period
+         * would paint a real-looking nought. The null check comes FIRST --
+         * this project has shipped that coercion bug three times. */
+        if (value === null || value === undefined || value === '') return null;
+        var n = Number(value);
+        return isFinite(n) ? String(n) : null;
+      });
+    };
+    var away = row(p.away), home = row(p.home);
+    if (!labels.length || away.length !== labels.length
+        || home.length !== labels.length) return null;
+    if (away.indexOf(null) >= 0 || home.indexOf(null) >= 0) return null;
+    return { labels: labels, away: away, home: home,
+             awayTotal: text(p.awayTotal), homeTotal: text(p.homeTotal),
+             awayName: text(p.awayName), homeName: text(p.homeName) };
+  }
+
+  /* The game's best performers: a label, who, and the line. At most three --
+   * a card is read in a second, and a fourth row is a box score. */
+  function normalLeaders(list) {
+    return (list || []).filter(function (leader) {
+      return leader && text(leader.name) && text(leader.detail);
+    }).slice(0, 3).map(function (leader) {
+      return { label: text(leader.label), name: text(leader.name),
+               detail: text(leader.detail) };
+    });
   }
 
   function normalStats(list) {
@@ -399,6 +453,31 @@
           size: 24, color: PALETTE.inkDim, maxWidth: room
         });
       }
+      /* The recent form, as pips after the detail line: a won game in the
+       * site's amber, a lost one in the page's line colour, a tie between
+       * the two. Oldest first, so the row reads left to right the way a
+       * season does. Drawn only where the whole row fits beside the detail
+       * -- a clipped form row would read as a shorter run than the team
+       * actually had, which is a false statement rather than a tight fit. */
+      if (side.form.length) {
+        var pip = 26, gap = 7;
+        var runWidth = side.form.length * pip + (side.form.length - 1) * gap;
+        var formX = textX + (side.detail
+          ? p.measure(side.detail, font(400, 24)) + 20 : 0);
+        if (formX + runWidth <= textX + room) {
+          side.form.forEach(function (mark, i) {
+            var left = formX + i * (pip + gap);
+            var top = y + h / 2 + 36 - pip + 6;
+            p.fill(left, top, pip, pip,
+                   mark === 'W' ? PALETTE.amber
+                     : mark === 'T' ? PALETTE.panel2 : PALETTE.line, 6);
+            p.write(mark, left + pip / 2, top + pip - 7, {
+              size: 17, weight: 700, align: 'center',
+              color: mark === 'W' ? PALETTE.bg : PALETTE.inkDim
+            });
+          });
+        }
+      }
       y += h;
       if (index === 0) {
         p.write(card.separator, WIDTH / 2, y + 30, {
@@ -434,7 +513,85 @@
       });
       y += strip + 36;
     }
+    y += periodStrip(p, card.periods, y);
+    y += leaderPanel(p, card.leaders, y);
     return y;
+  }
+
+  /* The period-by-period score: a label row, then a row per side, with the
+   * final in the site's amber where the eye lands last. Returns the height
+   * it took, or 0 when the game has none. */
+  function periodStrip(p, periods, y) {
+    if (!periods) return 0;
+    /* TWO rows, whatever the number of periods: the sides are the rows and
+     * the periods are the COLUMNS. Sizing by the period count left a panel
+     * with 130px of nothing under an overtime game's strip. */
+    var height = 46 + 2 * 44 + 12;
+    p.fill(PAD, y, WIDTH - PAD * 2, height, PALETTE.panel, 14);
+    var nameW = 320;
+    var columns = periods.labels.length + 1;
+    var cellW = (WIDTH - PAD * 2 - nameW - 28) / columns;
+    var columnX = function (index) {
+      return PAD + 28 + nameW + cellW * index + cellW / 2;
+    };
+    p.write('BY ' + (periods.labels.length > 4 ? 'PERIOD' : 'QUARTER'),
+            PAD + 28, y + 36, { size: 20, color: PALETTE.inkDim,
+                                letterSpacing: 1, maxWidth: nameW });
+    periods.labels.forEach(function (label, index) {
+      p.write(label, columnX(index), y + 36, {
+        size: 20, color: PALETTE.inkDim, align: 'center'
+      });
+    });
+    p.write('T', columnX(periods.labels.length), y + 36, {
+      size: 20, color: PALETTE.inkDim, align: 'center'
+    });
+    [['away', periods.awayName, periods.away, periods.awayTotal],
+     ['home', periods.homeName, periods.home, periods.homeTotal]
+    ].forEach(function (row, side) {
+      var top = y + 46 + side * 44;
+      p.write(row[1], PAD + 28, top + 30, {
+        size: 28, weight: 500, maxWidth: nameW - 16
+      });
+      row[2].forEach(function (value, index) {
+        p.write(value, columnX(index), top + 30, {
+          size: 28, align: 'center', color: PALETTE.inkDim
+        });
+      });
+      p.write(row[3] || '', columnX(periods.labels.length), top + 30, {
+        size: 28, weight: 700, align: 'center', color: PALETTE.amber
+      });
+    });
+    return height + 28;
+  }
+
+  /* Who played well: one row each, at most three. */
+  function leaderPanel(p, leaders, y) {
+    if (!leaders || !leaders.length) return 0;
+    var height = 46 + leaders.length * 56;
+    p.fill(PAD, y, WIDTH - PAD * 2, height, PALETTE.panel, 14);
+    p.write('LEADERS', PAD + 28, y + 36, {
+      size: 20, color: PALETTE.inkDim, letterSpacing: 1
+    });
+    leaders.forEach(function (leader, index) {
+      var top = y + 46 + index * 56;
+      if (leader.label) {
+        p.write(leader.label.toUpperCase(), PAD + 28, top + 34, {
+          size: 20, color: PALETTE.inkDim, maxWidth: 200
+        });
+      }
+      /* The line is right-aligned and measured first, so the NAME takes
+       * whatever is left rather than running under it. */
+      var lineWidth = p.measure(leader.detail, font(500, 28));
+      p.write(leader.detail, WIDTH - PAD - 28, top + 34, {
+        size: 28, weight: 500, align: 'right'
+      });
+      var nameX = PAD + 28 + (leader.label ? 216 : 0);
+      p.write(leader.name, nameX, top + 34, {
+        size: 28, weight: 600,
+        maxWidth: WIDTH - PAD - 28 - lineWidth - 24 - nameX
+      });
+    });
+    return height + 28;
   }
 
   /* A board card: a heading, an optional column label row, then one row per
