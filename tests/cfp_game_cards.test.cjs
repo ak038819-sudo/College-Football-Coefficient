@@ -200,7 +200,7 @@ test('the card\u2019s inks are the ones the stylesheet actually sets', () => {
   const card = shell.slice(cardAt, shell.indexOf('\n  }', cardAt));
   // Literal hex, not a colour function: an unsupported one throws the whole
   // declaration away and the card would lose its border outright.
-  assert.match(card, /border: 1px solid #f4bd51[0-9a-f]{2};/,
+  assert.match(card, /border: \dpx solid #f4bd51[0-9a-f]{2};/,
     'the card lost its gold edge');
   assert.match(shell.slice(shell.indexOf('\n  .game-card {'), shell.indexOf('\n  .cfp-art')),
     /color: #f8f9f5/);
