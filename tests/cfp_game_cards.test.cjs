@@ -194,6 +194,14 @@ test('the card\u2019s inks are the ones the stylesheet actually sets', () => {
   assert.match(shell.slice(nameAt, shell.indexOf('}', nameAt)), /color: #f8f9f5/);
   const homeAt = shell.indexOf('\n  .team-chip.home .name {');
   assert.match(shell.slice(homeAt, shell.indexOf('}', homeAt)), /color: #f4bd51/);
+  // The gold edge, in the same gold -- a second warm colour on one card would
+  // read as a mistake.
+  const cardAt = shell.indexOf('\n  .game-card {');
+  const card = shell.slice(cardAt, shell.indexOf('\n  }', cardAt));
+  // Literal hex, not a colour function: an unsupported one throws the whole
+  // declaration away and the card would lose its border outright.
+  assert.match(card, /border: 1px solid #f4bd51[0-9a-f]{2};/,
+    'the card lost its gold edge');
   assert.match(shell.slice(shell.indexOf('\n  .game-card {'), shell.indexOf('\n  .cfp-art')),
     /color: #f8f9f5/);
 });

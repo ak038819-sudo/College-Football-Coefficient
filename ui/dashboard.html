@@ -882,9 +882,18 @@
     isolation: isolate;
     overflow: hidden;
     border-radius: 8px;
-    border: 1px solid #ffffff1f;
+    /* Gold edge (Austin, 2026-12-19). The same fixed warm gold the host line
+       takes, not var(--amber): this card is dark in BOTH themes, and the
+       light theme's amber is a darker, browner value chosen against a light
+       page, which reads as a smudge on this card. Literal 8-digit hex rather
+       than color-mix(), because an unsupported colour function throws the
+       whole declaration away and the card would lose its border outright.
+       The glow is the same gold at a third of the strength, so the edge has
+       some depth without reading as a second border. */
+    border: 1px solid #f4bd51cc;
+    box-shadow: 0 0 14px -4px #f4bd5152, 0 6px 18px #00000038;
     padding: 0;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     color: #f8f9f5;
     background-color: #101b19;
     background-image:
