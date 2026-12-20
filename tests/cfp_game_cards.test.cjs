@@ -198,10 +198,20 @@ test('the card\u2019s inks are the ones the stylesheet actually sets', () => {
   // read as a mistake.
   const cardAt = shell.indexOf('\n  .game-card {');
   const card = shell.slice(cardAt, shell.indexOf('\n  }', cardAt));
-  // Literal hex, not a colour function: an unsupported one throws the whole
-  // declaration away and the card would lose its border outright.
-  assert.match(card, /border: \dpx solid #f4bd51[0-9a-f]{2};/,
+  // The gold edge, declared once on :root and shared with the Home scoreboard
+  // card, so the two cannot drift to two different golds. Literal hex at the
+  // declaration, not a colour function: an unsupported one throws the whole
+  // declaration away and a card would lose its border outright.
+  assert.match(card, /border: \dpx solid var\(--card-gold\);/,
     'the card lost its gold edge');
+  const rootAt = shell.indexOf('\n  :root {');
+  const root = shell.slice(rootAt, shell.indexOf('\n  }', rootAt));
+  assert.match(root, /--card-gold: #f4bd51[0-9a-f]{2};/, 'the shared gold is gone');
+  const liveAt = shell.indexOf('\n  .live-card {');
+  assert.ok(liveAt > 0, 'no .live-card rule');
+  assert.match(shell.slice(liveAt, shell.indexOf('}', liveAt)),
+    /border: \dpx solid var\(--card-gold\);/,
+    'the Home scoreboard card lost the shared gold edge');
   assert.match(shell.slice(shell.indexOf('\n  .game-card {'), shell.indexOf('\n  .cfp-art')),
     /color: #f8f9f5/);
 });
