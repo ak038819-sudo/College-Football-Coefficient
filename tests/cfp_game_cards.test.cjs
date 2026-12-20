@@ -207,11 +207,14 @@ test('the card\u2019s inks are the ones the stylesheet actually sets', () => {
   const rootAt = shell.indexOf('\n  :root {');
   const root = shell.slice(rootAt, shell.indexOf('\n  }', rootAt));
   assert.match(root, /--card-gold: #f4bd51[0-9a-f]{2};/, 'the shared gold is gone');
-  const liveAt = shell.indexOf('\n  .live-card {');
-  assert.ok(liveAt > 0, 'no .live-card rule');
+  // Home's scoreboard card takes the same gold, but only when the game is a
+  // playoff game (`.is-cfp`); a bowl keeps the quiet line. See
+  // tests/live_cfp_marking.test.cjs for which cards get marked.
+  const liveAt = shell.indexOf('\n  .live-card.is-cfp {');
+  assert.ok(liveAt > 0, 'no .live-card.is-cfp rule');
   assert.match(shell.slice(liveAt, shell.indexOf('}', liveAt)),
     /border: \dpx solid var\(--card-gold\);/,
-    'the Home scoreboard card lost the shared gold edge');
+    'the Home scoreboard playoff card lost the shared gold edge');
   assert.match(shell.slice(shell.indexOf('\n  .game-card {'), shell.indexOf('\n  .cfp-art')),
     /color: #f8f9f5/);
 });

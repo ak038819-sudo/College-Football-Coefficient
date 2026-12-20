@@ -175,3 +175,35 @@ def test_current_ratings_equal_last_stored_postgame(real_conn):
         (season,)).fetchall()
     for tid, post in last:
         assert ratings[tid] == pytest.approx(post, abs=1e-9)
+
+
+# ---------------- which games the scoreboard may mark as playoff games ----------------
+# The Home scoreboard draws a gold edge on a College Football Playoff game and
+# a quiet line on every other postseason game, so the list it reads has to be
+# the PROVIDER's classification and nothing wider. A bowl in this list is a
+# false statement about the game on a card a reader sees.
+
+def test_cfp_game_ids_hold_the_seasons_playoff_games_played_and_scheduled(tmp_path):
+    conn = _league(tmp_path, GAMES_2025)
+    conn.executemany(
+        "INSERT INTO games (game_id, season_year, game_date, home_team_id, away_team_id,"
+        " home_score, away_score, neutral_site, game_phase) VALUES (?,?,?,?,?,?,?,?,?)",
+        [(20, 2026, "2026-12-19", 1, 2, 24, 17, 0, "cfp"),      # a played playoff game
+         (21, 2026, "2026-12-20", 2, 3, 31, 28, 1, "bowl"),     # a played bowl
+         (22, 2026, "2026-09-06", 1, 3, 10, 7, 0, "regular"),
+         (23, 2025, "2025-12-31", 1, 2, 14, 9, 0, "cfp")])      # LAST season's playoff game
+    conn.commit()
+    load_schedule(conn, _schedule_csv(tmp_path, [
+        [30, 2026, 1, "2027-01-01T16:00:00.000Z", 0, "postseason", "Alpha", "Bravo", 1, "cfp", ""],
+        [31, 2026, 1, "2027-01-02T16:00:00.000Z", 0, "postseason", "Bravo", "Charlie", 1, "bowl", ""]]))
+
+    out = build_upcoming(conn, CFG)
+    assert out["season"] == 2026
+    # Pinned to literals: every playoff game of THIS season, played or not,
+    # and only those.
+    assert out["cfp_game_ids"] == [20, 30]
+
+
+def test_a_season_with_no_playoff_games_marks_nothing(tmp_path):
+    conn = _league(tmp_path, GAMES_2025)
+    assert build_upcoming(conn, CFG)["cfp_game_ids"] == []
