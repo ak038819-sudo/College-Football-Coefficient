@@ -1864,6 +1864,46 @@ function shareLeaders(gameId) {
   }));
 }
 
+/* The season's Bowling Merits for the teams a game page is showing.
+ *
+ * The rollup lives in a TEAM's own team-pages shard, which a game page has
+ * no other reason to load, so the two are fetched once the page has drawn
+ * and kept here. A card is built at the tap and cannot wait on a fetch: a
+ * team whose shard has not landed has no entry, and the card leaves the
+ * column out rather than drawing a blank cell as if the number were zero.
+ */
+const _shareBowling = new Map();
+function primeBowlingMerits(season, teams) {
+  if (!season) return;
+  teams.filter(Boolean).forEach(team => {
+    const key = team.id + '|' + season;
+    if (_shareBowling.has(key)) return;
+    loadTeamPages({ team: team.id }).then(tp => {
+      const v = seasonBowlingMerits(tp, team.id, season);
+      if (v != null) _shareBowling.set(key, v);
+    }).catch(() => {});
+  });
+}
+function shareBowlingMerits(team, season) {
+  if (!team || !season) return null;
+  const v = _shareBowling.get(team.id + '|' + season);
+  return v == null ? null : v;
+}
+
+/* The two teams measured against each other, for a game that has not been
+ * played. The strip itself is built in ui/share_card.js, where the one
+ * signing rule serves all four leagues; this passes college football's
+ * extra column, the season's Bowling Merits.
+ *
+ * Austin asked for this (2026-12-19): the card showed two percentages and
+ * then repeated one of them in a panel of its own.
+ */
+function matchupCompare(an, hn, awayElo, homeElo, pct, awayBowl, homeBowl) {
+  return shareCard.matchup(an, hn, awayElo, homeElo, pct, {
+    label: 'Bowling Merits', away: awayBowl, home: homeBowl, decimals: 3
+  });
+}
+
 // A game, as a card. Completed games lead with the score; a game that has not
 // kicked off leads with the matchup and shows each side's win chance where
 // the score will go, which is what the page's own hero does.
@@ -1894,8 +1934,16 @@ function gameShareCard(g, season, away, home, detail) {
    * first, then home, in the order the card has just drawn them. The team
    * goes in the LABEL, never in the value -- a name inside a 40px value is
    * what pushed "50% Fresno State" into an ellipsis. */
+  /* Before the game, the two teams are compared in a strip of their own,
+   * which carries the win chance along with the ratings behind it. The lone
+   * "win chance" tile that used to sit here simply repeated one of the two
+   * percentages already drawn above it. */
+  const compare = g.completed ? null
+    : matchupCompare(an, hn, g.away_pre_elo, g.home_pre_elo, pct,
+                     shareBowlingMerits(away, season),
+                     shareBowlingMerits(home, season));
   const stats = [];
-  if (pct) {
+  if (pct && (g.completed || !compare)) {
     stats.push({ label: hn + (g.completed ? ' pregame win chance' : ' win chance'),
                  value: pct.home + '%' });
   }
@@ -1931,6 +1979,7 @@ function gameShareCard(g, season, away, home, detail) {
                        homeTotal: String(g.home_score),
                        awayName: an, homeName: hn };
     })(),
+    compare: compare,
     leaders: shareLeaders(g.game_id),
     footnote: 'Elo ratings and win chances are this model’s own.',
     url: shareUrl(),
@@ -1975,8 +2024,15 @@ function liveShareCard(g) {
       : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
     outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
   });
+  /* A game that has not started is compared in a strip of its own, from
+   * the same prediction the panel above it reads. */
+  const compare = g.status !== 'scheduled' ? null
+    : matchupCompare(away.name, home.name,
+                     prediction?.awayElo, prediction?.homeElo, pct,
+                     shareBowlingMerits(liveTeamId(g.away), season),
+                     shareBowlingMerits(liveTeamId(g.home), season));
   const stats = [];
-  if (pct) {
+  if (pct && !compare) {
     /* This number is the PREGAME expectation whatever the scoreboard says,
      * because `livePrediction` reads the stored chain or the published Elo
      * -- nothing here watches the clock. A game under way must not be given
@@ -2002,6 +2058,7 @@ function liveShareCard(g) {
     separator: g.neutral_site ? 'vs.' : 'at',
     sides: [side(away, g.away, false), side(home, g.home, true)],
     stats: stats,
+    compare: compare,
     /* An estimated win chance is said to be one. The panel above says so
      * too, and a card that leaves it out is a stronger claim than the page
      * it came from. */
@@ -7313,6 +7370,10 @@ function liveDetail(g) {
     '</div><div class="story-leaders">' + storyPlayerLeaders(liveSnapshot?.player_boxscores?.[String(g.id)] || []) +
     '</div></section>';
   const archivedPregame = g.status === 'scheduled' && archive && !archive.completed;
+  // Started for the share card alone; nothing on this screen waits on it.
+  if (g.status === 'scheduled') {
+    primeBowlingMerits(liveSeason(), [liveTeamId(g.away), liveTeamId(g.home)]);
+  }
   const hero = '<div class="panel gp-hero' + (archivedPregame ? ' gp-pregame-hero' : '') + '"><div class="gl-top"><span class="gbadge ' +
     (g.status === 'completed' ? 'final' : 'upcoming') + '">' + esc(liveLabel(g)) + '</span>' +
     '<span>' + esc(String(g.tv || '')) + esc(freshness) + '</span>' +
@@ -11581,6 +11642,9 @@ function hydrateGamePage(version) {
       const shareControl = shareButton.html(
         () => gameShareCard(g, season, away, home, d),
         { ariaLabel: 'Share this game as an image' });
+      // Fetched for the card, not for this page, so it is started here and
+      // never waited on: the panels below do not read it.
+      if (!g.completed) primeBowlingMerits(season, [away, home]);
       const hero = '<div class="panel gp-hero' + (g.completed ? '' : ' gp-pregame-hero') + '"><div class="gl-top">' + badges.join('') + '<span class="gl-when">' + esc(when) + '</span>' + shareControl + '</div>' +
         '<p class="gp-meta">' + season + ' season · ' + stage + (g.stadium ? ' · Venue: ' + esc(g.stadium) : '') + '</p>' +
         '<div class="gp-board">' + side(away, an, g.away_score, false) + '<div class="gp-mid">' + (g.neutral ? 'vs.' : 'at') + '</div>' + side(home, hn, g.home_score, true) + '</div>' +
