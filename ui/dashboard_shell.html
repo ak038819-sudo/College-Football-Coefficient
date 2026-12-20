@@ -62,6 +62,16 @@
     --red: #c4453c;
     --red-ink: #d16e67;
     --green-hl: #6fae5a;
+    /* ONE gold for the cards that carry a gold edge -- the CFP first-round
+       cards and the Home scoreboard cards. Both are dark in BOTH themes
+       (their own rows are brand colour under a scrim), so this is NOT
+       re-declared in the light palette the way --amber is: the light theme's
+       amber is a browner value chosen against a light page and reads as a
+       smudge on a dark card. Literal hex, not a colour function: an
+       unsupported one throws the whole declaration away and a card loses its
+       border outright. */
+    --card-gold: #f4bd51cc;
+    --card-gold-glow: #f4bd5152;
     --font-display: 'Roboto Slab', Georgia, serif;
     --font-collegiate: 'Graduate', Georgia, serif;
     --font-body: 'IBM Plex Sans', sans-serif;
@@ -869,8 +879,8 @@
        whole declaration away and the card would lose its border outright.
        The glow is the same gold at a third of the strength, so the edge has
        some depth without reading as a second border. */
-    border: 2px solid #f4bd51cc;
-    box-shadow: 0 0 14px -4px #f4bd5152, 0 6px 18px #00000038;
+    border: 2px solid var(--card-gold);
+    box-shadow: 0 0 14px -4px var(--card-gold-glow), 0 6px 18px #00000038;
     padding: 0;
     margin-bottom: 12px;
     color: #f8f9f5;
@@ -1273,8 +1283,14 @@
     padding: 6px 0; grid-template-columns: 2.2em minmax(0, 1fr) auto; }
   .home-board-lead .mini-board .rk { font-size: 15px; color: var(--ink); }
   .home-board-lead .mini-board .v { font-size: 14px; }
-  .live-card { min-width: 0; overflow: hidden; border: 1px solid #53605c; border-radius: 12px;
-    background: var(--panel-2); cursor: pointer; box-shadow: 0 8px 20px #0003; }
+  /* The same gold edge the CFP first-round cards carry (Austin, 2026-12-19:
+     "Can we get them on the Home Screen too?"). One gold, written once as a
+     custom property on :root so the two cards cannot drift apart, and as
+     literal hex rather than a colour function, which would take the whole
+     declaration with it where it is unsupported. */
+  .live-card { min-width: 0; overflow: hidden; border: 2px solid var(--card-gold); border-radius: 12px;
+    background: var(--panel-2); cursor: pointer;
+    box-shadow: 0 0 14px -4px var(--card-gold-glow), 0 8px 20px #0003; }
   .live-card:hover, .live-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .live-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px;
     min-height: 35px; padding: 6px 13px; background: #16231f; color: #d7ddd7;
