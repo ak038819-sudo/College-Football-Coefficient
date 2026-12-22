@@ -21,8 +21,8 @@
 <meta property="og:image:alt" content="Elocast: Elo and opponent-strength ratings, playoff seeding and bracket odds.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ak038819-sudo.github.io/College-Football-Coefficient/ui/brand/og-image.png">
-<meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f0e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d8e6f2" media="(prefers-color-scheme: light)">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="icon" href="brand/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
@@ -50,18 +50,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Roboto+Slab:wght@600;700;800&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e1512;
-    --panel: #161f1a;
-    --panel-2: #1c2621;
-    --line: #2a352e;
-    --ink: #eef1ec;
-    --ink-dim: #a8b3ac;
-    --amber: #e8a33d;
-    --map-land: #243548;
-    --amber-dim: #7a5a26;
-    --red: #c4453c;
-    --red-ink: #d16e67;
-    --green-hl: #6fae5a;
+    --bg: #0f141a;
+    --panel: #171e26;
+    --panel-2: #1e2630;
+    --line: #2c3642;
+    --ink: #eef2f7;
+    --ink-dim: #a8b6c6;
+    --amber: #a8c8e4;
+    --map-land: #1d2b3d;
+    --amber-dim: #3d556d;
+    --red: #e2676b;
+    --red-ink: #f0979a;
+    --green-hl: #5bbd93;
     /* ONE gold for the cards that carry a gold edge -- the CFP first-round
        cards and the Home scoreboard cards. Both are dark in BOTH themes
        (their own rows are brand colour under a scrim), so this is NOT
@@ -79,31 +79,31 @@
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #f2f0e8;
-      --panel: #ffffff;
-      --panel-2: #eae7dc;
-      --line: #d8d4c6;
-      --ink: #1a1f1b;
-      --ink-dim: #5c6259;
-      --amber: #8f5c15;
-      --amber-dim: #e8c68f;
-      --red: #a3352c;
-      --red-ink: #a3352c;
-      --green-hl: #3b732d;
+      --bg: #d8e6f2;
+      --panel: #f2f8fd;
+      --panel-2: #c6daea;
+      --line: #a9c4dc;
+      --ink: #132030;
+      --ink-dim: #4c5e73;
+      --amber: #1a567f;
+      --amber-dim: #a9c9e4;
+      --red: #9c3127;
+      --red-ink: #9c3127;
+      --green-hl: #186249;
     }
   }
   :root[data-theme="light"] {
-    --bg: #f2f0e8;
-    --panel: #ffffff;
-    --panel-2: #eae7dc;
-    --line: #d8d4c6;
-    --ink: #1a1f1b;
-    --ink-dim: #5c6259;
-    --amber: #8f5c15;
-    --amber-dim: #e8c68f;
-    --red: #a3352c;
-    --red-ink: #a3352c;
-    --green-hl: #3b732d;
+    --bg: #d8e6f2;
+    --panel: #f2f8fd;
+    --panel-2: #c6daea;
+    --line: #a9c4dc;
+    --ink: #132030;
+    --ink-dim: #4c5e73;
+    --amber: #1a567f;
+    --amber-dim: #a9c9e4;
+    --red: #9c3127;
+    --red-ink: #9c3127;
+    --green-hl: #186249;
   }
   * { box-sizing: border-box; }
   body {
@@ -915,10 +915,10 @@
     box-shadow: 0 0 14px -4px var(--card-gold-glow), 0 6px 18px #00000038;
     padding: 0;
     margin-bottom: 12px;
-    color: #f8f9f5;
-    background-color: #101b19;
+    color: #f5f8fc;
+    background-color: #171e26;
     background-image:
-      linear-gradient(100deg, #0b1512e8 0%, #0b1512cc 50%, #0b1512e8 100%),
+      linear-gradient(100deg, #0f141ae8 0%, #0f141acc 50%, #0f141ae8 100%),
       linear-gradient(100deg, var(--away-brand, #304250) 0 47%, var(--home-brand, #304250) 53% 100%);
   }
   /* Each mark behind its own side, large and faint. A watermark is decoration:
@@ -937,7 +937,7 @@
   .cfp-head {
     display: flex; align-items: center; gap: 10px; padding: 8px 14px 0;
     font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
-    text-transform: uppercase; color: #cfd8d2;
+    text-transform: uppercase; color: #cdd8e4;
   }
   /* A fixed warm ink, not var(--amber): this card is dark in BOTH themes, and
      the light theme's amber (#b5741a, chosen against a light page) measures
@@ -947,7 +947,7 @@
     overflow: hidden; text-overflow: ellipsis; }
   .game-num {
     font-family: var(--font-mono);
-    color: #cfd8d2;
+    color: #cdd8e4;
     font-size: 10.5px;
     letter-spacing: 0.08em;
   }
@@ -959,8 +959,8 @@
   .team-chip { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .team-chip > div { display: flex; flex-direction: column; min-width: 0; }
   .team-chip .name { font-weight: 600; font-size: 14px; text-shadow: 0 1px 3px #000;
-    color: #f8f9f5; }
-  .team-chip .conf { font-family: var(--font-mono); font-size: 10px; color: #cfd8d2;
+    color: #f5f8fc; }
+  .team-chip .conf { font-family: var(--font-mono); font-size: 10px; color: #cdd8e4;
     text-shadow: 0 1px 3px #000; }
   /* The host, picked out in the same warm ink as the line above it -- the
      higher seed plays this one at home and that is the card's whole point. */
@@ -970,9 +970,9 @@
   /* The "@" is the card's hinge -- the visitor is to its left, the host to its
      right -- so it is drawn as a mark rather than a stray character adrift in
      the middle of a wide card. */
-  .at { font-family: var(--font-display); color: #cfd8d2; font-size: 13px;
+  .at { font-family: var(--font-display); color: #cdd8e4; font-size: 13px;
     display: grid; place-items: center; width: 26px; height: 26px;
-    border: 1px solid #ffffff2b; border-radius: 50%; background: #0b1512a6; }
+    border: 1px solid #ffffff2b; border-radius: 50%; background: #0f141aa6; }
   /* The win chance for this pair, from the same logistic the Simulate button
      and the published Title Odds run, with the host's term applied -- a first
      round game is played at the higher seed's home. The bar is the only place
@@ -983,10 +983,10 @@
   .cfp-bar > span { display: block; height: 100%; min-width: 2px; }
   .cfp-bar .cfp-bar-away { background: var(--away-brand, #304250); }
   .cfp-bar .cfp-bar-home { background: var(--home-brand, #304250);
-    border-left: 1px solid #0b1512; }
+    border-left: 1px solid #0f141a; }
   .cfp-odds-labels { display: flex; justify-content: space-between; gap: 12px;
-    margin-top: 5px; font-family: var(--font-mono); font-size: 11px; color: #cfd8d2; }
-  .cfp-odds-labels .pc { color: #f8f9f5; font-weight: 600; }
+    margin-top: 5px; font-family: var(--font-mono); font-size: 11px; color: #cdd8e4; }
+  .cfp-odds-labels .pc { color: #f5f8fc; font-weight: 600; }
   .cfp-odds-labels .cfp-odds-home { text-align: right; }
   /* A phone has no room for two chips, the "@" and the ratings on one line, so
      the ratings drop under the matchup instead of squeezing the names. */
@@ -1216,7 +1216,7 @@
   .recruit-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-dim); }
   .recruit-legend { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; font-size: 11px; color: var(--ink-dim); }
   .recruit-legend i { flex: 0 0 auto; width: 34px; text-align: center; border: 1px solid var(--line); border-radius: 3px; background: var(--amber); font-style: normal; }
-  .recruit-legend i b { font-weight: 600; color: #eef1ec; }
+  .recruit-legend i b { font-weight: 600; color: #eef2f7; }
   .recruit-legend i:nth-of-type(1) { background: color-mix(in srgb, var(--amber) 24%, var(--map-land)); }
   .recruit-legend i:nth-of-type(2) { background: color-mix(in srgb, var(--amber) 36%, var(--map-land)); }
   .recruit-legend i:nth-of-type(3) { background: color-mix(in srgb, var(--amber) 56%, var(--map-land)); }
@@ -1327,7 +1327,7 @@
     box-shadow: 0 0 14px -4px var(--card-gold-glow), 0 8px 20px #0003; }
   .live-card:hover, .live-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .live-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 35px; padding: 6px 13px; background: #16231f; color: #d7ddd7;
+    min-height: 35px; padding: 6px 13px; background: #1e2630; color: #d5dde8;
     font: 11px var(--font-mono); letter-spacing: .025em; }
   .live-meta .gbadge { flex: 0 0 auto; }
   .live-meta .live-tv { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1336,8 +1336,8 @@
     border-radius: 50%; background: #f4bd51; box-shadow: 0 0 8px #f4bd51; flex: 0 0 auto; }
   .live-team { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: center; gap: 8px; min-height: 89px; padding: 11px 14px;
-    background: linear-gradient(95deg, #101b19bb 0%, #101b1970 60%, #101b19ad 100%), var(--team-brand, #304250);
-    color: #f8f9f5; border-top: 1px solid #ffffff22; }
+    background: linear-gradient(95deg, #171e26bb 0%, #171e2670 60%, #171e26ad 100%), var(--team-brand, #304250);
+    color: #f5f8fc; border-top: 1px solid #ffffff22; }
   /* Shared team artwork: content remains live, selectable and accessible. */
   .team-panel { --panel-art: none; }
   .live-team.team-panel {
@@ -1364,7 +1364,15 @@
      is. Every other label on a card is already given a light colour by its own
      later rule, so this does not list them: a declaration the cascade throws
      away reads as protection that is not there. */
-  .team-panel .team-link-name { color: #f8f9f5; }
+  /* THE SAME TRAP ON THE SCOREBOARD ROW, which is dark in both themes while
+     the link colour is not: measured over all 139 registered brand colours
+     under that row's own scrim, the light theme's link colour reaches 1.52:1
+     on the worst club (2.11:1 under the old forest palette -- it was failing
+     there too, just less visibly) and this ink holds 11.19:1. It joins the
+     selector above rather than taking a rule of its own: a row can be BOTH
+     (`.live-team.team-panel`), the two selectors weigh the same, and a later
+     rule would quietly take the panel's ink away. */
+  .team-panel .team-link-name, .live-team .team-link-name { color: #f5f8fc; }
   .live-team.is-losing { filter: saturate(.72); }
   .live-team.is-winning { box-shadow: inset 4px 0 #edc46b; }
   .live-team .live-watermark { position: absolute; z-index: -1; right: 15%; top: 50%;
@@ -1378,7 +1386,7 @@
   .live-team .team-link-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     font-family: var(--font-collegiate); font-size: 14px; letter-spacing: 0; line-height: 1.25; }
   .live-team .live-identity { min-width: 0; }
-  .live-team .live-rating { display: block; margin-top: 4px; font: 11px var(--font-mono); color: #e1e9e3; }
+  .live-team .live-rating { display: block; margin-top: 4px; font: 11px var(--font-mono); color: #e0e8f2; }
   .live-team .live-rank { color: #f7d47e; margin-right: 5px; }
   .live-team .live-right { display: flex; flex-direction: column; align-items: flex-end;
     gap: 2px; min-width: 52px; font-family: var(--font-mono); }
@@ -1390,7 +1398,7 @@
      is true now, and the pregame figure moves into the tooltip. */
   .live-team .live-right .live-odds-now { font: 600 11px/1.3 var(--font-mono); white-space: nowrap; color: var(--amber); }
   .live-card .gc-foot { display: flex; justify-content: space-between; gap: 8px; align-items: center;
-    padding: 10px 13px; background: #17241f; color: #bec9c2; font: 11px var(--font-mono); }
+    padding: 10px 13px; background: #1e2630; color: #bdc8d6; font: 11px var(--font-mono); }
   .live-card .live-venue { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .live-card .gc-foot span:last-child { color: #f1cb77; white-space: nowrap; }
   .live-delta { font: 11px var(--font-mono); white-space: nowrap; }

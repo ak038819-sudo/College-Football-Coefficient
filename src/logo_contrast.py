@@ -16,8 +16,8 @@ from __future__ import annotations
 import io
 
 # The two page backgrounds a mark can land on, as --bg in the two shells.
-DARK_BG = (0x0e, 0x15, 0x12)
-LIGHT_BG = (0xf2, 0xf0, 0xe8)
+DARK_BG = (0x0f, 0x14, 0x1a)
+LIGHT_BG = (0xd8, 0xe6, 0xf2)
 # A mark is "dim" on a background when less than this share of its ink clears
 # 3:1 against it. Mean luminance was tried first and reads a white mark with a
 # navy outline as mid-grey, which is neither; the share of ink you can actually

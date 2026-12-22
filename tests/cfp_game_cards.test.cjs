@@ -143,16 +143,34 @@ test('a team with no registered brand colour still gets a card', () => {
 // colour can be anything -- Oregon's yellow, Navy's gold, a white mark. So the
 // floor is checked against the composite at the scrim's THINNEST point, over
 // every colour the registry holds, for every ink the card puts on it.
-const CARD_INKS = { 'a team name and the odds labels': '#f8f9f5',
+const CARD_INKS = { 'a team name and the odds labels': '#f5f8fc',
                     'the host line and the host\u2019s name': '#f4bd51' };
 
-function cardScrim() {
-  const at = shell.indexOf('\n  .game-card {');
-  assert.ok(at > 0, 'no .game-card rule');
-  const body = shell.slice(at, shell.indexOf('\n  }', at));
-  // The scrim is the FIRST background-image layer; the brand split is the one
-  // under it, and the card's border is not part of either.
-  const layer = body.slice(body.indexOf('background-image:'));
+/* The body of one CSS rule, from its brace to the one that MATCHES it.
+ * Stopping at the first '\n  }' instead reads whatever follows a rule that
+ * closes on its own last line, which is how an earlier version of this helper
+ * measured the wrong card's scrim and passed while the right one was wrong. */
+function ruleBody(rule) {
+  const at = shell.indexOf(rule);
+  assert.ok(at > 0, `no ${rule.trim()} rule`);
+  const open = shell.indexOf('{', at);
+  let depth = 0;
+  for (let i = open; i < shell.length; i += 1) {
+    if (shell[i] === '{') depth += 1;
+    else if (shell[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return shell.slice(open + 1, i);
+    }
+  }
+  throw new Error(`${rule.trim()} is never closed`);
+}
+
+function cardScrim(rule = '\n  .game-card {') {
+  const body = ruleBody(rule);
+  // The scrim is the FIRST gradient layer, whether the rule writes it as
+  // `background` or `background-image`; the brand colour is the layer under
+  // it, and the card's border is not part of either.
+  const layer = body.slice(body.search(/background(-image)?:/));
   const scrim = layer.slice(0, layer.indexOf(')') + 1);
   assert.match(scrim, /linear-gradient/, 'the card no longer layers a gradient over the brand colours');
   const stops = [...scrim.matchAll(/#([0-9a-f]{6})([0-9a-f]{2})/gi)]
@@ -191,21 +209,19 @@ test('the card\u2019s inks are the ones the stylesheet actually sets', () => {
   // otherwise inherit from .team-link -- the same trap the team panels hit.
   const nameAt = shell.indexOf('\n  .team-chip .name {');
   assert.ok(nameAt > 0, 'no .team-chip .name rule');
-  assert.match(shell.slice(nameAt, shell.indexOf('}', nameAt)), /color: #f8f9f5/);
+  assert.match(shell.slice(nameAt, shell.indexOf('}', nameAt)), /color: #f5f8fc/);
   const homeAt = shell.indexOf('\n  .team-chip.home .name {');
   assert.match(shell.slice(homeAt, shell.indexOf('}', homeAt)), /color: #f4bd51/);
   // The gold edge, in the same gold -- a second warm colour on one card would
   // read as a mistake.
-  const cardAt = shell.indexOf('\n  .game-card {');
-  const card = shell.slice(cardAt, shell.indexOf('\n  }', cardAt));
+  const card = ruleBody('\n  .game-card {');
   // The gold edge, declared once on :root and shared with the Home scoreboard
   // card, so the two cannot drift to two different golds. Literal hex at the
   // declaration, not a colour function: an unsupported one throws the whole
   // declaration away and a card would lose its border outright.
   assert.match(card, /border: \dpx solid var\(--card-gold\);/,
     'the card lost its gold edge');
-  const rootAt = shell.indexOf('\n  :root {');
-  const root = shell.slice(rootAt, shell.indexOf('\n  }', rootAt));
+  const root = ruleBody('\n  :root {');
   assert.match(root, /--card-gold: #f4bd51[0-9a-f]{2};/, 'the shared gold is gone');
   // Home's scoreboard card takes the same gold, but only when the game is a
   // playoff game (`.is-cfp`); a bowl keeps the quiet line. See
@@ -216,5 +232,36 @@ test('the card\u2019s inks are the ones the stylesheet actually sets', () => {
     /border: \dpx solid var\(--card-gold\);/,
     'the Home scoreboard playoff card lost the shared gold edge');
   assert.match(shell.slice(shell.indexOf('\n  .game-card {'), shell.indexOf('\n  .cfp-art')),
-    /color: #f8f9f5/);
+    /color: #f5f8fc/);
+});
+
+/* THE SAME FLOOR ON HOME'S SCOREBOARD CARD. Its rows are the one brand colour
+ * under a thinner scrim than the playoff card's, and the name inside is an
+ * anchor, so it takes the theme's link colour unless a rule says otherwise.
+ * It did, until 2026-12-22: the light theme's link colour measured 1.52:1 on
+ * the worst club here. */
+test('a scoreboard row\u2019s team name keeps the card ink, not the link colour', () => {
+  // The row's name shares the panel label's rule -- see the comment there for
+  // why it is one selector list and not two rules.
+  const at = shell.indexOf('\n  .team-panel .team-link-name, .live-team .team-link-name {');
+  assert.ok(at > 0, 'the scoreboard row name no longer pins an ink of its own');
+  assert.match(shell.slice(at, shell.indexOf('}', at)),
+    new RegExp('color: ' + CARD_INKS['a team name and the odds labels']));
+
+  const scrim = cardScrim('\n  .live-team {');
+  const brands = JSON.parse(fs.readFileSync(
+    path.join(__dirname, '..', 'ui', 'team_brand_colors.json'), 'utf8'));
+  const names = Object.keys(brands);
+  assert.ok(names.length > 100, `only ${names.length} brand colours read`);
+  // Unlike the playoff card, this one is NOT probed against pure white: its
+  // scrim is deliberately thinner, because the row's whole point is to show
+  // the club's colour, and a white club would defeat it however the ink is
+  // chosen. The registry is what ships, and its worst colour leaves a wide
+  // margin -- if a near-white club is ever registered, this fails then.
+  for (const brand of names.map(n => brands[n])) {
+    const ratio = contrast(CARD_INKS['a team name and the odds labels'],
+                           over(scrim.hex, scrim.alpha, brand));
+    assert.ok(ratio >= 4.5,
+      `the scoreboard row's name measures ${ratio.toFixed(2)}:1 over ${brand}`);
+  }
 });

@@ -51,6 +51,14 @@ def png_size(path: Path):
     return struct.unpack('>II', data[16:24])
 
 
+from src.logo_contrast import DARK_BG, LIGHT_BG
+
+# The two page backgrounds, as hex: the status bar and the Android
+# address bar take the colour of the page behind them in each theme.
+DARK_BG_HEX = "#%02x%02x%02x" % DARK_BG
+LIGHT_BG_HEX = "#%02x%02x%02x" % LIGHT_BG
+
+
 # ---- the manifest itself -----------------------------------------------------
 
 def test_the_manifest_declares_what_an_install_needs(manifest):
@@ -58,7 +66,9 @@ def test_the_manifest_declares_what_an_install_needs(manifest):
     # Without standalone the install is a bookmark that opens a browser tab
     # with its address bar, which is the thing this phase exists to replace.
     assert manifest['display'] == 'standalone'
-    assert manifest['theme_color'] == manifest['background_color'] == '#0e1512'
+    # The page's own dark background, named once in src/logo_contrast.py:
+    # a literal here goes stale the moment the palette moves.
+    assert manifest['theme_color'] == manifest['background_color'] == DARK_BG_HEX
 
 
 def test_the_start_url_is_a_page_this_repository_publishes(manifest):
@@ -224,7 +234,7 @@ def test_theme_color_is_declared_for_each_theme(page):
         r'<meta name="theme-color" content="(#[0-9a-f]{6})" media="\(prefers-color-scheme: (\w+)\)">',
         head(page)))
     assert set(found.values()) == {'dark', 'light'}, f'{page.name} declares {found}'
-    assert found['#0e1512'] == 'dark' and found['#f2f0e8'] == 'light'
+    assert found[DARK_BG_HEX] == 'dark' and found[LIGHT_BG_HEX] == 'light'
 
 
 def test_the_bottom_bar_is_hidden_until_the_screen_is_a_phone():

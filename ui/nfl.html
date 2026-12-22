@@ -17,8 +17,8 @@
   and a franchise is not a team code -- a 2015 game says STL and the team it
   belongs to is the Rams.
 -->
-<meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f0e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#d8e6f2" media="(prefers-color-scheme: light)">
 <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <link rel="icon" href="brand/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
@@ -46,17 +46,17 @@
   /* The same tokens as ui/dashboard_shell.html: the contract is that the look
      carries across sports without a redesign. */
   :root {
-    --bg: #0e1512;
-    --panel: #161f1a;
-    --panel-2: #1c2621;
-    --line: #2a352e;
-    --ink: #eef1ec;
-    --ink-dim: #a8b3ac;
-    --amber: #e8a33d;
-    --amber-dim: #7a5a26;
-    --red: #c4453c;
-    --red-ink: #d16e67;
-    --green-hl: #6fae5a;
+    --bg: #0f141a;
+    --panel: #171e26;
+    --panel-2: #1e2630;
+    --line: #2c3642;
+    --ink: #eef2f7;
+    --ink-dim: #a8b6c6;
+    --amber: #a8c8e4;
+    --amber-dim: #3d556d;
+    --red: #e2676b;
+    --red-ink: #f0979a;
+    --green-hl: #5bbd93;
     --font-display: 'Roboto Slab', Georgia, serif;
     /* The wordmark's face, shared with ui/dashboard.html. Nothing else on
        this page uses it; ui/site_shell.css does. */
@@ -66,15 +66,15 @@
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #f2f0e8; --panel: #ffffff; --panel-2: #eae7dc; --line: #d8d4c6;
-      --ink: #1a1f1b; --ink-dim: #5c6259; --amber: #8f5c15;
-      --amber-dim: #e8c68f; --red: #a3352c; --red-ink: #a3352c; --green-hl: #3b732d;
+      --bg: #d8e6f2; --panel: #f2f8fd; --panel-2: #c6daea; --line: #a9c4dc;
+      --ink: #132030; --ink-dim: #4c5e73; --amber: #1a567f;
+      --amber-dim: #a9c9e4; --red: #9c3127; --red-ink: #9c3127; --green-hl: #186249;
     }
   }
   :root[data-theme="light"] {
-    --bg: #f2f0e8; --panel: #ffffff; --panel-2: #eae7dc; --line: #d8d4c6;
-    --ink: #1a1f1b; --ink-dim: #5c6259; --amber: #8f5c15;
-    --amber-dim: #e8c68f; --red: #a3352c; --red-ink: #a3352c; --green-hl: #3b732d;
+    --bg: #d8e6f2; --panel: #f2f8fd; --panel-2: #c6daea; --line: #a9c4dc;
+    --ink: #132030; --ink-dim: #4c5e73; --amber: #1a567f;
+    --amber-dim: #a9c9e4; --red: #9c3127; --red-ink: #9c3127; --green-hl: #186249;
   }
   * { box-sizing: border-box; }
   body {
@@ -389,8 +389,9 @@
 <link rel="stylesheet" href="game_page.css?v=9491c897e35b">
 <link rel="stylesheet" href="site_shell.css?v=eeeaf72378b1">
 <link rel="stylesheet" href="site_tables.css?v=bad1565a3214">
+<link rel="stylesheet" href="site_links.css?v=f788bb0009ff">
 <link rel="stylesheet" href="site_rating.css?v=0dca8852343f">
-<link rel="stylesheet" href="team_page.css?v=bc560f08206f">
+<link rel="stylesheet" href="team_page.css?v=f6005d2c6959">
 </head>
 <body>
 <div class="wrap">
@@ -499,7 +500,7 @@
 <script src="site_shell.js?v=39b8d3b4efbe"></script>
 <script src="nfl_app.js?v=9b983b2ded47"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=b085826a9ddd"></script>
+<script src="share_card.js?v=fd033ec83ac0"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <script>
 (function () {

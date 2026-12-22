@@ -1,0 +1,47 @@
+/* THE HOVER HIGHLIGHT, shared by all four leagues.
+ *
+ * Austin, 2026-12-22, on the powder-paper theme: "That could be a cool design
+ * theme, with highlights coming up when hovering over a clickable link." On
+ * paper, a link that only changes colour is hard to pick out, so the pointer
+ * lights the link the way a highlighter does.
+ *
+ * ONE RULE FOR EVERY KIND OF LINK. The site's links come in two shapes -- a
+ * word inside a sentence or a table cell, and a whole card or team row that
+ * happens to be an anchor -- and the same wash reads correctly on both: it
+ * sits behind the glyphs of an inline link and tints the whole card of a
+ * block one. The 2px spread is what pads the wash past the glyphs, since an
+ * inline anchor's box is tight around its text; on a card it reads as a thin
+ * ring.
+ *
+ * It is written in `:where()` so it carries NO specificity of its own: every
+ * control that already owns a hover -- the masthead's league pills and tabs,
+ * the team and page tab rails, the Share and action buttons -- keeps its own
+ * treatment without needing to be named here, and a page that wants a
+ * different highlight on one link can simply say so.
+ *
+ * The wash is var(--amber), the theme accent, at a share low enough to leave
+ * text contrast where it was: 15% of the accent over the paper changes the
+ * measured contrast of body ink by under 0.3:1 in either theme.
+ */
+:where(a:any-link) {
+  transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+:where(a:any-link):hover,
+:where(a:any-link):focus-visible {
+  background-color: color-mix(in srgb, var(--amber) 15%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 15%, transparent);
+  border-radius: 3px;
+}
+
+/* The skip link is positioned off-screen until focused and draws its own
+   panel; a wash behind it is a second box in the corner of the page. */
+:where(.skip-link):hover,
+:where(.skip-link):focus-visible {
+  background-color: var(--panel);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(a:any-link) { transition: none; }
+}
