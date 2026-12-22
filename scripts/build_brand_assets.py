@@ -30,16 +30,21 @@ ROOT = Path(__file__).resolve().parents[1]
 BRAND = ROOT / "ui" / "brand"
 MARK = BRAND / "mark.svg"
 
+# The pinned Playwright build moves with every Playwright release, so the
+# path is globbed rather than spelled out: a hard-coded chromium-1194 sends
+# the script to the PATH fallbacks, and on a container with no system
+# Chromium it then refuses to run at all.
 CANDIDATES = [
-    "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
+    *sorted((str(path) for path in Path("/opt/pw-browsers").glob("chromium-*/chrome-linux*/chrome")),
+            reverse=True),
     "chromium",
     "chromium-browser",
     "google-chrome",
 ]
 
-BG = "#0e1512"
-INK = "#eef1ec"
-AMBER = "#e8a33d"
+BG = "#0f141a"
+INK = "#eef2f7"
+AMBER = "#a8c8e4"
 
 OG = """
 <div class="card">
@@ -62,7 +67,7 @@ PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8">
         color:{ink}; margin:0; letter-spacing:.02em; }}
   h1 span {{ color:{amber}; }}
   p {{ font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:30px;
-       line-height:1.45; color:#a8b3ac; margin:0; max-width:900px; }}
+       line-height:1.45; color:#a8b6c6; margin:0; max-width:900px; }}
 </style></head><body>{body}</body></html>
 """
 

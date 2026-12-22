@@ -116,6 +116,17 @@ def test_the_root_and_the_dashboard_agree():
         assert meta(INDEX, key) == meta(SHELL, key), f'{key} differs'
 
 
+def bar_colors():
+    """The three bar fills of ui/brand/mark.svg, in the order they are drawn.
+
+    The first fill in the file is the rounded background, not a bar.
+    """
+    fills = re.findall(r'fill="#([0-9a-fA-F]{6})"',
+                       (ROOT / 'ui' / 'brand' / 'mark.svg').read_text())
+    assert len(fills) == 4, f'mark.svg has {len(fills)} fills, expected 4'
+    return [tuple(int(hexes[i:i + 2], 16) for i in (0, 2, 4)) for hexes in fills[1:]]
+
+
 @pytest.mark.parametrize('name', ['apple-touch-icon.png', 'icon-32.png',
                                   'icon-192.png', 'icon-512.png',
                                   'icon-maskable-512.png'])
@@ -126,8 +137,10 @@ def test_all_three_logo_bars_are_complete(name):
     size = image.width
     inner = round(size * 0.6) if 'maskable' in name else size
     offset = (size - inner) / 2
-    for y, color in [(19.5, (232, 163, 61)), (32, (238, 241, 236)),
-                     (44.5, (107, 122, 112))]:
+    # The bar colours are READ OFF the mark rather than pinned here: a
+    # palette change edits mark.svg, and a test holding the old hexes would
+    # then fail for a rebuild that is perfectly correct.
+    for y, color in zip((19.5, 32, 44.5), bar_colors()):
         # Probe each bar's center and lower interior, catching half-clipping.
         for dy in (0, 1):
             point = (round(offset + 23 * inner / 64),

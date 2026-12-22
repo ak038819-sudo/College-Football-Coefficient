@@ -34,25 +34,25 @@
    * two friends sharing the same game should send the same card. Values are
    * the site's own tokens from ui/dashboard_shell.html. */
   var PALETTE = {
-    bg: '#0e1512',
-    panel: '#161f1a',
-    panel2: '#1c2621',
-    line: '#2a352e',
-    ink: '#eef1ec',
-    inkDim: '#a8b3ac',
-    amber: '#e8a33d',
+    bg: '#0f141a',
+    panel: '#171e26',
+    panel2: '#1e2630',
+    line: '#2c3642',
+    ink: '#eef2f7',
+    inkDim: '#a8b6c6',
+    amber: '#a8c8e4',
     /* The wash a mark measured dim-on-dark sits on, exactly as the page's
      * `.plate-on-dark` does -- a wash of the page's own ink, never a brand
      * colour. */
-    plate: 'rgba(238,241,236,0.13)',
-    win: '#4f9d69',
-    loss: '#8f5c5c',
+    plate: 'rgba(238,242,247,0.13)',
+    win: '#4f9d8a',
+    loss: '#7d7f93',
     /* The paper a bowl lockup is drawn for. Measured with the same contrast
      * rule the team logos use, every one of the bowl marks loses a quarter
      * to a half of its ink against this card's background, so the sponsor
      * lockups sit on their own near-white sheet, exactly as the site's
      * cards do. */
-    sheet: '#fbfbf7'
+    sheet: '#f8fafd'
   };
 
   var DISPLAY = "'Roboto Slab', Georgia, serif";

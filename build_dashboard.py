@@ -53,6 +53,7 @@ SITE_SHELL_CSS_PATH = Path("ui/site_shell.css")
 # One table style for all four leagues: the dense board the three hand-written
 # pages already drew, in place of this page's bordered, zebra-striped grid.
 SITE_TABLES_CSS_PATH = Path("ui/site_tables.css")
+SITE_LINKS_CSS_PATH = Path("ui/site_links.css")
 # The rating as the typography: the tile the football team header already
 # drew, and the anchor number of a board row, named once for all four.
 SITE_RATING_CSS_PATH = Path("ui/site_rating.css")
@@ -90,7 +91,7 @@ def live_feed_url() -> str:
 # were inline in the shell.
 # team_page.css BEFORE team-modern.css: the shared hero is the base and
 # football's own meters refine it, so the refinement must win on link order.
-STYLESHEETS = (SITE_SHELL_CSS_PATH, SITE_TABLES_CSS_PATH,
+STYLESHEETS = (SITE_SHELL_CSS_PATH, SITE_TABLES_CSS_PATH, SITE_LINKS_CSS_PATH,
                SITE_RATING_CSS_PATH, GAME_PAGE_CSS_PATH,
                TEAM_PAGE_CSS_PATH, TEAM_MODERN_CSS_PATH)
 
@@ -119,7 +120,7 @@ def render_from_exports() -> None:
                 SHARE_CARD_JS_PATH, SHARE_BUTTON_JS_PATH, TEAM_MODERN_CSS_PATH,
                 TEAM_PAGE_CSS_PATH,
                 GAME_PAGE_CSS_PATH, SITE_SHELL_CSS_PATH,
-                SITE_TABLES_CSS_PATH, SITE_RATING_CSS_PATH]
+                SITE_TABLES_CSS_PATH, SITE_LINKS_CSS_PATH, SITE_RATING_CSS_PATH]
     missing = [str(path) for path in required if not path.exists()]
     if missing:
         raise SystemExit("Missing dashboard inputs: " + ", ".join(missing) +
