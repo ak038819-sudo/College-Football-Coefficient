@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[4279143]={"b":{"b":"1998-10-29T08:00Z","c":["Celina","TN","USA"],"h":74,"i":4279143,"j":"11","n":"Tyreke Key","p":"Guard","pa":"G","s":"T. Key","w":207,"x":2},"s":[]};
