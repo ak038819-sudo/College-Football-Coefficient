@@ -97,14 +97,15 @@ def current_ratings(conn: sqlite3.Connection, cfg: dict, for_season: int,
 
 def build_upcoming(conn: sqlite3.Connection, cfg: dict) -> dict:
     """
-    {"season", "ratings_as_of", "games": [...], "current_elo": [[team_id, elo, rank], ...]}
+    {"season", "ratings_as_of", "games": [...], "current_elo": [[team_id, elo, rank], ...],
+     "cfp_game_ids": [game_id, ...]}
 
     games rows: [game_id, season, week, kickoff_utc, start_time_tbd, home_id, away_id,
                  neutral, phase_code, home_elo, away_elo, p_home, home_provisional, away_provisional, venue]
     A *_provisional flag marks a team with no completed game yet (rating = the
     engine's starting rating), so the UI can say so instead of implying history.
     """
-    empty = {"season": None, "ratings_as_of": None, "games": [], "current_elo": []}
+    empty = {"season": None, "ratings_as_of": None, "games": [], "current_elo": [], "cfp_game_ids": []}
     has_sched = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='scheduled_games'").fetchone()
     venue_column = has_sched and "venue" in {
@@ -161,4 +162,17 @@ def build_upcoming(conn: sqlite3.Connection, cfg: dict) -> dict:
     board = sorted(((t, ratings.get(t, cfg["initial_rating"])) for t in active), key=lambda x: (-x[1], x[0]))
     current_elo = [[t, round(r, 1), i + 1] for i, (t, r) in enumerate(board)]
 
-    return {"season": season, "ratings_as_of": as_of, "games": games_out, "current_elo": current_elo}
+    # Which of the season's games the PROVIDER classifies as College Football
+    # Playoff games -- played, in progress or still scheduled. The Home
+    # scoreboard marks only these, so a bowl is not dressed up as a playoff
+    # game. Nothing here is inferred from this project's OWN bracket: that
+    # field is an Elo stand-in for the committee and can disagree with the
+    # real one, and a card is a statement about the real game. The phase
+    # itself is set once, by game_phase() in src/fetch_cfbd_games.py.
+    cfp_game_ids = sorted(
+        {gid for (gid,) in conn.execute(
+            "SELECT game_id FROM games WHERE season_year = ? AND game_phase = 'cfp'", (season,))}
+        | {r[0] for r in sched if r[1] == season and r[8] == 'cfp'})
+
+    return {"season": season, "ratings_as_of": as_of, "games": games_out,
+            "current_elo": current_elo, "cfp_game_ids": cfp_game_ids}

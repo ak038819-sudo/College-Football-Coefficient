@@ -1283,13 +1283,15 @@
     padding: 6px 0; grid-template-columns: 2.2em minmax(0, 1fr) auto; }
   .home-board-lead .mini-board .rk { font-size: 15px; color: var(--ink); }
   .home-board-lead .mini-board .v { font-size: 14px; }
-  /* The same gold edge the CFP first-round cards carry (Austin, 2026-12-19:
-     "Can we get them on the Home Screen too?"). One gold, written once as a
-     custom property on :root so the two cards cannot drift apart, and as
-     literal hex rather than a colour function, which would take the whole
-     declaration with it where it is unsupported. */
-  .live-card { min-width: 0; overflow: hidden; border: 2px solid var(--card-gold); border-radius: 12px;
-    background: var(--panel-2); cursor: pointer;
+  .live-card { min-width: 0; overflow: hidden; border: 1px solid #53605c; border-radius: 12px;
+    background: var(--panel-2); cursor: pointer; box-shadow: 0 8px 20px #0003; }
+  /* The gold edge marks a College Football Playoff game and nothing else
+     (Austin, 2026-12-20: "it seems ALL postseason games have the border, not
+     just playoff games"). A bowl keeps the quiet line above. Which games are
+     playoff games is the PROVIDER's classification, shipped as
+     `upcoming.cfp_game_ids`; see build_upcoming() in src/predict_upcoming.py.
+     One gold, declared once on :root, shared with the CFP bracket cards. */
+  .live-card.is-cfp { border: 2px solid var(--card-gold);
     box-shadow: 0 0 14px -4px var(--card-gold-glow), 0 8px 20px #0003; }
   .live-card:hover, .live-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .live-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -5663,6 +5665,17 @@ const UPCOMING_GAMES = (UPCOMING.games || []).map(g => ({ id: g[0], season: g[1]
   pHome: g[11], homeProv: g[12] === 1, awayProv: g[13] === 1, venue: g[14] || null }));
 const UPCOMING_BY_ID = new Map(UPCOMING_GAMES.map(g => [g.id, g]));
 const CURRENT_ELO = new Map((UPCOMING.current_elo || []).map(r => [r[0], { elo: r[1], rank: r[2] }]));
+// The season's College Football Playoff games, as the PROVIDER classifies
+// them -- played, in progress and still scheduled. A scoreboard card is gold
+// only for one of these. An older payload without the key marks nothing,
+// which is the right failure: a bowl must never be dressed as a playoff game.
+const CFP_GAME_IDS = new Set((UPCOMING.cfp_game_ids || []).map(Number));
+function isCfpGame(id) {
+  // `Number(null)` and `Number('')` are both 0, so a missing id would read as
+  // game zero; refuse the empty forms BEFORE coercing.
+  if (id === null || id === undefined || id === '') return false;
+  return CFP_GAME_IDS.has(Number(id));
+}
 
 function matchupProbability(a, b, venue, cfg) {
   const bonus = venue === 'neutral' ? 0 : venue === 'away' ? -Number(cfg.home_field) : Number(cfg.home_field);
@@ -7177,6 +7190,7 @@ function renderLiveCard(g) {
   const live = p ? liveChanceFor(g, p.pHome) : null;
   const venue = g.venue || UPCOMING_BY_ID.get(g.id)?.venue;
   return '<article class="live-card' + (g.status === 'in_progress' ? ' is-live' : '') +
+    (isCfpGame(g.id) ? ' is-cfp' : '') +
     '" role="link" tabindex="0" data-live-id="' + Number(g.id) +
     '" aria-label="' + esc(String(g.away?.name || 'Away') + ' at ' + String(g.home?.name || 'Home') +
     ', ' + liveLabel(g) + '. Open game') + '"><div class="live-meta"><span class="gbadge ' +
