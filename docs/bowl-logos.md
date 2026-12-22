@@ -32,8 +32,10 @@ disagree with the real field.
 
 A bowl's logo changes when its sponsor does, so each registry entry states the
 seasons its committed art is correct for (`first_season` / `last_season`) and a
-game outside that range gets no mark at all. The seven marks committed here are
-the 2026 season's: Rose, Sugar, Orange, Cotton, Peach, Fiesta and Pop-Tarts.
+game outside that range gets no mark at all. The seventeen marks committed
+here are the 2026 season's: the New Year's Six (Rose, Sugar, Orange, Cotton,
+Peach, Fiesta), Pop-Tarts, and Puerto Rico, Independence, Cure, New Orleans,
+Armed Forces, Poinsettia, Frisco, New Mexico, Hawaiʻi and Pinstripe.
 Widening a range means finding that season's artwork, not editing the bound.
 
 ## Adding a bowl
@@ -53,11 +55,13 @@ reserve room for a mark that cannot load.
 
 Team logos are drawn bare, with a quiet wash of the page's ink only behind one
 measured dim (`src/logo_contrast.py`). Bowl logos are sponsor lockups drawn for
-a white background: measured with that same rule, every one of the seven has
-between 23% and 55% of its ink below 3:1 contrast on at least one of the site's
-two page backgrounds — the Rose Bowl's arc of black text vanishes on the dark
-page, the Fiesta Bowl's white field on the light one. A wash of page ink is not
-enough for black text, so all seven sit on the same near-white plate, the
+a white background: measured with that same rule, every one of them loses a
+quarter to a half of its ink to below 3:1 contrast on at least one of the
+site's two page backgrounds — the Rose Bowl's arc of black text vanishes on
+the dark page, the Fiesta Bowl's white field on the light one. On the plate
+itself the same measurement runs the other way: 52% to 78% of each of the ten
+marks added on 2026-12-22 clears 3:1 there. A wash of page ink is not enough
+for black text, so every mark sits on the same near-white plate, the
 background they were drawn for, on both themes. It carries no brand colour, and
 it is behind artwork rather than behind a monogram, so it is not the old logo
 chip coming back.
