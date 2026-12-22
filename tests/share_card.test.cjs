@@ -359,7 +359,7 @@ test('a line score that disagrees with itself is left out entirely',()=>{
     <card.layout(card.gameCard(DEEP),{measure,mark:null}).height);
 });
 
-test('leaders are drawn, at most three, and never without a line',()=>{
+test('leaders are drawn, at most four, and never without a line',()=>{
   const laid=card.layout(card.gameCard(DEEP),{measure,mark:null});
   const drawn=texts(laid);
   assert.ok(drawn.includes('IMPACT PLAYERS'));
@@ -370,7 +370,10 @@ test('leaders are drawn, at most three, and never without a line',()=>{
     {label:'A',name:'One',detail:'1'},{label:'B',name:'Two',detail:'2'},
     {label:'C',name:'Three',detail:'3'},{label:'D',name:'Four',detail:'4'},
     {label:'E',name:'',detail:'5'},{label:'F',name:'Six',detail:''}]}));
-  assert.deepEqual(many.leaders.map(l=>l.name),['One','Two','Three']);
+  // Four, because a pregame card names two players a side and three rows
+  // cannot hold two teams evenly; a row with no name or no line is dropped
+  // whatever the count.
+  assert.deepEqual(many.leaders.map(l=>l.name),['One','Two','Three','Four']);
 });
 
 test("a leader's name is clipped short of the line beside it",()=>{

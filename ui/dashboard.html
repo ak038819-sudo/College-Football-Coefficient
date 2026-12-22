@@ -1658,7 +1658,7 @@
 <script src="search.js?v=3a1460ff4b97"></script>
 <script src="favorites.js?v=f60a9b0ee68c"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=4636bb01ed5f"></script>
+<script src="share_card.js?v=b085826a9ddd"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
@@ -2030,16 +2030,62 @@ function shareLeaders(gameId) {
  * column out rather than drawing a blank cell as if the number were zero.
  */
 const _shareBowling = new Map();
+/* The same shard also carries each side's leading passer, rusher and
+ * receiver for the season, so the pregame card can name who to watch. One
+ * fetch serves both; keyed "<team>|<season>" the same way. */
+const _shareLeaders = new Map();
 function primeBowlingMerits(season, teams) {
   if (!season) return;
   teams.filter(Boolean).forEach(team => {
     const key = team.id + '|' + season;
-    if (_shareBowling.has(key)) return;
+    if (_shareBowling.has(key) && _shareLeaders.has(key)) return;
     loadTeamPages({ team: team.id }).then(tp => {
       const v = seasonBowlingMerits(tp, team.id, season);
       if (v != null) _shareBowling.set(key, v);
+      const rows = (tp.seasonLeaders || {})[key];
+      if (rows && rows.length) _shareLeaders.set(key, rows);
     }).catch(() => {});
   });
+}
+
+/* IMPACT PLAYERS BEFORE KICKOFF. Austin, on the forecast card: "what if the
+ * exportable graphics looked like a weather forecast with impact players,
+ * stats, and such?" A played game names them from its box score; before
+ * kickoff the card names each category's leader ACROSS THE TWO TEAMS, with
+ * the team in the detail so the row never hides which side he plays for.
+ *
+ * At most one row per category and at most three rows, which is what the
+ * card's panel holds. A team whose shard has not landed simply contributes
+ * nobody -- better a shorter panel than a card that waits on a fetch.
+ */
+function seasonImpactPlayers(season, teams) {
+  if (!season) return [];
+  const sides = (teams || []).filter(Boolean).map(team => {
+    const rows = (_shareLeaders.get(team.id + '|' + season) || [])
+      .filter(row => row && row[2] && Number.isFinite(Number(row[3])))
+      .map(row => ({ label: row[0], name: row[2], yards: Number(row[3]),
+                     team: team.name || '' }));
+    const passer = rows.find(row => row.label === 'Passing');
+    /* BOTH SIDES GET A ROW. Taking each category's better player across the
+     * two teams reads well until one team is better at everything, which on
+     * a 45/55 card put every row on one side and said nothing about the
+     * other. So the quota is per team: its passer, and its best other man,
+     * whichever of the two he is. */
+    const other = rows.filter(row => row.label !== 'Passing')
+      .sort((a, b) => b.yards - a.yards)[0];
+    return [passer, other].filter(Boolean);
+  });
+  // Away first, then home, each side's passer before its other man, so two
+  // cards of the same game always read in the same order.
+  const out = [];
+  [0, 1].forEach(rank => sides.forEach(rows => {
+    if (rows[rank]) out.push(rows[rank]);
+  }));
+  return out.slice(0, 4).map(row => ({
+    label: row.label, name: row.name,
+    detail: row.yards.toLocaleString('en-US') + ' yds' +
+      (row.team ? ' \u00b7 ' + row.team : '')
+  }));
 }
 function shareBowlingMerits(team, season) {
   if (!team || !season) return null;
@@ -2147,7 +2193,12 @@ function gameShareCard(g, season, away, home, detail) {
                        awayName: an, homeName: hn };
     })(),
     compare: compare,
-    leaders: shareLeaders(g.game_id),
+    // A played game names who DID it, from the box score. Before kickoff
+    // there is no box score, so the card names each side's season leaders
+    // instead -- the panel is the same, the question it answers is "who is
+    // worth watching" rather than "who decided it".
+    leaders: g.completed ? shareLeaders(g.game_id)
+      : seasonImpactPlayers(season, [away, home]),
     footnote: 'Elo ratings and win chances are this model’s own.',
     url: shareUrl(),
     slug: [slugify(an), slugify(hn), season].join('-')
@@ -2231,6 +2282,12 @@ function liveShareCard(g) {
     sides: [side(away, g.away, false), side(home, g.home, true)],
     stats: stats,
     compare: compare,
+    /* Who to watch, before there is a box score saying who decided it.
+     * Only while the game is unplayed, and only from the shards primed for
+     * exactly that case below -- a final draws its own leaders on the page
+     * the reader came from. */
+    leaders: done ? []
+      : seasonImpactPlayers(season, [liveTeamId(g.away), liveTeamId(g.home)]),
     /* An estimated win chance is said to be one. The panel above says so
      * too, and a card that leaves it out is a stronger claim than the page
      * it came from. */
@@ -4872,7 +4929,11 @@ function indexTeamPages(raw, core) {
     rollups: raw.coe2_rollups || {},
     // The research model's season totals, summed in Python beside the Merits
     // ones. {"<team>|<season>": total}; a team-season with no award is absent.
-    bowlingRollups: raw.bowling_rollups || {} };
+    bowlingRollups: raw.bowling_rollups || {},
+    // Who to watch before there is a box score: each team-season's leading
+    // passer, rusher and receiver, summed in the exporter.
+    // {"<team>|<season>": [[label, playerId, name, yards], ...]}
+    seasonLeaders: raw.season_leaders || {} };
 }
 
 // The team-page data is sharded two ways, because the site reads it two ways:
@@ -7682,7 +7743,7 @@ function liveDetail(g) {
     '</div></section>';
   const archivedPregame = g.status === 'scheduled' && archive && !archive.completed;
   // Started for the share card alone; nothing on this screen waits on it.
-  if (g.status === 'scheduled') {
+  if (g.status !== 'completed') {
     primeBowlingMerits(liveSeason(), [liveTeamId(g.away), liveTeamId(g.home)]);
   }
   const hero = '<div class="panel gp-hero' + (archivedPregame ? ' gp-pregame-hero' : '') + '"><div class="gl-top"><span class="gbadge ' +

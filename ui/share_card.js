@@ -428,7 +428,9 @@
   function normalLeaders(list) {
     return (list || []).filter(function (leader) {
       return leader && text(leader.name) && text(leader.detail);
-    }).slice(0, 3).map(function (leader) {
+    /* FOUR, not three: a pregame card names two players a side, and three
+     * rows cannot hold two teams evenly. A played game still sends three. */
+    }).slice(0, 4).map(function (leader) {
       return { label: text(leader.label), name: text(leader.name),
                detail: text(leader.detail) };
     });
