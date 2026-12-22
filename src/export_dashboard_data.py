@@ -418,6 +418,15 @@ def _build_upcoming(db_path: str) -> dict:
         conn.close()
 
 
+def _build_bowls(db_path: str) -> dict:
+    from bowl_marks import build_bowls
+    conn = sqlite3.connect(db_path)
+    try:
+        return build_bowls(conn)
+    finally:
+        conn.close()
+
+
 def years_with_membership_data(db_path: str) -> list[int]:
     """
     Which years actually have conference-membership data in the DB right
@@ -685,6 +694,10 @@ def main() -> None:
         # Milestone 3: not-yet-final games with Elo predictions from the engine's
         # own functions, plus the current Elo board they're based on.
         "upcoming": _build_upcoming(args.db),
+        # Which bowl each bowl game IS, and the mark that says so, from the
+        # provider's own notes field. See src/bowl_marks.py for why the match
+        # is never on the venue and why the artwork is dated.
+        "bowls": _build_bowls(args.db),
         # Milestone 4 (homepage): conference leaderboard in the exact order that
         # sets playoff bids -- the same load_conference_coe_rank() the playoff
         # field uses, so defunct conferences can never appear.
