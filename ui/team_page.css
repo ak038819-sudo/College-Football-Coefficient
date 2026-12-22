@@ -184,18 +184,19 @@ body:has(.team-hero) .panel {
 .team-header .team-stat .val,
 .team-hero .stat-tile .val {
   font-size: clamp(21px, 3vw, 30px); overflow-wrap: anywhere;
-  /* THE RATING'S AMBER, ON A TILE THAT NOW CARRIES A CLUB COLOUR.
-     ui/site_rating.css sets .val in var(--amber), which measures 4.96:1 on
-     the site's cream. The tile takes 6% of the club's colour, and a dark club
-     -- the Cardinals' #531d2f, the Hawks' #531d26 -- drops that to 4.43,
-     measured in Chromium and confirmed by arithmetic over all 562 colours in
-     the two registries. Football hid this: Texas's orange is a light tint and
-     measured 4.61, so the one team page anybody looked at scraped past.
-     Mixing 12% of the page's own ink in puts the worst club back at 5.08,
-     above the untinted baseline, and moves the colour where no reader will
-     see it (#8f5c15 -> #815516). In the dark theme --ink is near-white, so
-     the SAME rule lifts it there rather than darkening it: 8.33 -> 8.99.
-     That is the whole reason this is a mix with --ink and not a literal. */
+  /* THE RATING'S ACCENT, ON A TILE THAT CARRIES A CLUB COLOUR.
+     ui/site_rating.css sets .val in var(--amber). The tile takes 6% of the
+     club's colour, which pulls the figure's contrast down, and under the old
+     forest/amber palette the worst club took it to 4.43 -- below the floor.
+     Mixing 12% of the page's own ink in put that back above the untinted
+     baseline, in both themes: in the dark theme --ink is near-white, so the
+     SAME rule lifts the colour there rather than darkening it. That is why
+     this is a mix with --ink and not a literal.
+     RE-MEASURED for the powder-blue palette (2026-12-22) over all 389
+     distinct colours in the two registries: the accent alone now bottoms out
+     at 5.43:1 on light and 9.64:1 on dark, and this mix holds the worst tile
+     at 5.95:1 and 10.18:1. The rule is no longer load-bearing for the floor,
+     and it is kept because the next palette may need it again. */
   color: color-mix(in srgb, var(--amber) 88%, var(--ink));
 }
 .team-header .team-stat .sub,
