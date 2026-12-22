@@ -55,6 +55,10 @@ const compareSource=['const _shareBowling = new Map();',
  sourceOf('shareBowlingMerits'),sourceOf('matchupCompare'),
  sourceOf('eloValue')].join('\n');
 Object.assign(stub,{
+ // bowlShareMark resolves the mark against the page's own base, so the vm
+ // needs a location the way the page has one.
+ location:{href:'https://elocast.test/ui/dashboard.html#game=999'},
+ URL:URL,
  primeBowlingMerits:()=>{},
  shareCard:require('../ui/share_card.js'),
  shareMark:()=>({logo:null,plate:false}),
@@ -68,8 +72,8 @@ Object.assign(stub,{
  * markup the page actually produces. */
 const bowlSource=['const BOWLS={marks:{rose:{name:"Rose Bowl Game presented by Prudential",'
  +'short:"Rose Bowl",src:"assets/bowls/rose.png?v=abc1234567"}},games:{999:"rose"}};',
- sourceOf('bowlFor'),sourceOf('bowlMarkImg')].join('\n');
-vm.runInNewContext(bowlSource+'\n'+compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
+ sourceOf('bowlFor'),sourceOf('bowlMarkImg'),sourceOf('bowlShareMark')].join('\n');
+vm.runInNewContext(bowlSource+'\n'+compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail; this.card=liveShareCard;',stub);
 test('scheduled scoreboard games display the new pregame model instead of old live Elo table',()=>{
  const html=stub.show(g('scheduled'));
  assert.match(html,/gp-pregame-hero/);
@@ -173,4 +177,15 @@ test('a game the registry does not name draws no bowl row', () => {
  const other = Object.assign(g('scheduled'), {id: 1234});
  const html = stub.show(other);
  assert.doesNotMatch(html, /gp-bowl|bowl-mark/);
+});
+
+test('a bowl game\u2019s share card carries the bowl, with an absolute mark', () => {
+ const card = stub.card(g('scheduled'));
+ assert.equal(card.bowl.name, 'Rose Bowl Game presented by Prudential');
+ // Absolute: a card is painted on a canvas, which has no idea what page it
+ // was built on.
+ assert.equal(card.bowl.logo,
+   'https://elocast.test/ui/assets/bowls/rose.png?v=abc1234567');
+ const other = stub.card(Object.assign(g('scheduled'), {id: 1234}));
+ assert.equal(other.bowl, null);
 });

@@ -104,19 +104,22 @@ test('a mark measured dim on dark gets a plate behind it, and only then',()=>{
   assert.equal(bare.ops.filter(op=>op.op==='fill'&&op.color===card.PALETTE.plate).length,0);
 });
 
-test('a long school name is clipped short of the score, not painted over it',()=>{
+test('a long school name is clipped inside its own forecast column',()=>{
+  // The two teams sit side by side, so the name's box is half the panel:
+  // a name that ran past it would cross the divider into the other team's
+  // column, which is the forecast layout's version of painting over the
+  // score.
   const long=JSON.parse(JSON.stringify(GAME));
   long.sides[1].name='Southeastern Louisiana State Polytechnic University';
   const laid=card.layout(card.gameCard(long),{measure,mark:null});
   const name=laid.ops.find(op=>op.op==='text'&&/^Southeastern/.test(op.text));
-  const score=laid.ops.find(op=>op.op==='text'&&op.text==='34');
   assert.ok(name.text.endsWith('…'),'the name is clipped: '+name.text);
-  // The right edge of the clipped name, measured the same way the layout
-  // measured it, clears the left edge of the right-aligned score.
-  const nameRight=name.x+measure(name.text,name.font);
-  const scoreLeft=score.x-measure('34',score.font);
-  assert.ok(nameRight<scoreLeft,
-    'name ends at '+nameRight+', score starts at '+scoreLeft);
+  assert.equal(name.align,'center');
+  const half=(card.WIDTH-56*2)/2;
+  const width=measure(name.text,name.font);
+  assert.ok(width<=half-48,'name is '+width+'px in a '+(half-48)+'px column');
+  // And the score it shares the column with is still drawn.
+  assert.ok(laid.ops.some(op=>op.op==='text'&&op.text==='34'));
 });
 
 test('clip returns the string untouched when it fits',()=>{
@@ -240,8 +243,14 @@ test('a pregame card shows the win chance where a score would be',()=>{
   const drawn=texts(laid);
   assert.ok(drawn.includes('32%'));
   assert.ok(drawn.includes('68%'));
-  assert.ok(drawn.includes('at'));
+  // The separator sits on the divider between the two columns.
+  assert.ok(drawn.includes('AT'));
   assert.ok(drawn.includes('UPCOMING'));
+  // And the number is read as a chance, so it gets its conditions line.
+  // 32/68 is a clear lean, so the two sides read as opposites rather than
+  // both being given the same weather.
+  assert.ok(drawn.includes('CLEARING'),drawn.join('|'));
+  assert.ok(drawn.includes('OVERCAST'),drawn.join('|'));
 });
 
 test('a long heading shrinks to fit before it is ever clipped',()=>{
@@ -353,7 +362,7 @@ test('a line score that disagrees with itself is left out entirely',()=>{
 test('leaders are drawn, at most three, and never without a line',()=>{
   const laid=card.layout(card.gameCard(DEEP),{measure,mark:null});
   const drawn=texts(laid);
-  assert.ok(drawn.includes('LEADERS'));
+  assert.ok(drawn.includes('IMPACT PLAYERS'));
   assert.ok(drawn.includes('J. Smith'));
   assert.ok(drawn.includes('312 yds, 3 TD'));
   assert.ok(drawn.includes('PASSING'));
@@ -402,15 +411,20 @@ test('form keeps the last five results and drops anything unreadable',()=>{
   assert.deepEqual(built.sides[1].form,['W','W','L','T']);
 });
 
-test('a form row that will not fit beside the detail is not drawn at all',()=>{
-  // A clipped run reads as a shorter season than the team had.
-  const wide=Object.assign({},DEEP);
-  wide.sides=DEEP.sides.map(side=>Object.assign({},side,
-    {detail:'Neutral · 7–6 · a very long qualifier that fills the row'}));
-  const laid=card.layout(card.gameCard(wide),
-    {measure:(v,f)=>String(v).length*18,mark:null});
-  assert.equal(laid.ops.filter(op=>op.op==='text'&&/^[WLT]$/.test(op.text)
-    &&/17px/.test(op.font)).length,0);
+test('each form row is drawn inside its own column, never across the divider',()=>{
+  // A run is centred under its team now, so what must hold is that neither
+  // run crosses into the other team's half: a clipped or straddling run
+  // reads as the wrong team's season.
+  const laid=card.layout(card.gameCard(DEEP),{measure,mark:null});
+  const pips=laid.ops.filter(op=>op.op==='fill'&&op.w===26&&op.h===26);
+  assert.ok(pips.length>0,'no form pips drawn');
+  const divider=56+(card.WIDTH-56*2)/2;
+  const left=pips.filter(op=>op.x<divider),right=pips.filter(op=>op.x>=divider);
+  assert.ok(left.length&&right.length,'both sides carry a run');
+  assert.ok(Math.max(...left.map(op=>op.x+op.w))<divider-20,
+    'the away run runs into the divider');
+  assert.ok(Math.min(...right.map(op=>op.x))>divider+20,
+    'the home run runs into the divider');
 });
 
 test('the line-score panel is two rows tall whatever the period count',()=>{
@@ -570,4 +584,108 @@ test('a long club name shrinks in the matchup strip before it is clipped',()=>{
   const short=laid.ops.find(op=>op.op==='text'&&op.text==='Charlotte Hornets');
   assert.ok(/([0-9.]+)px/.exec(name[0].font)[1]
     < /([0-9.]+)px/.exec(short.font)[1]);
+});
+
+// ---------------------------------------------------------------------------
+// The forecast card (2026-12-22). Austin, on the "cast" in Elocast: "what if
+// the exportable graphics looked like a weather forecast". What is pinned
+// here is that the weather is the MODEL'S number said in words -- never a
+// reading invented where there is no chance to read, and never two
+// favourites in one game.
+
+const FORECAST={
+  title:'Texas vs. Wake Forest',
+  badges:['Upcoming'],
+  separator:'vs.',
+  bowl:{name:'Rose Bowl Game presented by Prudential',short:'Rose Bowl',
+        logo:'assets/bowls/rose.png?v=abc1234567'},
+  sides:[{name:'Texas',value:'45%',logo:'tex.png'},
+         {name:'Wake Forest',value:'55%',logo:'wf.png'}]
+};
+
+test('the bowl is drawn with its mark on its own near-white sheet',()=>{
+  const laid=card.layout(card.gameCard(FORECAST),{measure,mark:null});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('Rose Bowl Game presented by Prudential'),
+    'the card does not name the bowl');
+  const mark=laid.ops.find(op=>op.op==='image'&&/bowls\/rose/.test(op.src));
+  assert.ok(mark,'the bowl mark is not drawn');
+  // A bowl lockup loses a quarter to a half of its ink against this card's
+  // background, so it sits on the paper it was drawn for -- not on the wash
+  // of page ink a dim team mark gets.
+  const sheet=laid.ops.filter(op=>op.op==='fill'&&op.color===card.PALETTE.sheet);
+  assert.equal(sheet.length,1);
+  assert.ok(sheet[0].x<mark.x&&sheet[0].y<mark.y,'the sheet is behind the mark');
+  // A game with no bowl carries no strip at all.
+  const plain=card.layout(card.gameCard(
+    Object.assign({},FORECAST,{bowl:null})),{measure,mark:null});
+  assert.equal(plain.ops.filter(
+    op=>op.op==='fill'&&op.color===card.PALETTE.sheet).length,0);
+  assert.ok(plain.height<laid.height,'the strip took no height');
+});
+
+test('the conditions are symmetric, so one game never has two favourites',()=>{
+  const words=(a,h)=>texts(card.layout(card.gameCard(Object.assign({},FORECAST,
+    {sides:[{name:'A',value:a+'%'},{name:'B',value:h+'%'}]})),
+    {measure,mark:null}));
+  // The same reading on both sides is only ever the even one.
+  const even=words(50,50);
+  assert.equal(even.filter(t=>t==='TOSS-UP').length,2);
+  // A near-even game reads as a toss-up for BOTH, which is the honest
+  // reading of 55/45 and not a tie in the bands.
+  assert.equal(words(55,45).filter(t=>t==='TOSS-UP').length,2);
+  [[66,34],[80,20],[95,5]].forEach(pair=>{
+    const drawn=words(pair[0],pair[1]).filter(t=>/^[A-Z -]+$/.test(t)&&
+      ['CLEAR','MOSTLY CLEAR','CLEARING','TOSS-UP','OVERCAST','STORMY','SEVERE']
+        .includes(t));
+    assert.equal(drawn.length,2,'two readings for '+pair.join('/'));
+    assert.notEqual(drawn[0],drawn[1],
+      pair.join('/')+' read the same on both sides');
+  });
+});
+
+test('a score is never read as weather, and a missing chance is not zero',()=>{
+  const final=card.gameCard({title:'A 34, B 21',separator:'at',
+    sides:[{name:'A',value:'34',outcome:'won'},{name:'B',value:'21',outcome:'lost'}]});
+  assert.equal(final.sides[0].chance,null,'a score became a chance');
+  const drawn=texts(card.layout(final,{measure,mark:null}));
+  assert.ok(drawn.includes('WON')&&drawn.includes('LOST'));
+  assert.ok(!drawn.some(t=>t==='SEVERE'||t==='TOSS-UP'),
+    'a score was given a forecast: '+drawn.join('|'));
+  // `Number(null)` is 0 and `Number('')` is 0 -- a side with no chance must
+  // not read as a team with none.
+  assert.equal(card.gameCard({sides:[{name:'A',value:'—'},{name:'B',chance:''}]})
+    .sides[1].chance,null);
+  assert.equal(card.gameCard({sides:[{name:'A',chance:0,value:'0%'}]})
+    .sides[0].chance,0,'a real zero chance must survive');
+});
+
+test('the bar is drawn only from two chances that make a whole game',()=>{
+  const bars=spec=>card.layout(card.gameCard(spec),{measure,mark:null})
+    .ops.filter(op=>op.op==='fill'&&op.h===18);
+  assert.equal(bars(FORECAST).length,3,'track, share and its squared edge');
+  // One side alone is half a claim: the card must not infer the other half.
+  assert.equal(bars(Object.assign({},FORECAST,{sides:[
+    {name:'A',value:'45%'},{name:'B',value:'—'}]})).length,0);
+  // Two numbers that do not add up are not one game's split.
+  assert.equal(bars(Object.assign({},FORECAST,{sides:[
+    {name:'A',value:'45%'},{name:'B',value:'40%'}]})).length,0);
+});
+
+test("a played game's bar is labelled as the forecast from before it",()=>{
+  const spec={title:'A 34, B 21',separator:'at',
+    outlook:{away:28,home:72},
+    sides:[{name:'A',value:'34',outcome:'lost'},{name:'B',value:'21',outcome:'won'}]};
+  const laid=card.layout(card.gameCard(spec),{measure,mark:null});
+  const drawn=texts(laid);
+  assert.ok(drawn.includes('PREGAME FORECAST'),
+    'an unlabelled bar on a final reads as a live chance');
+  const share=laid.ops.filter(op=>op.op==='fill'&&op.h===18);
+  assert.equal(share.length,3);
+  // 28% of the inner width, give or take the rounding of the squared edge.
+  const inner=card.WIDTH-56*2;
+  assert.ok(Math.abs(share[1].w-inner*0.28)<2,'the bar is '+share[1].w);
+  // A pair that is not a whole game is refused here too.
+  assert.equal(card.gameCard(Object.assign({},spec,
+    {outlook:{away:28,home:60}})).outlook,null);
 });

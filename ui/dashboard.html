@@ -1658,7 +1658,7 @@
 <script src="search.js?v=3a1460ff4b97"></script>
 <script src="favorites.js?v=f60a9b0ee68c"></script>
 <script src="game_page.js?v=fb1a02a0b1c5"></script>
-<script src="share_card.js?v=4fe11c1c05a6"></script>
+<script src="share_card.js?v=4636bb01ed5f"></script>
 <script src="share_button.js?v=44766d60ef04"></script>
 <script>
 const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
@@ -1958,6 +1958,17 @@ function shareMark(name, year) {
            plate: (entry.dim || []).includes('dark') };
 }
 
+/* The bowl a game is, in the shape a share card takes: its full sponsored
+ * name and the URL of its mark, resolved against the page's own base the
+ * same way every other card image is. Null for a game the registry does not
+ * name, and the card simply carries no bowl strip. */
+function bowlShareMark(gameId) {
+  const entry = bowlFor(gameId);
+  if (!entry) return null;
+  return { name: entry.name, short: entry.short,
+           logo: entry.src ? new URL(entry.src, location.href).href : null };
+}
+
 // The address the card points at: whatever route the reader is looking at.
 // Without the scheme, which is noise on a card and which every phone adds
 // back when the link is tapped.
@@ -2072,6 +2083,10 @@ function gameShareCard(g, season, away, home, detail) {
       form: recentForm(team ? team.id : null, season, g.date, 5),
       value: g.completed ? String(score)
         : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
+      /* The number behind that percentage, for the card's forecast bar and
+       * its conditions line. A completed game sends none: a score is not a
+       * chance, and the card must not read weather off one. */
+      chance: g.completed || !pct ? null : (isHome ? pct.home : pct.away),
       outcome: outcome(isHome) });
   const badges = [g.completed ? 'Final' + (g.ot ? ' · OT' : '') : 'Upcoming'];
   if (g.phase === 2) badges.push('CFP'); else if (g.phase === 1) badges.push('Bowl');
@@ -2103,6 +2118,12 @@ function gameShareCard(g, season, away, home, detail) {
   }
   return shareCard.gameCard({
     league: 'College Football',
+    /* The bowl this game IS, where the provider named one -- the card wears
+     * it the way a forecast names its station. */
+    bowl: bowlShareMark(g.game_id),
+    /* A played game still shows what was forecast before it: the same
+     * pregame pair, under a label saying it is from before kickoff. */
+    outlook: g.completed && pct ? { away: pct.away, home: pct.home } : null,
     title: g.completed
       ? an + ' ' + g.away_score + ', ' + hn + ' ' + g.home_score
       : an + (g.neutral ? ' vs. ' : ' at ') + hn,
@@ -2168,6 +2189,9 @@ function liveShareCard(g) {
     form: recentForm(who.id, season, archive?.date, 5),
     value: Number.isInteger(raw?.points) ? String(raw.points)
       : pct ? (isHome ? pct.home : pct.away) + '%' : '—',
+    // A score is not a chance: a game with points sends no forecast number.
+    chance: Number.isInteger(raw?.points) || !pct ? null
+      : (isHome ? pct.home : pct.away),
     outcome: !done || tie ? '' : (isHome === homeWon ? 'won' : 'lost')
   });
   /* A game that has not started is compared in a strip of its own, from
@@ -2194,6 +2218,8 @@ function liveShareCard(g) {
   }
   return shareCard.gameCard({
     league: 'College Football',
+    bowl: bowlShareMark(g.id),
+    outlook: done && pct ? { away: pct.away, home: pct.home } : null,
     title: done
       ? away.name + ' ' + g.away.points + ', ' + home.name + ' ' + g.home.points
       : away.name + (g.neutral_site ? ' vs. ' : ' at ') + home.name,
