@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "note": "Bowl identity for the site's game cards. A bowl is matched to a game on the PROVIDER'S OWN notes text, never on the venue (a game at the Rose Bowl stadium is not the Rose Bowl) and never on this project's bracket. `patterns` are lower-cased substrings of CFBD's notes; `first_season`/`last_season` bound the seasons the committed artwork is correct for, because a bowl's logo changes with its sponsor and last year's mark on last year's game would be wrong. Widen a range only with artwork for those seasons.",
+  "bowls": [
+    {
+      "slug": "rose",
+      "name": "Rose Bowl Game presented by Prudential",
+      "short": "Rose Bowl",
+      "patterns": ["rose bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    },
+    {
+      "slug": "sugar",
+      "name": "Allstate Sugar Bowl",
+      "short": "Sugar Bowl",
+      "patterns": ["sugar bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    },
+    {
+      "slug": "orange",
+      "name": "Capital One Orange Bowl",
+      "short": "Orange Bowl",
+      "patterns": ["orange bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    },
+    {
+      "slug": "cotton",
+      "name": "Goodyear Cotton Bowl Classic",
+      "short": "Cotton Bowl",
+      "patterns": ["cotton bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    },
+    {
+      "slug": "peach",
+      "name": "Chick-fil-A Peach Bowl",
+      "short": "Peach Bowl",
+      "patterns": ["peach bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    },
+    {
+      "slug": "fiesta",
+      "name": "Vrbo Fiesta Bowl",
+      "short": "Fiesta Bowl",
+      "patterns": ["fiesta bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    },
+    {
+      "slug": "pop-tarts",
+      "name": "Pop-Tarts Bowl",
+      "short": "Pop-Tarts Bowl",
+      "patterns": ["pop-tarts bowl", "pop tarts bowl"],
+      "first_season": 2026,
+      "last_season": 2026
+    }
+  ]
+}

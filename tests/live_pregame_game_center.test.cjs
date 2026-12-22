@@ -63,7 +63,13 @@ Object.assign(stub,{
  shareUrl:()=>'elocast.test/#game=999',
  recentForm:()=>['W','L','W'],
 });
-vm.runInNewContext(compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
+/* The bowl helpers are lifted REAL too, over a registry holding the one game
+ * these tests draw: that is what makes the bowl assertions below about the
+ * markup the page actually produces. */
+const bowlSource=['const BOWLS={marks:{rose:{name:"Rose Bowl Game presented by Prudential",'
+ +'short:"Rose Bowl",src:"assets/bowls/rose.png?v=abc1234567"}},games:{999:"rose"}};',
+ sourceOf('bowlFor'),sourceOf('bowlMarkImg')].join('\n');
+vm.runInNewContext(bowlSource+'\n'+compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
 test('scheduled scoreboard games display the new pregame model instead of old live Elo table',()=>{
  const html=stub.show(g('scheduled'));
  assert.match(html,/gp-pregame-hero/);
@@ -154,4 +160,17 @@ test('a pregame card compares the two teams instead of repeating one percentage'
  const live=share.resolve(/data-share-key="(s\d+)"/.exec(stub.show(g('in_progress')))[1]);
  assert.equal(live.compare,null);
  assert.deepEqual(Array.from(live.stats,s=>s.value),['64%']);
+});
+
+test('a bowl game names its bowl and draws its mark on the game page', () => {
+ const html = stub.show(g('scheduled'));
+ assert.match(html, /<div class="gp-bowl">/);
+ assert.match(html, /src="assets\/bowls\/rose\.png\?v=abc1234567"/);
+ assert.match(html, /Rose Bowl Game presented by Prudential/);
+});
+
+test('a game the registry does not name draws no bowl row', () => {
+ const other = Object.assign(g('scheduled'), {id: 1234});
+ const html = stub.show(other);
+ assert.doesNotMatch(html, /gp-bowl|bowl-mark/);
 });

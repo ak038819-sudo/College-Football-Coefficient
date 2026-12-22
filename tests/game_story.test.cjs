@@ -73,11 +73,16 @@ test('active game story waits for the official model update', () => {
     // The REAL share module, for the button the hero now carries.
     shareButton: require('../ui/share_button.js'),
   };
-  vm.runInNewContext(sourceOf('liveDetail') + '\nthis.detail = liveDetail;', live);
+  // The bowl helpers are lifted REAL, with an empty registry: a game that is
+  // not a bowl must draw no bowl row, and a stub could never show that.
+  vm.runInNewContext('const BOWLS = {marks: {}, games: {}};\n' +
+    sourceOf('bowlFor') + '\n' + sourceOf('bowlMarkImg') + '\n' +
+    sourceOf('liveDetail') + '\nthis.detail = liveDetail;', live);
   const html = live.detail({id: 12, status: 'completed', venue: 'Sample Field',
     away: {name: 'Visitors', points: 27}, home: {name: 'Hosts', points: 20}});
   assert.match(html, /Game Story/);
   assert.match(html, /Visitors beat Hosts, 27–20/);
+  assert.doesNotMatch(html, /bowl-mark|gp-bowl/);
   assert.match(html, /Model update<\/small><strong>Pending/);
   assert.match(html, /Sample Field \(venue unverified\)/);
 });

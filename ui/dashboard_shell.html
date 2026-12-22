@@ -480,6 +480,38 @@
      page's treatment directly -- the media query above would give it the
      colour mark and no plate, on a dark row, in light mode. */
   .logo-mark.plate-on-dark { --plate: rgba(238, 241, 236, 0.13); }
+  /* A bowl's own mark, on a game card and on the game page.
+     UNLIKE a team logo, a bowl mark sits on a plate, and always. These are
+     sponsor lockups drawn for a white background: measured against this
+     page's two backgrounds with the same rule src/logo_contrast.py uses for
+     a team mark, every one of the seven has between 23% and 55% of its ink
+     below 3:1 on at least one theme -- the Rose Bowl's arc of black text
+     disappears on the dark page, the Fiesta Bowl's white field disappears on
+     the light one. The quiet ink wash a dim team logo gets is not enough for
+     black text, so the plate is the near-white these marks were drawn for,
+     and it is the same on both themes. This is not the old logo chip: it
+     carries no brand colour and it is behind artwork, not behind a monogram.
+     Sized by HEIGHT with a free width, because a bowl mark is a badge or a
+     wordmark, not a roundel: squaring the Pop-Tarts ticket inside 30px would
+     leave it 21px wide beside a 30px rose. */
+  .bowl-mark {
+    height: 30px; width: auto; max-width: 104px;
+    display: block; flex: 0 0 auto;
+    object-fit: contain;
+    background: #fbfbf7;
+    border-radius: 5px;
+    padding: 2px 4px;
+    box-sizing: content-box;
+  }
+  .bowl-mark.lg { height: 54px; max-width: 200px; border-radius: 7px; padding: 3px 6px; }
+  /* The mark and the bowl's name travel together: where the artwork is
+     missing, or has not loaded yet, the name alone still says which bowl
+     this is, which is the whole point of the row. */
+  .bowl-tag { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+  .bowl-tag .bowl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The game page says it once, in full, under the badges. */
+  .gp-bowl { display: flex; align-items: center; gap: 11px; margin: -4px 0 12px;
+    font: 13px var(--font-mono); letter-spacing: .02em; color: var(--ink); }
   .logo-mark .logo-img {
     width: 100%; height: 100%;
     min-width: 0; min-height: 0;
@@ -5677,6 +5709,39 @@ function isCfpGame(id) {
   return CFP_GAME_IDS.has(Number(id));
 }
 
+// ---- Which bowl a bowl game IS ----
+//
+// DATA.bowls comes from src/bowl_marks.py: a map of game id to bowl slug,
+// resolved from the PROVIDER's own notes on the game, and a mark per slug.
+// The phase this page already had says only that a game is a bowl; this says
+// it is the Rose Bowl. A payload without the key resolves nothing and every
+// card keeps the plain "Bowl" badge it drew before.
+//
+// Never read the venue to answer this: the playoff quarterfinals ARE the
+// New Year's Six bowls, and half the field plays in a stadium named after a
+// different bowl.
+const BOWLS = DATA.bowls || { marks: {}, games: {} };
+function bowlFor(gameId) {
+  if (gameId === null || gameId === undefined || gameId === '') return null;
+  const slug = (BOWLS.games || {})[String(gameId)];
+  return slug ? (BOWLS.marks || {})[slug] || null : null;
+}
+// The mark alone. `size` is '' or 'lg'; the plate it sits on is the same on
+// both themes, so unlike logoMarkup() this needs no theme argument.
+function bowlMarkImg(entry, size) {
+  if (!entry || !entry.src) return '';
+  return '<img class="bowl-mark' + (size ? ' ' + size : '') + '" src="' + esc(entry.src) +
+    '" alt="' + esc(entry.name) + '" loading="lazy" decoding="async">';
+}
+// The mark plus the bowl's short name. The name is not decoration: the mark
+// is a trademark the reader may not recognise at 30px, and where the artwork
+// is missing the name is the whole answer.
+function bowlTag(entry, size) {
+  if (!entry) return '';
+  return '<span class="bowl-tag" title="' + esc(entry.name) + '">' + bowlMarkImg(entry, size) +
+    '<span class="bowl-name">' + esc(entry.short || entry.name) + '</span></span>';
+}
+
 function matchupProbability(a, b, venue, cfg) {
   const bonus = venue === 'neutral' ? 0 : venue === 'away' ? -Number(cfg.home_field) : Number(cfg.home_field);
   return 1 / (1 + Math.pow(10, (b - a - bonus) / Number(cfg.scale)));
@@ -7195,6 +7260,9 @@ function renderLiveCard(g) {
     '" aria-label="' + esc(String(g.away?.name || 'Away') + ' at ' + String(g.home?.name || 'Home') +
     ', ' + liveLabel(g) + '. Open game') + '"><div class="live-meta"><span class="gbadge ' +
     (g.status === 'completed' ? 'final' : 'upcoming') + '">' + esc(liveLabel(g)) + '</span>' +
+    // The strip is dark in both themes, so the mark is judged against the
+    // dark page whatever the reader's theme is.
+    bowlTag(bowlFor(g.id)) +
     (g.tv ? '<span class="live-tv">' + esc(g.tv) + '</span>' : '') + '</div>' + liveTeam(g.away, g, pct, live) + liveTeam(g.home, g, pct, live) +
     '<div class="gc-foot"><span class="live-venue"' + (venue ? ' title="' + esc(venue) + '"' : '') + '>' +
     esc(venue || 'Venue unavailable') + '</span><span>Game details &rarr;</span></div></article>';
@@ -7588,7 +7656,14 @@ function liveDetail(g) {
     (g.status === 'completed' ? 'final' : 'upcoming') + '">' + esc(liveLabel(g)) + '</span>' +
     '<span>' + esc(String(g.tv || '')) + esc(freshness) + '</span>' +
     shareButton.html(() => liveShareCard(g),
-      { ariaLabel: 'Share this game as an image' }) + '</div><div class="gp-board">' +
+      { ariaLabel: 'Share this game as an image' }) + '</div>' +
+    // The same bowl row the archival game page draws: a reader who opens a
+    // bowl from the Home scoreboard lands here, not there.
+    (bowlFor(g.id)
+      ? '<div class="gp-bowl">' + bowlMarkImg(bowlFor(g.id), 'lg') +
+        '<span>' + esc(bowlFor(g.id).name) + '</span></div>'
+      : '') +
+    '<div class="gp-board">' +
     [g.away, g.home].map(t => {
       const team = liveTeamId(t), name = team?.name || String(t?.name || 'Unknown team');
       const chance = t === g.home ? pct?.home : pct?.away;
@@ -11855,7 +11930,15 @@ function hydrateGamePage(version) {
       // Fetched for the card, not for this page, so it is started here and
       // never waited on: the panels below do not read it.
       if (!g.completed) primeBowlingMerits(season, [away, home]);
-      const hero = '<div class="panel gp-hero' + (g.completed ? '' : ' gp-pregame-hero') + '"><div class="gl-top">' + badges.join('') + '<span class="gl-when">' + esc(when) + '</span>' + shareControl + '</div>' +
+      // Which bowl this is, where the provider named one and the artwork for
+      // that season is committed. The mark carries the bowl's FULL sponsored
+      // name beside it, because that is the game's actual name and a reader
+      // who does not know the badge still reads the row.
+      const bowl = bowlFor(g.game_id);
+      const bowlRow = bowl
+        ? '<div class="gp-bowl">' + bowlMarkImg(bowl, 'lg') + '<span>' + esc(bowl.name) + '</span></div>'
+        : '';
+      const hero = '<div class="panel gp-hero' + (g.completed ? '' : ' gp-pregame-hero') + '"><div class="gl-top">' + badges.join('') + '<span class="gl-when">' + esc(when) + '</span>' + shareControl + '</div>' + bowlRow +
         '<p class="gp-meta">' + season + ' season · ' + stage + (g.stadium ? ' · Venue: ' + esc(g.stadium) : '') + '</p>' +
         '<div class="gp-board">' + side(away, an, g.away_score, false) + '<div class="gp-mid">' + (g.neutral ? 'vs.' : 'at') + '</div>' + side(home, hn, g.home_score, true) + '</div>' +
         lineScoreTable(d, g, an, hn) + '</div>';

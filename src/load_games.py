@@ -70,6 +70,14 @@ def main(csv_path: str):
     for column in ("home_line_scores", "away_line_scores"):
         if column not in {r[1] for r in cur.execute("PRAGMA table_info(games)")}:
             cur.execute(f"ALTER TABLE games ADD COLUMN {column} TEXT")
+    # The provider's own note on a game -- "Allstate Sugar Bowl", "College
+    # Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential".
+    # Display only, and never read by a rating: it is what tells the site WHICH
+    # bowl a bowl game is (src/bowl_marks.py), which the phase alone cannot say.
+    # `scheduled_games` has carried it since that table existed; a game kept its
+    # note only until it was played, which is exactly when a reader wants it.
+    if "notes_text" not in {r[1] for r in cur.execute("PRAGMA table_info(games)")}:
+        cur.execute("ALTER TABLE games ADD COLUMN notes_text TEXT")
 
     inserted = 0
     skipped_dupes = 0
@@ -165,9 +173,9 @@ def main(csv_path: str):
                         game_phase,
                         game_phase_check,
                         venue_text, source_venue_id,
-                        home_line_scores, away_line_scores
+                        home_line_scores, away_line_scores, notes_text
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         game_id_val,
@@ -188,6 +196,7 @@ def main(csv_path: str):
                         int(row["venue_id"]) if norm(row.get("venue_id")) else None,
                         norm(row.get("home_line_scores")) or None,
                         norm(row.get("away_line_scores")) or None,
+                        norm(row.get("notes")) or None,
                     ),
                 )
 
@@ -207,6 +216,11 @@ def main(csv_path: str):
                         if game_id_val is not None and norm(row.get(column)):
                             cur.execute(f"UPDATE games SET {column}=? WHERE game_id=? AND {column} IS NULL",
                                         (norm(row[column]), game_id_val))
+                    # Same for the provider's note: a season already loaded
+                    # before this column existed gains it on the next re-fetch.
+                    if game_id_val is not None and norm(row.get("notes")):
+                        cur.execute("UPDATE games SET notes_text=? WHERE game_id=? AND notes_text IS NULL",
+                                    (norm(row["notes"]), game_id_val))
 
             except sqlite3.IntegrityError:
                 skipped_dupes += 1
