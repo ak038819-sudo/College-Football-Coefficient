@@ -329,6 +329,63 @@ def load_bowling_rollups(conn: sqlite3.Connection) -> dict:
         "GROUP BY team_id, season_year")}
 
 
+# The categories a pregame "impact players" panel names, in the order it
+# draws them, each as (category, stat_type, label). YARDS ONLY, because a
+# share card has room for three rows and yards is the one number a reader of
+# any of these positions reads the same way.
+IMPACT_CATEGORIES = [
+    ("passing", "YDS", "Passing"),
+    ("rushing", "YDS", "Rushing"),
+    ("receiving", "YDS", "Receiving"),
+]
+
+
+def load_season_leaders(conn: sqlite3.Connection) -> dict:
+    """{(team_id, season): [[label, player_id, name, yards], ...]}.
+
+    WHY: a game that has not kicked off has no box score, so the share card
+    had nobody to name -- the only player data published alongside a team was
+    CAREER leaders, which say nothing about who is playing on Saturday. This
+    is each side's season to date, summed by the provider and stored by
+    `player_season_stats`, so the browser sums nothing at the moment of a tap.
+
+    A LEADER MUST HAVE DONE SOMETHING. The feed writes a row per rostered
+    player per statistic and 38.9% of them are zero, so a team whose
+    receivers all have 0 yards would otherwise be given a "leader" who has
+    never caught a pass. Rows at or below zero are not candidates.
+
+    A tie is broken by the LOWER player id, so a rebuild of the same data
+    names the same player rather than whichever row the engine returned
+    first.
+    """
+    if not conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' "
+        "AND name='player_season_stats'"
+    ).fetchone():
+        return {}
+    names = {pid: name for pid, name in
+             conn.execute("SELECT player_id, display_name FROM players")}
+    best: dict = {}
+    for category, stat_type, label in IMPACT_CATEGORIES:
+        for tid, season, pid, stat in conn.execute(
+            "SELECT team_id, season_year, player_id, stat FROM player_season_stats "
+            "WHERE category = ? AND stat_type = ?", (category, stat_type)
+        ):
+            try:
+                yards = float(stat)
+            except (TypeError, ValueError):
+                continue
+            if yards <= 0:
+                continue
+            key = (tid, season)
+            held = best.setdefault(key, {}).get(label)
+            if held is None or (yards, -pid) > (held[3], -held[1]):
+                best[key][label] = [label, pid, names.get(pid, ""), round(yards)]
+    order = [label for _c, _t, label in IMPACT_CATEGORIES]
+    return {key: [rows[label] for label in order if label in rows]
+            for key, rows in best.items()}
+
+
 def team_result(game_row: tuple, team_id: int) -> str:
     _, _, _, _, home, away, hs, as_, *_ = game_row
     mine, theirs = (hs, as_) if team_id == home else (as_, hs)
@@ -452,6 +509,8 @@ def build_team_pages(conn: sqlite3.Connection, champions: list[dict] | None = No
         # ENG-13: the season total decomposed into game awards plus named bonuses.
         "coe2_rollups": {f"{t}|{s}": v for (t, s), v in load_coe2_rollups(conn).items()},
         "bowling_rollups": {f"{t}|{s}": v for (t, s), v in load_bowling_rollups(conn).items()},
+        # Who to watch, before there is a box score to say who played well.
+        "season_leaders": {f"{t}|{s}": v for (t, s), v in load_season_leaders(conn).items()},
         "titles_since": min((c["season"] for c in champions), default=None) if champions else None,
         "advanced": build_advanced(conn),
         # kickoff_utc appended LAST (position 11) so existing positions never move; null for
@@ -567,6 +626,9 @@ def split_team_pages(data: dict) -> dict:
     for composite, value in (data.get("bowling_rollups") or {}).items():
         tid = composite.split("|", 1)[0]
         team(tid).setdefault("bowling_rollups", {})[composite] = value
+    for composite, value in (data.get("season_leaders") or {}).items():
+        tid = composite.split("|", 1)[0]
+        team(tid).setdefault("season_leaders", {})[composite] = value
     for composite, value in (data.get("non_fbs_records") or {}).items():
         tid = composite.split("|", 1)[0]
         team(tid).setdefault("non_fbs_records", {})[composite] = value

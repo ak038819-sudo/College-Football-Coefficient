@@ -18,7 +18,7 @@ const stub = {
  UPCOMING_BY_ID:new Map(),
  livePrediction:()=>({pHome:.64,estimated:false,homeElo:1700,awayElo:1600}),
  probPct:()=>({home:64,away:36}),
- liveTeamId:t=>({name:t.name}),
+ liveTeamId:t=>({id:t.id,name:t.name}),
  liveLabel:x=>x.status,
  liveSeason:()=>2026,
  esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),
@@ -55,6 +55,16 @@ const compareSource=['const _shareBowling = new Map();',
  sourceOf('shareBowlingMerits'),sourceOf('matchupCompare'),
  sourceOf('eloValue')].join('\n');
 Object.assign(stub,{
+ // The season leaders a game page primes into the share layer, keyed
+ // "<team>|<season>" the way the exporter writes them.
+ _shareLeaders:new Map([['1|2026',[['Passing',11,'A Passer',2800],
+                                   ['Rushing',12,'A Runner',900]]],
+                        ['2|2026',[['Passing',21,'Another Passer',3100],
+                                   ['Receiving',22,'A Receiver',1200]]]]),
+ // bowlShareMark resolves the mark against the page's own base, so the vm
+ // needs a location the way the page has one.
+ location:{href:'https://elocast.test/ui/dashboard.html#game=999'},
+ URL:URL,
  primeBowlingMerits:()=>{},
  shareCard:require('../ui/share_card.js'),
  shareMark:()=>({logo:null,plate:false}),
@@ -68,8 +78,11 @@ Object.assign(stub,{
  * markup the page actually produces. */
 const bowlSource=['const BOWLS={marks:{rose:{name:"Rose Bowl Game presented by Prudential",'
  +'short:"Rose Bowl",src:"assets/bowls/rose.png?v=abc1234567"}},games:{999:"rose"}};',
- sourceOf('bowlFor'),sourceOf('bowlMarkImg')].join('\n');
-vm.runInNewContext(bowlSource+'\n'+compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail;',stub);
+ sourceOf('bowlFor'),sourceOf('bowlMarkImg'),sourceOf('bowlShareMark'),
+ // The real impact-players helper, reading a real primed shard: a stand-in
+ // here would leave the thing the card actually draws untested.
+ sourceOf('seasonImpactPlayers')].join('\n');
+vm.runInNewContext(bowlSource+'\n'+compareSource+'\n'+block+'\n'+cardSource+'\nthis.show=liveDetail; this.card=liveShareCard;',stub);
 test('scheduled scoreboard games display the new pregame model instead of old live Elo table',()=>{
  const html=stub.show(g('scheduled'));
  assert.match(html,/gp-pregame-hero/);
@@ -173,4 +186,35 @@ test('a game the registry does not name draws no bowl row', () => {
  const other = Object.assign(g('scheduled'), {id: 1234});
  const html = stub.show(other);
  assert.doesNotMatch(html, /gp-bowl|bowl-mark/);
+});
+
+test('a bowl game\u2019s share card carries the bowl, with an absolute mark', () => {
+ const card = stub.card(g('scheduled'));
+ assert.equal(card.bowl.name, 'Rose Bowl Game presented by Prudential');
+ // Absolute: a card is painted on a canvas, which has no idea what page it
+ // was built on.
+ assert.equal(card.bowl.logo,
+   'https://elocast.test/ui/assets/bowls/rose.png?v=abc1234567');
+ const other = stub.card(Object.assign(g('scheduled'), {id: 1234}));
+ assert.equal(other.bowl, null);
+});
+
+test('a pregame card names an impact player for each side', () => {
+ const card = stub.card(g('scheduled'));
+ const rows = card.leaders.map(l => [l.label, l.name, l.detail]);
+ // TWO ROWS A SIDE, away first: each team's passer, then each team's best
+ // other man. Taking the better player per category instead would leave a
+ // team that trails everywhere off its own card. The detail says WHOSE,
+ // which is the one thing a matchup card must not hide.
+ // JSON, not deepEqual: an array built inside the vm is of another realm
+ // and deepStrictEqual rejects it against an identical host array.
+ assert.equal(JSON.stringify(rows), JSON.stringify([
+   ['Passing', 'A Passer', '2,800 yds \u00b7 Away'],
+   ['Passing', 'Another Passer', '3,100 yds \u00b7 Home'],
+   ['Rushing', 'A Runner', '900 yds \u00b7 Away'],
+   ['Receiving', 'A Receiver', '1,200 yds \u00b7 Home']]));
+ // A played game has a box score of its own and must not be given these.
+ const final = g('completed');
+ final.home.points = 21; final.away.points = 17;
+ assert.equal(JSON.stringify(stub.card(final).leaders), '[]');
 });

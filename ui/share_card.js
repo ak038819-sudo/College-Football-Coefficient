@@ -46,7 +46,13 @@
      * colour. */
     plate: 'rgba(238,241,236,0.13)',
     win: '#4f9d69',
-    loss: '#8f5c5c'
+    loss: '#8f5c5c',
+    /* The paper a bowl lockup is drawn for. Measured with the same contrast
+     * rule the team logos use, every one of the bowl marks loses a quarter
+     * to a half of its ink against this card's background, so the sponsor
+     * lockups sit on their own near-white sheet, exactly as the site's
+     * cards do. */
+    sheet: '#fbfbf7'
   };
 
   var DISPLAY = "'Roboto Slab', Georgia, serif";
@@ -130,6 +136,67 @@
    * name, the resolved mark, the number to show big (a score, or a win
    * chance before kickoff) and whether it won.
    */
+  /* A win chance as a number from 0 to 100, or null.
+   *
+   * `Number(null)` is 0 and `Number('')` is 0, so a missing chance would
+   * read as a team with no hope -- the coercion this project has shipped
+   * three times. The empty forms are refused BEFORE any coercion, and a
+   * value that is not a percentage (a score, a dash) yields null rather
+   * than a number pulled out of unrelated text.
+   */
+  function chanceOf(chance, value) {
+    if (chance !== null && chance !== undefined && chance !== '') {
+      var n = Number(chance);
+      if (isFinite(n) && n >= 0 && n <= 100) return n;
+    }
+    var match = /^([0-9]+(?:\.[0-9]+)?)%$/.exec(text(value).trim());
+    return match ? Number(match[1]) : null;
+  }
+
+  /* The bowl a game is, for the strip under the heading. A bowl with no
+   * name is nothing to draw, whatever artwork came with it. */
+  function normalBowl(bowl) {
+    var one = bowl || {};
+    var name = text(one.name) || text(one.short);
+    if (!name) return null;
+    return { name: name, short: text(one.short) || name, logo: one.logo || null };
+  }
+
+  /* The pregame pair, where the caller sent one and the two make a whole. */
+  function normalOutlook(outlook) {
+    var one = outlook || {};
+    var away = chanceOf(one.away, null), home = chanceOf(one.home, null);
+    if (away === null || home === null) return null;
+    if (Math.abs(away + home - 100) > 1.5) return null;
+    return { away: away, home: home, label: text(one.label) || 'Pregame forecast' };
+  }
+
+  /* The forecast reading for a win chance, in the language a forecast uses.
+   *
+   * This is the whole conceit of the card -- Elocast, so the game gets a
+   * forecast -- and it is still just the model's number said in words. The
+   * bands are symmetric about an even game, so the two sides of one game
+   * never both read as favourites.
+   */
+  var CONDITIONS = [
+    [85, 'Clear', 'sun'],
+    [70, 'Mostly clear', 'sun-cloud'],
+    [58, 'Clearing', 'sun-cloud'],
+    [42, 'Toss-up', 'cloud'],
+    [30, 'Overcast', 'cloud'],
+    [15, 'Stormy', 'rain'],
+    [0, 'Severe', 'storm']
+  ];
+  function conditions(chance) {
+    if (chance === null || chance === undefined) return null;
+    for (var i = 0; i < CONDITIONS.length; i += 1) {
+      if (chance >= CONDITIONS[i][0]) {
+        return { label: CONDITIONS[i][1], icon: CONDITIONS[i][2] };
+      }
+    }
+    return { label: CONDITIONS[CONDITIONS.length - 1][1], icon: 'storm' };
+  }
+
   function gameCard(spec) {
     var s = spec || {};
     var sides = (s.sides || []).slice(0, 2).map(function (side) {
@@ -140,6 +207,12 @@
         value: text(one.value) || '—',
         logo: one.logo || null,
         plate: Boolean(one.plate),
+        /* The side's win chance as a NUMBER, 0-100, for the forecast bar
+         * and the conditions line. Taken from the spec where the caller has
+         * it, and otherwise read back off a value the caller already drew as
+         * a percentage -- never invented: a bar drawn from a guess is a
+         * statement the model never made. */
+        chance: chanceOf(one.chance, one.value),
         outcome: one.outcome === 'won' ? 'won'
           : one.outcome === 'lost' ? 'lost' : '',
         /* The side's last few results, oldest first, as 'W', 'L' or 'T'.
@@ -156,6 +229,16 @@
       league: text(s.league),
       title: text(s.title),
       subtitle: text(s.subtitle),
+      /* The bowl this game IS, where it is one: {name, short, logo}. Drawn
+       * as the card's own masthead strip, the way a forecast names its
+       * station. */
+      bowl: normalBowl(s.bowl),
+      /* The pregame forecast, for a game that has now been played: the
+       * same two chances the card would have drawn before kickoff, under a
+       * label that says they are from before it. A final card that shows
+       * what the model expected is the whole point of calling this a
+       * forecast. */
+      outlook: normalOutlook(s.outlook),
       badges: (s.badges || []).map(text).filter(Boolean).slice(0, 3),
       sides: sides,
       separator: text(s.separator) || 'at',
@@ -345,7 +428,9 @@
   function normalLeaders(list) {
     return (list || []).filter(function (leader) {
       return leader && text(leader.name) && text(leader.detail);
-    }).slice(0, 3).map(function (leader) {
+    /* FOUR, not three: a pregame card names two players a side, and three
+     * rows cannot hold two teams evenly. A played game still sends three. */
+    }).slice(0, 4).map(function (leader) {
       return { label: text(leader.label), name: text(leader.name),
                detail: text(leader.detail) };
     });
@@ -411,8 +496,14 @@
       image: function (src, x, y, size, plate) {
         if (!src) return this;
         if (plate) {
+          /* `true` is the page's own wash of ink, for a team mark measured
+           * dim on dark. A STRING is a colour the caller chose -- a bowl
+           * lockup is drawn for white paper and gets PALETTE.sheet, the
+           * same near-white the site puts behind it. */
           ops.push({ op: 'fill', x: x - 6, y: y - 6, w: size + 12,
-                     h: size + 12, color: PALETTE.plate, radius: 10 });
+                     h: size + 12,
+                     color: typeof plate === 'string' ? plate : PALETTE.plate,
+                     radius: 10 });
         }
         ops.push({ op: 'image', src: src, x: x, y: y, w: size, h: size });
         return this;
@@ -506,9 +597,203 @@
     return used;
   }
 
-  /* A game card: the badges, the heading, then a row per team -- mark, name,
-   * detail, and the number hard against the right edge where two scores read
-   * as a score. A stat strip underneath when the game has one. */
+  /* A forecast icon, drawn from rectangles because that is all a card can
+   * paint: a circle is a fill whose radius is half its size.
+   *
+   * These are the weather the number implies, not decoration for its own
+   * sake -- a reader who takes nothing else off the card still sees which
+   * way it leans. `sun` is a disc, `cloud` is three overlapping discs on a
+   * bar, `rain` and `storm` add falling strokes under it.
+   */
+  function conditionIcon(p, kind, x, y, size, tone) {
+    var ink = tone || PALETTE.amber;
+    var dim = PALETTE.inkDim;
+    if (kind === 'sun' || kind === 'sun-cloud') {
+      var d = kind === 'sun' ? size * 0.62 : size * 0.5;
+      var sx = kind === 'sun' ? x + (size - d) / 2 : x + size - d;
+      p.fill(sx, y + (kind === 'sun' ? (size - d) / 2 : 0), d, d, ink, d / 2);
+      if (kind === 'sun') return;
+    }
+    var w = size * 0.92, h = size * 0.42;
+    var cx = x + (size - w) / 2, cy = y + size * 0.42;
+    var body = kind === 'sun-cloud' ? dim : ink;
+    p.fill(cx, cy + h * 0.42, w, h * 0.58, body, h * 0.29);
+    p.fill(cx + w * 0.08, cy, w * 0.42, h * 0.84, body, w * 0.21);
+    p.fill(cx + w * 0.44, cy + h * 0.14, w * 0.38, h * 0.7, body, w * 0.19);
+    if (kind !== 'rain' && kind !== 'storm') return;
+    var drops = kind === 'storm' ? 3 : 2;
+    for (var i = 0; i < drops; i += 1) {
+      p.fill(cx + w * (0.24 + i * 0.24), cy + h + size * 0.08,
+             size * 0.07, size * 0.22, kind === 'storm' ? ink : dim,
+             size * 0.035);
+    }
+  }
+
+  /* The forecast panel: the two teams side by side, each with its mark, its
+   * number and the conditions that number implies, over one bar that splits
+   * the game between them.
+   *
+   * This replaced two stacked rows (Austin, 2026-12-22, on the "cast" in
+   * Elocast: "what if the exportable graphics looked like a weather
+   * forecast"). A forecast is read side by side -- the whole point is which
+   * way the sky leans -- and stacked rows made the reader compare two
+   * numbers 130px apart instead.
+   */
+  function forecastPanel(p, card, y) {
+    var sides = card.sides;
+    var inner = WIDTH - PAD * 2;
+    /* Where there is weather to draw, the column is taller by the band the
+     * icon sits in. A played game has a score instead, and a 46px hole
+     * above it would read as a missing panel. */
+    var weather = sides.some(function (side) { return conditions(side.chance); });
+    var height = weather ? 404 : 356;
+    p.fill(PAD, y, inner, height, PALETTE.panel, 18);
+    var half = inner / 2;
+    /* The divider is a hairline rather than a gap: two panels would read as
+     * two cards, and this is one game. */
+    p.fill(PAD + half - 1, y + 36, 2, height - 72, PALETTE.line, 0);
+    sides.forEach(function (side, index) {
+      var cx = PAD + half * index + half / 2;
+      var markSize = 76;
+      p.image(side.logo, cx - markSize / 2, y + 26, markSize, side.plate);
+      var nameSize = fit(p.measure, side.name, [34, 30, 26, 22], half - 48, 600);
+      p.write(side.name, cx, y + 142, {
+        size: nameSize, weight: 600, align: 'center', maxWidth: half - 48
+      });
+      if (side.detail) {
+        p.write(side.detail, cx, y + 174, {
+          size: 21, color: PALETTE.inkDim, align: 'center', maxWidth: half - 48
+        });
+      }
+      /* The run of results, centred under the name: a won game in the
+       * site's amber, a lost one in the page's line colour. Oldest first,
+       * so the row reads left to right the way a season does. Drawn only
+       * where the whole run fits inside the column -- a clipped run reads
+       * as a shorter season than the team actually had. */
+      if (side.form.length) {
+        var pip = 26, gap = 7;
+        var runWidth = side.form.length * pip + (side.form.length - 1) * gap;
+        if (runWidth <= half - 48) {
+          var left0 = cx - runWidth / 2;
+          side.form.forEach(function (mark, i) {
+            var left = left0 + i * (pip + gap);
+            p.fill(left, y + 190, pip, pip,
+                   mark === 'W' ? PALETTE.amber
+                     : mark === 'T' ? PALETTE.panel2 : PALETTE.line, 6);
+            p.write(mark, left + pip / 2, y + 190 + pip - 7, {
+              size: 17, weight: 700, align: 'center',
+              color: mark === 'W' ? PALETTE.bg : PALETTE.inkDim
+            });
+          });
+        }
+      }
+      var reading = conditions(side.chance);
+      /* A completed game's number is a SCORE, and a score has no weather:
+       * the icon is drawn only where the number really is a chance. */
+      if (reading) {
+        /* ABOVE the number, not beside it: a long reading ("82.1%" on an
+         * NFL card) grows into whatever room is left on the row, and an
+         * icon sharing that row is what it grows into. */
+        conditionIcon(p, reading.icon, cx - 23, y + 228, 46,
+                      side.outcome === 'lost' ? PALETTE.inkDim : PALETTE.amber);
+      }
+      var valueSize = fit(p.measure, side.value, [72, 62, 54], half - 48, 700);
+      p.write(side.value, cx, y + (weather ? 344 : 296), {
+        size: valueSize, weight: 700, align: 'center', maxWidth: half - 48,
+        color: side.outcome === 'lost' ? PALETTE.inkDim : PALETTE.ink
+      });
+      if (reading) {
+        p.write(reading.label.toUpperCase(), cx, y + 380, {
+          size: 20, color: PALETTE.inkDim, align: 'center', letterSpacing: 2,
+          maxWidth: half - 48
+        });
+      } else if (side.outcome) {
+        p.write(side.outcome === 'won' ? 'WON' : 'LOST', cx,
+                y + (weather ? 380 : 332), {
+          size: 20, align: 'center', letterSpacing: 2,
+          color: side.outcome === 'won' ? PALETTE.amber : PALETTE.inkDim
+        });
+      }
+    });
+    /* "at" or "vs." on the divider, where it says what the two columns are
+     * to each other. The page's own hero puts it between them too. */
+    if (card.separator) {
+      var label = card.separator.toUpperCase();
+      var w = p.measure(label, font(500, 20, DISPLAY)) + 30;
+      p.fill(PAD + half - w / 2, y + height / 2 - 20, w, 40, PALETTE.panel2, 20);
+      p.write(label, PAD + half, y + height / 2 + 7, {
+        size: 20, weight: 500, align: 'center', color: PALETTE.inkDim,
+        letterSpacing: 2
+      });
+    }
+    return height + 20;
+  }
+
+  /* One bar for the whole game: the two win chances as the share of the
+   * width each side holds. Drawn only when BOTH sides have a chance and the
+   * two make a whole -- a bar built from one side's number and the
+   * remainder would be this card inventing the other half.
+   */
+  function forecastBar(p, card, y) {
+    var sides = card.sides;
+    if (sides.length !== 2) return 0;
+    var away = sides[0].chance, home = sides[1].chance;
+    var label = '';
+    if (away === null || home === null || Math.abs(away + home - 100) > 1.5) {
+      /* The game has been played: draw what was forecast BEFORE it, said to
+       * be from before it. Without the label the same bar would read as a
+       * live chance for a game that is over. */
+      if (!card.outlook) return 0;
+      away = card.outlook.away;
+      home = card.outlook.home;
+      label = card.outlook.label;
+    }
+    var inner = WIDTH - PAD * 2;
+    var barY = y + 30;
+    var share = Math.max(6, Math.min(inner - 6, inner * (away / (away + home))));
+    p.fill(PAD, barY, inner, 18, PALETTE.panel2, 9);
+    p.fill(PAD, barY, share, 18, PALETTE.amber, 9);
+    /* The right edge of the amber is squared off against the rest so the
+     * split reads as a boundary rather than a lozenge floating in a track. */
+    p.fill(PAD + share - 9, barY, 9, 18, PALETTE.amber, 0);
+    p.write(sides[0].name.toUpperCase(), PAD, y + 18, {
+      size: 18, color: PALETTE.inkDim, letterSpacing: 1.5, maxWidth: inner / 2 - 16
+    });
+    p.write(sides[1].name.toUpperCase(), WIDTH - PAD, y + 18, {
+      size: 18, color: PALETTE.inkDim, align: 'right', letterSpacing: 1.5,
+      maxWidth: inner / 2 - 16
+    });
+    if (label) {
+      p.write(label.toUpperCase(), WIDTH / 2, y + 18, {
+        size: 18, color: PALETTE.amber, align: 'center', letterSpacing: 1.5,
+        maxWidth: inner / 2
+      });
+    }
+    return 64;
+  }
+
+  /* The bowl this game is, as the card's own masthead strip: the lockup on
+   * the paper it was drawn for, and the bowl's full sponsored name. */
+  function bowlStrip(p, bowl, y) {
+    if (!bowl) return 0;
+    var height = 96;
+    p.fill(PAD, y, WIDTH - PAD * 2, height, PALETTE.panel2, 14);
+    var x = PAD + 22;
+    if (bowl.logo) {
+      p.image(bowl.logo, x, y + 16, 64, PALETTE.sheet);
+      x += 64 + 28;
+    }
+    p.write(bowl.name, x, y + height / 2 + 10, {
+      size: fit(p.measure, bowl.name, [30, 26, 23, 20], WIDTH - PAD - 24 - x, 600),
+      weight: 600, maxWidth: WIDTH - PAD - 24 - x
+    });
+    return height + 20;
+  }
+
+  /* A game card, as a forecast: the kicker and badges, the heading, the
+   * bowl it belongs to, the two teams side by side with their conditions,
+   * the bar that splits the game, and then everything the game actually
+   * measured underneath. */
   function layoutGame(card, p) {
     var y = HEAD_H + 44;
     if (card.badges.length) {
@@ -526,70 +811,10 @@
     }
     y += titleBlock(p, card, y);
     y += 20;
-    card.sides.forEach(function (side, index) {
-      var h = 132;
-      p.fill(PAD, y, WIDTH - PAD * 2, h, PALETTE.panel, 14);
-      if (side.outcome) {
-        p.fill(PAD, y, 8, h,
-               side.outcome === 'won' ? PALETTE.amber : PALETTE.line, 0);
-      }
-      var markSize = 72;
-      p.image(side.logo, PAD + 36, y + (h - markSize) / 2, markSize,
-              side.plate);
-      var textX = PAD + 36 + markSize + 28;
-      /* The value is drawn first so the name knows how much room is left:
-       * a 76px score of "34" and one of "127" take different widths, and a
-       * name clipped to a guess is either short of the edge or over it. */
-      var value = side.value;
-      var valueWidth = p.measure(value, font(700, 76, DISPLAY));
-      p.write(value, WIDTH - PAD - 36, y + h / 2 + 26, {
-        size: 76, weight: 700, align: 'right',
-        color: side.outcome === 'lost' ? PALETTE.inkDim : PALETTE.ink
-      });
-      var room = WIDTH - PAD - 36 - valueWidth - 32 - textX;
-      var nameSize = fit(p.measure, side.name, [40, 35, 30], room, 600);
-      p.write(side.name, textX, y + h / 2 + (side.detail ? -2 : 12), {
-        size: nameSize, weight: 600, maxWidth: room
-      });
-      if (side.detail) {
-        p.write(side.detail, textX, y + h / 2 + 36, {
-          size: 24, color: PALETTE.inkDim, maxWidth: room
-        });
-      }
-      /* The recent form, as pips after the detail line: a won game in the
-       * site's amber, a lost one in the page's line colour, a tie between
-       * the two. Oldest first, so the row reads left to right the way a
-       * season does. Drawn only where the whole row fits beside the detail
-       * -- a clipped form row would read as a shorter run than the team
-       * actually had, which is a false statement rather than a tight fit. */
-      if (side.form.length) {
-        var pip = 26, gap = 7;
-        var runWidth = side.form.length * pip + (side.form.length - 1) * gap;
-        var formX = textX + (side.detail
-          ? p.measure(side.detail, font(400, 24)) + 20 : 0);
-        if (formX + runWidth <= textX + room) {
-          side.form.forEach(function (mark, i) {
-            var left = formX + i * (pip + gap);
-            var top = y + h / 2 + 36 - pip + 6;
-            p.fill(left, top, pip, pip,
-                   mark === 'W' ? PALETTE.amber
-                     : mark === 'T' ? PALETTE.panel2 : PALETTE.line, 6);
-            p.write(mark, left + pip / 2, top + pip - 7, {
-              size: 17, weight: 700, align: 'center',
-              color: mark === 'W' ? PALETTE.bg : PALETTE.inkDim
-            });
-          });
-        }
-      }
-      y += h;
-      if (index === 0) {
-        p.write(card.separator, WIDTH / 2, y + 30, {
-          size: 22, color: PALETTE.inkDim, align: 'center', letterSpacing: 2
-        });
-        y += 44;
-      }
-    });
-    y += 36;
+    y += bowlStrip(p, card.bowl, y);
+    y += forecastPanel(p, card, y);
+    y += forecastBar(p, card, y);
+    y += 16;
     if (card.stats.length) {
       var cellW = (WIDTH - PAD * 2) / card.stats.length;
       var labelFace = font(400, 20);
@@ -719,12 +944,13 @@
     return height + 28;
   }
 
-  /* Who played well: one row each, at most three. */
+  /* Who decided it: one row each, at most three. Called IMPACT PLAYERS on
+   * the card, which is what a forecast's studio would call them. */
   function leaderPanel(p, leaders, y) {
     if (!leaders || !leaders.length) return 0;
     var height = 46 + leaders.length * 56;
     p.fill(PAD, y, WIDTH - PAD * 2, height, PALETTE.panel, 14);
-    p.write('LEADERS', PAD + 28, y + 36, {
+    p.write('IMPACT PLAYERS', PAD + 28, y + 36, {
       size: 20, color: PALETTE.inkDim, letterSpacing: 1
     });
     leaders.forEach(function (leader, index) {

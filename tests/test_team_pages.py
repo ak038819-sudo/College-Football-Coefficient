@@ -541,3 +541,82 @@ def test_a_team_shard_names_its_own_team_and_a_season_shard_does_not():
         assert "team_id" not in scope, (
             f"season shard {year} claims to be one team's, which would "
             "attribute that team's history to the whole season")
+
+
+# ---------------------------------------------------------------------------
+# IMPACT PLAYERS (2026-12-22). Austin asked for a share card that reads like a
+# forecast, "with impact players, stats, and such". A game that has not kicked
+# off has no box score, so the card names each side's season leaders instead
+# -- which is this export.
+
+def _stats_db(tmp_path, rows, players):
+    db = tmp_path / "leaders.db"
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE players (player_id INTEGER PRIMARY KEY, display_name TEXT)")
+    conn.execute("""CREATE TABLE player_season_stats (player_id INTEGER, season_year INTEGER,
+        team_id INTEGER, category TEXT, stat_type TEXT, stat NUMERIC, source TEXT)""")
+    conn.executemany("INSERT INTO players VALUES (?,?)", players)
+    conn.executemany("INSERT INTO player_season_stats VALUES (?,?,?,?,?,?,'cfbd')", rows)
+    conn.commit()
+    return conn
+
+
+def test_season_leaders_names_one_player_a_category_per_team_season(tmp_path):
+    from export_team_pages import load_season_leaders
+    rows = [
+        (1, 2026, 7, "passing", "YDS", 3100), (2, 2026, 7, "passing", "YDS", 240),
+        (3, 2026, 7, "rushing", "YDS", 1200),
+        (1, 2026, 7, "passing", "TD", 44),      # another statistic, not a board
+        (4, 2025, 7, "passing", "YDS", 9999),   # another season
+        (5, 2026, 8, "receiving", "YDS", 800),  # another team
+    ]
+    players = [(1, "A Passer"), (2, "A Backup"), (3, "A Runner"), (4, "Last Year"),
+               (5, "A Receiver")]
+    out = load_season_leaders(_stats_db(tmp_path, rows, players))
+    assert out[(7, 2026)] == [["Passing", 1, "A Passer", 3100],
+                              ["Rushing", 3, "A Runner", 1200]]
+    assert out[(8, 2026)] == [["Receiving", 5, "A Receiver", 800]]
+    assert out[(7, 2025)] == [["Passing", 4, "Last Year", 9999]]
+    # The order is the card's, not the database's: passing, rushing, receiving.
+    assert [row[0] for row in out[(7, 2026)]] == ["Passing", "Rushing"]
+
+
+def test_a_leader_must_actually_have_yards(tmp_path):
+    """The feed writes a row per rostered player per statistic, and 38.9% of
+    them are zero. A team of zeroes has no leading receiver, and naming one
+    would put a player who has never caught a pass on a share card."""
+    from export_team_pages import load_season_leaders
+    rows = [(1, 2026, 7, "receiving", "YDS", 0), (2, 2026, 7, "receiving", "YDS", 0),
+            (3, 2026, 7, "rushing", "YDS", -4), (4, 2026, 7, "passing", "YDS", "n/a")]
+    players = [(1, "Zero One"), (2, "Zero Two"), (3, "Lost Yards"), (4, "Unparseable")]
+    assert load_season_leaders(_stats_db(tmp_path, rows, players)) == {}
+
+
+def test_a_tie_names_the_same_player_on_every_rebuild(tmp_path):
+    from export_team_pages import load_season_leaders
+    rows = [(9, 2026, 7, "rushing", "YDS", 500), (4, 2026, 7, "rushing", "YDS", 500)]
+    players = [(9, "Later Id"), (4, "Earlier Id")]
+    out = load_season_leaders(_stats_db(tmp_path, rows, players))
+    assert out[(7, 2026)] == [["Rushing", 4, "Earlier Id", 500]]
+
+
+def test_no_statistics_table_is_no_leaders_rather_than_a_crash(tmp_path, synthetic):
+    """The archive pages are built from databases that never loaded people."""
+    from export_team_pages import load_season_leaders
+    db = tmp_path / "bare.db"
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE games (game_id INTEGER)")
+    assert load_season_leaders(conn) == {}
+    # And the payload carries the key either way, so the page's `|| {}` is a
+    # guard against an old file and not the normal case.
+    assert "season_leaders" in synthetic
+
+
+def test_season_leaders_reach_the_team_s_own_shard(tmp_path, synthetic):
+    data = dict(synthetic)
+    data["season_leaders"] = {"1|2015": [["Passing", 11, "A Passer", 2800]],
+                              "2|2015": [["Rushing", 12, "A Runner", 900]]}
+    shards = split_team_pages(data)
+    assert shards["teams"][1]["season_leaders"] == {
+        "1|2015": [["Passing", 11, "A Passer", 2800]]}
+    assert "2|2015" not in shards["teams"][1]["season_leaders"]
