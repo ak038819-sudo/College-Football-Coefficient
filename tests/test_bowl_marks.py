@@ -142,3 +142,32 @@ def test_the_registry_file_is_the_one_the_module_reads():
 ])
 def test_case_and_spelling_variants(notes, expected):
     assert resolve_bowl(notes, 2026, REGISTRY) == expected
+
+
+def test_this_season_s_scheduled_bowls_resolve_to_one_mark_each():
+    """The registry against the real schedule, not a fixture.
+
+    A pattern is only as good as the note it has to match, and the provider
+    writes the sponsor into every one of them ("Isleta New Mexico Bowl",
+    "Sheraton Hawai'i Bowl" with an okina). This reads the committed
+    schedule and pins that each bowl we hold artwork for claims exactly one
+    2026 game, and that no two bowls claim the same game.
+    """
+    import csv
+    import pathlib
+
+    schedule = pathlib.Path(__file__).resolve().parents[1] / "data/raw/schedule_2026.csv"
+    notes = [row["notes"] for row in csv.DictReader(schedule.open())
+             if row.get("notes")]
+    claimed: dict[str, list[str]] = {}
+    for note in notes:
+        slug = resolve_bowl(note, 2026, REGISTRY)
+        if slug:
+            claimed.setdefault(slug, []).append(note)
+    for slug, hits in claimed.items():
+        assert len(hits) == 1, f"{slug} matched {len(hits)} games: {hits}"
+    # The two semifinals (Sugar, Orange) are not on the provider's schedule
+    # yet and will resolve with no code change when they are, so the registry
+    # is allowed to be ahead of the schedule -- but never behind it.
+    unmatched = {slug for slug in (entry["slug"] for entry in REGISTRY)} - set(claimed)
+    assert unmatched <= {"sugar", "orange"}, unmatched
