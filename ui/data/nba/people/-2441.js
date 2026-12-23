@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2441]={"b":{"first":1989,"i":-2441,"last":1991,"n":"Kelvin Upshaw","s":"Kelvin Upshaw"},"r":[[1989,1442.2,-2.314,-1.934,-0.38,617.0,1,1266.6,"rated"],[1991,1474.3,-1.029,-0.91,-0.118,514.0,1,1055.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2441]={"b":{"first":1989,"i":-2441,"last":1991,"n":"Kelvin Upshaw","s":"Kelvin Upshaw"},"r":[[1989,1442.2,-2.314,-1.934,-0.38,617.0,1,1266.5,"rated"],[1991,1474.3,-1.029,-0.91,-0.118,514.0,1,1055.1,"rated"]],"s":[]};

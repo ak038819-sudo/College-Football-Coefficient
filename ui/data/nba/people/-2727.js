@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2727]={"b":{"first":1994,"i":-2727,"last":1995,"n":"Keith Jennings","s":"Keith Jennings"},"r":[[1994,1527.3,1.091,0.939,0.152,1097.0,1,2251.9,"rated"],[1995,1519.9,0.796,0.548,0.248,1722.0,1,3534.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2727]={"b":{"first":1994,"i":-2727,"last":1995,"n":"Keith Jennings","s":"Keith Jennings"},"r":[[1994,1527.3,1.091,0.939,0.152,1097.0,1,2251.9,"rated"],[1995,1519.9,0.796,0.548,0.248,1722.0,1,3534.8,"rated"]],"s":[]};
