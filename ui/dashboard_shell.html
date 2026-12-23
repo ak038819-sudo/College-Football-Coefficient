@@ -1280,6 +1280,11 @@
     border: 1px solid var(--line); border-radius: 5px; font: 13px var(--font-body); }
   .week-today { margin-left: auto; padding: 8px 11px; border: 1px solid var(--line);
     border-radius: 5px; font: 12.5px var(--font-body); text-decoration: none; white-space: nowrap; }
+  /* Which day the slate is. One quiet line: the reader has to be able to tell
+     a day with no games from a broken feed, and to see when the games on
+     screen are not today's. */
+  .live-day { margin: 0 0 8px; font: 12.5px var(--font-body); color: var(--ink-dim); }
+  .live-day:empty { display: none; }
   .order-pick { margin-left: auto; flex: 0 1 124px; min-width: 92px; }
   /* One row, never two: the four states and the order picker have to fit the
      width of a phone, so nothing here wraps and no button grows to fill. */
@@ -7246,6 +7251,7 @@ function renderLiveScores(includeWeeks = false) {
     '<div id="live-status" role="status" aria-live="polite">Loading…</div>' +
     '<button type="button" id="live-refresh" class="live-refresh">Refresh</button></div>' +
     (includeWeeks ? '<nav id="home-weeks" class="week-bar" aria-label="Browse weeks"></nav>' : '') +
+    (includeWeeks ? '<p id="live-day" class="live-day" role="status" aria-live="polite"></p>' : '') +
     '<div class="live-controls"><fieldset aria-label="Game status"><legend>Game status</legend>' +
     [['all', 'All'], ['in_progress', 'Live'], ['scheduled', 'Upcoming'], ['completed', 'Final']]
       .map(([value, label]) => '<button type="button" data-live-filter="' + value + '" aria-pressed="' +
@@ -7385,6 +7391,64 @@ function homeSlate(feedGames) {
   }));
   return { games, label: next.label };
 }
+// WHICH DAY HOME OPENS ON -- one calendar day, not the feed's whole window.
+//
+// The published feed carries a rolling window: on 2026-12-23 it held 44 games
+// spanning Dec 15 to Jan 3, which is what Austin read as "too confusing".
+// Home now shows a single day.
+//
+// The day is the READER'S OWN local date, never the UTC date the feed stores.
+// A kickoff written 2026-12-24T00:30Z is a Dec 23 night game in the United
+// States, so grouping by the first ten characters of start_date would file
+// every night game under tomorrow.
+function slateDayKey(value) {
+  // `new Date(null)` is the epoch, not an invalid date -- the same coercion
+  // trap that once read a missing clock as 0:00. Reject the empty value first.
+  if (value == null || value === '') return null;
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function slateDayText(key) {
+  const parts = String(key || '').split('-').map(Number);
+  if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return '';
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+// Today's games where there are any; otherwise the nearest day that has some,
+// said out loud by the caller. An empty screen on a Tuesday in December would
+// be worse than the long list it replaced: the reader cannot tell a quiet day
+// from a broken feed.
+//
+// A row whose kickoff cannot be read is kept on every day rather than dropped.
+// Silently hiding a game -- a game in progress most of all -- is the one
+// failure this must not have.
+function daySlate(feedGames, now) {
+  const undated = feedGames.filter(g => !slateDayKey(g.start_date));
+  const byDay = new Map();
+  feedGames.forEach(g => {
+    const key = slateDayKey(g.start_date);
+    if (!key) return;
+    if (!byDay.has(key)) byDay.set(key, []);
+    byDay.get(key).push(g);
+  });
+  const today = slateDayKey(now || new Date());
+  const on = key => ({ games: (byDay.get(key) || []).concat(undated), day: key, today: key === today });
+  if (byDay.has(today)) return on(today);
+  const days = [...byDay.keys()].sort();
+  const ahead = days.find(k => k > today);
+  if (ahead) return { ...on(ahead), when: 'next' };
+  const behind = days.filter(k => k < today).pop();
+  if (behind) return { ...on(behind), when: 'last' };
+  return on(today);
+}
+function daySlateNote(slate) {
+  if (!slate) return '';
+  const when = slateDayText(slate.day);
+  if (slate.today) return slate.games.length ? 'Today \u00b7 ' + when : 'No games today.';
+  return 'No games today \u00b7 ' + (slate.when === 'last' ? 'last games ' : 'next games ') + when;
+}
 // A deterministic editorial order from the model's own pregame information.
  // Two ranked teams lead, followed by elite teams and competitive matchups.
  // No final score enters the ranking, so completed games do not jump ahead
@@ -7464,10 +7528,14 @@ function hydrateLiveScores(version) {
       if (state.section === 'home' && state.slateWeek != null) {hydrateHomeDiscovery(version); return;}
       const slate = state.section === 'home' ? homeSlate(Array.isArray(data.games) ? data.games : []) :
         { games: Array.isArray(data.games) ? data.games : [], label: null };
+      // Home opens on one day; #section=live keeps the whole published window.
+      const day = state.section === 'home' ? daySlate(slate.games) : null;
+      const dayNote = document.getElementById('live-day');
+      if (dayNote) dayNote.textContent = daySlateNote(day);
       // The full feed, not slate.games: the slate is filtered for display,
       // while a team page needs every game it might have a row for.
       setLiveResults(data.games);
-      liveSnapshot = { ...data, games: slate.games };
+      liveSnapshot = { ...data, games: day ? day.games : slate.games };
       const stamp = data.updated_at ? new Date(data.updated_at) : null;
       const validStamp = stamp && !Number.isNaN(stamp.getTime());
       // A fresh feed says nothing: the week picker names the slate and the
