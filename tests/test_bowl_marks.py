@@ -144,30 +144,43 @@ def test_case_and_spelling_variants(notes, expected):
     assert resolve_bowl(notes, 2026, REGISTRY) == expected
 
 
-def test_this_season_s_scheduled_bowls_resolve_to_one_mark_each():
-    """The registry against the real schedule, not a fixture.
+def test_this_season_s_bowls_resolve_to_one_mark_each():
+    """The registry against the real season, not a fixture.
 
     A pattern is only as good as the note it has to match, and the provider
     writes the sponsor into every one of them ("Isleta New Mexico Bowl",
-    "Sheraton Hawai'i Bowl" with an okina). This reads the committed
-    schedule and pins that each bowl we hold artwork for claims exactly one
-    2026 game, and that no two bowls claim the same game.
+    "Sheraton Hawai'i Bowl" with an okina). This reads the committed season
+    and pins that each bowl we hold artwork for claims exactly one 2026 game,
+    and that no two bowls claim the same game.
+
+    BOTH FILES, and that is the whole point. A game leaves
+    schedule_2026.csv the moment it is final and reappears in games_2026.csv,
+    so reading the schedule alone made this test go red every time a bowl was
+    PLAYED: on 2026-12-23 the Cure, Independence and Puerto Rico bowls kicked
+    off, fell out of the schedule, and blocked the deploy with the registry
+    and the artwork both perfectly correct. The union is complete at every
+    moment -- an in-progress game is not final, so it is still in the
+    schedule file -- which is what makes this safe to run as a publish gate.
     """
     import csv
     import pathlib
 
-    schedule = pathlib.Path(__file__).resolve().parents[1] / "data/raw/schedule_2026.csv"
-    notes = [row["notes"] for row in csv.DictReader(schedule.open())
-             if row.get("notes")]
+    raw = pathlib.Path(__file__).resolve().parents[1] / "data/raw"
+    notes: dict[str, str] = {}
+    for name in ("schedule_2026.csv", "games_2026.csv"):
+        for row in csv.DictReader((raw / name).open()):
+            if row.get("notes"):
+                notes[row["game_id"]] = row["notes"]
+    assert notes, "the committed 2026 season carries no notes at all"
     claimed: dict[str, list[str]] = {}
-    for note in notes:
+    for game_id, note in notes.items():
         slug = resolve_bowl(note, 2026, REGISTRY)
         if slug:
-            claimed.setdefault(slug, []).append(note)
+            claimed.setdefault(slug, []).append(f"{game_id} {note}")
     for slug, hits in claimed.items():
         assert len(hits) == 1, f"{slug} matched {len(hits)} games: {hits}"
     # The two semifinals (Sugar, Orange) are not on the provider's schedule
     # yet and will resolve with no code change when they are, so the registry
-    # is allowed to be ahead of the schedule -- but never behind it.
+    # is allowed to be ahead of the season -- but never behind it.
     unmatched = {slug for slug in (entry["slug"] for entry in REGISTRY)} - set(claimed)
     assert unmatched <= {"sugar", "orange"}, unmatched
