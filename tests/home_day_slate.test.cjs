@@ -33,7 +33,8 @@ const game = (id, start, status = 'scheduled') => ({ id, start_date: start, stat
 
 test('a night kickoff stored as tomorrow in UTC belongs to tonight', () => {
   const { slateDayKey } = lift('slateDayKey');
-  assert.equal(new Date().getTimezoneOffset(), 360, 'this file runs in a zone behind UTC');
+  assert.equal(new Date(2026, 11, 23).getTimezoneOffset(), 360,
+    'this file runs in a zone behind UTC on the date its fixtures use');
   const nightGame = '2026-12-24T00:30:00Z';
   assert.equal(nightGame.slice(0, 10), '2026-12-24', 'the stored date says tomorrow');
   assert.equal(slateDayKey(nightGame), '2026-12-23', 'the reader sees a game tonight');
