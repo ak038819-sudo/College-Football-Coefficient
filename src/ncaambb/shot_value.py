@@ -83,6 +83,7 @@ def shots(connection, seasons=None):
     """Every stored shot, as (season, game, side, points attempted, made,
     distance). Read-only: this module never writes to `game_play`."""
     query = ('SELECT g.season AS season, p.game_key AS game_key,'
+             ' g.start_date_utc AS start_date,'
              ' p.team_key AS team_key, p.espn_team_id AS espn_team_id,'
              ' p.points_attempted AS attempted, p.scoring AS scoring,'
              ' p.shot_x AS shot_x, p.shot_y AS shot_y'
@@ -101,6 +102,7 @@ def shots(connection, seasons=None):
             # A shooting play the feed gave no point value is not a shot we
             # can value. Counted as unusable rather than guessed at.
             rows.append({'season': row['season'], 'game_key': row['game_key'],
+                         'start_date': row['start_date'],
                          'team_key': row['team_key'],
                          'espn_team_id': row['espn_team_id'],
                          'attempted': None, 'made': None, 'distance': None,
@@ -109,6 +111,7 @@ def shots(connection, seasons=None):
         rows.append({
             'season': row['season'],
             'game_key': row['game_key'],
+            'start_date': row['start_date'],
             'team_key': row['team_key'],
             'espn_team_id': row['espn_team_id'],
             'attempted': attempted,
@@ -159,24 +162,54 @@ def score_check(games, scores):
     can be checked. A game whose plays were collected in part would differ,
     so the share that match is reported rather than asserted.
     """
-    checked = matched = 0
-    worst = None
+    # EVERY SIDE OF EVERY GAME THIS LAYER TOUCHED, not every side it happens
+    # to hold a row for. Checking only the rows meant a side whose shots were
+    # never stored at all was not checked, so the one failure that matters
+    # most -- a side missing from the archive entirely -- passed in silence
+    # while the sides around it agreed. Measured over 2025-26
+    # (run 48391884675), the furthest-out side was 0 attributed against 102
+    # on record, which is this case and not a misread.
+    attributed = {}
     for row in games:
-        expected = scores.get(row['game_key'], {}).get(row['team_key'])
-        if row['team_key'] is None or expected is None:
+        if row['team_key'] is None:
             continue
-        checked += 1
-        difference = row['points'] - expected
-        if difference == 0:
-            matched += 1
-        if worst is None or abs(difference) > abs(worst['difference']):
-            worst = {'game_key': row['game_key'], 'side': row['team_key'],
-                     'attributed': row['points'], 'archive': expected,
-                     'difference': difference}
+        attributed[(row['game_key'], row['team_key'])] = row['points']
+    touched = {row['game_key'] for row in games}
+    checked = matched = nothing_attributed = 0
+    worst = None
+    worst_read = None
+    for game_key in sorted(touched):
+        for side, expected in sorted(scores.get(game_key, {}).items()):
+            points = attributed.get((game_key, side))
+            held = points is not None
+            points = points or 0
+            checked += 1
+            difference = points - expected
+            if difference == 0:
+                matched += 1
+            elif not points:
+                nothing_attributed += 1
+            entry = {'game_key': game_key, 'side': side,
+                     'attributed': points, 'archive': expected,
+                     'difference': difference,
+                     'shots_held': held}
+            if worst is None or abs(difference) > abs(worst['difference']):
+                worst = entry
+            # The furthest out of the sides whose shots this archive DOES
+            # hold. That is the number that says whether a shot was READ
+            # right, and a side holding nothing would otherwise dwarf it.
+            if points and (worst_read is None
+                           or abs(difference)
+                           > abs(worst_read['difference'])):
+                worst_read = entry
     return {
         'sides_checked': checked,
         'sides_matching': matched,
         'matching_share': matched / checked if checked else None,
+        'sides_with_nothing_attributed': nothing_attributed,
+        # The furthest out of the sides we did store shots for. This is the
+        # number that says whether a shot was READ right.
+        'worst_read': worst_read,
         'worst': worst,
         # Nothing to check is not a pass. A run that checked no side says so,
         # and the caller does not get to read silence as agreement.
@@ -393,6 +426,28 @@ def render(measured):
             'the shots were read right.',
             '',
         ]
+        # A side attributed NOTHING is a side whose shots we do not hold --
+        # coverage, not arithmetic -- and it dwarfs every real misread in
+        # `worst`. Reported apart, with the furthest out of the sides we
+        # actually stored shots for, which is the number that says whether a
+        # shot was read right.
+        missing = scores.get('sides_with_nothing_attributed') or 0
+        if missing:
+            read = scores.get('worst_read')
+            lines += [
+                f'Of the sides that disagree, **{missing} were attributed '
+                'nothing at all**, which means this archive holds no shot '
+                'for them rather than that their shots were read wrong -- '
+                'a side whose plays named a team the archive does not carry '
+                'keeps its ESPN id and a NULL team key by design. '
+                + (f"The furthest out of the sides we DO hold shots for is "
+                   f"{read['side']} in {read['game_key']}: "
+                   f"{read['attributed']} attributed against "
+                   f"{read['archive']} on record, {read['difference']:+d}."
+                   if read else
+                   'No side with any shots stored disagrees at all.'),
+                '',
+            ]
     else:
         lines += ['No side could be checked against the archive\'s own '
                   'scores, so nothing here is corroborated.', '']
