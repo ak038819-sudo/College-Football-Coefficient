@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2297]={"b":{"first":1988,"i":-2297,"last":1989,"n":"Dave Feitl","s":"Dave Feitl"},"r":[[1988,1409.0,-3.642,-2.139,-1.503,1128.0,1,2315.5,"rated"],[1989,1410.5,-3.579,-2.706,-0.873,828.0,1,1699.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2297]={"b":{"first":1988,"i":-2297,"last":1989,"n":"Dave Feitl","s":"Dave Feitl"},"r":[[1988,1409.0,-3.642,-2.139,-1.503,1128.0,1,2315.4,"rated"],[1989,1410.5,-3.579,-2.706,-0.873,828.0,1,1699.6,"rated"]],"s":[]};

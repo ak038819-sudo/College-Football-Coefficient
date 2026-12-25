@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2619]={"b":{"first":1991,"i":-2619,"last":1993,"n":"Steve Henson","s":"Steve Henson"},"r":[[1991,1473.3,-1.07,-1.044,-0.026,690.0,1,1416.4,"rated"],[1993,1470.9,-1.165,-0.915,-0.25,719.0,1,1475.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2619]={"b":{"first":1991,"i":-2619,"last":1993,"n":"Steve Henson","s":"Steve Henson"},"r":[[1991,1473.3,-1.07,-1.044,-0.026,690.0,1,1416.3,"rated"],[1993,1470.9,-1.165,-0.915,-0.25,719.0,1,1475.9,"rated"]],"s":[]};

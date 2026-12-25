@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1947]={"b":{"first":1981,"i":-1947,"last":1983,"n":"Lowes Moore","s":"Lowes Moore"},"r":[[1981,1465.7,-1.371,-1.523,0.152,1406.0,1,2886.2,"rated"],[1983,1448.7,-2.052,-1.752,-0.3,642.0,1,1317.9,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1947]={"b":{"first":1981,"i":-1947,"last":1983,"n":"Lowes Moore","s":"Lowes Moore"},"r":[[1981,1465.7,-1.371,-1.523,0.152,1406.0,1,2886.1,"rated"],[1983,1448.7,-2.052,-1.752,-0.3,642.0,1,1317.8,"rated"]],"s":[]};

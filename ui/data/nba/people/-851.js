@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-851]={"b":{"first":1974,"i":-851,"last":1975,"n":"Jim Washington","s":"Jim Washington"},"r":[[1974,1488.6,-0.454,-0.429,-0.026,2519.0,1,5170.9,"rated"],[1975,1483.6,-0.656,-0.673,0.017,1579.0,1,3241.3,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-851]={"b":{"first":1974,"i":-851,"last":1975,"n":"Jim Washington","s":"Jim Washington"},"r":[[1974,1488.6,-0.454,-0.429,-0.026,2519.0,1,5170.7,"rated"],[1975,1483.6,-0.656,-0.673,0.017,1579.0,1,3241.2,"rated"]],"s":[]};

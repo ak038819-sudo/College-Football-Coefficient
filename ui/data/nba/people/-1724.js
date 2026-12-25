@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1724]={"b":{"first":1977,"i":-1724,"last":1977,"n":"Robin Jones","s":"Robin Jones"},"r":[[1977,1502.9,0.115,-0.155,0.27,1065.0,1,2186.2,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-1724]={"b":{"first":1977,"i":-1724,"last":1977,"n":"Robin Jones","s":"Robin Jones"},"r":[[1977,1502.9,0.115,-0.155,0.27,1065.0,1,2186.1,"rated"]],"s":[]};

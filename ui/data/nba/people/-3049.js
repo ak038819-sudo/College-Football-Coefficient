@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3049]={"b":{"first":1998,"i":-3049,"last":2000,"n":"Chris Anstey","s":"Chris Anstey"},"r":[[1998,1451.1,-1.956,-2.344,0.388,680.0,1,1395.9,"rated"],[2000,1459.8,-1.608,-1.693,0.085,1007.0,1,2067.1,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-3049]={"b":{"first":1998,"i":-3049,"last":2000,"n":"Chris Anstey","s":"Chris Anstey"},"r":[[1998,1451.1,-1.956,-2.344,0.388,680.0,1,1395.8,"rated"],[2000,1459.8,-1.608,-1.693,0.085,1007.0,1,2067.0,"rated"]],"s":[]};
