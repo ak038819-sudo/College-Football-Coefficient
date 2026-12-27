@@ -36,6 +36,12 @@
 # attributed exactly the points the archive already holds. See
 # docs/cbb-shot-value.md.
 #
+# AND THEN THE QUESTION THAT DECIDES WHETHER ANY OF IT IS WORTH PUBLISHING:
+# `src.ncaambb.shot_rating` opponent-adjusts those per-game numbers into a
+# team rating and scores it against the Elo this project already has, fitted
+# before a cutoff and scored after it. A rating that does not beat Elo is
+# reported as not beating it.
+#
 # It ran from a branch behind a temporary `push:` trigger, since a workflow
 # that has never been on the default branch cannot be dispatched. Dispatch it
 # by hand once merged.
@@ -122,6 +128,15 @@ jobs:
           python -m src.ncaambb.shot_value \
             --season "$SEASON" \
             --report "$REPORT/cbb_shot_value_$SEASON.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Rate the teams on it, and test it against Elo
+        if: always()
+        run: |
+          set -o pipefail
+          python -m src.ncaambb.shot_rating \
+            --season "$SEASON" \
+            --report "$REPORT/cbb_shot_rating_$SEASON.json" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Say what the archive would cost to carry

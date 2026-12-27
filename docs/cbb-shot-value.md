@@ -62,6 +62,30 @@ against a real ~9,000, the check failed, and the run refused. A make is
 assumption, which is why the suite was green — it now asserts the opposite and
 is named after the run that found it.
 
+## A side with no shots is not a side read wrong
+
+Over the whole of 2025-26 (run 48391884675) the furthest-out side was **0
+attributed against 102 on record**. That is not a misread: it is a side this
+archive holds no shot for.
+
+Two things were wrong with how the check reported it.
+
+* It checked only the sides this layer **holds a row for**, so a side whose
+  shots were never stored was not checked at all. The worst failure there is
+  — a side missing from the archive entirely — passed in silence while the
+  sides around it agreed. Every side of every game this layer has plays for
+  is now checked, and a side with nothing stored is a -102, visibly.
+* It pooled such a side with the sides that are off by a basket, which hides
+  both: the misread, because a -102 dwarfs it in `worst`, and the missing
+  side, because it reads as though its shots were read wrong. They are
+  reported apart now — `sides_with_nothing_attributed`, and `worst_read`, the
+  furthest out of the sides whose shots we do hold, which is the number that
+  says whether a shot was **read** right.
+
+The denominator stays the games this layer has plays for. Counting every game
+in the archive would report a season as 99% wrong until the last game was
+collected.
+
 ## What this does not do yet
 
 It does not publish anything. There is no rating table and no export: the
