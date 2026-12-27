@@ -29,6 +29,15 @@ longer match the contract in `espn_source`, is counted as a fault and named in
 the report, and the run exits non-zero. A season reported as 90% collected
 with the rest listed is a measurement; a season silently 90% collected is a
 lie about an archive.
+
+AND A GAP IS NEVER A FAULT EITHER. A game ESPN calls final and publishes no
+plays for is not a failure of ours and no retry recovers it: measured over
+2025-26 (run 48335525693), 25 of 6,300 games, 0.4%. Counting each one as a
+fault made a whole-season collection exit red over four tenths of a percent,
+which teaches a reader that red means nothing. Those games are counted and
+named separately, and only a share of them above TOLERATED_GAP_SHARE -- a
+feed that has stopped publishing plays rather than a handful of missing
+games -- fails the run.
 """
 
 from __future__ import annotations
@@ -57,6 +66,11 @@ FLUSH_EVERY = 25
 # all, at up to 15 requests a second. A quarter of a second is slow enough
 # that this never becomes the reason a free endpoint stops being free.
 PAUSE_SECONDS = 0.25
+# Above this share of a run's games missing their plays, the feed itself has
+# changed rather than a few games being absent, and the run fails. Measured
+# at 0.4% over a whole season, so one in forty is twenty times what the feed
+# does on a normal day and nothing like a fix we could make.
+TOLERATED_GAP_SHARE = 0.025
 
 
 def month_of(game_key, playing_date):
@@ -149,7 +163,7 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
         pending = pending[:limit]
     team_keys = teams_by_espn_id(connection)
 
-    months, faults, touched = {}, [], set()
+    months, faults, gaps, touched = {}, [], [], set()
     raw_bytes = stored_rows = 0
     counts = {'plays': 0, 'plays_in_feed': 0, 'plays_dropped': 0,
               'with_athlete': 0, 'with_coordinate': 0,
@@ -167,6 +181,16 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
             reduced = espn_source.reduce_summary(payload, event_id=event,
                                                  expect_complete=True,
                                                  keep=keep)
+        except espn_source.NoPlaysPublished as exc:
+            # A gap, not a fault: ESPN has no plays for this game and never
+            # will. Named all the same -- an archive that quietly skips a
+            # game is the thing this layer exists not to be.
+            gaps.append({'game_key': key, 'event_id': event,
+                         'reason': str(exc)})
+            log(f'  NO PLAYS {key} (event {event})')
+            if pause:
+                sleep(pause)
+            continue
         except (espn_source.EspnError, espn_source.PlayShapeError) as exc:
             faults.append({'game_key': key, 'event_id': event,
                            'reason': str(exc)})
@@ -199,14 +223,26 @@ def collect(connection, season, *, limit=None, pause=PAUSE_SECONDS,
 
     written = flush(season, months, touched, root, keep=keep)
 
+    accounted = len(done) + len(pending)
+    gap_share = len(gaps) / accounted if accounted else 0.0
     return {
         'season': season,
         'keep': keep,
         'games_in_archive': len(games),
         'games_already_held': len(done),
         'games_attempted': len(pending),
-        'games_stored': len(pending) - len(faults),
+        'games_stored': len(pending) - len(faults) - len(gaps),
         'faults': faults,
+        'games_without_plays': gaps,
+        # THE DENOMINATOR IS THE ARCHIVE, NOT THIS RUN'S WORKLIST. A gap game
+        # never gets a file or a database row, so it is pending again on every
+        # later run while the games around it are skipped. Measured against
+        # the worklist, a season collected once at a tolerated 0.4% comes back
+        # as 100% gaps the second time and the run goes red -- precisely the
+        # false alarm this rule exists to remove. Found by Codex on PR #279.
+        'games_accounted': len(done) + len(pending),
+        'gap_share': gap_share,
+        'gaps_tolerated': gap_share <= TOLERATED_GAP_SHARE,
         'rows_stored': stored_rows,
         'counts': counts,
         'dropped_by_type': dropped_by_type,
@@ -336,6 +372,27 @@ def render(report):
                               in report['unknown_play_keys'])
                   + '. Nothing was dropped silently -- read them before the '
                   'next collection.', '']
+    gaps = report.get('games_without_plays') or []
+    if gaps:
+        share = 100 * report.get('gap_share', 0.0)
+        lines += [
+            (f'**{len(gaps)} games are a GAP IN THE FEED** ({share:.1f}% '
+             f"of the {report.get('games_accounted', 0)} games this archive "
+             'accounts for): ESPN calls them final and publishes no plays '
+             'for them, so no retry recovers them. '
+             + ('That is within what the feed does on a normal day, so the '
+                'run is not failed for it.'
+                if report.get('gaps_tolerated', True) else
+                '**That is far more than the feed normally misses, so the '
+                'run is failed: something has changed at their end.**')),
+            '',
+        ]
+        lines += [f"- `{gap['game_key']}` (event {gap['event_id']})"
+                  for gap in gaps[:25]]
+        if len(gaps) > 25:
+            lines.append(f'- ...and {len(gaps) - 25} more, all in the '
+                         'report.')
+        lines.append('')
     if report['faults']:
         lines += [f"**{len(report['faults'])} games could not be collected, "
                   'and are a fault rather than a gap:**', '']
@@ -397,6 +454,17 @@ def main(argv=None):
         print(f"::error::{len(report['faults'])} games could not be "
               'collected; the season is incomplete and says so')
         return 1
+    gaps = report.get('games_without_plays') or []
+    if gaps and not report.get('gaps_tolerated', True):
+        print(f'::error::{len(gaps)} of the games asked for '
+              f"({100 * report['gap_share']:.1f}%) have no plays in the "
+              'feed at all; that is far more than normal and wants looking '
+              'at before this archive is trusted')
+        return 1
+    if gaps:
+        print(f'::warning::{len(gaps)} games have no plays in the feed '
+              f"({100 * report['gap_share']:.1f}%); they are named in the "
+              'report and are a gap at ESPN, not a failure here')
     return 0
 
 
