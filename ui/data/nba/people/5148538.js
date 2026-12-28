@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[5148538]={"b":{"b":"2001-01-28T08:00Z","c":["Zenica",null,"Bosnia & Herzegovina"],"d":[2023,2,56],"h":79,"i":5148538,"j":"13","n":"Tarik Biberovic","p":"Forward","pa":"F","s":"T. Biberovic","w":218,"x":0},"s":[]};

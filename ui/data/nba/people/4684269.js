@@ -1,0 +1,1 @@
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[4684269]={"b":{"b":"2005-04-18T07:00Z","c":["Champaign","IL","USA"],"h":73,"i":4684269,"j":"18","n":"Kylan Boswell","p":"Guard","pa":"G","s":"K. Boswell","w":226,"x":0},"s":[]};
