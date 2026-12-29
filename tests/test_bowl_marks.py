@@ -144,30 +144,63 @@ def test_case_and_spelling_variants(notes, expected):
     assert resolve_bowl(notes, 2026, REGISTRY) == expected
 
 
+def _claimed_bowls(raw_dir: Path) -> dict[str, list[str]]:
+    """Resolve unique 2026 games across the schedule and completed results."""
+    import csv
+
+    notes_by_game: dict[str, str] = {}
+    # A final game moves from schedule_2026.csv to games_2026.csv. Read
+    # completed results last so their notes win if a game is in both exports.
+    for filename in ("schedule_2026.csv", "games_2026.csv"):
+        with (raw_dir / filename).open(encoding="utf-8", newline="") as source:
+            for row in csv.DictReader(source):
+                notes_by_game[row["game_id"]] = row["notes"]
+    claimed: dict[str, list[str]] = {}
+    for game_id, note in notes_by_game.items():
+        slug = resolve_bowl(note, 2026, REGISTRY)
+        if slug:
+            claimed.setdefault(slug, []).append(game_id)
+    return claimed
+
+
+def test_bowl_claims_survive_schedule_to_completed_transition(tmp_path):
+    schedule = tmp_path / "schedule_2026.csv"
+    completed = tmp_path / "games_2026.csv"
+    header = "game_id,notes\n"
+    bowl = "1,StaffDNA Cure Bowl\n"
+    schedule.write_text(header + bowl, encoding="utf-8")
+    completed.write_text(header, encoding="utf-8")
+    assert _claimed_bowls(tmp_path) == {"cure": ["1"]}
+
+    # An overlapping snapshot still represents just one game.
+    completed.write_text(header + bowl, encoding="utf-8")
+    assert _claimed_bowls(tmp_path) == {"cure": ["1"]}
+
+    # Completed results take precedence even if the schedule note is stale.
+    schedule.write_text(header + "1,Frisco Bowl\n", encoding="utf-8")
+    assert _claimed_bowls(tmp_path) == {"cure": ["1"]}
+
+    schedule.write_text(header, encoding="utf-8")
+    assert _claimed_bowls(tmp_path) == {"cure": ["1"]}
+
+    # Different game IDs must still expose a duplicate claim to the caller.
+    schedule.write_text(header + "2,StaffDNA Cure Bowl\n", encoding="utf-8")
+    assert set(_claimed_bowls(tmp_path)["cure"]) == {"1", "2"}
+
+
 def test_this_season_s_scheduled_bowls_resolve_to_one_mark_each():
-    """The registry against the real schedule, not a fixture.
+    """The registry against the real schedule and results, not a fixture.
 
     A pattern is only as good as the note it has to match, and the provider
     writes the sponsor into every one of them ("Isleta New Mexico Bowl",
-    "Sheraton Hawai'i Bowl" with an okina). This reads the committed
-    schedule and pins that each bowl we hold artwork for claims exactly one
-    2026 game, and that no two bowls claim the same game.
+    "Sheraton Hawai'i Bowl" with an okina). Each bowl we hold artwork for
+    must claim exactly one 2026 game, even after it becomes final.
     """
-    import csv
-    import pathlib
-
-    schedule = pathlib.Path(__file__).resolve().parents[1] / "data/raw/schedule_2026.csv"
-    notes = [row["notes"] for row in csv.DictReader(schedule.open())
-             if row.get("notes")]
-    claimed: dict[str, list[str]] = {}
-    for note in notes:
-        slug = resolve_bowl(note, 2026, REGISTRY)
-        if slug:
-            claimed.setdefault(slug, []).append(note)
+    raw_dir = Path(__file__).resolve().parents[1] / "data/raw"
+    claimed = _claimed_bowls(raw_dir)
     for slug, hits in claimed.items():
         assert len(hits) == 1, f"{slug} matched {len(hits)} games: {hits}"
-    # The two semifinals (Sugar, Orange) are not on the provider's schedule
-    # yet and will resolve with no code change when they are, so the registry
-    # is allowed to be ahead of the schedule -- but never behind it.
+    # The two semifinals (Sugar, Orange) may not yet be on the provider's
+    # schedule. They will resolve with no code change when they are.
     unmatched = {slug for slug in (entry["slug"] for entry in REGISTRY)} - set(claimed)
     assert unmatched <= {"sugar", "orange"}, unmatched
