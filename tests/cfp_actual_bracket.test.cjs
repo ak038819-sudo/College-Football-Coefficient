@@ -225,3 +225,54 @@ test('a quarterfinal is paired with the first-round game that feeds it', () => {
   // Every first-round game appears exactly once.
   assert.equal(new Set(rows.map(r => r.first.game_id)).size, 4);
 });
+
+// Two findings from the Codex review of PR #314, both about a bracket drawn
+// beside the model's own.
+test('every semifinal is drawn exactly once when the rows are not in bracket order', () => {
+  // The 2024 games with their seeds cleared: rows then fall back to the order
+  // the quarterfinals were played in, which is NOT the format's order. Matching
+  // each half independently used to put one semifinal in both slots and drop
+  // the other out of the tree.
+  const quarter = (home, away, id) => game({
+    game_id: id, date: '2025-01-0' + (id - 950), home, away,
+    home_seed: null, away_seed: null, neutral_site: true, completed: true,
+    home_score: 30, away_score: 20, winner: home, label: 'Quarterfinals',
+  });
+  const first = [['Echo', 'India'], ['Foxtrot', 'Juliett'], ['Golf', 'Kilo'], ['Hotel', 'Lima']]
+    .map(([h, a], i) => game({ game_id: 940 + i, home: h, away: a, home_seed: null,
+      away_seed: null, completed: true, home_score: 30, away_score: 20, winner: h }));
+  const quarters = [quarter('Alpha', 'Echo', 951), quarter('Bravo', 'Foxtrot', 952),
+                    quarter('Charlie', 'Golf', 953), quarter('Delta', 'Hotel', 954)];
+  const semis = [
+    quarter('Alpha', 'Charlie', 961),   // one team from rows 0 and 2
+    quarter('Bravo', 'Delta', 962),     // one team from rows 1 and 3
+  ];
+  const html = api.tree({
+    season: 2024, field_size: 12, seeding: 'unverified', seeds: [], champion: 'Alpha',
+    rounds: [
+      { round: 'first_round', label: 'First Round', expected: 4, games: first },
+      { round: 'quarterfinal', label: 'Quarterfinals', expected: 4, games: quarters },
+      { round: 'semifinal', label: 'Semifinals', expected: 2, games: semis },
+      { round: 'championship', label: 'National Championship', expected: 1, games: [] },
+    ],
+  }, QUARTERFINALS);
+  const slots = html.slice(html.indexOf('data-round="semifinal"'),
+                           html.indexOf('data-round="championship"'));
+  ['Alpha', 'Charlie', 'Bravo', 'Delta'].forEach(team => {
+    assert.equal((slots.match(new RegExp('>' + team + '<', 'g')) || []).length, 1,
+      team + ' is not in exactly one semifinal slot');
+  });
+  assert.ok(!/Semifinal TBD/.test(slots), 'a played semifinal was left out of the tree');
+});
+
+test('the real champion column is not the one the simulation reveals', () => {
+  // revealBracketSequence() takes the FIRST .bracket-round-col[data-round=...]
+  // in the document, and the real bracket is drawn above the model's. Sharing
+  // the name left the simulated champion at opacity 0.
+  const html = api.tree(bracket(), QUARTERFINALS);
+  assert.ok(!/data-round="champion"/.test(html));
+  assert.match(html, /data-round="real-champion"/);
+  const shell = fs.readFileSync(SHELL, 'utf8');
+  assert.match(shell, /\.bracket-tree:not\(\.actual\) \.bracket-round-col\[data-round=/,
+    'the reveal is not scoped to the model tree');
+});

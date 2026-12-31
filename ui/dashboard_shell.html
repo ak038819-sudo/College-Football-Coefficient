@@ -4133,7 +4133,10 @@ function revealBracketSequence() {
   const order = ['sf', 'final', 'champion'];
   order.forEach((round, i) => {
     setTimeout(() => {
-      const col = document.querySelector('.bracket-round-col[data-round="' + round + '"]');
+      // Scoped to the model's own tree: the real bracket above it is not
+      // simulated and must not be hidden or revealed by this.
+      const col = document.querySelector(
+        '.bracket-tree:not(.actual) .bracket-round-col[data-round="' + round + '"]');
       if (!col) return;
       col.classList.remove('pending');
       col.classList.add('revealed');
@@ -4310,10 +4313,21 @@ function renderActualBracketTree(actual, quarterfinals) {
   // A later round's game is placed under the half it drew from, matched on the
   // teams in it; the index is the fallback for a round whose feeders are not
   // played yet, where there is nothing to match on.
-  const byTeams = (games, teams, index) =>
-    games.find(g => teams.has(g.home) || teams.has(g.away)) ||
-    (games.length === 1 && index === 0 ? games[0] : null) ||
-    (teams.size ? null : games[index] || null);
+  //
+  // A game already drawn is never drawn again. Without that, a bracket whose
+  // rows are NOT in the format's order -- which is what an unverified season
+  // falls back to -- can match the same semifinal to both halves and leave the
+  // other out of the tree entirely (Codex caught exactly that on the 2024
+  // games with their seeds cleared).
+  const taken = new Set();
+  const byTeams = (games, teams, index) => {
+    const free = games.filter(g => !taken.has(g));
+    const hit = free.find(g => teams.has(g.home) || teams.has(g.away)) ||
+      (teams.size ? null : free[0] || null) ||
+      (free.length === 1 && games.length === 1 ? free[0] : null);
+    if (hit) taken.add(hit);
+    return hit || null;
+  };
   const teamsOfRows = (from, to) => {
     const teams = new Set();
     rows.slice(from, to).forEach(r => [r.first, r.qf].forEach(g => {
@@ -4367,7 +4381,11 @@ function renderActualBracketTree(actual, quarterfinals) {
       '" data-round="' + key + '"><div class="bracket-round-title">' + label +
       '</div><div class="bracket-list">' + body + '</div></div>';
   });
-  html += '<div class="bracket-round-col champion-col" data-round="champion">' +
+  // NOT data-round="champion": that is the model bracket's own column, and
+  // revealBracketSequence() takes the first match in the document. With both
+  // columns answering to it, a simulation revealed the real champion and left
+  // its own at opacity 0.
+  html += '<div class="bracket-round-col champion-col" data-round="real-champion">' +
     '<div class="bracket-round-title">Champion</div><div class="bracket-list">' +
     '<div class="champion-cell"' + gridRow(1, rowCount + 1) + '><div class="champion-slot">' +
     (actual.champion ? teamLink(actual.champion, 'lg', undefined, '\u{1F3C6} ') : '\u{1F3C6} TBD') +
