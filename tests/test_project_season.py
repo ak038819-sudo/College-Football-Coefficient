@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import csv
 
+import sqlite3
+
 import pytest
 
 import project_season as ps
@@ -141,6 +143,37 @@ def test_every_projected_season_sends_exactly_twelve_teams(db_path, live_season)
     assert champions == projection["n_sims"], "every simulated season has one champion"
 
 
+def unplayed_regular_season_games(db_conn, season: int) -> int:
+    """How many regular-phase games the season still has to play.
+
+    Conference championship games are regular-phase here, so zero means every
+    conference title is settled and no projected race can be undecided --
+    whatever the leftover variation in a simulation of the bowls says.
+    """
+    return db_conn.execute(
+        "SELECT COUNT(*) FROM scheduled_games WHERE season_year = ? AND game_phase = 'regular'",
+        (season,)).fetchone()[0]
+
+
+def test_the_race_guard_reads_the_games_left_and_not_the_calendar(tmp_path):
+    """The guard above counts regular-phase games still to play, and nothing else.
+
+    A bowl or a playoff game left on the schedule must not make it claim a
+    conference race is still open: those cannot move a conference standing's
+    champion, and reading them is how the assertion came back.
+    """
+    conn = sqlite3.connect(tmp_path / "guard.db")
+    conn.execute("""CREATE TABLE scheduled_games (game_id INTEGER PRIMARY KEY,
+                    season_year INTEGER, game_phase TEXT)""")
+    conn.executemany("INSERT INTO scheduled_games VALUES (?, ?, ?)",
+                     [(1, 2026, "bowl"), (2, 2026, "cfp"), (3, 2025, "regular")])
+    assert unplayed_regular_season_games(conn, 2026) == 0
+    conn.execute("INSERT INTO scheduled_games VALUES (4, 2026, 'regular')")
+    assert unplayed_regular_season_games(conn, 2026) == 1
+    assert unplayed_regular_season_games(conn, 2025) == 1
+    conn.close()
+
+
 def test_an_unfinished_season_is_genuinely_uncertain(db_conn, db_path, live_season):
     """More teams than fill the field have a chance at it, and conferences turn over.
 
@@ -157,6 +190,13 @@ def test_an_unfinished_season_is_genuinely_uncertain(db_conn, db_path, live_seas
     unconditionally made this a publish blocker: the test job builds a
     database without schedules and skipped it, while the deploy fetched the
     real one and failed on it, after the merge.
+
+    The SAME trap caught the conference-race half of it on 2026-12-31, in a
+    state the split did not cover: a playoff still being played, so more than
+    twelve teams carry a chance, but every conference championship long since
+    decided. No race can be undecided once the last regular-phase game -- the
+    conference title games among them -- has been played, so that assertion is
+    asked only while one is left to play.
     """
     projection = ps.project(str(db_path), live_season, 200)
     rows = ps.rows_for_report(projection)
@@ -164,7 +204,8 @@ def test_an_unfinished_season_is_genuinely_uncertain(db_conn, db_path, live_seas
     if len(contenders) > 12:
         assert any(0 < r["playoff_pct"] < 100 for r in contenders), "every chance is a certainty"
         races = [r for r in rows if 0 < r["conference_title_pct"] < 100]
-        assert races, "no conference race is undecided"
+        if unplayed_regular_season_games(db_conn, live_season):
+            assert races, "no conference race is undecided"
         return
     # A locked field is only allowed to be the field the site publishes, and it
     # has to be locked in every simulated season, not merely on average.
