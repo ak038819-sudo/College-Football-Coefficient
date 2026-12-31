@@ -119,6 +119,14 @@ jobs:
           conn.executescript(open('sql/views/v_games_enriched.sql').read())
           conn.commit()
           "
+          # AP and CFP poll releases. Display data for most of the site, but the
+          # REAL playoff bracket derives its seeds through the committee's final
+          # ranking, so without this the test job builds a database where every
+          # season's bracket is unseeded -- which is what it did until #314.
+          for f in data/raw/rankings_*.csv; do
+            [ -e "$f" ] || continue
+            python3 src/load_rankings.py "$f" --db db/league.db
+          done
           # PER-GAME advanced stats (EXP-03). This is the one optional load the test
           # job cannot skip: it is model INPUT, so without it build_elo.py sends
           # every game down the MOV fallback and this job tests a set of ratings

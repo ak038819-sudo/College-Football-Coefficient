@@ -17,7 +17,8 @@ import pytest
 
 from conftest import PLAYOFF_YEARS
 from real_cfp_bracket import (
-    ROUND_LABELS, build, classify_rounds, round_of, verify_seeds, _seed_twelve,
+    ROUND_LABELS, build, classify_rounds, final_ranking, round_of, verify_seeds,
+    _seed_twelve,
 )
 from select_cfp_field import FIELD_SIZE, FIRST_ROUND_PAIRS, QUARTERFINALS
 
@@ -124,6 +125,17 @@ REAL_2024_FIRST_ROUND = {
 }
 
 
+def test_the_database_holds_the_committee_rankings(db_conn):
+    """Without them no bracket can be seeded, and every seeding test fails.
+
+    The CI bootstrap built its database without `data/raw/rankings_*.csv` until
+    this layer needed it, so this says so in one line rather than through
+    thirteen seasons each reporting four unranked hosts.
+    """
+    assert final_ranking(db_conn, 2024), \
+        "poll_rankings is empty -- load data/raw/rankings_*.csv with src/load_rankings.py"
+
+
 def test_the_2024_bracket_is_the_one_that_was_played(db_conn):
     """Literal teams, literal seeds, literal scores -- the published bracket."""
     bracket = build(db_conn, 2024)
@@ -143,7 +155,6 @@ def test_the_2024_seeding_is_not_the_final_rankings_order(db_conn):
     """The test that fails if the seeds are ever read straight off the poll."""
     bracket = build(db_conn, 2024)
     seeds = {q["team"]: q["seed"] for q in bracket["seeds"]}
-    from real_cfp_bracket import final_ranking
     ranking = final_ranking(db_conn, 2024)
     by_poll = sorted(seeds, key=lambda t: ranking.get(t, 99))
     poll_seeds = {team: i + 1 for i, team in enumerate(by_poll)}
