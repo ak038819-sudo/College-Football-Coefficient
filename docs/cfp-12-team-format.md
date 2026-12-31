@@ -188,3 +188,46 @@ Not done here, and not needed by the format: the 2024 seeding variant
 (the real format has none), and any use of a season-only rating rather
 than the five-year window as the ranking. The last of those is the one
 worth considering if a field ever looks too slow to react.
+
+## The real bracket, beside the model's one (2026-12-31)
+
+Everything above describes the field this project *models*. The Bracket view
+now opens with the playoff that was actually played, because that is what the
+owner asked for: "I want our playoff tab to show an accurate bracket to real
+life and to show bowl game logos where appropriate."
+
+`src/coefficients/real_cfp_bracket.py` builds it, and invents nothing. Every
+team, host, score, date and venue is a row of `games` or `scheduled_games`
+whose phase the **provider** classified as `cfp` — never this project's own
+selector, which by design can name teams the real playoff does not contain.
+Both tables are read, so a bracket does not stop at the last completed round.
+
+Two things have to be derived, and both are checked:
+
+- **The round.** From the provider's note on the game ("College Football
+  Playoff First Round Game", "… Quarterfinal at the Vrbo Fiesta Bowl",
+  "ALLSTATE SUGAR BOWL - SEMIFINAL"). Some seasons carry no note at all —
+  2016's two semifinals are both NULL — so a three-game season with no first
+  round and no quarterfinal is read as the four-team era: last game the
+  championship, the others semifinals.
+- **The seeds.** The archive stores none. They come from the bracket's own
+  shape: the four first-round hosts are seeds 5–8, ordered among themselves by
+  the committee's final ranking, each pair sums to 17, and a bye's seed is
+  which first-round winner it met in the quarterfinals. That is why the seeds
+  are not simply the final poll's order — in 2024 the top four seeds still went
+  to the top four champions, so Boise State was the 3 seed from ninth in the
+  ranking and poll order gets eight of the twelve wrong. Every derived seed is
+  then checked against the format, and against the ranking's order below the
+  byes; a season that fails any check ships `seeding: "unverified"` and the
+  page prints no seed numbers at all.
+
+A **bowl's mark** on these cards is the same `bowlFor(game_id)` the Home
+scoreboard and the game page use — the provider's note on that game, never the
+venue, because the quarterfinals *are* the New Year's Six bowls and half the
+field plays in a stadium named after a different one.
+
+The only modelled number left in that section is the win-chance bar under a
+game still to come, which is the page's own logistic with the host's edge
+applied only where someone hosts. The BCS era (2006–2013) stores its title game
+with the same phase; one game is not a bracket, so those seasons keep the
+model's own.
