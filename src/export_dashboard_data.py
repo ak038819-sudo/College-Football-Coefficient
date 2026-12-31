@@ -41,6 +41,7 @@ from select_cfp_field import (  # noqa: E402
     select_field,
 )
 from simulate_cfp_bracket import run_simulation  # noqa: E402
+import real_cfp_bracket  # noqa: E402
 from predict_upcoming import elo_config  # noqa: E402
 import project_season  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
@@ -481,6 +482,14 @@ def build_playoff_data(db_path: str, year: int, draw_seed: int, sims: int) -> di
         key=lambda r: (-r["rating"], r["team"]),
     )
 
+    # The bracket the playoff actually played, beside the one this project
+    # models. The Bracket view draws this when it exists; everything else on the
+    # playoff pages is still the model's own field. Opened on its own connection
+    # because the one above is closed by the time the field is seeded, and read
+    # from the provider's classification alone -- see the module docstring.
+    with sqlite3.connect(db_path) as real_conn:
+        actual = real_cfp_bracket.build(real_conn, year, ranking_elo=ranking)
+
     counts, n_sims, sim_field, sim_ranking = run_simulation(db_path, year, sims, cfg=cfg)
     seed_of = {q["team"]: q["seed"] for q in sim_field}
     conf_of = {q["team"]: q["conference"] for q in sim_field}
@@ -496,6 +505,10 @@ def build_playoff_data(db_path: str, year: int, draw_seed: int, sims: int) -> di
     )
 
     return {
+        # The real bracket, or None for a season the provider holds no playoff
+        # games for (every season before 2014, and a season still being played
+        # before its field is set).
+        "actual": actual,
         # The format itself, so the page describes what it is actually
         # rendering rather than carrying its own copy of these numbers.
         "format": {"field_size": FIELD_SIZE, "auto_bids": AUTO_BIDS,

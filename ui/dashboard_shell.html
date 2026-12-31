@@ -1131,6 +1131,46 @@
              height: var(--bracket-team-row); min-width: 0; }
   .fr-team.fr-home { color: var(--amber); font-weight: 600; }
   .fr-at { font-family: var(--font-mono); font-size: 9px; color: var(--ink-dim); text-align: center; }
+  /* THE REAL BRACKET. The model bracket's grid has eight rows -- four bye seeds
+     alternating with four first-round winners -- because its first column holds
+     half-empty rows. Every round of the real bracket is a matchup of two named
+     teams, so it has one row per path through the tree and sets the count
+     itself. */
+  .bracket-tree.actual .bracket-list {
+    grid-template-rows: repeat(var(--bracket-rows, 4), var(--bracket-row));
+  }
+  /* A finished game reads by weight, not by colour alone: the winner keeps the
+     accent, the loser is dimmed. Both still clear contrast on the panel -- the
+     dimmed row is 0.62 of the page ink, which is above this site's --ink-dim. */
+  .bracket-tree .fr-team.won { color: var(--amber); font-weight: 600; }
+  .bracket-tree .fr-team.lost { opacity: 0.62; }
+  .bracket-tree .fr-team .sc {
+    margin-left: auto; padding-left: 6px; font-family: var(--font-mono);
+    font-size: 12px; font-variant-numeric: tabular-nums; flex: 0 0 auto;
+  }
+  .bracket-tree .fr-team.won .sc { font-weight: 700; }
+  /* The final score on a real game's card. Fixed inks like the rest of the
+     card, which is dark in both themes. */
+  .game-card > .cfp-score {
+    position: relative; z-index: 1;
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 0 14px 10px;
+    font-family: var(--font-mono); font-size: 21px; color: #f8f9f5;
+    font-variant-numeric: tabular-nums;
+  }
+  .cfp-score-sep { color: #cdd8e4; font-size: 15px; }
+  .cfp-final {
+    margin-left: auto; font-size: 10.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #f4bd51; align-self: center;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* A beaten team on a real game's card: the name and its line step back, but
+     the card's own ink floor (4.5:1 over every brand colour) is what the guard
+     test holds, so the step is small. */
+  .game-card .team-chip.lost { opacity: 0.74; }
+  .game-card .cfp-head .bowl-tag { font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: #cdd8e4; }
+  .game-card .cfp-head .bowl-mark { height: 26px; max-width: 92px; }
   /* A seed, shown where a seed is the whole point: the field table and the
      bye strip. Sized to match the rank cell in every other ranked table; the
      byes are picked out in the accent, and carry a Bye tag beside them too. */
@@ -4110,7 +4150,8 @@ function runSimulationAndAnimate() {
   if (!pf) return;
   state.simResult = runBracketSimulation(pf);
   state.simYear = state.year;
-  document.getElementById('content').innerHTML = renderBracket() + playoffDisclaimer();
+  document.getElementById('content').innerHTML =
+    renderBracket() + playoffDisclaimer(!!(DATA.playoff_by_year[state.year] || {}).actual);
   revealBracketSequence();
 }
 
@@ -4172,6 +4213,261 @@ function firstRoundCard(g, pf, season) {
     '</article>';
 }
 
+// ---------------------------------------------------------------------------
+// THE REAL BRACKET (owner, 2026-12-31: "I want our playoff tab to show an
+// accurate bracket to real life"). Everything else on these pages is this
+// project's model postseason; this one is the playoff as it was actually
+// played, built by src/coefficients/real_cfp_bracket.py out of the provider's
+// own games. Nothing here is simulated, inferred or ranked by us: the teams,
+// hosts, scores, dates and venues are archive rows, and the seeds come from the
+// bracket's own shape (see that module). A season whose seeds could not be
+// checked against the format ships `seeding: 'unverified'` and no seed numbers,
+// so this code never prints a seed it was not given.
+function actualRound(actual, key) {
+  const hit = (actual.rounds || []).find(r => r.round === key);
+  return hit || { round: key, label: '', expected: 0, games: [] };
+}
+
+// Which first-round game feeds a given quarterfinal: the one whose teams it
+// shares. Read off the TEAMS rather than the seeds, so it still holds for a
+// season whose seeds could not be verified.
+function actualFeeder(game, candidates) {
+  const sides = [game.home, game.away];
+  return candidates.find(c => sides.includes(c.home) || sides.includes(c.away)) || null;
+}
+
+// The bracket's rows, top to bottom, each one a path through the tree. The
+// order is the FORMAT's (the 1/8-9 and 4/5-12 half above the 2/7-10 and 3/6-11
+// half), taken from the same pf.quarterfinals the model bracket draws, so the
+// real bracket and the model bracket cannot disagree about the shape. Without
+// verified seeds there is nothing to match on, so the rows fall back to the
+// order the games were played in.
+function actualBracketRows(actual, quarterfinals) {
+  const first = actualRound(actual, 'first_round').games;
+  const quarters = actualRound(actual, 'quarterfinal').games;
+  if (!first.length) return quarters.map(g => ({ first: null, qf: g }));
+  const rows = quarters.map(g => ({ first: actualFeeder(g, first), qf: g }));
+  const seeded = rows.every(r => r.first && r.first.home_seed && r.first.away_seed);
+  if (!seeded || !Array.isArray(quarterfinals)) {
+    // Still show every first-round game, even one whose quarterfinal is not
+    // on the schedule yet.
+    const shown = new Set(rows.map(r => r.first).filter(Boolean));
+    return rows.concat(first.filter(g => !shown.has(g)).map(g => ({ first: g, qf: null })));
+  }
+  const byPair = new Map();
+  rows.forEach(r => byPair.set(r.first.home_seed + '/' + r.first.away_seed, r));
+  const ordered = [];
+  quarterfinals.forEach(q => {
+    const key = q.pair[0] + '/' + q.pair[1];
+    const hit = byPair.get(key) || { first: first.find(g => g.home_seed === q.pair[0]) || null, qf: null };
+    byPair.delete(key);
+    ordered.push(hit);
+  });
+  byPair.forEach(r => ordered.push(r));
+  return ordered;
+}
+
+// One team's line inside a bracket slot: seed, mark, name, and its score once
+// the game is final. The loser is dimmed rather than struck through, which is
+// how a finished bracket reads at a glance.
+function actualTeamRow(game, side) {
+  const name = game[side];
+  const seed = game[side + '_seed'];
+  const score = game[side + '_score'];
+  const decided = game.winner != null;
+  const won = decided && game.winner === name;
+  return '<div class="fr-team' + (won ? ' won' : decided ? ' lost' : '') + '">' +
+    '<span class="seed">' + (seed == null ? '' : seed) + '</span>' + teamLink(name, 'sm') +
+    (score == null ? '' : '<span class="sc">' + score + '</span>') + '</div>';
+}
+
+// One game in the tree. A game that has not been scheduled yet is a TBD slot of
+// the same size, so the tree keeps its shape all season.
+function actualSlotHtml(game, label) {
+  if (!game) return '<div class="bslot tbd"><span>' + esc(label || 'TBD') + '</span></div>';
+  return '<div class="bslot fr-matchup' + (game.completed ? ' final' : '') + '">' +
+    actualTeamRow(game, 'away') +
+    '<div class="fr-at">' + (game.neutral_site ? 'vs' : 'at') + '</div>' +
+    actualTeamRow(game, 'home') +
+    '</div>';
+}
+
+// The real bracket as a tree. Same grid and the same connectors as the model
+// bracket (see the .bracket-list comment), with one row per PATH through the
+// tree rather than one row per quarterfinal slot: every round here is a matchup
+// of two named teams, so there is no bye column to interleave.
+//
+// The shape is read off the games, not assumed: a season with first-round games
+// is the twelve-team bracket, and the four-team era (2014-2023) draws two
+// semifinals and a championship with no columns in front of them.
+function renderActualBracketTree(actual, quarterfinals) {
+  const roundGames = key => actualRound(actual, key).games;
+  const semis = roundGames('semifinal');
+  const title = roundGames('championship');
+  const rows = actualBracketRows(actual, quarterfinals);
+  const hasFirst = rows.some(r => r.first);
+
+  // A later round's game is placed under the half it drew from, matched on the
+  // teams in it; the index is the fallback for a round whose feeders are not
+  // played yet, where there is nothing to match on.
+  const byTeams = (games, teams, index) =>
+    games.find(g => teams.has(g.home) || teams.has(g.away)) ||
+    (games.length === 1 && index === 0 ? games[0] : null) ||
+    (teams.size ? null : games[index] || null);
+  const teamsOfRows = (from, to) => {
+    const teams = new Set();
+    rows.slice(from, to).forEach(r => [r.first, r.qf].forEach(g => {
+      if (g) { teams.add(g.home); teams.add(g.away); }
+    }));
+    return teams;
+  };
+  // The four-team era has no shape to read, so its two semifinals are ordered by
+  // the better seed, which puts the 1 seed's game on top as the bracket does.
+  const orderedSemis = () => semis.slice().sort((a, b) => {
+    const best = g => Math.min(g.home_seed == null ? 99 : g.home_seed,
+                               g.away_seed == null ? 99 : g.away_seed);
+    return best(a) - best(b) || String(a.date).localeCompare(String(b.date));
+  });
+
+  let plan, rowCount, slotAt;
+  if (rows.length) {
+    rowCount = rows.length;
+    plan = (hasFirst ? [['first_round', 'First Round', 1]] : [])
+      .concat([['quarterfinal', 'Quarterfinals', 1],
+               ['semifinal', 'Semifinals', 2],
+               ['championship', 'National Championship', rowCount]]);
+    slotAt = (key, i) =>
+      key === 'first_round' ? (rows[i] ? rows[i].first : null) :
+      key === 'quarterfinal' ? (rows[i] ? rows[i].qf : null) :
+      key === 'semifinal' ? byTeams(semis, teamsOfRows(i * 2, i * 2 + 2), i) :
+      title[0] || null;
+  } else {
+    rowCount = Math.max(semis.length, 2);
+    const ordered = orderedSemis();
+    plan = [['semifinal', 'Semifinals', 1], ['championship', 'National Championship', rowCount]];
+    slotAt = (key, i) => key === 'semifinal' ? (ordered[i] || null) : title[0] || null;
+  }
+
+  const tbd = { first_round: 'TBD', quarterfinal: 'Quarterfinal TBD',
+                semifinal: 'Semifinal TBD', championship: 'Championship TBD' };
+  const gridRow = (start, end) => ' style="grid-row: ' + start + ' / ' + end + '"';
+  let html = '';
+  plan.forEach(([key, label, per], column) => {
+    let body = '';
+    for (let i = 0; i * per < rowCount; i++) {
+      const game = slotAt(key, i);
+      // The first column of a twelve-team bracket feeds its neighbour one to
+      // one rather than merging into it, which is what .fr-item draws.
+      const itemClass = (column === 0 && hasFirst) ? ' fr-item' : '';
+      body += '<div class="bracket-item' + itemClass + '"' +
+        gridRow(i * per + 1, (i + 1) * per + 1) + '>' +
+        actualSlotHtml(game, tbd[key]) + '</div>';
+    }
+    html += '<div class="bracket-round-col' + (column === 0 ? ' fr-col' : '') +
+      '" data-round="' + key + '"><div class="bracket-round-title">' + label +
+      '</div><div class="bracket-list">' + body + '</div></div>';
+  });
+  html += '<div class="bracket-round-col champion-col" data-round="champion">' +
+    '<div class="bracket-round-title">Champion</div><div class="bracket-list">' +
+    '<div class="champion-cell"' + gridRow(1, rowCount + 1) + '><div class="champion-slot">' +
+    (actual.champion ? teamLink(actual.champion, 'lg', undefined, '\u{1F3C6} ') : '\u{1F3C6} TBD') +
+    '</div></div></div></div>';
+
+  return '<div class="bracket-tree actual" style="--bracket-rows:' + rowCount + '">' + html + '</div>';
+}
+
+// One real game, as a card. The same component as the model bracket's
+// first-round card -- brand colours under the scrim, each mark as a watermark,
+// fixed inks (see the .game-card rules) -- with three differences a real game
+// needs: the bowl it is played in where there is one, the venue and date, and a
+// final score in place of the win-chance bar once it has been played.
+//
+// The bowl comes from bowlFor(game_id), which is the provider's note on that
+// game and never the venue: the quarterfinals ARE the New Year's Six bowls, so
+// half the field plays in a stadium named after a different one.
+function actualGameCard(g, pf, season, roundLabel) {
+  const meta = pf.sim_meta || {};
+  const scale = Number(meta.scale), homeField = Number(meta.home_field);
+  const rated = g.home_rating != null && g.away_rating != null;
+  const pct = (!g.completed && rated && Number.isFinite(scale) && scale > 0 && Number.isFinite(homeField))
+    ? probPct(winProbability(Number(g.home_rating), Number(g.away_rating), scale, homeField, !g.neutral_site))
+    : null;
+  const brand = name => TEAM_BRAND_COLORS[name] || '#304250';
+  const art = name => {
+    const entry = pickDatedLogoEntry(DATED_LOGOS, name, season);
+    return entry ? (entry.darkSrc || entry.src) : null;
+  };
+  const chip = (side) => {
+    const name = g[side], seed = g[side + '_seed'];
+    const rec = seasonRecord(name, season);
+    const line = [esc(g[side + '_conf'] || ''), rec,
+                  g[side + '_rating'] == null ? '' : 'Elo ' + eloValue(g[side + '_rating'])]
+      .filter(Boolean).join(' \u00b7 ');
+    const decided = g.winner != null;
+    return teamAnchor(name, logoMarkup(name, 'team', undefined, season, true) +
+      '<div><span class="name">' + (seed == null ? '' : '(' + seed + ') ') + esc(name) +
+      '</span><span class="conf">' + line + '</span></div>',
+      'team-chip' + (side === 'home' ? ' home' : '') +
+      (decided ? (g.winner === name ? ' won' : ' lost') : ''));
+  };
+  const watermark = (name, side) => {
+    const src = art(name);
+    return src ? '<img class="cfp-art cfp-art-' + side + '" src="' + esc(src) +
+      '" alt="" aria-hidden="true" loading="lazy">' : '';
+  };
+  const bowl = bowlFor(g.game_id);
+  const when = fmtGameDate({ kickoff_utc: g.kickoff_utc, date: g.date });
+  const place = [g.venue, when].filter(Boolean).join(' \u00b7 ');
+  const score = g.completed
+    ? '<div class="cfp-score"><span>' + g.away_score + '</span><span class="cfp-score-sep">\u2013</span>' +
+      '<span>' + g.home_score + '</span>' +
+      (g.winner ? '<span class="cfp-final">Final \u00b7 ' + esc(g.winner) + '</span>' : '<span class="cfp-final">Final</span>') +
+      '</div>'
+    : '';
+  return '<article class="game-card" style="--away-brand:' + esc(brand(g.away)) +
+    ';--home-brand:' + esc(brand(g.home)) + '">' +
+    watermark(g.away, 'away') + watermark(g.home, 'home') +
+    '<div class="cfp-head">' + (bowl ? bowlTag(bowl) : '<span class="game-num">' + esc(roundLabel || '') + '</span>') +
+    (place ? '<span class="cfp-host">' + esc(place) + '</span>' : '') + '</div>' +
+    '<div class="game-matchup">' + chip('away') +
+    '<div class="at">' + (g.neutral_site ? 'vs' : '@') + '</div>' + chip('home') + '</div>' +
+    score +
+    (pct ? '<div class="cfp-odds"><div class="cfp-bar" role="img" aria-label="' +
+      esc(g.away) + ' ' + pct.away + ' percent, ' + esc(g.home) + ' ' + pct.home +
+      ' percent to win this game"><span class="cfp-bar-away" style="width:' + pct.away +
+      '%"></span><span class="cfp-bar-home" style="width:' + pct.home + '%"></span></div>' +
+      '<div class="cfp-odds-labels"><span>' + esc(g.away) + ' <span class="pc">' + pct.away +
+      '%</span></span><span class="cfp-odds-home"><span class="pc">' + pct.home + '%</span> ' +
+      esc(g.home) + '</span></div></div>' : '') +
+    '</article>';
+}
+
+// The real bracket section: the tree, then every game of the playoff as a card,
+// in bracket order. The model's own bracket keeps its place underneath.
+function renderActualBracket(pf, season) {
+  const actual = pf.actual;
+  const played = actual.games_played, total = actual.games_total;
+  let html = '<div class="bracket-section-label">' + season +
+    ' College Football Playoff \u00b7 ' + (actual.champion
+      ? esc(actual.champion) + ' won it'
+      : played + ' of ' + total + ' games played') + '</div>';
+  html += renderActualBracketTree(actual, pf.quarterfinals);
+  (actual.rounds || []).forEach(rnd => {
+    if (!rnd.games.length) return;
+    html += '<div class="bracket-section-label">' + esc(rnd.label) + ' (' + rnd.games.length + ')</div>';
+    rnd.games.forEach(g => { html += actualGameCard(g, pf, season, rnd.label); });
+  });
+  html += '<p class="section-note">This bracket is the real one: every team, host, ' +
+    'score and venue above is the playoff as it was actually played, from this ' +
+    'project\u2019s game archive' +
+    (actual.seeding === 'verified'
+      ? ', and the seeds are the committee\u2019s, recovered from the bracket\u2019s own shape'
+      : '. The seeds could not be checked against the format for this season, so none are shown') +
+    '. The bar under a game still to come is this model\u2019s win chance for it \u2014 the ' +
+    'only modelled number in this section.</p>';
+  return html;
+}
+
 function renderBracket() {
   const pf = DATA.playoff_by_year[state.year];
   if (!pf) return '<div class="empty-note">No bracket for this season.</div>';
@@ -4180,8 +4476,14 @@ function renderBracket() {
   const sim = (state.simYear === state.year) ? state.simResult : null;
 
   let html = '<div class="panel">';
-  html += '<div class="bracket-section-label">Bracket (straight-seeded by ' + esc(F.ranking) +
-    (sim ? '; the Semifinals onward are from your last simulation run' : '; the Semifinals onward are TBD until you simulate') + ')</div>';
+  // The real bracket first when the archive has one: that is the bracket a
+  // reader came for. The model's own bracket keeps its place below it, named
+  // as the model's, so the two can never be read as the same thing.
+  if (pf.actual) html += renderActualBracket(pf, state.year);
+  html += '<div class="bracket-section-label">' + (pf.actual ? 'This project\u2019s model bracket, ' : '') +
+    (pf.actual ? 'straight-seeded by ' : 'Bracket (straight-seeded by ') + esc(F.ranking) +
+    (sim ? '; the Semifinals onward are from your last simulation run' : '; the Semifinals onward are TBD until you simulate') +
+    (pf.actual ? '' : ')') + '</div>';
   html += '<div class="sim-button-row"><button id="simulate-btn" class="simulate-btn">' +
     (sim ? '\u{1F3B2} Simulate Again' : '\u{1F3B2} Simulate the Bracket!') + '</button></div>';
   html += renderBracketTree(pf, sim);
@@ -8356,8 +8658,13 @@ function hydrateTop25Polls(version) {
 // The scope disclaimer belongs on the page, but at the foot of it: a reader
 // scanning a bracket does not need it before the bracket, and a reader who
 // wants to know what they just read does.
-function playoffDisclaimer() {
-  return '<p class="section-note playoff-disclaimer">Model postseason. Fields, brackets, title odds, and history reflect this project\'s model, not official CFP results.</p>';
+function playoffDisclaimer(hasRealBracket) {
+  // The Bracket view draws the real playoff above the model's own, so the blanket
+  // "nothing here is official" line would be false on that page. It still holds
+  // for the field, the odds and the history, which are modelled everywhere.
+  return '<p class="section-note playoff-disclaimer">' + (hasRealBracket
+    ? 'The bracket at the top of this page is the real playoff, from this project\'s game archive. Fields, title odds and history are this project\'s model, not official CFP selections.'
+    : 'Model postseason. Fields, brackets, title odds, and history reflect this project\'s model, not official CFP results.') + '</p>';
 }
 
 // ---------------- Rating ledger (Milestone D) ----------------
@@ -13462,7 +13769,9 @@ function render() {
     if (state.subview === 'conference-elo' && state.stage) hydrateConferenceEloAsOf(version);
   } else if (state.section === 'playoff') {
     const views = { field: renderField, projection: renderProjection, bracket: renderBracket, odds: renderOdds, history: renderHistory };
-    content.innerHTML = views[state.subview]() + playoffDisclaimer();
+    const realBracketShown = state.subview === 'bracket' &&
+      !!(DATA.playoff_by_year[state.year] || {}).actual;
+    content.innerHTML = views[state.subview]() + playoffDisclaimer(realBracketShown);
     // A simulation restored after navigating away should already be visible.
     content.querySelectorAll('.bracket-round-col.pending').forEach(el => el.classList.remove('pending'));
   }
