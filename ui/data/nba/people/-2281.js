@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2281]={"b":{"first":1991,"i":-2281,"last":1992,"n":"Andre Turner","s":"Andre Turner"},"r":[[1991,1472.2,-1.111,-0.908,-0.203,1407.0,1,2887.8,"rated"],[1992,1465.3,-1.39,-1.459,0.069,871.0,1,1787.7,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2281]={"b":{"first":1991,"i":-2281,"last":1992,"n":"Andre Turner","s":"Andre Turner"},"r":[[1991,1472.2,-1.111,-0.908,-0.203,1407.0,1,2887.7,"rated"],[1992,1465.3,-1.39,-1.459,0.069,871.0,1,1787.6,"rated"]],"s":[]};

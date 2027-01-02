@@ -1,1 +1,1 @@
-window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2799]={"b":{"first":1994,"i":-2799,"last":1995,"n":"Harold Ellis","s":"Harold Ellis"},"r":[[1994,1514.6,0.584,0.255,0.329,923.0,1,1894.4,"rated"],[1995,1507.3,0.293,-0.69,0.982,656.0,1,1346.4,"rated"]],"s":[]};
+window.NBA_PLAYER=(window.NBA_PLAYER||{});window.NBA_PLAYER[-2799]={"b":{"first":1994,"i":-2799,"last":1995,"n":"Harold Ellis","s":"Harold Ellis"},"r":[[1994,1514.6,0.584,0.255,0.329,923.0,1,1894.3,"rated"],[1995,1507.3,0.293,-0.69,0.982,656.0,1,1346.4,"rated"]],"s":[]};
